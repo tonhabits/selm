@@ -5,7 +5,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node --test",
+    "test": "node --test tests/*.test.js",
     "demo": "node src/cli.js demo",
     "web": "node src/cli.js web",
     "mcp": "node src/cli.js mcp",

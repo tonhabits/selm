@@ -30,6 +30,20 @@ Semua output geometri berasal dari **kernel parametrik deterministik** (dinding,
 | AIFlow Elf | `selm.nano.generate` / LLM lokal opsional | ✅ |
 | HouseLayout Elf | `selm.house.layout` — dinding, pintu, jendela, kolom, balok | ✅ |
 
+## Control Deck 4D/5D + Parametrik (interaktif)
+
+Web UI (`npm run web`) kini punya **Control Deck** yang bisa di-collapse/resize di sisi kanan, plus **command palette** (`Ctrl+K`):
+
+- **4D · Time** — scrubber waktu (drag kursor), play/pause (`Space`), speed 0.5×–4×, loop, phase ribbon (Sitework → Structure → Envelope → Fit-out), ghost future, phase color, explode fase, dan timeline 4D overlay di viewport 3D. Elemen yang belum terbangun tampil ghost; plan SVG ikut memudar/terbangun sesuai hari.
+- **5D · Cost** — total biaya, biaya per m², breakdown per fase & material, slider rate material (IDR/m³) yang menghitung ulang biaya langsung.
+- **Parametric** — slider lebar/kedalaman/kamar/dinding/atap/jalan/tangga/kolom + toggle furnitur & sunlight; auto-apply (debounce) membangun ulang desain deterministik secara live. Preset siap pakai lewat command palette.
+- **Layers** — toggle visibilitas per layer di plan dan 3D.
+- **Inspector** — klik elemen di 3D atau plan untuk melihat material, fase, jadwal, biaya, dan mengedit parameter (tinggi dinding, pitch atap, lebar jalan, dll.) lalu Apply.
+- **Camera** — slider azimuth/elevasi/zoom, preset Iso/Top/Front/Eye, auto-rotate, dan drag-orbit + scroll-zoom di canvas 3D.
+
+Tool baru: `selm.parametric.update`, `selm.schedule.build`, `selm.schedule.state`, `selm.cost.rates`, `selm.element.update`.
+Endpoint baru: `GET /api/schedule?day=`, `POST /api/parametric`, `POST /api/rates`, `POST /api/element/update`, `GET /api/export/schedule.json`, `GET /api/export/schedule.csv`.
+
 ## Integrasi SketchUp + AutoCAD
 
 - **SketchUp 2026**: ekstensi Ruby di `src/bridges/sketchup/`. Jalankan `npm run install:sketchup` untuk menyalin ke folder Plugins. Saat SketchUp dibuka, bridge HTTP lokal aktif di `127.0.0.1:4571` (menu **Plugins → SELM**).
@@ -41,7 +55,7 @@ Semua output geometri berasal dari **kernel parametrik deterministik** (dinding,
 ```bash
 npm test                 # unit + integration tests (node:test)
 npm run demo             # bangun rumah contoh, verifikasi, export DXF/SVG, jalankan agent
-npm run nano:train       # latih SELM-Nano (~50K params) dari nol di CPU
+npm run nano:train       # latih SELM-Nano (109K params) dari nol di CPU
 npm run nano:generate    # generate DSL tervalidasi
 npm run web              # buka http://127.0.0.1:4580 (AIF canvas)
 npm run mcp              # MCP server stdio untuk Capy/Claude/Cursor

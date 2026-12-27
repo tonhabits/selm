@@ -112,7 +112,7 @@ Video Rust direkam dari window native 1280×800 (bukan browser) via `ffmpeg x11g
 | Model | Ukuran | Status | Bukti |
 |---|---|---|---|
 | SELM-Nano (milik sendiri) | 109.219 params, 2,2 MB JSON, vocab 67, context 24, emb 32, hidden 128 | ✅ dilatih dari nol di CPU; inference Rust bit-identik dengan JS | Held-out NLL 0.8694 / ppl 2.386 / top-1 82,27% / top-5 94,17% (bigram 5.132, unigram 30.927); grammar-masked 58/58 valid; `generateDSL` 30/30 valid, 0 fallback, 27 unik, compile+verify 0 error; raw unguarded 0/10 |
-| GPT-Ada, GPT Astra 6.3, Opus 5.6 (proprietary) | tidak diketahui | ❌ **tidak direcovery, tidak diklaim** | Tidak ada ekstraksi bobot, cloning, atau bypass lisensi. Yang bisa diukur hanya perilaku eksternal (video/benchmark); model proprietary tidak dapat direproduksi persis dari luar. Klaim "setara" tidak dibuat tanpa benchmark head-to-head yang sah. |
+| GPT-Ada, GPT Astra 6.3, Opus 5.6 (proprietary) | tidak diketahui | ❌ **tidak direcovery, tidak diklaim** | Tidak ada ekstraksi bobot, cloning, atau bypass lisensi. GPT-Ada adalah model internal OpenAI (Voyager) yang tidak tersedia publik (riset SELM-2: openai.com/index/voyager); GPT-6.3 Astra dan Claude Opus 5.6 hanya punya halaman resmi publik. Yang bisa diukur hanya perilaku eksternal (video/benchmark); model proprietary tidak dapat direproduksi persis dari luar. Klaim "setara" tidak dibuat tanpa benchmark head-to-head yang sah. |
 
 ## 8. Celah yang tersisa (jujur)
 

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SELM — Spatial Engineering &amp; Layout Machine</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">◈</div>
+        <div>
+          <div class="brand-name">SELM <span class="ver">v0.2</span></div>
+          <div class="brand-sub">Spatial Engineering &amp; Layout Machine · deterministic · no-slop</div>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill" id="pill-su"><i></i> SketchUp <b>…</b></span>
+        <span class="pill" id="pill-acad"><i></i> AutoCAD <b>…</b></span>
+        <span class="pill" id="pill-nano"><i></i> SELM-Nano <b>…</b></span>
+        <span class="pill time" id="pill-4d"><i></i> 4D <b>…</b></span>
+        <span class="pill cost" id="pill-5d"><i></i> 5D <b>…</b></span>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost icon" id="btn-sidebar" title="Tampilkan / sembunyikan sidebar">◧</button>
+        <button class="btn ghost" id="btn-palette" title="Command palette (Ctrl+K)">⌘K</button>
+        <button class="btn ghost" id="btn-deck" title="Tampilkan / sembunyikan Control Deck">Deck</button>
+        <button class="btn ghost" id="btn-verify">Verify</button>
+        <button class="btn ghost" id="btn-dxf">Export DXF</button>
+        <button class="btn primary" id="btn-sync">Sync SketchUp</button>
+      </div>
+    </header>
+    <div class="layout" id="layout">
+      <aside class="sidebar" id="sidebar">
+        <div class="side-section">
+          <div class="side-title">6 AI Modules <span>SUAPP AI parity</span></div>
+          <div class="module-grid" id="modules-ai"></div>
+        </div>
+        <div class="side-section">
+          <div class="side-title">8 ELF Tools <span>SUAPP ELF parity</span></div>
+          <div class="module-grid" id="modules-elf"></div>
+        </div>
+        <div class="side-section side-info">
+          <div class="side-title">Project</div>
+          <div class="kv"><span>Elements</span><b id="stat-elements">0</b></div>
+          <div class="kv"><span>Floor area</span><b id="stat-area">0 m²</b></div>
+          <div class="kv"><span>Wall length</span><b id="stat-walls">0 m</b></div>
+          <div class="kv"><span>Bounds</span><b id="stat-bounds">—</b></div>
+          <div class="kv"><span>Verification</span><b id="stat-verify" class="ok">—</b></div>
+        </div>
+      </aside>
+      <main class="main">
+        <nav class="tabs" id="tabs">
+          <button data-tab="canvas" class="active">Canvas</button>
+          <button data-tab="view3d">3D</button>
+          <button data-tab="agent">Agent</button>
+          <button data-tab="nano">SELM-Nano</button>
+          <button data-tab="files">Files</button>
+        </nav>
+        <section class="tab-panel active" id="tab-canvas">
+          <div class="panel-toolbar">
+            <div class="seg" id="canvas-view">
+              <button data-view="plan" class="active">Plan</button>
+              <button data-view="axon">Axon</button>
+            </div>
+            <div class="spacer"></div>
+            <button class="btn ghost small" id="btn-render">Render (AIR)</button>
+            <button class="btn ghost small" id="btn-concept">Concepts (AIC)</button>
+            <button class="btn ghost small" id="btn-animate">Animate (AIA)</button>
+          </div>
+          <div class="scrubber slim" data-scrubber="canvas">
+            <button class="play-btn" data-play title="Play / pause 4D (Space)">▶</button>
+            <input type="range" data-day-slider min="0" max="120" value="120" title="Scrub waktu 4D">
+            <div class="scrub-readout"><b data-day-label>Hari 120</b><span data-day-date>—</span></div>
+            <span class="phase-chip" data-phase-chip>—</span>
+          </div>
+          <div class="canvas-wrap">
+            <div id="plan-view" class="svg-host"></div>
+            <div id="concept-view" class="concept-grid hidden"></div>
+          </div>
+        </section>
+        <section class="tab-panel" id="tab-view3d">
+          <div class="panel-toolbar">
+            <span class="hint">Drag orbit · scroll zoom · klik elemen untuk inspect</span>
+            <div class="spacer"></div>
+            <label class="check"><input type="checkbox" id="auto-rotate" checked> Auto-rotate</label>
+            <button class="btn ghost small" id="btn-reset-view">Reset view</button>
+          </div>
+          <div class="view3d-wrap">
+            <canvas id="view3d"></canvas>
+            <div class="view3d-hud" id="view3d-hud"></div>
+            <div class="view3d-legend" id="view3d-legend"></div>
+            <div class="scrubber overlay" data-scrubber="3d">
+              <div class="scrub-top">
+                <button class="play-btn" data-play title="Play / pause 4D (Space)">▶</button>
+                <div class="scrub-info">
+                  <b data-day-label>Hari 120</b>
+                  <span data-day-date>—</span>
+                  <span class="phase-chip" data-phase-chip>—</span>
+                </div>
+                <div class="scrub-stats">
+                  <span data-day-progress>100%</span>
+                  <span data-day-cost>—</span>
+                </div>
+              </div>
+              <div class="ribbon" data-ribbon></div>
+              <input type="range" data-day-slider min="0" max="120" value="120" title="Scrub waktu 4D">
+            </div>
+          </div>
+        </section>
+        <section class="tab-panel" id="tab-agent">
+          <div class="agent-layout">
+            <div class="chat-panel">
+              <div class="chat-log" id="chat-log"></div>
+              <div class="quick-prompts" id="quick-prompts"></div>
+              <form class="chat-form" id="chat-form">
+                <input id="chat-input" autocomplete="off" placeholder="Contoh: Buat rumah 2 kamar 10x8 meter dengan atap gable, jalan 6m, analisis cahaya, render, export dxf">
+                <button class="btn primary" type="submit">Run</button>
+              </form>
+            </div>
+            <div class="timeline-panel">
+              <div class="panel-title">Parallel task timeline <span id="timeline-meta"></span></div>
+              <div id="timeline" class="timeline"></div>
+            </div>
+          </div>
+        </section>
+        <section class="tab-panel" id="tab-nano">
+          <div class="nano-layout">
+            <div class="nano-card">
+              <div class="panel-title">SELM-Nano-1</div>
+              <div id="nano-info" class="nano-info"></div>
+              <div class="nano-controls">
+                <label>Command <select id="nano-command"><option value="">auto</option></select></label>
+                <label>Lines <input id="nano-lines" type="number" value="8" min="1" max="20"></label>
+                <label>Seed <input id="nano-seed" type="number" value="7"></label>
+                <button class="btn primary" id="btn-nano-gen">Generate DSL</button>
+              </div>
+              <div class="nano-note">Grammar-constrained decoding: model hanya boleh memilih karakter yang valid menurut grammar DSL. Output selalu dikompilasi &amp; diverifikasi oleh kernel deterministik.</div>
+            </div>
+            <div class="nano-card">
+              <div class="panel-title">Output <span id="nano-meta"></span></div>
+              <pre id="nano-output" class="code"></pre>
+              <div class="nano-actions">
+                <button class="btn ghost" id="btn-nano-apply" disabled>Apply to design</button>
+                <button class="btn ghost" id="btn-nano-copy" disabled>Copy DSL</button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="tab-panel" id="tab-files">
+          <div class="files-head">
+            <div class="panel-title">Artifacts &amp; exports</div>
+            <button class="btn ghost small" id="btn-refresh-files">Refresh</button>
+          </div>
+          <div id="files-list" class="files-list"></div>
+        </section>
+      </main>
+      <aside class="deck" id="deck">
+        <div class="deck-resizer" id="deck-resizer" title="Drag untuk resize deck"></div>
+        <div class="deck-head">
+          <div class="deck-title">Control Deck <span>4D+ · live</span></div>
+          <button class="btn ghost small" id="btn-deck-close" title="Tutup deck">×</button>
+        </div>
+        <div class="deck-body" id="deck-body">
+          <section class="deck-sec open" data-sec="time">
+            <button class="sec-head" data-sec-toggle>
+              <span class="sec-title"><i class="dot" style="background:#4cc2ff"></i>4D · Time</span>
+              <span class="sec-sum" id="sec-sum-time">—</span>
+              <span class="chev">▸</span>
+            </button>
+            <div class="sec-body">
+              <div class="time-hero">
+                <div class="time-big" id="time-big">Hari 0</div>
+                <div class="time-sub" id="time-sub">—</div>
+              </div>
+              <div class="ribbon" data-ribbon></div>
+              <div class="row">
+                <button class="play-btn" data-play title="Play / pause (Space)">▶</button>
+                <input type="range" data-day-slider min="0" max="120" value="120" title="Scrub waktu 4D">
+                <select id="play-speed" class="mini-select" title="Kecepatan play">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+              </div>
+              <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+              <div class="kv-grid">
+                <div class="kv"><span>Tanggal</span><b id="time-date">—</b></div>
+                <div class="kv"><span>Fase aktif</span><b id="time-phase">—</b></div>
+                <div class="kv"><span>Terbangun</span><b id="time-built">—</b></div>
+                <div class="kv"><span>Biaya terpasang</span><b id="time-cost">—</b></div>
+              </div>
+              <div class="toggles">
+                <label class="check"><input type="checkbox" id="ghost-future" checked> Ghost future</label>
+                <label class="check"><input type="checkbox" id="phase-color"> Phase color</label>
+                <label class="check"><input type="checkbox" id="loop-play"> Loop</label>
+              </div>
+              <div class="row">
+                <span class="mini-label">Explode fase</span>
+                <input type="range" id="explode" min="0" max="1" step="0.01" value="0">
+                <span class="mini-val" id="explode-val">0%</span>
+              </div>
+            </div>
+          </section>
+          <section class="deck-sec" data-sec="cost">
+            <button class="sec-head" data-sec-toggle>
+              <span class="sec-title"><i class="dot" style="background:#3fb950"></i>5D · Cost</span>
+              <span class="sec-sum" id="sec-sum-cost">—</span>
+              <span class="chev">▸</span>
+            </button>
+            <div class="sec-body">
+              <div class="cost-hero">
+                <div class="cost-big" id="cost-total">—</div>
+                <div class="cost-sub" id="cost-m2">—</div>
+              </div>
+              <div class="bars" id="cost-phases"></div>
+              <div class="sub-title">Material rates <span>IDR / m³</span></div>
+              <div id="rate-sliders" class="sliders"></div>
+              <div class="row">
+                <span class="hint">Geser rate — biaya dihitung ulang langsung.</span>
+                <span class="spacer"></span>
+                <button class="btn ghost small" id="btn-rates-reset">Reset</button>
+              </div>
+            </div>
+          </section>
+          <section class="deck-sec open" data-sec="param">
+            <button class="sec-head" data-sec-toggle>
+              <span class="sec-title"><i class="dot" style="background:#7c5cff"></i>Parametric</span>
+              <span class="sec-sum" id="sec-sum-param">—</span>
+              <span class="chev">▸</span>
+            </button>
+            <div class="sec-body">
+              <div id="param-controls" class="sliders"></div>
+              <div class="seg full" id="param-roof-type">
+                <button data-roof="gable" class="active">Gable</button>
+                <button data-roof="hip">Hip</button>
+                <button data-roof="flat">Flat</button>
+              </div>
+              <div class="toggles" id="param-toggles">
+                <label class="check"><input type="checkbox" data-param-toggle="road" checked> Jalan</label>
+                <label class="check"><input type="checkbox" data-param-toggle="stair" checked> Tangga</label>
+                <label class="check"><input type="checkbox" data-param-toggle="columns" checked> Kolom</label>
+                <label class="check"><input type="checkbox" data-param-toggle="furniture" checked> Furnitur</label>
+                <label class="check"><input type="checkbox" data-param-toggle="sunlight"> Sunlight</label>
+              </div>
+              <div class="row">
+                <label class="check"><input type="checkbox" id="param-auto" checked> Auto-apply</label>
+                <span class="spacer"></span>
+                <button class="btn ghost small" id="btn-param-reset">Reset</button>
+                <button class="btn primary small" id="btn-param-apply">Apply</button>
+              </div>
+              <div class="hint" id="param-hint">Geser slider — desain dibangun ulang deterministik (bukan generatif).</div>
+            </div>
+          </section>
+          <section class="deck-sec" data-sec="layers">
+            <button class="sec-head" data-sec-toggle>
+              <span class="sec-title"><i class="dot" style="background:#d29922"></i>Layers</span>
+              <span class="sec-sum" id="sec-sum-layers">—</span>
+              <span class="chev">▸</span>
+            </button>
+            <div class="sec-body">
+              <div class="row">
+                <button class="btn ghost small" id="btn-layers-all">Show all</button>
+                <button class="btn ghost small" id="btn-layers-none">Hide all</button>
+              </div>
+              <div id="layer-list" class="layer-list"></div>
+            </div>
+          </section>
+          <section class="deck-sec" data-sec="inspect">
+            <button class="sec-head" data-sec-toggle>
+              <span class="sec-title"><i class="dot" style="background:#4cc2ff"></i>Inspector</span>
+              <span class="sec-sum" id="sec-sum-inspect">—</span>
+              <span class="chev">▸</span>
+            </button>
+            <div class="sec-body">
+              <div id="inspector-body"><div class="hint">Klik elemen di 3D atau plan untuk inspect &amp; edit material, fase, dan parameter.</div></div>
+            </div>
+          </section>
+          <section class="deck-sec" data-sec="camera">
+            <button class="sec-head" data-sec-toggle>
+              <span class="sec-title"><i class="dot" style="background:#8b9bb0"></i>Camera</span>
+              <span class="sec-sum" id="sec-sum-camera">—</span>
+              <span class="chev">▸</span>
+            </button>
+            <div class="sec-body">
+              <div class="sliders">
+                <div class="slider-row"><label>Azimuth</label><input type="range" id="cam-az" min="0" max="360" step="1" value="46"><span class="val" id="cam-az-val">46°</span></div>
+                <div class="slider-row"><label>Elevasi</label><input type="range" id="cam-el" min="5" max="85" step="1" value="32"><span class="val" id="cam-el-val">32°</span></div>
+                <div class="slider-row"><label>Zoom</label><input type="range" id="cam-zoom" min="0.4" max="3" step="0.01" value="1"><span class="val" id="cam-zoom-val">1.00×</span></div>
+              </div>
+              <div class="toggles">
+                <label class="check"><input type="checkbox" id="auto-rotate-deck" checked> Auto-rotate</label>
+              </div>
+              <div class="preset-row">
+                <button class="btn ghost small" data-cam="iso">Iso</button>
+                <button class="btn ghost small" data-cam="top">Top</button>
+                <button class="btn ghost small" data-cam="front">Front</button>
+                <button class="btn ghost small" data-cam="eye">Eye</button>
+                <button class="btn ghost small" data-cam="reset">Reset</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+    <footer class="statusbar">
+      <span id="status-project">SELM Project</span>
+      <span class="dot">·</span>
+      <span id="status-msg">Ready</span>
+      <span class="spacer"></span>
+      <span id="status-version">deterministic geometry kernel · mm · 4D/5D live</span>
+    </footer>
+  </div>
+  <div id="palette" class="palette hidden">
+    <div class="palette-box">
+      <div class="palette-input-wrap">
+        <span class="palette-glyph">⌘</span>
+        <input id="palette-input" placeholder="Cari perintah, tool, preset, layer…" autocomplete="off">
+        <kbd>Esc</kbd>
+      </div>
+      <div id="palette-list" class="palette-list"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

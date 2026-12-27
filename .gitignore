@@ -1,0 +1,6 @@
+node_modules/
+data/
+models/*.json
+!models/.gitkeep
+*.log
+.DS_Store

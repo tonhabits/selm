@@ -1,0 +1,20 @@
+{
+  "name": "selm",
+  "version": "0.1.0",
+  "description": "SELM — local-first Spatial Engineering & Layout Machine: deterministic CAD/BIM companion for SketchUp + AutoCAD with a tiny local neural DSL generator and parallel agent runtime.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/cli.js demo",
+    "web": "node src/cli.js web",
+    "mcp": "node src/cli.js mcp",
+    "nano:train": "node src/cli.js nano train",
+    "nano:generate": "node src/cli.js nano generate",
+    "install:sketchup": "node src/cli.js install-sketchup",
+    "autocad:check": "node src/cli.js autocad check"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

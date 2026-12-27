@@ -1,0 +1,39 @@
+{
+  "name": "selm-deterministic",
+  "version": "1.0.0",
+  "description": "SELM Deterministic 1.0.0 — cross-platform deterministic BIM/CAD engine with headless AutoCAD + SketchUp recovery, DWG/DXF/SKP/GLB/OBJ/STL/IFC/DAE export, 4D Gantt, 5D cashflow, quantity takeoff, versioning, diff, web UI, CLI, MCP and SELM-Nano.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/cli.js demo",
+    "web": "node src/cli.js web",
+    "web:empty": "node src/cli.js web --empty",
+    "mcp": "node src/cli.js mcp",
+    "nano:train": "node src/cli.js nano train",
+    "nano:generate": "node src/cli.js nano generate",
+    "install:sketchup": "node src/cli.js install-sketchup",
+    "autocad:check": "node src/cli.js autocad check",
+    "autocad:bridge": "node src/cli.js autocad bridge",
+    "sketchup:bridge": "node src/cli.js sketchup bridge",
+    "recovery:status": "node src/cli.js recovery status",
+    "recovery:start": "node src/cli.js recovery start",
+    "recovery:verify": "node src/cli.js recovery verify",
+    "takeoff": "node src/cli.js takeoff --demo",
+    "gantt": "node src/cli.js gantt --demo",
+    "cashflow": "node src/cli.js cashflow --demo",
+    "verify": "node src/cli.js verify",
+    "export:all": "node scripts/export-all.mjs",
+    "bench": "node scripts/bench-752.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@mlightcad/libredwg-web": "^0.10.1",
+    "@node-projects/acad-ts": "^3.11.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "openskp": "^1.11.0"
+  }
+}

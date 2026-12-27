@@ -1,0 +1,618 @@
+import { mkdir, writeFile, readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import {
+  compileDSL, designToDSL,
+} from "../core/dsl.js";
+import {
+  createDesign, addElement, addElements, designSummary, designToSolids, clearDesign,
+} from "../core/design-graph.js";
+import { verifyDesign } from "../core/verify.js";
+import { cleanupDesign, makeFacesFromDesign, selectElements } from "../core/cleanup.js";
+import { applyMaterial, listMaterials } from "../core/materials.js";
+import {
+  defaultHouseRooms, makeHouseLayout, makeRoof, makeRoad, makeAsset, makeColumn, makeBeam, makeStair, makeFloor, makeLabel, makeWall,
+} from "../core/geometry.js";
+import { buildSchedule, scheduleAt, updateRates, formatIDR } from "../core/schedule.js";
+import { buildParametricDesign, PARAM_PRESETS, DEFAULT_PARAMS } from "../core/parametric.js";
+import { exportDesign, importDesign, skpModelToDesign, designToSkpModel } from "../core/formats.js";
+import { computeTakeoff, takeoffCSV } from "../core/takeoff.js";
+import { buildGantt, renderGanttSVG, cashflow, renderCashflowSVG } from "../core/gantt.js";
+import { diffDesigns, designHash } from "../core/diff.js";
+import { recoveryStatus, startRecoveryBridges, stopRecoveryBridges, verifyRecovery } from "../recovery/index.js";
+import { Model } from "../recovery/sketchup/model.js";
+import { analyzeDesignSunlight } from "../core/sunlight.js";
+import { renderPlanSVG, renderAxonSVG, renderConcept, animationHTML } from "../core/render.js";
+import { designToDXF, parseDXF, designFromDXF } from "../core/dxf.js";
+import { solidsBounds } from "../core/solids.js";
+import { sketchupStatus, sketchupExec, ensureSketchupBridge } from "../bridges/sketchup-client.js";
+import { autocadStatus, autocadCom, autocadExportDXF, autocadExportDWG, ensureAutocadBridge } from "../bridges/autocad.js";
+import { ensureNanoModel } from "../nano/store.js";
+import { generateDSL } from "../nano/generate.js";
+import { runAgent } from "./orchestrator.js";
+
+const num = (v, d) => (v === undefined || v === null || v === "" ? d : Number(v));
+
+async function writeArtifact(runtime, key, content, ext) {
+  const slug = (runtime.project.name || "selm").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "selm";
+  const dir = join(runtime.dataDir, "artifacts", slug);
+  await mkdir(dir, { recursive: true });
+  const path = join(dir, `${key}.${ext}`);
+  await writeFile(path, content, "utf8");
+  runtime.setArtifact(key, { path, bytes: Buffer.byteLength(content), ext });
+  return path;
+}
+
+function designBounds(design) {
+  const b = solidsBounds(design.elements.flatMap((e) => e.solids || []));
+  if (!Number.isFinite(b.min[0])) return { min: [0, 0, 0], max: [10000, 8000, 2800], w: 10000, d: 8000, h: 2800 };
+  return b;
+}
+
+
+function rebuildElementGeometry(design, el) {
+  const p = el.params || {};
+  let fresh = null;
+  switch (el.type) {
+    case "wall":
+      fresh = makeWall({ start: p.start, end: p.end, thickness: p.thickness, height: p.height, base: p.base ?? 0, openings: p.openings || [], material: el.material, layer: el.layer, name: el.name });
+      break;
+    case "roof":
+      fresh = makeRoof({ type: p.type, x: p.x, y: p.y, w: p.w, d: p.d, pitch: p.pitch, overhang: p.overhang, baseZ: p.baseZ, material: el.material, layer: el.layer, name: el.name });
+      break;
+    case "column":
+      fresh = makeColumn({ x: p.x, y: p.y, w: p.w, d: p.d, height: p.height, z: p.z ?? 0, material: el.material, layer: el.layer, name: el.name });
+      break;
+    case "beam":
+      fresh = makeBeam({ start: p.start, end: p.end, width: p.width, depth: p.depth, z: p.z, material: el.material, layer: el.layer, name: el.name });
+      break;
+    case "stair":
+      fresh = makeStair({ x: p.x, y: p.y, width: p.width, run: p.run, rise: p.rise, steps: p.steps, direction: p.direction, material: el.material, layer: el.layer, name: el.name });
+      break;
+    case "road":
+      fresh = makeRoad({ centerline: p.centerline, width: p.width, thickness: p.thickness, curb: p.curb, curbHeight: p.curbHeight, markings: p.markings, material: el.material, layer: el.layer, name: el.name });
+      break;
+    case "floor":
+      fresh = makeFloor({ polygon: p.polygon, thickness: p.thickness, z: p.z ?? 0, material: el.material, layer: el.layer, name: el.name });
+      break;
+    case "asset":
+      fresh = makeAsset({ type: p.assetType || p.type, x: p.x, y: p.y, z: p.z ?? 0, rot: p.rot ?? 0, scale: p.scale ?? 1, material: el.material, layer: el.layer, name: el.name });
+      break;
+  }
+  if (fresh) {
+    el.solids = fresh.solids;
+    el.params = fresh.params;
+  }
+}
+
+export function buildTools(runtime) {
+  const tools = [];
+  const add = (name, description, inputSchema, handler) => tools.push({ name, description, inputSchema, handler });
+
+  add("selm.design.create", "Compile SELM DSL into deterministic geometry and replace/merge the current design.", {
+    type: "object",
+    properties: { dsl: { type: "string" }, name: { type: "string" }, mode: { type: "string", enum: ["replace", "merge"] } },
+    required: ["dsl"],
+  }, async ({ dsl, name, mode = "replace" }) => {
+    const res = compileDSL(dsl, { name: name || runtime.project.name });
+    if (mode === "merge") addElements(runtime.project.design, res.design.elements);
+    else runtime.project.design = res.design;
+    const report = verifyDesign(runtime.project.design);
+    return { ok: res.errors.length === 0, errors: res.errors, warnings: report.warnings, summary: designSummary(runtime.project.design), report };
+  });
+
+  add("selm.design.verify", "Run deterministic verification on the current design (dimensions, openings, overlaps, metrics).", { type: "object", properties: {} }, async () => verifyDesign(runtime.project.design));
+
+  add("selm.design.summary", "Return design summary metrics.", { type: "object", properties: {} }, async () => designSummary(runtime.project.design));
+
+  add("selm.design.reset", "Reset the current project design.", { type: "object", properties: { name: { type: "string" } } }, async ({ name } = {}) => {
+    runtime.reset(name || runtime.project.name);
+    return { ok: true, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.house.layout", "Generate a deterministic house layout: rooms, walls with door/window openings, floors, labels, optional columns/beams.", {
+    type: "object",
+    properties: {
+      name: { type: "string" }, w: { type: "number" }, d: { type: "number" },
+      bedrooms: { type: "number" }, bathrooms: { type: "number" },
+      wallThickness: { type: "number" }, wallHeight: { type: "number" },
+      columns: { type: "array" }, beams: { type: "array" },
+    },
+  }, async (args = {}) => {
+    const w = num(args.w, 10000), d = num(args.d, 8000);
+    const bedrooms = num(args.bedrooms, 2), bathrooms = num(args.bathrooms, 1);
+    const layout = defaultHouseRooms({ w, d, bedrooms, bathrooms });
+    const res = makeHouseLayout({
+      rooms: layout.rooms, doors: layout.doors, windows: layout.windows,
+      wallThickness: num(args.wallThickness, 150), wallHeight: num(args.wallHeight, 2800),
+      columns: args.columns || [], beams: args.beams || [],
+    });
+    addElements(runtime.project.design, res.elements);
+    return {
+      ok: true, rooms: res.rooms, openings: res.openings, unmatched: res.unmatched,
+      bounds: res.bounds, summary: designSummary(runtime.project.design),
+    };
+  });
+
+  add("selm.roof.add", "Add a parametric roof (gable/hip/flat) to the design.", {
+    type: "object",
+    properties: { type: { type: "string", enum: ["gable", "hip", "flat"] }, x: { type: "number" }, y: { type: "number" }, w: { type: "number" }, d: { type: "number" }, pitch: { type: "number" }, overhang: { type: "number" }, baseZ: { type: "number" } },
+  }, async (args = {}) => {
+    const b = designBounds(runtime.project.design);
+    const x = num(args.x, b.min[0]), y = num(args.y, b.min[1]);
+    const w = num(args.w, b.w || 10000), d = num(args.d, b.d || 8000);
+    const el = makeRoof({ type: args.type || "gable", x, y, w, d, pitch: num(args.pitch, 30), overhang: num(args.overhang, 300), baseZ: num(args.baseZ, 2800) });
+    addElement(runtime.project.design, el);
+    return { ok: true, element: { id: el.id, type: el.type, params: el.params }, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.road.add", "Add a parametric road with curbs and lane markings (Road Elf).", {
+    type: "object",
+    properties: { x1: { type: "number" }, y1: { type: "number" }, z1: { type: "number" }, x2: { type: "number" }, y2: { type: "number" }, z2: { type: "number" }, width: { type: "number" }, thickness: { type: "number" }, curb: { type: "number" }, curbHeight: { type: "number" }, markings: { type: "boolean" } },
+  }, async (args = {}) => {
+    const b = designBounds(runtime.project.design);
+    const x1 = num(args.x1, b.min[0]), x2 = num(args.x2, b.max[0] || 10000);
+    const y1 = num(args.y1, b.min[1] - 3000), y2 = num(args.y2, b.min[1] - 3000);
+    const el = makeRoad({
+      centerline: [{ x: x1, y: y1, z: num(args.z1, 0) }, { x: x2, y: y2, z: num(args.z2, 0) }],
+      width: num(args.width, 6000), thickness: num(args.thickness, 150),
+      curb: num(args.curb, 150), curbHeight: num(args.curbHeight, 150),
+      markings: args.markings !== false,
+    });
+    addElement(runtime.project.design, el);
+    return { ok: true, element: { id: el.id, type: el.type, params: el.params }, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.stair.add", "Add a parametric stair to the design.", {
+    type: "object",
+    properties: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, run: { type: "number" }, rise: { type: "number" }, steps: { type: "number" }, direction: { type: "string", enum: ["x", "y"] } },
+  }, async (args = {}) => {
+    const el = makeStair({
+      x: num(args.x, 500), y: num(args.y, 500), width: num(args.width, 1000), run: num(args.run, 3000),
+      rise: num(args.rise, 2800), steps: num(args.steps, 15), direction: args.direction || "y",
+    });
+    addElement(runtime.project.design, el);
+    return { ok: true, element: { id: el.id, type: el.type, params: el.params }, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.sunlight.analyze", "Run deterministic solar position + ray-cast sunlight-hours analysis (Sunlight Elf).", {
+    type: "object",
+    properties: { date: { type: "string" }, lat: { type: "number" }, lon: { type: "number" }, tz: { type: "number" }, step: { type: "number" }, start: { type: "number" }, end: { type: "number" }, interval: { type: "number" } },
+  }, async (args = {}) => {
+    const result = analyzeDesignSunlight(runtime.project.design, {
+      date: args.date || "2026-06-21", lat: num(args.lat, -6.2), lon: num(args.lon, 106.8), tz: num(args.tz, 7),
+      step: num(args.step, 1000), startHour: num(args.start, 6), endHour: num(args.end, 18), stepMinutes: num(args.interval, 30),
+    });
+    const el = addElement(runtime.project.design, {
+      type: "sunlight", name: `Sunlight ${result.date}`, layer: "A-ANALYSIS", material: null,
+      params: result, solids: [],
+    });
+    return { ok: true, elementId: el.id, stats: result.stats, noon: result.noon, grid: result.grid, points: result.points };
+  });
+
+  add("selm.material.apply", "Apply or register a material (Material Elf).", {
+    type: "object",
+    properties: { name: { type: "string" }, color: { type: "string" }, target: { type: "string", enum: ["all", "type", "layer", "id"] }, type: { type: "string" }, layer: { type: "string" }, id: { type: "string" } },
+    required: ["name"],
+  }, async (args = {}) => applyMaterial(runtime.project.design, args));
+
+  add("selm.material.list", "List materials and usage counts.", { type: "object", properties: {} }, async () => ({ materials: listMaterials(runtime.project.design) }));
+
+  add("selm.cleanup.run", "Clean up the design: dedupe, remove invalid elements/openings, purge unused layers/materials (CleanUp Elf).", { type: "object", properties: {} }, async () => {
+    const res = cleanupDesign(runtime.project.design);
+    return { ok: true, report: res.report, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.makefaces.run", "Create faces/slabs from closed polylines (MakeFace Elf).", { type: "object", properties: {} }, async () => {
+    const res = makeFacesFromDesign(runtime.project.design);
+    return { ok: true, created: res.created, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.select.query", "Query elements by type/layer/material/name/area (Selection Elf).", {
+    type: "object",
+    properties: { type: { type: "string" }, layer: { type: "string" }, material: { type: "string" }, nameIncludes: { type: "string" }, minArea: { type: "number" }, maxArea: { type: "number" } },
+  }, async (args = {}) => {
+    const matches = selectElements(runtime.project.design, args);
+    return { ok: true, count: matches.length, elements: matches.map((e) => ({ id: e.id, type: e.type, name: e.name, layer: e.layer, material: e.material, params: e.params })) };
+  });
+
+  add("selm.asset.add", "Add a parametric 3D asset (table, chair, sofa, bed, cabinet, tree, lamp, car) (AIM).", {
+    type: "object",
+    properties: { type: { type: "string" }, x: { type: "number" }, y: { type: "number" }, z: { type: "number" }, rot: { type: "number" }, scale: { type: "number" } },
+    required: ["type", "x", "y"],
+  }, async (args = {}) => {
+    const el = makeAsset({ type: args.type || "table", x: num(args.x, 0), y: num(args.y, 0), z: num(args.z, 0), rot: num(args.rot, 0), scale: num(args.scale, 1) });
+    addElement(runtime.project.design, el);
+    return { ok: true, element: { id: el.id, type: el.type, name: el.name, params: el.params }, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.render.svg", "Deterministic plan or axonometric SVG render (AIR).", {
+    type: "object",
+    properties: { view: { type: "string", enum: ["plan", "axon"] }, theme: { type: "string", enum: ["dark", "light"] }, width: { type: "number" }, height: { type: "number" }, azimuth: { type: "number" }, elevation: { type: "number" } },
+  }, async (args = {}) => {
+    const view = args.view || "plan";
+    const svg = view === "axon"
+      ? renderAxonSVG(runtime.project.design, { width: num(args.width, 1200), height: num(args.height, 800), theme: args.theme, azimuth: num(args.azimuth, 45), elevation: num(args.elevation, 35) })
+      : renderPlanSVG(runtime.project.design, { width: num(args.width, 1400), height: num(args.height, 900), theme: args.theme, schedule: runtime.ensureSchedule() });
+    const key = view === "axon" ? "axon" : "plan";
+    const path = await writeArtifact(runtime, key, svg, "svg");
+    return { ok: true, artifact: key, path, bytes: Buffer.byteLength(svg), svg };
+  });
+
+  add("selm.concept.generate", "Generate deterministic concept variants (palettes + axon renders) (AIC).", {
+    type: "object",
+    properties: { count: { type: "number" }, style: { type: "string" } },
+  }, async (args = {}) => {
+    const res = renderConcept(runtime.project.design, { count: num(args.count, 3), style: args.style || "all" });
+    for (const v of res.variants) await writeArtifact(runtime, `concept-${v.id}`, v.svg, "svg");
+    runtime.setArtifact("concepts", { variants: res.variants.map((v) => ({ id: v.id, name: v.name, palette: v.palette })) });
+    return { ok: true, variants: res.variants };
+  });
+
+  add("selm.animate.generate", "Generate a deterministic camera-orbit animation viewer (AIA).", {
+    type: "object",
+    properties: { duration: { type: "number" }, fps: { type: "number" } },
+  }, async (args = {}) => {
+    const html = animationHTML(runtime.project.design, { duration: num(args.duration, 8), fps: num(args.fps, 24) });
+    const path = await writeArtifact(runtime, "animation", html, "html");
+    return { ok: true, artifact: "animation", path, bytes: Buffer.byteLength(html), duration: num(args.duration, 8), fps: num(args.fps, 24) };
+  });
+
+  add("selm.export.dxf", "Export the design as DXF (AutoCAD-compatible, 2D plan + 3D faces).", {
+    type: "object",
+    properties: { path: { type: "string" }, include3D: { type: "boolean" } },
+  }, async (args = {}) => {
+    const dxf = designToDXF(runtime.project.design, { include3D: args.include3D !== false });
+    const slug = (runtime.project.name || "selm").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "selm";
+    const path = args.path || join(runtime.dataDir, "exports", `${slug}.dxf`);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, dxf, "utf8");
+    runtime.setArtifact("dxf", { path, bytes: Buffer.byteLength(dxf) });
+    const parsed = parseDXF(dxf);
+    return { ok: true, path, bytes: Buffer.byteLength(dxf), entities: parsed.entities.length, layers: Object.keys(parsed.layers).length };
+  });
+
+  add("selm.export.svg", "Export the plan SVG to a file.", { type: "object", properties: { path: { type: "string" }, view: { type: "string" } } }, async (args = {}) => {
+    const view = args.view || "plan";
+    const svg = view === "axon" ? renderAxonSVG(runtime.project.design) : renderPlanSVG(runtime.project.design, { schedule: runtime.ensureSchedule() });
+    const slug = (runtime.project.name || "selm").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "selm";
+    const path = args.path || join(runtime.dataDir, "exports", `${slug}-${view}.svg`);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, svg, "utf8");
+    return { ok: true, path, bytes: Buffer.byteLength(svg) };
+  });
+
+  add("selm.export.json", "Export the design graph JSON.", { type: "object", properties: { path: { type: "string" } } }, async (args = {}) => {
+    const json = JSON.stringify(runtime.project.design, null, 2);
+    const slug = (runtime.project.name || "selm").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "selm";
+    const path = args.path || join(runtime.dataDir, "exports", `${slug}.json`);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, json, "utf8");
+    return { ok: true, path, bytes: Buffer.byteLength(json) };
+  });
+
+  add("selm.import.dxf", "Parse a DXF string into polylines/labels and merge into the design.", { type: "object", properties: { dxf: { type: "string" } }, required: ["dxf"] }, async ({ dxf }) => {
+    const parsed = designFromDXF(dxf);
+    addElements(runtime.project.design, parsed.elements);
+    return { ok: true, imported: parsed.elements.length, layers: Object.keys(parsed.layers).length, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.nano.info", "Info about the local SELM-Nano neural DSL generator.", { type: "object", properties: {} }, async () => {
+    const nano = await runtime.getNano();
+    if (!nano) return { ok: true, trained: false, hint: "Run: npm run nano:train" };
+    return { ok: true, trained: true, ...nano.info };
+  });
+
+  add("selm.nano.generate", "Generate grammar-constrained DSL with SELM-Nano and compile/verify it (AIFlow Elf).", {
+    type: "object",
+    properties: { prompt: { type: "string" }, command: { type: "string" }, lines: { type: "number" }, temperature: { type: "number" }, seed: { type: "number" } },
+  }, async (args = {}) => {
+    const nano = await ensureNanoModel({ steps: 320 });
+    runtime.nano = nano;
+    const gen = generateDSL({
+      model: nano.model, tokenizer: nano.tokenizer,
+      prompt: args.prompt || "", command: args.command || null,
+      lines: num(args.lines, 6), temperature: num(args.temperature, 0.8), seed: num(args.seed, 1),
+    });
+    const compiled = compileDSL(gen.text, { name: "SELM-Nano Output" });
+    return {
+      ok: compiled.errors.length === 0, text: gen.text, lines: gen.lines,
+      validRate: gen.validRate, nanoRate: gen.nanoRate,
+      compile: { errors: compiled.errors, warnings: compiled.warnings, summary: compiled.summary },
+      model: nano.info,
+    };
+  });
+
+  add("selm.aiflow.generate", "Generate DSL with SELM-Nano, compile it, and replace the current design.", {
+    type: "object",
+    properties: { command: { type: "string" }, lines: { type: "number" }, seed: { type: "number" } },
+  }, async (args = {}) => {
+    const nano = await ensureNanoModel({ steps: 320 });
+    runtime.nano = nano;
+    const gen = generateDSL({ model: nano.model, tokenizer: nano.tokenizer, command: args.command || null, lines: num(args.lines, 8), seed: num(args.seed, 1) });
+    const compiled = compileDSL(gen.text, { name: "SELM-Nano Design" });
+    if (compiled.errors.length === 0) runtime.project.design = compiled.design;
+    return { ok: compiled.errors.length === 0, text: gen.text, validRate: gen.validRate, nanoRate: gen.nanoRate, errors: compiled.errors, summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.sketchup.status", "Check whether the SketchUp bridge is online.", { type: "object", properties: {} }, async () => sketchupStatus(runtime.sketchupUrl));
+
+  const pushDesignToSketchup = async () => {
+    const ver = await sketchupExec("version", {}, runtime.sketchupUrl).catch(() => null);
+    const isNode = String(ver?.runtime || "").includes("node");
+    if (isNode) {
+      const model = designToSkpModel(runtime.project.design, { name: runtime.project.name });
+      const res = await sketchupExec("load_model", { model: model.toJSON() }, runtime.sketchupUrl);
+      return { mode: "load_model", ...res };
+    }
+    const solids = designToSolids(runtime.project.design);
+    const res = await sketchupExec("create_solids", { solids, clear: true }, runtime.sketchupUrl);
+    return { mode: "create_solids", sent: solids.length, ...res };
+  };
+
+  add("selm.sketchup.sync", "Send the current design to SketchUp (exact model with groups/faces/materials/attributes on node recovery; solids on Ruby runtime).", {
+    type: "object",
+    properties: { clear: { type: "boolean" } },
+  }, async () => {
+    const res = await pushDesignToSketchup();
+    return { ok: true, bridge: res };
+  });
+
+  add("selm.sketchup.exec", "Execute a raw action in SketchUp via the bridge.", {
+    type: "object",
+    properties: { action: { type: "string" }, params: { type: "object" } },
+    required: ["action"],
+  }, async ({ action, params = {} }) => sketchupExec(action, params, runtime.sketchupUrl));
+
+  add("selm.autocad.status", "Check AutoCAD installation / COM / accoreconsole availability.", { type: "object", properties: {} }, async () => autocadStatus());
+
+  add("selm.autocad.export_dxf", "Export DXF for AutoCAD (writes file, ready to open/import).", { type: "object", properties: { path: { type: "string" } } }, async (args = {}) => autocadExportDXF(runtime.project.design, args));
+
+  add("selm.autocad.exec", "Execute a COM action in a running AutoCAD instance.", {
+    type: "object",
+    properties: { action: { type: "string" }, params: { type: "object" } },
+    required: ["action"],
+  }, async ({ action, params = {} }) => autocadCom(action, params));
+
+  add("selm.agent.run", "Run the parallel agentic orchestrator on a natural-language request.", {
+    type: "object",
+    properties: { text: { type: "string" } },
+    required: ["text"],
+  }, async ({ text }) => runAgent(runtime, text));
+
+  add("selm.project.save", "Save the project design graph to data/projects.", { type: "object", properties: {} }, async () => runtime.save());
+
+  add("selm.project.load", "Load a saved project by name or path.", { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, async ({ name }) => runtime.load(name));
+
+
+  add("selm.parametric.update", "Rebuild the design from parametric controls (dimensions, rooms, wall, roof, road, stair, columns, furniture) and recompute the 4D/5D schedule.", {
+    type: "object",
+    properties: {
+      w: { type: "number" }, d: { type: "number" }, bedrooms: { type: "number" }, bathrooms: { type: "number" },
+      wallThickness: { type: "number" }, wallHeight: { type: "number" },
+      roofType: { type: "string", enum: ["gable", "hip", "flat"] }, roofPitch: { type: "number" }, roofOverhang: { type: "number" },
+      road: { type: "boolean" }, roadWidth: { type: "number" },
+      stair: { type: "boolean" }, stairSteps: { type: "number" },
+      columns: { type: "boolean" }, columnSize: { type: "number" },
+      furniture: { type: "boolean" }, sunlight: { type: "boolean" },
+    },
+  }, async (args = {}) => {
+    const { design, params } = buildParametricDesign({ ...runtime.project.params, ...args }, { name: runtime.project.name });
+    runtime.project.design = design;
+    runtime.project.params = params;
+    const schedule = runtime.rebuildSchedule();
+    const report = verifyDesign(design);
+    return { ok: report.ok, params, summary: designSummary(design), report, schedule };
+  });
+
+  add("selm.schedule.build", "Build or rebuild the 4D construction schedule and 5D cost model for the current design.", {
+    type: "object",
+    properties: { startDate: { type: "string" }, durationDays: { type: "number" }, rates: { type: "object" } },
+  }, async (args = {}) => {
+    const schedule = runtime.rebuildSchedule({
+      startDate: args.startDate,
+      durationDays: args.durationDays === undefined ? undefined : num(args.durationDays, 120),
+      rates: args.rates,
+    });
+    return { ok: true, schedule };
+  });
+
+  add("selm.schedule.state", "Return 4D build state (built, in-progress, future elements and cost to date) at a given day.", {
+    type: "object",
+    properties: { day: { type: "number" } },
+  }, async (args = {}) => {
+    const schedule = runtime.ensureSchedule();
+    return { ok: true, ...scheduleAt(schedule, num(args.day, schedule.durationDays)) };
+  });
+
+  add("selm.cost.rates", "Update 5D material rates (IDR per m³) and recompute the cost model.", {
+    type: "object",
+    properties: { rates: { type: "object" } },
+  }, async (args = {}) => {
+    const schedule = runtime.ensureSchedule();
+    const updated = updateRates(schedule, args.rates || {});
+    runtime.project.rates = updated.rates;
+    runtime.project.schedule = updated;
+    runtime.project.scheduleFingerprint = runtime.designFingerprint();
+    return {
+      ok: true, rates: updated.rates, totalCost: updated.totalCost, totalCostFormatted: formatIDR(updated.totalCost),
+      costByPhase: updated.costByPhase, costByMaterial: updated.costByMaterial, costByType: updated.costByType,
+    };
+  });
+
+  add("selm.element.update", "Update one element (material, phase, or parametric fields), rebuild its geometry, and recompute the schedule.", {
+    type: "object",
+    properties: {
+      id: { type: "string" }, material: { type: "string" },
+      phase: { type: "string", enum: ["sitework", "structure", "envelope", "fitout"] },
+      params: { type: "object" },
+    },
+    required: ["id"],
+  }, async (args = {}) => {
+    const design = runtime.project.design;
+    const el = design.elements.find((e) => e.id === args.id);
+    if (!el) throw new Error(`Element not found: ${args.id}`);
+    if (args.material !== undefined) {
+      if (!design.materials[args.material]) throw new Error(`Unknown material: ${args.material}`);
+      el.material = args.material;
+    }
+    if (args.phase !== undefined) el.phase = args.phase;
+    if (args.params && typeof args.params === "object") {
+      el.params = { ...el.params, ...args.params };
+      rebuildElementGeometry(design, el);
+    }
+    design.version = (design.version || 0) + 1;
+    const schedule = runtime.rebuildSchedule();
+    const report = verifyDesign(design);
+    return {
+      ok: report.ok,
+      element: { id: el.id, type: el.type, name: el.name, layer: el.layer, material: el.material, phase: el.phase || null, params: el.params },
+      report,
+      schedule,
+    };
+  });
+
+  const slugify = () => (runtime.project.name || "selm").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "selm";
+  const exportToFile = async (format, args = {}) => {
+    const res = await exportDesign(runtime.project.design, format, { ...args, schedule: runtime.ensureSchedule() });
+    const path = args.path || join(runtime.dataDir, "exports", res.filename);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, res.data);
+    const key = `export-${String(format).replace(/[^a-z0-9]+/gi, "-")}`;
+    runtime.setArtifact(key, { path, bytes: res.bytes, format, filename: res.filename });
+    return { ok: true, format, path, bytes: res.bytes, filename: res.filename, mime: res.mime };
+  };
+
+  add("selm.export.format", "Export the current design to any supported format (dxf, dwg, skp, glb, obj, stl, ifc, dae, json, dsl, svg, png, csv, html, gantt.svg, cashflow.svg, schedule.json, schedule.csv).", {
+    type: "object",
+    properties: { format: { type: "string" }, path: { type: "string" }, view: { type: "string" }, width: { type: "number" }, height: { type: "number" }, filename: { type: "string" } },
+    required: ["format"],
+  }, async (args = {}) => exportToFile(args.format, args));
+
+  for (const [fmt, desc] of [
+    ["dwg", "AutoCAD DWG (AC1032)"], ["skp", "SketchUp SKP (VFF 2021+)"], ["glb", "glTF binary (GLB)"],
+    ["obj", "Wavefront OBJ"], ["stl", "STL ASCII"], ["ifc", "IFC4 STEP"], ["dae", "COLLADA DAE"],
+    ["png", "PNG render"], ["dsl", "SELM DSL"], ["gantt.svg", "4D Gantt SVG"], ["cashflow.svg", "5D cashflow SVG"],
+    ["takeoff.csv", "quantity takeoff CSV"], ["schedule.csv", "schedule CSV"], ["schedule.json", "schedule JSON"],
+    ["animation.html", "camera animation HTML"],
+  ]) {
+    const toolName = `selm.export.${fmt.replace(/\./g, "_")}`;
+    add(toolName, `Export the design as ${desc}.`, {
+      type: "object",
+      properties: { path: { type: "string" }, view: { type: "string" }, width: { type: "number" }, height: { type: "number" } },
+    }, async (args = {}) => exportToFile(fmt === "animation.html" ? "html" : fmt, args));
+  }
+
+  add("selm.import.format", "Import a design from dxf, dwg, skp, json, or dsl (data string, base64, or file path).", {
+    type: "object",
+    properties: { format: { type: "string" }, data: { type: "string" }, base64: { type: "string" }, path: { type: "string" }, mode: { type: "string", enum: ["replace", "merge"] }, name: { type: "string" } },
+    required: ["format"],
+  }, async (args = {}) => {
+    let data = args.data;
+    if (args.path) data = await readFile(args.path);
+    else if (args.base64) data = Buffer.from(args.base64, "base64");
+    if (data === undefined || data === null) throw new Error("data, base64, or path required");
+    const design = importDesign(data, args.format, { name: args.name || runtime.project.name });
+    if (args.mode === "merge") addElements(runtime.project.design, design.elements);
+    else runtime.project.design = design;
+    runtime.project.schedule = null;
+    runtime.project.scheduleFingerprint = null;
+    return { ok: true, format: args.format, summary: designSummary(runtime.project.design), report: verifyDesign(runtime.project.design) };
+  });
+
+  add("selm.import.dwg", "Import a DWG file into the design (exact metadata round-trip when present).", { type: "object", properties: { path: { type: "string" }, mode: { type: "string" } }, required: ["path"] }, async (args = {}) => runtime.runTool("selm.import.format", { format: "dwg", ...args }));
+  add("selm.import.skp", "Import a SKP file into the design.", { type: "object", properties: { path: { type: "string" }, mode: { type: "string" } }, required: ["path"] }, async (args = {}) => runtime.runTool("selm.import.format", { format: "skp", ...args }));
+
+  add("selm.takeoff", "Compute deterministic quantity takeoff (volume, concrete, bricks, formwork, rebar, paint, openings, cost).", { type: "object", properties: {} }, async () => runtime.takeoff());
+  add("selm.takeoff.csv", "Return quantity takeoff as CSV.", { type: "object", properties: {} }, async () => ({ ok: true, csv: takeoffCSV(runtime.project.design, { rates: runtime.project.rates }) }));
+
+  add("selm.gantt", "Return 4D Gantt data (activities, dependencies, critical path) and optional SVG.", { type: "object", properties: { svg: { type: "boolean" }, day: { type: "number" } } }, async (args = {}) => {
+    const g = runtime.gantt();
+    return { ok: true, gantt: g, svg: args.svg ? renderGanttSVG(runtime.ensureSchedule(), { day: args.day ?? null, gantt: g }) : undefined };
+  });
+
+  add("selm.cashflow", "Return 5D cashflow S-curve data and optional SVG.", { type: "object", properties: { svg: { type: "boolean" } } }, async (args = {}) => {
+    const cf = runtime.cashflow();
+    return { ok: true, cashflow: cf, svg: args.svg ? renderCashflowSVG(runtime.ensureSchedule()) : undefined };
+  });
+
+  add("selm.diff", "Diff the current design against a saved version or a provided design graph.", { type: "object", properties: { versionId: { type: "string" }, design: { type: "object" } } }, async (args = {}) => {
+    if (args.versionId) return runtime.diffWithVersion(args.versionId);
+    if (args.design) return diffDesigns(runtime.project.design, args.design);
+    return { ok: true, hash: designHash(runtime.project.design), summary: designSummary(runtime.project.design) };
+  });
+
+  add("selm.version.snapshot", "Save a version snapshot of the current design.", { type: "object", properties: { label: { type: "string" } } }, async (args = {}) => ({ ok: true, version: runtime.snapshot(args.label || "") }));
+  add("selm.version.list", "List saved design versions.", { type: "object", properties: {} }, async () => ({ ok: true, versions: runtime.listVersions() }));
+  add("selm.version.diff", "Diff current design against a saved version.", { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, async ({ id }) => runtime.diffWithVersion(id));
+  add("selm.version.restore", "Restore a saved design version.", { type: "object", properties: { id: { type: "string" } }, required: ["id"] }, async ({ id }) => runtime.restoreVersion(id));
+
+  add("selm.recovery.status", "Report AutoCAD + SketchUp headless recovery engine and bridge status.", { type: "object", properties: {} }, async () => recoveryStatus({ sketchupUrl: runtime.sketchupUrl }));
+  add("selm.recovery.start", "Start headless AutoCAD (:4572) and SketchUp (:4571) recovery bridges.", { type: "object", properties: { sketchupPort: { type: "number" }, autocadPort: { type: "number" }, runtime: { type: "string", enum: ["node", "ruby"] } } }, async (args = {}) => startRecoveryBridges({ sketchupPort: args.sketchupPort || 4571, autocadPort: args.autocadPort || 4572, runtime: args.runtime || "node" }));
+  add("selm.recovery.stop", "Stop headless recovery bridges started by this process.", { type: "object", properties: {} }, async () => stopRecoveryBridges());
+  add("selm.recovery.verify", "Run full recovery verification (DWG/DXF/SKP round-trip, LibreDWG validation, GLB/OBJ/STL/IFC/DAE/PNG, bridges, Ruby runtime).", { type: "object", properties: {} }, async () => verifyRecovery(runtime.project.design));
+
+  const ensureSketchupModel = async () => {
+    const st = await sketchupExec("stats", {}, runtime.sketchupUrl);
+    if (!st?.entities && (runtime.project.design.elements || []).length) await pushDesignToSketchup();
+  };
+  add("selm.sketchup.save", "Save the SketchUp recovery model as a real .skp file.", { type: "object", properties: { path: { type: "string" } }, required: ["path"] }, async ({ path }) => { await ensureSketchupModel(); return sketchupExec("save", { path }, runtime.sketchupUrl); });
+  add("selm.sketchup.screenshot", "Render a PNG screenshot from the SketchUp recovery model.", { type: "object", properties: { path: { type: "string" }, width: { type: "number" }, height: { type: "number" } } }, async (args = {}) => { await ensureSketchupModel(); return sketchupExec("screenshot", args, runtime.sketchupUrl); });
+  add("selm.sketchup.export", "Export the SketchUp recovery model (glb, obj, stl, ifc, dae, dxf, dwg, json, svg, png).", { type: "object", properties: { format: { type: "string" }, path: { type: "string" } }, required: ["format"] }, async ({ format, path }) => { await ensureSketchupModel(); return sketchupExec(`export_${String(format).toLowerCase()}`, { path }, runtime.sketchupUrl); });
+  add("selm.sketchup.import", "Import a file (skp, dxf, dwg, json) into the SketchUp recovery model.", { type: "object", properties: { format: { type: "string" }, path: { type: "string" } }, required: ["format", "path"] }, async ({ format, path }) => sketchupExec(`import_${String(format).toLowerCase()}`, { path }, runtime.sketchupUrl));
+  add("selm.sketchup.reverse_sync", "Read the SketchUp recovery model back into the SELM design graph.", { type: "object", properties: {} }, async () => {
+    const scene = await sketchupExec("get_scene", {}, runtime.sketchupUrl);
+    if (!scene?.model) throw new Error("SketchUp bridge returned no model");
+    if (!(scene.model.entities || []).length) throw new Error("SketchUp model is empty — sync the design to SketchUp first");
+    const model = Model.fromJSON(scene.model);
+    const design = skpModelToDesign(model, { name: runtime.project.name });
+    runtime.project.design = design;
+    runtime.project.schedule = null;
+    runtime.project.scheduleFingerprint = null;
+    return { ok: true, summary: designSummary(design), report: verifyDesign(design) };
+  });
+
+  add("selm.autocad.export_dwg", "Export the design as a real DWG file (AC1032) for AutoCAD.", { type: "object", properties: { path: { type: "string" }, version: { type: "string" } } }, async (args = {}) => autocadExportDWG(runtime.project.design, args));
+  add("selm.autocad.script", "Run an AutoCAD script (.scr text or file path) in the headless AutoCAD recovery engine.", { type: "object", properties: { text: { type: "string" }, path: { type: "string" } } }, async (args = {}) => autocadCom("script", args));
+  add("selm.autocad.lisp", "Evaluate AutoLISP code or file in the headless AutoCAD recovery engine.", { type: "object", properties: { code: { type: "string" }, path: { type: "string" } } }, async (args = {}) => autocadCom("lisp", args));
+  add("selm.autocad.import", "Load a DWG/DXF into the AutoCAD recovery engine and optionally into the SELM design.", { type: "object", properties: { path: { type: "string" }, intoDesign: { type: "boolean" } }, required: ["path"] }, async (args = {}) => {
+    const res = await autocadCom("load", { path: args.path });
+    if (args.intoDesign) {
+      const ext = args.path.split(".").pop().toLowerCase();
+      const design = importDesign(await readFile(args.path), ext, { name: runtime.project.name });
+      runtime.project.design = design;
+      runtime.project.schedule = null;
+      runtime.project.scheduleFingerprint = null;
+      return { ok: true, autocad: res, summary: designSummary(design) };
+    }
+    return { ok: true, ...res };
+  });
+  add("selm.autocad.render", "Render the AutoCAD recovery drawing to PNG.", { type: "object", properties: { path: { type: "string" }, width: { type: "number" }, height: { type: "number" } } }, async (args = {}) => autocadCom("export_png", args));
+
+  add("selm.parametric.presets", "List parametric presets.", { type: "object", properties: {} }, async () => ({ ok: true, presets: PARAM_PRESETS, defaults: DEFAULT_PARAMS }));
+  add("selm.parametric.preset", "Apply a parametric preset and rebuild the design + schedule.", { type: "object", properties: { name: { type: "string" } }, required: ["name"] }, async ({ name }) => {
+    const preset = PARAM_PRESETS[name];
+    if (!preset) throw new Error(`Unknown preset: ${name}`);
+    const { design, params } = buildParametricDesign({ ...DEFAULT_PARAMS, ...preset }, { name: runtime.project.name });
+    runtime.project.design = design;
+    runtime.project.params = params;
+    runtime.rebuildSchedule();
+    return { ok: true, preset: name, params, summary: designSummary(design), report: verifyDesign(design) };
+  });
+
+  add("selm.sync.all", "Sync the design to SketchUp recovery, export DWG + SKP + DXF + GLB, and return takeoff + verification.", { type: "object", properties: {} }, async () => {
+    const su = await pushDesignToSketchup();
+    const slug = slugify();
+    const out = {};
+    for (const fmt of ["dwg", "skp", "dxf", "glb"]) {
+      const res = await exportDesign(runtime.project.design, fmt, { schedule: runtime.ensureSchedule() });
+      const path = join(runtime.dataDir, "exports", res.filename);
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(path, res.data);
+      out[fmt] = { path, bytes: res.bytes };
+      runtime.setArtifact(`export-${fmt}`, { path, bytes: res.bytes, format: fmt });
+    }
+    return { ok: true, sketchup: su, exports: out, takeoff: runtime.takeoff().totals, report: verifyDesign(runtime.project.design) };
+  });
+
+  return tools;
+}

@@ -1,0 +1,28 @@
+# Rumah 2 kamar 10x8 m — contoh DSL lengkap
+PROJECT name="Rumah 2BR"
+UNITS mm
+ROOM name=living x=0 y=0 w=5500 h=4640
+ROOM name=kitchen x=0 y=4640 w=5500 h=3360
+ROOM name=bedroom_1 x=5500 y=0 w=4500 h=4000
+ROOM name=bedroom_2 x=5500 y=4000 w=4500 h=4000
+DOOR x=1375 y=0 width=900 height=2100
+DOOR x=2750 y=4640 width=800 height=2100
+DOOR x=5500 y=2000 width=800 height=2100
+WINDOW x=3850 y=0 width=1200 height=1500 sill=900
+WINDOW x=0 y=2320 width=1200 height=1500 sill=900
+WINDOW x=10000 y=2000 width=1000 height=1500 sill=900
+WINDOW x=2750 y=8000 width=1200 height=1500 sill=900
+AUTOWALL thickness=150 height=2800
+ROOF type=gable x=0 y=0 w=10000 d=8000 pitch=30 overhang=300
+ROAD x1=0 y1=-3000 z1=0 x2=10000 y2=-3000 z2=0 width=6000 thickness=150
+COLUMN x=0 y=0 w=300 d=300 height=2800
+COLUMN x=10000 y=0 w=300 d=300 height=2800
+COLUMN x=0 y=8000 w=300 d=300 height=2800
+COLUMN x=10000 y=8000 w=300 d=300 height=2800
+STAIR x=500 y=500 width=1000 run=3000 rise=2800 steps=15 direction=y
+ASSET type=sofa x=2750 y=2320 rot=0
+ASSET type=table x=2750 y=6300 rot=0
+ASSET type=bed x=7750 y=2000 rot=0
+ASSET type=bed x=7750 y=6000 rot=0
+ASSET type=tree x=11500 y=4000 rot=0
+SUNLIGHT date=2026-06-21 lat=-6.2 lon=106.8 tz=7 step=1000

@@ -1,0 +1,5 @@
+# Jalan parametrik dengan marka
+PROJECT name="Road Demo"
+UNITS mm
+ROAD points="0,0,0;10000,0,0;20000,2000,100;30000,2000,100" width=7000 thickness=200 curb=200 curbHeight=150
+MATERIAL name=asphalt color=#2f3237

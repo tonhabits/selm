@@ -1,0 +1,688 @@
+{
+  "benchmark": "752 High St, Thornbury — 9 apartments (Levels 01-02)",
+  "source": "752 High St, Thornbury — Gardiner Architects, FOR CONSTRUCTION 17/12/19",
+  "doi": "10.26188/22124504.v1",
+  "pages": {
+    "floorPlan": "A.103 (PDF p.4)",
+    "windows": "A.501 + A.502 (PDF p.28-29)",
+    "doors": "A.503 (PDF p.30)"
+  },
+  "generatedAt": "2026-12-27T16:32:21.506Z",
+  "assumptions": {
+    "wallThicknessMm": 150,
+    "wallHeightMm": 2700,
+    "floorThicknessMm": 150,
+    "deckDepthMm": 1500,
+    "wallMaterial": "brick",
+    "floorMaterial": "concrete",
+    "deckMaterial": "wood",
+    "scope": "9 apartments only (core, corridor, retail, basement carpark, levels 3-4 excluded)",
+    "depthDerivation": "depth = drawing area / drawing overall length (or width = sqrt(area*1.35) when overall length not dimensioned on A.103)"
+  },
+  "groundTruth": {
+    "apartments": 9,
+    "totalApartmentAreaM2": 639.1,
+    "totalDeckAreaM2": 70.7,
+    "windows": 38,
+    "windowFrameAreaM2": 150.858,
+    "windowGlazedAreaM2": 115.67,
+    "entryDoors": 9,
+    "entryDoorSize": "900 × 2400 (A.503 front entry doors)",
+    "planWindowTags": 34,
+    "planWindowUniqueIds": 32,
+    "scheduleWindowRows": 38
+  },
+  "measured": {
+    "apartments": 9,
+    "totalApartmentAreaM2": 639.094,
+    "totalDeckAreaM2": 70.7,
+    "windows": 38,
+    "windowFrameAreaM2": 150.858,
+    "entryDoors": 9,
+    "entryDoorAreaM2": 19.44,
+    "doors": 9,
+    "designSummary": {
+      "elements": 108,
+      "solids": 99,
+      "floorAreaM2": 709.8,
+      "wallLengthM": 329.24
+    },
+    "takeoff": {
+      "elements": 108,
+      "volumeM3": 372.845,
+      "surfaceM2": 4854.116,
+      "floorAreaM2": 709.794,
+      "wallAreaM2": 1437.317,
+      "roofAreaM2": 639.094,
+      "roadAreaM2": 0,
+      "openings": 47,
+      "openingAreaM2": 170.299,
+      "concreteM3": 104.612,
+      "bricks": 62239,
+      "formworkM2": 1189.555,
+      "rebarKg": 10461.2,
+      "paintM2": 2147.111,
+      "costIDR": 678898347
+    }
+  },
+  "comparison": {
+    "apartmentAreaDeltaM2": -0.006,
+    "apartmentAreaErrorPct": -0.001,
+    "deckAreaDeltaM2": 0,
+    "windowCountDelta": 0,
+    "windowScheduleRowsDelta": 0,
+    "windowPlanTagsDelta": 4,
+    "entryDoorCountDelta": 0,
+    "windowFrameAreaDeltaM2": 0,
+    "windowFrameAreaErrorPct": 0,
+    "windowGlazedVsFramePct": 23.33
+  },
+  "perApartment": [
+    {
+      "id": "Apt 1",
+      "level": 1,
+      "widthMm": 17363,
+      "depthMm": 4567,
+      "drawingAreaM2": 79.3,
+      "computedAreaM2": 79.297,
+      "deltaM2": -0.003,
+      "errorPct": -0.004,
+      "drawingDeckM2": 9.1,
+      "computedDeckM2": 9.101
+    },
+    {
+      "id": "Apt 2",
+      "level": 1,
+      "widthMm": 14156,
+      "depthMm": 5948,
+      "drawingAreaM2": 84.2,
+      "computedAreaM2": 84.2,
+      "deltaM2": 0,
+      "errorPct": 0,
+      "drawingDeckM2": 8.6,
+      "computedDeckM2": 8.6
+    },
+    {
+      "id": "Apt 3",
+      "level": 1,
+      "widthMm": 14845,
+      "depthMm": 5773,
+      "drawingAreaM2": 85.7,
+      "computedAreaM2": 85.7,
+      "deltaM2": 0,
+      "errorPct": 0,
+      "drawingDeckM2": 9.4,
+      "computedDeckM2": 9.4
+    },
+    {
+      "id": "Apt 4",
+      "level": 1,
+      "widthMm": 12277,
+      "depthMm": 6231,
+      "drawingAreaM2": 76.5,
+      "computedAreaM2": 76.498,
+      "deltaM2": -0.002,
+      "errorPct": -0.003,
+      "drawingDeckM2": 8.8,
+      "computedDeckM2": 8.8
+    },
+    {
+      "id": "Apt 5",
+      "level": 2,
+      "widthMm": 8298,
+      "depthMm": 6146,
+      "drawingAreaM2": 51,
+      "computedAreaM2": 51,
+      "deltaM2": 0,
+      "errorPct": 0,
+      "drawingDeckM2": 5.9,
+      "computedDeckM2": 5.899
+    },
+    {
+      "id": "Apt 6",
+      "level": 2,
+      "widthMm": 14157,
+      "depthMm": 5538,
+      "drawingAreaM2": 78.4,
+      "computedAreaM2": 78.401,
+      "deltaM2": 0.001,
+      "errorPct": 0.001,
+      "drawingDeckM2": 7.5,
+      "computedDeckM2": 7.5
+    },
+    {
+      "id": "Apt 7",
+      "level": 2,
+      "widthMm": 14845,
+      "depthMm": 5463,
+      "drawingAreaM2": 81.1,
+      "computedAreaM2": 81.098,
+      "deltaM2": -0.002,
+      "errorPct": -0.002,
+      "drawingDeckM2": 9.4,
+      "computedDeckM2": 9.4
+    },
+    {
+      "id": "Apt 8",
+      "level": 2,
+      "widthMm": 8338,
+      "depthMm": 6177,
+      "drawingAreaM2": 51.5,
+      "computedAreaM2": 51.504,
+      "deltaM2": 0.004,
+      "errorPct": 0.008,
+      "drawingDeckM2": 6,
+      "computedDeckM2": 6
+    },
+    {
+      "id": "Apt 9",
+      "level": 2,
+      "widthMm": 8330,
+      "depthMm": 6170,
+      "drawingAreaM2": 51.4,
+      "computedAreaM2": 51.396,
+      "deltaM2": -0.004,
+      "errorPct": -0.008,
+      "drawingDeckM2": 6,
+      "computedDeckM2": 6
+    }
+  ],
+  "windowSchedule": [
+    {
+      "id": "1.05",
+      "w": 1600,
+      "h": 2880,
+      "glazed": 3.48
+    },
+    {
+      "id": "1.06",
+      "w": 1600,
+      "h": 3570,
+      "glazed": 4.45
+    },
+    {
+      "id": "1.07",
+      "w": 2413,
+      "h": 4200,
+      "glazed": 8.03
+    },
+    {
+      "id": "1.08",
+      "w": 1600,
+      "h": 1500,
+      "glazed": 1.77
+    },
+    {
+      "id": "1.09",
+      "w": 1600,
+      "h": 1500,
+      "glazed": 1.77
+    },
+    {
+      "id": "1.01",
+      "w": 1600,
+      "h": 1278,
+      "glazed": 1.59
+    },
+    {
+      "id": "1.02",
+      "w": 1600,
+      "h": 1300,
+      "glazed": 1.77
+    },
+    {
+      "id": "1.03",
+      "w": 2413,
+      "h": 2145,
+      "glazed": 3.73
+    },
+    {
+      "id": "1.04",
+      "w": 1600,
+      "h": 2700,
+      "glazed": 3.23
+    },
+    {
+      "id": "1.16",
+      "w": 1600,
+      "h": 2700,
+      "glazed": 3.23
+    },
+    {
+      "id": "1.17",
+      "w": 2413,
+      "h": 2645,
+      "glazed": 4.79
+    },
+    {
+      "id": "1.18",
+      "w": 1600,
+      "h": 1500,
+      "glazed": 1.77
+    },
+    {
+      "id": "1.19",
+      "w": 1600,
+      "h": 1378,
+      "glazed": 1.59
+    },
+    {
+      "id": "1.10",
+      "w": 1600,
+      "h": 1500,
+      "glazed": 1.77
+    },
+    {
+      "id": "1.11",
+      "w": 1600,
+      "h": 2937,
+      "glazed": 3.56
+    },
+    {
+      "id": "1.12",
+      "w": 1600,
+      "h": 2300,
+      "glazed": 3.32
+    },
+    {
+      "id": "1.13",
+      "w": 2413,
+      "h": 1500,
+      "glazed": 2.63
+    },
+    {
+      "id": "1.14",
+      "w": 1600,
+      "h": 900,
+      "glazed": 0.92
+    },
+    {
+      "id": "1.15",
+      "w": 1600,
+      "h": 1500,
+      "glazed": 1.77
+    },
+    {
+      "id": "2.05",
+      "w": 1600,
+      "h": 900,
+      "glazed": 1.11
+    },
+    {
+      "id": "2.06",
+      "w": 1600,
+      "h": 1300,
+      "glazed": 1.77
+    },
+    {
+      "id": "2.07",
+      "w": 2430,
+      "h": 3150,
+      "glazed": 5.9
+    },
+    {
+      "id": "2.08",
+      "w": 1600,
+      "h": 3600,
+      "glazed": 4.49
+    },
+    {
+      "id": "2.01",
+      "w": 1600,
+      "h": 1400,
+      "glazed": 1.62
+    },
+    {
+      "id": "2.02",
+      "w": 1600,
+      "h": 1300,
+      "glazed": 1.77
+    },
+    {
+      "id": "2.03",
+      "w": 2430,
+      "h": 2145,
+      "glazed": 3.74
+    },
+    {
+      "id": "2.04",
+      "w": 1600,
+      "h": 2700,
+      "glazed": 3.23
+    },
+    {
+      "id": "2.16",
+      "w": 1600,
+      "h": 2700,
+      "glazed": 3.23
+    },
+    {
+      "id": "2.17",
+      "w": 2430,
+      "h": 2445,
+      "glazed": 4.82
+    },
+    {
+      "id": "2.18",
+      "w": 1600,
+      "h": 1500,
+      "glazed": 1.77
+    },
+    {
+      "id": "2.19",
+      "w": 1600,
+      "h": 1400,
+      "glazed": 1.62
+    },
+    {
+      "id": "2.12",
+      "w": 1600,
+      "h": 3600,
+      "glazed": 4.49
+    },
+    {
+      "id": "2.13",
+      "w": 2430,
+      "h": 3150,
+      "glazed": 5.9
+    },
+    {
+      "id": "2.14",
+      "w": 1600,
+      "h": 1500,
+      "glazed": 1.77
+    },
+    {
+      "id": "2.15",
+      "w": 1600,
+      "h": 900,
+      "glazed": 1.11
+    },
+    {
+      "id": "2.09",
+      "w": 1600,
+      "h": 3600,
+      "glazed": 4.49
+    },
+    {
+      "id": "2.10",
+      "w": 2430,
+      "h": 3150,
+      "glazed": 5.9
+    },
+    {
+      "id": "2.11",
+      "w": 1600,
+      "h": 1300,
+      "glazed": 1.77
+    }
+  ],
+  "windowOpenings": [
+    {
+      "wall": "Apt 1 Wall N",
+      "label": "1.05",
+      "width": 1600,
+      "height": 2880,
+      "areaM2": 4.608
+    },
+    {
+      "wall": "Apt 1 Wall N",
+      "label": "1.07",
+      "width": 2413,
+      "height": 4200,
+      "areaM2": 10.135
+    },
+    {
+      "wall": "Apt 1 Wall N",
+      "label": "1.09",
+      "width": 1600,
+      "height": 1500,
+      "areaM2": 2.4
+    },
+    {
+      "wall": "Apt 1 Wall S",
+      "label": "1.06",
+      "width": 1600,
+      "height": 3570,
+      "areaM2": 5.712
+    },
+    {
+      "wall": "Apt 1 Wall S",
+      "label": "1.08",
+      "width": 1600,
+      "height": 1500,
+      "areaM2": 2.4
+    },
+    {
+      "wall": "Apt 2 Wall N",
+      "label": "1.01",
+      "width": 1600,
+      "height": 1278,
+      "areaM2": 2.045
+    },
+    {
+      "wall": "Apt 2 Wall N",
+      "label": "1.03",
+      "width": 2413,
+      "height": 2145,
+      "areaM2": 5.176
+    },
+    {
+      "wall": "Apt 2 Wall S",
+      "label": "1.02",
+      "width": 1600,
+      "height": 1300,
+      "areaM2": 2.08
+    },
+    {
+      "wall": "Apt 2 Wall S",
+      "label": "1.04",
+      "width": 1600,
+      "height": 2700,
+      "areaM2": 4.32
+    },
+    {
+      "wall": "Apt 3 Wall N",
+      "label": "1.16",
+      "width": 1600,
+      "height": 2700,
+      "areaM2": 4.32
+    },
+    {
+      "wall": "Apt 3 Wall N",
+      "label": "1.18",
+      "width": 1600,
+      "height": 1500,
+      "areaM2": 2.4
+    },
+    {
+      "wall": "Apt 3 Wall S",
+      "label": "1.17",
+      "width": 2413,
+      "height": 2645,
+      "areaM2": 6.382
+    },
+    {
+      "wall": "Apt 3 Wall S",
+      "label": "1.19",
+      "width": 1600,
+      "height": 1378,
+      "areaM2": 2.205
+    },
+    {
+      "wall": "Apt 4 Wall N",
+      "label": "1.10",
+      "width": 1600,
+      "height": 1500,
+      "areaM2": 2.4
+    },
+    {
+      "wall": "Apt 4 Wall N",
+      "label": "1.12",
+      "width": 1600,
+      "height": 2300,
+      "areaM2": 3.68
+    },
+    {
+      "wall": "Apt 4 Wall N",
+      "label": "1.14",
+      "width": 1600,
+      "height": 900,
+      "areaM2": 1.44
+    },
+    {
+      "wall": "Apt 4 Wall S",
+      "label": "1.11",
+      "width": 1600,
+      "height": 2937,
+      "areaM2": 4.699
+    },
+    {
+      "wall": "Apt 4 Wall S",
+      "label": "1.13",
+      "width": 2413,
+      "height": 1500,
+      "areaM2": 3.619
+    },
+    {
+      "wall": "Apt 4 Wall S",
+      "label": "1.15",
+      "width": 1600,
+      "height": 1500,
+      "areaM2": 2.4
+    },
+    {
+      "wall": "Apt 5 Wall N",
+      "label": "2.05",
+      "width": 1600,
+      "height": 900,
+      "areaM2": 1.44
+    },
+    {
+      "wall": "Apt 5 Wall N",
+      "label": "2.07",
+      "width": 2430,
+      "height": 3150,
+      "areaM2": 7.654
+    },
+    {
+      "wall": "Apt 5 Wall S",
+      "label": "2.06",
+      "width": 1600,
+      "height": 1300,
+      "areaM2": 2.08
+    },
+    {
+      "wall": "Apt 5 Wall S",
+      "label": "2.08",
+      "width": 1600,
+      "height": 3600,
+      "areaM2": 5.76
+    },
+    {
+      "wall": "Apt 6 Wall N",
+      "label": "2.01",
+      "width": 1600,
+      "height": 1400,
+      "areaM2": 2.24
+    },
+    {
+      "wall": "Apt 6 Wall N",
+      "label": "2.03",
+      "width": 2430,
+      "height": 2145,
+      "areaM2": 5.212
+    },
+    {
+      "wall": "Apt 6 Wall S",
+      "label": "2.02",
+      "width": 1600,
+      "height": 1300,
+      "areaM2": 2.08
+    },
+    {
+      "wall": "Apt 6 Wall S",
+      "label": "2.04",
+      "width": 1600,
+      "height": 2700,
+      "areaM2": 4.32
+    },
+    {
+      "wall": "Apt 7 Wall N",
+      "label": "2.16",
+      "width": 1600,
+      "height": 2700,
+      "areaM2": 4.32
+    },
+    {
+      "wall": "Apt 7 Wall N",
+      "label": "2.18",
+      "width": 1600,
+      "height": 1500,
+      "areaM2": 2.4
+    },
+    {
+      "wall": "Apt 7 Wall S",
+      "label": "2.17",
+      "width": 2430,
+      "height": 2445,
+      "areaM2": 5.941
+    },
+    {
+      "wall": "Apt 7 Wall S",
+      "label": "2.19",
+      "width": 1600,
+      "height": 1400,
+      "areaM2": 2.24
+    },
+    {
+      "wall": "Apt 8 Wall N",
+      "label": "2.12",
+      "width": 1600,
+      "height": 3600,
+      "areaM2": 5.76
+    },
+    {
+      "wall": "Apt 8 Wall N",
+      "label": "2.14",
+      "width": 1600,
+      "height": 1500,
+      "areaM2": 2.4
+    },
+    {
+      "wall": "Apt 8 Wall S",
+      "label": "2.13",
+      "width": 2430,
+      "height": 3150,
+      "areaM2": 7.654
+    },
+    {
+      "wall": "Apt 8 Wall S",
+      "label": "2.15",
+      "width": 1600,
+      "height": 900,
+      "areaM2": 1.44
+    },
+    {
+      "wall": "Apt 9 Wall N",
+      "label": "2.09",
+      "width": 1600,
+      "height": 3600,
+      "areaM2": 5.76
+    },
+    {
+      "wall": "Apt 9 Wall N",
+      "label": "2.11",
+      "width": 1600,
+      "height": 1300,
+      "areaM2": 2.08
+    },
+    {
+      "wall": "Apt 9 Wall S",
+      "label": "2.10",
+      "width": 2430,
+      "height": 3150,
+      "areaM2": 7.654
+    }
+  ]
+}

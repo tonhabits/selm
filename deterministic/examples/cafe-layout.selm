@@ -1,0 +1,23 @@
+# Layout kafe sederhana 12x8 m
+PROJECT name="Cafe Senja"
+UNITS mm
+ROOM name=bar x=0 y=0 w=4000 h=8000
+ROOM name=seating x=4000 y=0 w=8000 h=5600
+ROOM name=kitchen x=4000 y=5600 w=5000 h=2400
+ROOM name=toilet x=9000 y=5600 w=3000 h=2400
+DOOR x=2000 y=0 width=1000 height=2200
+DOOR x=6000 y=5600 width=800 height=2100
+WINDOW x=8000 y=0 width=2400 height=1800 sill=600
+WINDOW x=12000 y=2800 width=1800 height=1500 sill=900
+AUTOWALL thickness=150 height=3200
+ROOF type=flat x=0 y=0 w=12000 d=8000 pitch=0 overhang=300 baseZ=3200
+ROAD x1=0 y1=-3500 x2=12000 y2=-3500 width=7000
+ASSET type=table x=6000 y=2000 rot=0
+ASSET type=chair x=5200 y=2000 rot=90
+ASSET type=chair x=6800 y=2000 rot=270
+ASSET type=table x=9000 y=2000 rot=0
+ASSET type=chair x=8200 y=2000 rot=90
+ASSET type=chair x=9800 y=2000 rot=270
+ASSET type=sofa x=6000 y=4200 rot=0
+ASSET type=lamp x=4500 y=500 rot=0
+SUNLIGHT date=2026-06-21 lat=-6.2 lon=106.8 tz=7

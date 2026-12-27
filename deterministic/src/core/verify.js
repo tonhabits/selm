@@ -1,0 +1,169 @@
+import { polygonArea, round } from "./math.js";
+import { solidsBounds, solidVolume } from "./solids.js";
+import { DEFAULT_MATERIALS } from "./materials.js";
+
+function finiteAll(obj, path = "", errors = []) {
+  if (typeof obj === "number") {
+    if (!Number.isFinite(obj)) errors.push(`Non-finite number at ${path}`);
+  } else if (Array.isArray(obj)) {
+    obj.forEach((v, i) => finiteAll(v, `${path}[${i}]`, errors));
+  } else if (obj && typeof obj === "object") {
+    for (const [k, v] of Object.entries(obj)) finiteAll(v, `${path}.${k}`, errors);
+  }
+  return errors;
+}
+
+function rectOfFloor(el) {
+  if (el.params?.room) {
+    const r = el.params.room;
+    return { x: r.x, y: r.y, w: r.w, h: r.h, name: r.name };
+  }
+  const p = el.params?.polygon;
+  if (!p || p.length !== 4) return null;
+  const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  return { x: minX, y: minY, w: maxX - minX, h: maxY - minY, name: el.name };
+}
+
+export function verifyDesign(design) {
+  const errors = [];
+  const warnings = [];
+  const elements = design.elements || [];
+  if (!elements.length) warnings.push("Design is empty");
+  const counts = {};
+  let floorArea = 0;
+  let wallLength = 0;
+  let concreteVolume = 0;
+  const floors = [];
+  for (const el of elements) {
+    counts[el.type] = (counts[el.type] || 0) + 1;
+    finiteAll(el.params || {}, `${el.type}:${el.name || el.id}`, errors);
+    if (el.material && !design.materials?.[el.material] && !DEFAULT_MATERIALS[el.material]) {
+      warnings.push(`Unknown material "${el.material}" on ${el.name || el.id}`);
+    }
+    if (el.type === "wall") {
+      const p = el.params || {};
+      const L = p.length ?? Math.hypot((p.end?.[0] ?? 0) - (p.start?.[0] ?? 0), (p.end?.[1] ?? 0) - (p.start?.[1] ?? 0));
+      if (!(L > 0)) errors.push(`Wall "${el.name}" has zero length`);
+      if (!(p.thickness > 0)) errors.push(`Wall "${el.name}" thickness must be > 0`);
+      if (!(p.height > 0)) errors.push(`Wall "${el.name}" height must be > 0`);
+      wallLength += L;
+      const ops = (p.openings || []).slice().sort((a, b) => a.offset - b.offset);
+      let prevEnd = -1;
+      for (const o of ops) {
+        if (!(o.width > 0)) errors.push(`Wall "${el.name}" has opening with width <= 0`);
+        if (o.offset < -0.01) errors.push(`Wall "${el.name}" opening offset < 0`);
+        if (o.offset + o.width > L + 0.01) errors.push(`Wall "${el.name}" opening exceeds wall length`);
+        if ((o.sill ?? 0) < 0) errors.push(`Wall "${el.name}" opening sill < 0`);
+        if ((o.sill ?? 0) + (o.height ?? 0) > (p.height ?? 0) + 0.01) errors.push(`Wall "${el.name}" opening exceeds wall height`);
+        if (o.offset < prevEnd - 0.01) warnings.push(`Wall "${el.name}" has overlapping openings`);
+        prevEnd = Math.max(prevEnd, o.offset + o.width);
+      }
+      if (!el.solids?.length) warnings.push(`Wall "${el.name}" has no solids (fully open?)`);
+    } else if (el.type === "floor") {
+      const r = rectOfFloor(el);
+      if (r) {
+        if (!(r.w > 0 && r.h > 0)) errors.push(`Floor "${el.name}" has non-positive size`);
+        floorArea += r.w * r.h;
+        floors.push({ ...r, id: el.id });
+      } else if (el.params?.polygon) {
+        const a = polygonArea(el.params.polygon);
+        if (!(a > 0)) errors.push(`Floor "${el.name}" has zero area`);
+        floorArea += a;
+      }
+    } else if (el.type === "roof") {
+      const p = el.params || {};
+      if (!(p.w > 0 && p.d > 0)) errors.push(`Roof "${el.name}" has non-positive size`);
+      if (!(p.pitch >= 0 && p.pitch <= 75)) errors.push(`Roof "${el.name}" pitch out of range 0..75`);
+    } else if (el.type === "road") {
+      const p = el.params || {};
+      if (!Array.isArray(p.centerline) || p.centerline.length < 2) errors.push(`Road "${el.name}" needs >= 2 centerline points`);
+      if (!(p.width > 0)) errors.push(`Road "${el.name}" width must be > 0`);
+    } else if (el.type === "stair") {
+      const p = el.params || {};
+      if (!(p.steps >= 1)) errors.push(`Stair "${el.name}" steps must be >= 1`);
+      if (!(p.run > 0 && p.rise > 0)) errors.push(`Stair "${el.name}" run/rise must be > 0`);
+    } else if (el.type === "column") {
+      const p = el.params || {};
+      if (!(p.w > 0 && p.d > 0 && p.height > 0)) errors.push(`Column "${el.name}" has non-positive size`);
+    } else if (el.type === "beam") {
+      const p = el.params || {};
+      if (!(p.width > 0 && p.depth > 0)) errors.push(`Beam "${el.name}" has non-positive size`);
+    }
+    if (el.material === "concrete") {
+      for (const s of el.solids || []) concreteVolume += solidVolume(s);
+    }
+  }
+  for (let i = 0; i < floors.length; i++) {
+    for (let j = i + 1; j < floors.length; j++) {
+      const a = floors[i], b = floors[j];
+      const ox = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+      const oy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      const overlap = ox * oy;
+      const minArea = Math.min(a.w * a.h, b.w * b.h);
+      if (overlap > minArea * 0.02) {
+        warnings.push(`Rooms "${a.name}" and "${b.name}" overlap by ${Math.round(overlap / 1e6 * 100) / 100} m²`);
+      }
+    }
+  }
+  const solids = elements.flatMap((e) => e.solids || []);
+  const bounds = solidsBounds(solids);
+  const metrics = {
+    elements: elements.length,
+    counts,
+    solids: solids.length,
+    triangles: solids.reduce((s, so) => s + so.faces.reduce((t, f) => t + Math.max(0, f.length - 2), 0), 0),
+    floorAreaM2: round(floorArea / 1e6, 2),
+    wallLengthM: round(wallLength / 1000, 2),
+    concreteVolumeM3: round(concreteVolume / 1e9, 3),
+    bounds: {
+      min: bounds.min.map((v) => Math.round(v)),
+      max: bounds.max.map((v) => Math.round(v)),
+      w: Math.round(bounds.w),
+      d: Math.round(bounds.d),
+      h: Math.round(bounds.h),
+    },
+  };
+  return { ok: errors.length === 0, errors, warnings, metrics };
+}
+
+export function repairDesign(design) {
+  const fixes = [];
+  const seen = new Set();
+  const kept = [];
+  for (const el of design.elements) {
+    if (el.type === "wall") {
+      const p = el.params;
+      if (!(p.length > 0)) { fixes.push(`Removed zero-length wall "${el.name}"`); continue; }
+      if (!(p.thickness > 0)) { p.thickness = 150; fixes.push(`Fixed thickness on "${el.name}"`); }
+      if (!(p.height > 0)) { p.height = 2800; fixes.push(`Fixed height on "${el.name}"`); }
+      p.openings = (p.openings || []).filter((o) => {
+        if (!(o.width > 0) || o.offset < -0.01 || o.offset + o.width > p.length + 0.01) {
+          fixes.push(`Removed invalid opening on "${el.name}"`);
+          return false;
+        }
+        if ((o.sill ?? 0) + (o.height ?? 0) > p.height + 0.01) {
+          o.height = Math.max(0, p.height - (o.sill ?? 0));
+          fixes.push(`Clamped opening height on "${el.name}"`);
+        }
+        return true;
+      });
+    }
+    if (el.type === "roof") {
+      const p = el.params;
+      if (!(p.w > 0)) { p.w = 1000; fixes.push(`Fixed roof width on "${el.name}"`); }
+      if (!(p.d > 0)) { p.d = 1000; fixes.push(`Fixed roof depth on "${el.name}"`); }
+      p.pitch = Math.min(75, Math.max(0, p.pitch ?? 30));
+    }
+    const sig = `${el.type}|${JSON.stringify(el.params)}|${el.layer}|${el.material}`;
+    if (seen.has(sig) && !["label", "sunlight"].includes(el.type)) {
+      fixes.push(`Removed duplicate ${el.type} "${el.name}"`);
+      continue;
+    }
+    seen.add(sig);
+    kept.push(el);
+  }
+  design.elements = kept;
+  if (fixes.length) design.version++;
+  return { design, fixes };
+}

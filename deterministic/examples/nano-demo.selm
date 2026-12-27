@@ -1,0 +1,6 @@
+# Contoh output gaya SELM-Nano (valid grammar)
+ROOM name=living x=0 y=0 w=6000 h=4000
+WALL x1=0 y1=0 x2=10000 y2=0 thickness=150 height=2800
+ROOF type=gable x=0 y=0 w=10000 d=8000 pitch=30 overhang=300
+COLUMN x=0 y=0 w=300 d=300 height=2800
+ASSET type=table x=3000 y=2000 rot=0

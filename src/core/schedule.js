@@ -53,11 +53,24 @@ export function elementVolumeM3(el) {
   return v / 1e9;
 }
 
+export function elementCostBasisM3(el) {
+  if (el.type === "roof") {
+    const p = el.params || {};
+    const w = (Number(p.w) || 0) + 2 * (Number(p.overhang) || 0);
+    const d = (Number(p.d) || 0) + 2 * (Number(p.overhang) || 0);
+    const pitch = Math.max(0, Math.min(60, Number(p.pitch) || 0));
+    const slope = p.type === "flat" ? 1 : 1 / Math.cos((pitch * Math.PI) / 180);
+    const areaM2 = (w * d * slope) / 1e6;
+    return areaM2 * 0.05;
+  }
+  return elementVolumeM3(el);
+}
+
 export function elementCost(el, rates = DEFAULT_RATES) {
   if (["label", "sunlight", "polyline"].includes(el.type)) return 0;
-  const vol = elementVolumeM3(el);
+  const basis = elementCostBasisM3(el);
   const rate = rates[el.material] ?? rates.default ?? 1_000_000;
-  return Math.round(vol * rate);
+  return Math.round(basis * rate);
 }
 
 export function addDays(dateStr, days) {
@@ -86,10 +99,12 @@ export function buildSchedule(design, { startDate = "2026-01-05", durationDays =
       const startDay = Math.round(startFrac * durationDays);
       const endDay = Math.max(startDay + 1, Math.round(endFrac * durationDays));
       const vol = elementVolumeM3(el);
+      const basis = elementCostBasisM3(el);
       const cost = elementCost(el, mergedRates);
       elements.push({
         id: el.id, type: el.type, name: el.name, material: el.material,
-        phase: phase.id, startDay, endDay, volumeM3: Number(vol.toFixed(4)), cost,
+        phase: phase.id, startDay, endDay, volumeM3: Number(vol.toFixed(4)),
+        costBasisM3: Number(basis.toFixed(4)), cost,
       });
     });
   }
@@ -145,7 +160,7 @@ export function updateRates(schedule, rates) {
   const merged = { ...schedule.rates, ...rates };
   const elements = schedule.elements.map((e) => ({
     ...e,
-    cost: ["label", "sunlight", "polyline"].includes(e.type) ? 0 : Math.round(e.volumeM3 * (merged[e.material] ?? merged.default ?? 1_000_000)),
+    cost: ["label", "sunlight", "polyline"].includes(e.type) ? 0 : Math.round((e.costBasisM3 ?? e.volumeM3) * (merged[e.material] ?? merged.default ?? 1_000_000)),
   }));
   const totalCost = elements.reduce((s, e) => s + e.cost, 0);
   const costByPhase = {};

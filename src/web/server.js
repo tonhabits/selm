@@ -13,7 +13,11 @@ import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { compileDSL } from "../core/dsl.js";
-import { scheduleAt } from "../core/schedule.js";
+import { scheduleAt, DEFAULT_RATES } from "../core/schedule.js";
+import { DEFAULT_PARAMS } from "../core/parametric.js";
+import { buildTakeoff, buildBOM, takeoffToCSV, bomToCSV } from "../core/takeoff.js";
+import { buildCashFlow, buildGantt, cashflowToCSV } from "../core/cashflow.js";
+import { generateSheets } from "../core/sheets.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
@@ -47,7 +51,20 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
       try { res.write(line); } catch { sseClients.delete(res); }
     }
   });
-  let bridgeCache = { ts: 0, value: null };
+  let bridgeCache = { ts: 0, value: null, refreshing: false };
+  const refreshBridges = async () => {
+    if (bridgeCache.refreshing) return;
+    bridgeCache.refreshing = true;
+    try {
+      const [su, acad] = await Promise.all([
+        sketchupStatus(runtime.sketchupUrl),
+        autocadStatus().catch((e) => ({ ok: false, error: String(e.message || e) })),
+      ]);
+      bridgeCache = { ts: Date.now(), value: { sketchup: su, autocad: acad }, refreshing: false };
+    } catch {
+      bridgeCache.refreshing = false;
+    }
+  };
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -56,12 +73,10 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/state") {
         const now = Date.now();
-        if (!bridgeCache.value || now - bridgeCache.ts > 4000) {
-          const [su, acad] = await Promise.all([
-            sketchupStatus(runtime.sketchupUrl),
-            autocadStatus().catch((e) => ({ ok: false, error: String(e.message || e) })),
-          ]);
-          bridgeCache = { ts: now, value: { sketchup: su, autocad: acad } };
+        if (!bridgeCache.value) {
+          await refreshBridges();
+        } else if (now - bridgeCache.ts > 15000) {
+          refreshBridges();
         }
         const nano = await runtime.getNano();
         const schedule = runtime.ensureSchedule();
@@ -73,6 +88,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           schedule,
           params: runtime.project.params,
           rates: runtime.project.rates,
+          defaults: { params: DEFAULT_PARAMS, rates: DEFAULT_RATES },
           bridges: bridgeCache.value,
           nano: nano ? { trained: true, ...nano.info } : { trained: false },
           tools: runtime.listTools().map((t) => t.name),
@@ -87,6 +103,21 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const schedule = runtime.ensureSchedule();
         const day = url.searchParams.has("day") ? Number(url.searchParams.get("day")) : schedule.durationDays;
         return sendJson(res, 200, { ok: true, schedule, state: scheduleAt(schedule, day) });
+      }
+
+      if (req.method === "GET" && path === "/api/takeoff") {
+        const schedule = runtime.ensureSchedule();
+        const takeoff = buildTakeoff(runtime.project.design, schedule);
+        const bom = buildBOM(runtime.project.design, schedule);
+        return sendJson(res, 200, { ok: true, takeoff, bom });
+      }
+
+      if (req.method === "GET" && path === "/api/cashflow") {
+        const schedule = runtime.ensureSchedule();
+        const buckets = Number(url.searchParams.get("buckets") || 12);
+        const cashflow = buildCashFlow(schedule, { buckets });
+        const gantt = buildGantt(schedule);
+        return sendJson(res, 200, { ok: true, cashflow, gantt });
       }
 
       if (req.method === "POST" && path === "/api/parametric") {
@@ -202,6 +233,42 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-schedule.csv"' });
           return res.end(csv);
+        }
+        if (kind === "takeoff.json") {
+          const schedule = runtime.ensureSchedule();
+          const payload = { takeoff: buildTakeoff(runtime.project.design, schedule), bom: buildBOM(runtime.project.design, schedule) };
+          res.writeHead(200, { "content-type": "application/json; charset=utf-8", "content-disposition": 'attachment; filename="selm-takeoff.json"' });
+          return res.end(JSON.stringify(payload, null, 2));
+        }
+        if (kind === "takeoff.csv") {
+          const schedule = runtime.ensureSchedule();
+          const csv = takeoffToCSV(buildTakeoff(runtime.project.design, schedule));
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-takeoff.csv"' });
+          return res.end(csv);
+        }
+        if (kind === "bom.csv") {
+          const schedule = runtime.ensureSchedule();
+          const csv = bomToCSV(buildBOM(runtime.project.design, schedule));
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-bom.csv"' });
+          return res.end(csv);
+        }
+        if (kind === "cashflow.csv") {
+          const csv = cashflowToCSV(buildCashFlow(runtime.ensureSchedule()));
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-cashflow.csv"' });
+          return res.end(csv);
+        }
+        if (kind === "sheets.html") {
+          const res2 = generateSheets(runtime.project.design, runtime.ensureSchedule());
+          res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+          return res.end(res2.html);
+        }
+        if (kind.startsWith("sheet-") && kind.endsWith(".svg")) {
+          const id = kind.slice("sheet-".length, -".svg".length);
+          const res2 = generateSheets(runtime.project.design, runtime.ensureSchedule());
+          const sheet = res2.sheets.find((s) => s.id.toLowerCase() === id.toLowerCase());
+          if (!sheet) return sendJson(res, 404, { ok: false, error: "Unknown sheet" });
+          res.writeHead(200, { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store" });
+          return res.end(sheet.svg);
         }
         if (kind === "animation.html") {
           const art = runtime.project.artifacts.animation;

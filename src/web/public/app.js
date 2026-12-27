@@ -21,8 +21,10 @@ const state = {
   phaseColor: false,
   explode: 0,
   selectedId: null,
+  isolatedId: null,
   layersVisible: {},
   view: "plan",
+  activeTab: "canvas",
   nanoDsl: "",
   timeline: { tasks: new Map(), order: [] },
   palette: { open: false, index: 0, items: [] },
@@ -31,6 +33,11 @@ const state = {
   paramTimer: null,
   rateTimer: null,
   refreshSeq: 0,
+  takeoff: null,
+  bom: null,
+  cashflow: null,
+  gantt: null,
+  hour: 12,
 };
 
 async function api(path, opts = {}) {
@@ -121,9 +128,11 @@ function renderModules() {
 }
 
 function switchTab(name) {
+  state.activeTab = name;
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
   if (name === "view3d") requestAnimationFrame(() => draw3D());
+  if (name === "schedule") loadScheduleData();
 }
 
 function updatePills(data) {
@@ -192,6 +201,11 @@ function renderFiles(data) {
   add("Design JSON", "design graph · mm", "/api/export/design.json", "Download ↓");
   add("Schedule 4D/5D JSON", "phases · start/end day · cost", "/api/export/schedule.json", "Download ↓");
   add("Schedule CSV", "4D/5D task table", "/api/export/schedule.csv", "Download ↓");
+  add("Takeoff JSON", "quantity takeoff + BOM + flags", "/api/export/takeoff.json", "Download ↓");
+  add("Takeoff CSV", "quantity takeoff table", "/api/export/takeoff.csv", "Download ↓");
+  add("BOM CSV", "cut list / kit of parts", "/api/export/bom.csv", "Download ↓");
+  add("Cash flow CSV", "5D S-curve data", "/api/export/cashflow.csv", "Download ↓");
+  add("Construction Sheets", "6-sheet SVG/HTML pack (print → PDF)", "/api/export/sheets.html", "Open ↗");
   if (data.artifacts?.animation) add("Animation HTML", `AIA · ${data.artifacts.animation.bytes} bytes`, "/api/export/animation.html", "Open ↗");
   if (data.artifacts?.concepts?.variants) {
     for (const v of data.artifacts.concepts.variants) add(`Concept · ${v.name}`, "AIC variant", `/api/export/concept-${encodeURIComponent(v.id)}.svg`, "Open ↗");
@@ -229,6 +243,7 @@ function applyPlanProgress() {
   const d = state.day;
   for (const node of host.querySelectorAll("[data-id]")) {
     const layer = node.dataset.layer;
+    if (state.isolatedId && node.dataset.id !== state.isolatedId) { node.style.display = "none"; continue; }
     if (state.layersVisible[layer] === false) { node.style.display = "none"; continue; }
     node.style.display = "";
     const start = node.dataset.start !== undefined ? Number(node.dataset.start) : null;
@@ -275,7 +290,10 @@ function updateTimeUI(opts = {}) {
   $("progress-fill").style.width = `${Math.round(st.progress * 100)}%`;
   $("sec-sum-time").textContent = `${d}/${dur} · ${Math.round(st.progress * 100)}%`;
   $("pill-4d").querySelector("b").textContent = `Hari ${d} · ${Math.round(st.progress * 100)}%`;
-  if (opts.plan !== false) applyPlanProgress();
+  if (opts.plan !== false) {
+    applyPlanProgress();
+    updateScheduleDayUI();
+  }
 }
 
 function updateCostUI() {
@@ -333,7 +351,11 @@ function tickPlay(now) {
   }
   state.day = next;
   updateTimeUI({ plan: false });
-  if (now - state.lastPlanPaint > 90) { state.lastPlanPaint = now; applyPlanProgress(); }
+  if (now - state.lastPlanPaint > 90) {
+    state.lastPlanPaint = now;
+    applyPlanProgress();
+    if (state.activeTab === "schedule") updateScheduleDayUI();
+  }
   if (state.playing) requestAnimationFrame(tickPlay);
   else { state.playLast = 0; updateTimeUI(); }
 }
@@ -448,6 +470,7 @@ async function applyRates() {
     state.schedule = res.schedule;
     updateCostUI();
     updateTimeUI();
+    loadScheduleData();
     setStatus(`5D cost: ${fmtIDR(res.result.totalCost)}`);
   } catch (e) { toast(e.message, "err"); }
 }
@@ -469,6 +492,8 @@ function renderLayerList() {
     const checked = state.layersVisible[name] !== false;
     return `<label class="layer-item" title="${esc(name)}"><input type="checkbox" data-layer-toggle="${esc(name)}" ${checked ? "checked" : ""}><i class="layer-swatch" style="background:${esc(l.color || "#888")}"></i><span class="layer-name">${esc(name)}</span><span class="layer-count">${counts[name] || 0}</span></label>`;
   }).join("");
+  const cut = $("cut-roof");
+  if (cut) cut.checked = state.layersVisible["A-ROOF"] === false;
   updateLayerSummary();
 }
 function updateLayerSummary() {
@@ -539,6 +564,7 @@ function renderInspector() {
       </div>
       <div class="insp-actions">
         <button class="btn primary small" id="btn-insp-apply">Apply</button>
+        <button class="btn ghost small" id="btn-insp-isolate">${state.isolatedId === el.id ? "Show all" : "Isolate"}</button>
         <button class="btn ghost small" id="btn-insp-focus">Lihat 3D</button>
         <button class="btn ghost small" id="btn-insp-clear">Deselect</button>
       </div>
@@ -565,6 +591,7 @@ async function applyInspector() {
 }
 function selectElement(id) {
   state.selectedId = id || null;
+  if (!id) state.isolatedId = null;
   renderInspector();
   applyPlanProgress();
   draw3D();
@@ -574,7 +601,10 @@ function openDeckSection(name) {
   const deck = $("deck");
   if (deck?.classList.contains("collapsed")) { deck.classList.remove("collapsed"); $("btn-deck").classList.add("active"); }
   const sec = document.querySelector(`.deck-sec[data-sec="${name}"]`);
-  if (sec) sec.classList.add("open");
+  if (sec) {
+    sec.classList.add("open");
+    setTimeout(() => sec.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
+  }
 }
 
 /* ---------- 3D viewport ---------- */
@@ -617,6 +647,35 @@ function shade(hex, f) {
   return `rgb(${q(r)},${q(g)},${q(b)})`;
 }
 
+function lerp(a, b, t) { return a + (b - a) * t; }
+function lerpRgb(a, b, t) { return [Math.round(lerp(a[0], b[0], t)), Math.round(lerp(a[1], b[1], t)), Math.round(lerp(a[2], b[2], t))]; }
+const SKY_KEYS = [
+  { h: 0, top: [10, 16, 32], bot: [6, 9, 14], tint: [0.62, 0.72, 0.95] },
+  { h: 5, top: [10, 16, 32], bot: [6, 9, 14], tint: [0.62, 0.72, 0.95] },
+  { h: 7, top: [26, 48, 70], bot: [11, 15, 20], tint: [1, 1, 1] },
+  { h: 12, top: [26, 48, 70], bot: [11, 15, 20], tint: [1, 1, 1] },
+  { h: 16.5, top: [26, 48, 70], bot: [11, 15, 20], tint: [1, 1, 1] },
+  { h: 18.5, top: [84, 46, 50], bot: [22, 13, 16], tint: [1.12, 0.9, 0.78] },
+  { h: 20, top: [10, 16, 32], bot: [6, 9, 14], tint: [0.62, 0.72, 0.95] },
+  { h: 24, top: [10, 16, 32], bot: [6, 9, 14], tint: [0.62, 0.72, 0.95] },
+];
+function skyAt(hour) {
+  const h = ((Number(hour) % 24) + 24) % 24;
+  let a = SKY_KEYS[0], b = SKY_KEYS[SKY_KEYS.length - 1];
+  for (let i = 0; i < SKY_KEYS.length - 1; i++) {
+    if (h >= SKY_KEYS[i].h && h <= SKY_KEYS[i + 1].h) { a = SKY_KEYS[i]; b = SKY_KEYS[i + 1]; break; }
+  }
+  const t = b.h === a.h ? 0 : (h - a.h) / (b.h - a.h);
+  return { top: lerpRgb(a.top, b.top, t), bot: lerpRgb(a.bot, b.bot, t), tint: [lerp(a.tint[0], b.tint[0], t), lerp(a.tint[1], b.tint[1], t), lerp(a.tint[2], b.tint[2], t)] };
+}
+function shadeTint(hex, f, tint) {
+  const h = String(hex || "#cccccc").replace("#", "");
+  const n = h.length === 3 ? h.split("").map((c) => c + c).join("") : h.padEnd(6, "c").slice(0, 6);
+  const r = parseInt(n.slice(0, 2), 16), g = parseInt(n.slice(2, 4), 16), b = parseInt(n.slice(4, 6), 16);
+  const q = (v, t) => Math.max(0, Math.min(255, Math.round(v * f * t)));
+  return `rgb(${q(r, tint[0])},${q(g, tint[1])},${q(b, tint[2])})`;
+}
+
 function draw3D() {
   const c = view3d.canvas;
   if (!c) return;
@@ -630,6 +689,12 @@ function draw3D() {
   const ctx = view3d.ctx;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
+  const sky = skyAt(state.hour);
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, `rgb(${sky.top.join(",")})`);
+  grad.addColorStop(1, `rgb(${sky.bot.join(",")})`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
   const solids = view3d.solids;
   if (!solids.length) {
     ctx.fillStyle = "#5f7186";
@@ -648,11 +713,20 @@ function draw3D() {
   const dur = state.schedule?.durationDays || 0;
   const phases = state.schedule?.phases || [];
   const phaseColors = Object.fromEntries(phases.map((p) => [p.id, p.color]));
+  const hour = state.hour;
+  const dayFactor = Math.max(0, Math.min(1, Math.sin(Math.max(0, Math.min(1, (hour - 6) / 12)) * Math.PI)));
+  const sunAz = ((hour - 12) / 12) * Math.PI * 0.8;
+  const sunDir = [Math.sin(sunAz) * 0.7, -0.45, Math.max(0.2, dayFactor)];
+  const sunLen = Math.hypot(...sunDir) || 1;
+  const ambient = 0.36 + 0.12 * dayFactor;
+  const diffuse = 0.24 + 0.46 * dayFactor;
   const faces = [];
   const pickFaces = [];
   const ghostPick = [];
   let visibleSolids = 0;
+  let builtSolids = 0;
   for (const s of solids) {
+    if (state.isolatedId && s.id !== state.isolatedId) continue;
     if (state.layersVisible[s.layer] === false) continue;
     let alpha = 1;
     let ghost = false;
@@ -666,6 +740,7 @@ function draw3D() {
       }
     }
     visibleSolids++;
+    if (!ghost) builtSolids++;
     const zOff = state.explode * s.phaseIndex * 1400;
     const baseColor = state.phaseColor ? (phaseColors[s.phase] || s.color) : s.color;
     const selected = s.id === state.selectedId;
@@ -682,8 +757,9 @@ function draw3D() {
       const v = [cc[0] - a[0], cc[1] - a[1], cc[2] - a[2]];
       const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       const nl = Math.hypot(...n) || 1;
-      const light = Math.max(0.35, Math.min(1.25, 0.55 + 0.55 * Math.abs((n[0] * 0.4 + n[1] * 0.5 + n[2] * 0.8) / nl)));
-      faces.push({ projPts, depth, color: shade(baseColor, light), opacity: (s.opacity ?? 1) * alpha, ghost, selected, id: s.id });
+      const dot = (n[0] * sunDir[0] + n[1] * sunDir[1] + n[2] * sunDir[2]) / (nl * sunLen);
+      const light = Math.max(0.3, Math.min(1.25, ambient + diffuse * Math.max(0, dot) + 0.12 * Math.abs(dot)));
+      faces.push({ projPts, depth, color: shadeTint(baseColor, light, sky.tint), opacity: (s.opacity ?? 1) * alpha, ghost, selected, id: s.id });
     }
   }
   faces.sort((a, b) => a.depth - b.depth);
@@ -716,8 +792,21 @@ function draw3D() {
     if (f.ghost) ghostPick.push({ id: f.id, pts: screenPts, depth: f.depth });
     else pickFaces.push({ id: f.id, pts: screenPts, depth: f.depth });
   }
-  for (const f of faces) {
+  const selectedFaces = [];
+  for (let i = 0; i < faces.length; i++) {
+    const f = faces[i];
     if (!f.selected) continue;
+    const cx = f.projPts.reduce((a, p) => a + p[0], 0) / f.projPts.length;
+    const cy = f.projPts.reduce((a, p) => a + p[1], 0) / f.projPts.length;
+    let occluded = false;
+    for (let j = i + 1; j < faces.length; j++) {
+      const g = faces[j];
+      if (g.id === f.id || g.ghost || g.opacity < 0.5) continue;
+      if (pointInPolygon(cx, cy, g.projPts)) { occluded = true; break; }
+    }
+    if (!occluded) selectedFaces.push(f);
+  }
+  for (const f of selectedFaces) {
     ctx.beginPath();
     f.projPts.forEach((p, i) => {
       const x = ox + (p[0] - minX) * sc;
@@ -725,6 +814,8 @@ function draw3D() {
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.closePath();
+    ctx.fillStyle = "rgba(76,194,255,.16)";
+    ctx.fill();
     ctx.strokeStyle = "rgba(76,194,255,.95)";
     ctx.lineWidth = 1.8;
     ctx.shadowColor = "rgba(76,194,255,.8)";
@@ -732,11 +823,28 @@ function draw3D() {
     ctx.stroke();
     ctx.shadowBlur = 0;
   }
+  const allSelected = faces.filter((f) => f.selected);
+  if (allSelected.length) {
+    let sx = 0, sy = 0, n = 0;
+    for (const f of allSelected) for (const p of f.projPts) { sx += p[0]; sy += p[1]; n++; }
+    const mx = ox + (sx / n - minX) * sc;
+    const my = oy + (sy / n - minY) * sc;
+    ctx.beginPath();
+    ctx.arc(mx, my, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(76,194,255,.95)";
+    ctx.shadowColor = "rgba(76,194,255,.9)";
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#e6edf3";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
   view3d.pickFaces = [...ghostPick, ...pickFaces];
   const activePhase = [...phases].reverse().find((p) => d >= p.start * dur) || phases[0];
   const sel = state.selectedId ? state.design?.elements.find((e) => e.id === state.selectedId) : null;
   const azDeg = Math.round(((az * 180 / Math.PI) % 360 + 360) % 360);
-  $("view3d-hud").innerHTML = `${visibleSolids}/${solids.length} solids · ${faces.length} faces · az ${azDeg}° · el ${(el * 180 / Math.PI).toFixed(0)}° · zoom ${view3d.zoom.toFixed(2)}×`
+  $("view3d-hud").innerHTML = `${builtSolids}/${solids.length} solids built · ${faces.length} faces · az ${azDeg}° · el ${(el * 180 / Math.PI).toFixed(0)}° · zoom ${view3d.zoom.toFixed(2)}×`
     + (state.schedule ? `<br>Hari ${Math.round(d)}/${dur} · ${activePhase?.name || ""}` : "")
     + (sel ? `<br><span style="color:#4cc2ff">▸ ${esc(sel.name)}</span>` : "");
   syncCameraUI();
@@ -767,13 +875,15 @@ const CAM_PRESETS = {
   top: { az: 0, el: 84, zoom: 1 },
   front: { az: 0, el: 8, zoom: 1 },
   eye: { az: 35, el: 12, zoom: 1.15 },
-  reset: { az: 46, el: 32, zoom: 1 },
+  dusk: { az: 35, el: 14, zoom: 1.05, hour: 18.2 },
+  reset: { az: 46, el: 32, zoom: 1, hour: 12 },
 };
 function setCamera(name) {
   const p = CAM_PRESETS[name] || CAM_PRESETS.reset;
   view3d.az = p.az * Math.PI / 180;
   view3d.el = p.el * Math.PI / 180;
   view3d.zoom = p.zoom;
+  if (p.hour !== undefined) state.hour = p.hour;
   syncCameraUI();
   draw3D();
 }
@@ -784,6 +894,14 @@ function syncCameraUI() {
   if (az) { az.value = azDeg; setRangeFill(az); $("cam-az-val").textContent = `${azDeg}°`; }
   if (el) { el.value = elDeg; setRangeFill(el); $("cam-el-val").textContent = `${elDeg}°`; }
   if (zm) { zm.value = view3d.zoom; setRangeFill(zm); $("cam-zoom-val").textContent = `${view3d.zoom.toFixed(2)}×`; }
+  const hr = $("cam-hour");
+  if (hr) {
+    hr.value = state.hour;
+    setRangeFill(hr);
+    const hh = Math.floor(state.hour) % 24;
+    const mm = Math.round((state.hour - Math.floor(state.hour)) * 60);
+    $("cam-hour-val").textContent = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  }
   const sum = $("sec-sum-camera");
   if (sum) sum.textContent = `az ${azDeg}° · el ${elDeg}°`;
 }
@@ -836,14 +954,16 @@ function getCommands() {
   const cmds = [
     { group: "Navigasi", title: "Canvas — Plan / Axon", hint: "1", run: () => switchTab("canvas") },
     { group: "Navigasi", title: "3D Viewport", hint: "2", run: () => switchTab("view3d") },
-    { group: "Navigasi", title: "Agent", hint: "3", run: () => switchTab("agent") },
-    { group: "Navigasi", title: "SELM-Nano", hint: "4", run: () => switchTab("nano") },
-    { group: "Navigasi", title: "Files & Exports", hint: "5", run: () => switchTab("files") },
+    { group: "Navigasi", title: "4D/5D — Gantt, Cash flow, Takeoff, BOM", hint: "3", run: () => switchTab("schedule") },
+    { group: "Navigasi", title: "Agent", hint: "4", run: () => switchTab("agent") },
+    { group: "Navigasi", title: "SELM-Nano", hint: "5", run: () => switchTab("nano") },
+    { group: "Navigasi", title: "Files & Exports", hint: "6", run: () => switchTab("files") },
     { group: "4D · Time", title: "Play / Pause build", hint: "Space", run: togglePlay },
     { group: "4D · Time", title: "Jump ke hari 0", run: () => applyDay(0) },
     { group: "4D · Time", title: "Jump ke handover (selesai)", run: () => applyDay(state.schedule?.durationDays || 0) },
     { group: "4D · Time", title: "Toggle ghost future", run: () => { state.ghostFuture = !state.ghostFuture; $("ghost-future").checked = state.ghostFuture; updateTimeUI(); draw3D(); } },
     { group: "4D · Time", title: "Toggle phase color", run: () => { state.phaseColor = !state.phaseColor; $("phase-color").checked = state.phaseColor; updateTimeUI(); draw3D(); } },
+    { group: "4D · Time", title: "Toggle cut roof", run: () => { state.layersVisible["A-ROOF"] = state.layersVisible["A-ROOF"] === false; renderLayerList(); applyLayerVisibility(); } },
     { group: "5D · Cost", title: "Rebuild schedule 4D/5D", run: () => runTool("selm.schedule.build", {}) },
     { group: "5D · Cost", title: "Reset material rates", run: resetRates },
     { group: "Parametric", title: "Preset: Compact 2BR 8×6", run: () => applyPreset({ w: 8000, d: 6000, bedrooms: 2, bathrooms: 1, roofType: "gable", roofPitch: 28, roadWidth: 5000, stairSteps: 12 }) },
@@ -851,6 +971,7 @@ function getCommands() {
     { group: "Parametric", title: "Preset: Large 4BR 16×12", run: () => applyPreset({ w: 16000, d: 12000, bedrooms: 4, bathrooms: 3, roofType: "hip", roofPitch: 32, roadWidth: 8000, stairSteps: 18, columnSize: 400 }) },
     { group: "Parametric", title: "Preset: Modern flat 14×10", run: () => applyPreset({ w: 14000, d: 10000, bedrooms: 3, bathrooms: 2, roofType: "flat", roofPitch: 0, roofOverhang: 500, roadWidth: 7000 }) },
     { group: "Tools", title: "Verify design", run: () => runTool("selm.design.verify", {}) },
+    { group: "Tools", title: "Run critic loop (verify → repair → verify)", run: () => runTool("selm.design.critic", {}) },
     { group: "Tools", title: "Render plan (AIR)", run: () => runTool("selm.render.svg", { view: "plan" }) },
     { group: "Tools", title: "Render axon", run: () => runTool("selm.render.svg", { view: "axon" }) },
     { group: "Tools", title: "Generate concepts (AIC)", run: () => runTool("selm.concept.generate", { count: 3 }) },
@@ -859,14 +980,23 @@ function getCommands() {
     { group: "Tools", title: "Sync SketchUp", run: () => runTool("selm.sketchup.sync", { clear: true }) },
     { group: "Tools", title: "CleanUp model", run: () => runTool("selm.cleanup.run", {}) },
     { group: "Tools", title: "Sunlight analysis", run: () => runTool("selm.sunlight.analyze", {}) },
+    { group: "Tools", title: "Generate construction sheets (6 SVG/HTML)", run: () => { runTool("selm.sheets.generate", {}); window.open("/api/export/sheets.html", "_blank"); } },
+    { group: "Tools", title: "Open takeoff JSON", run: () => window.open("/api/export/takeoff.json", "_blank") },
+    { group: "Tools", title: "Download BOM CSV", run: () => window.open("/api/export/bom.csv", "_blank") },
     { group: "Camera", title: "View: Iso", run: () => setCamera("iso") },
     { group: "Camera", title: "View: Top", run: () => setCamera("top") },
     { group: "Camera", title: "View: Front", run: () => setCamera("front") },
     { group: "Camera", title: "View: Eye-level", run: () => setCamera("eye") },
+    { group: "Camera", title: "View: Dusk (18:12)", run: () => setCamera("dusk") },
     { group: "Camera", title: "Toggle auto-rotate", run: () => { view3d.auto = !view3d.auto; syncAutoRotate(); } },
     { group: "Layers", title: "Show all layers", run: () => setAllLayers(true) },
     { group: "Layers", title: "Hide all layers", run: () => setAllLayers(false) },
+    { group: "Layers", title: "Preset: Structure", run: () => applyLayerPreset("structure") },
+    { group: "Layers", title: "Preset: Envelope", run: () => applyLayerPreset("envelope") },
+    { group: "Layers", title: "Preset: Fit-out", run: () => applyLayerPreset("fitout") },
     { group: "Layers", title: "Deselect element", run: () => selectElement(null) },
+    { group: "Layers", title: "Isolate selected element", run: () => { if (state.selectedId) { state.isolatedId = state.selectedId; renderInspector(); applyPlanProgress(); draw3D(); } } },
+    { group: "Layers", title: "Clear isolation", run: () => { state.isolatedId = null; renderInspector(); applyPlanProgress(); draw3D(); } },
   ];
   for (const layer of Object.keys(state.design?.layers || {})) {
     cmds.push({ group: "Layers", title: `Toggle layer ${layer}`, run: () => toggleLayer(layer) });
@@ -945,8 +1075,8 @@ function initKeyboard() {
     }
     if (typing) return;
     if (e.code === "Space" && tag !== "button") { e.preventDefault(); togglePlay(); return; }
-    if (["1", "2", "3", "4", "5"].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      switchTab(["canvas", "view3d", "agent", "nano", "files"][Number(e.key) - 1]);
+    if (["1", "2", "3", "4", "5", "6"].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      switchTab(["canvas", "view3d", "schedule", "agent", "nano", "files"][Number(e.key) - 1]);
     }
   });
 }
@@ -992,6 +1122,11 @@ function initScrubbers() {
   $("play-speed").addEventListener("change", (e) => { state.playSpeed = Number(e.target.value) || 1; });
   $("ghost-future").addEventListener("change", (e) => { state.ghostFuture = e.target.checked; updateTimeUI(); draw3D(); });
   $("phase-color").addEventListener("change", (e) => { state.phaseColor = e.target.checked; updateTimeUI(); draw3D(); });
+  $("cut-roof").addEventListener("change", (e) => {
+    state.layersVisible["A-ROOF"] = !e.target.checked;
+    renderLayerList();
+    applyLayerVisibility();
+  });
   $("loop-play").addEventListener("change", (e) => { state.loop = e.target.checked; });
   $("explode").addEventListener("input", (e) => {
     state.explode = Number(e.target.value);
@@ -1015,6 +1150,11 @@ function initCamera() {
   $("cam-zoom").addEventListener("input", (e) => {
     view3d.zoom = Number(e.target.value);
     syncCameraUI();
+  });
+  $("cam-hour").addEventListener("input", (e) => {
+    state.hour = Number(e.target.value);
+    syncCameraUI();
+    draw3D();
   });
   $$("[data-cam]").forEach((b) => b.addEventListener("click", () => setCamera(b.dataset.cam)));
 }
@@ -1081,6 +1221,13 @@ function initRateControls() {
 function initInspector() {
   $("inspector-body").addEventListener("click", (e) => {
     if (e.target.closest?.("#btn-insp-apply")) applyInspector();
+    else if (e.target.closest?.("#btn-insp-isolate")) {
+      state.isolatedId = state.isolatedId === state.selectedId ? null : state.selectedId;
+      renderInspector();
+      applyPlanProgress();
+      draw3D();
+      setStatus(state.isolatedId ? "Element isolated" : "Isolation cleared");
+    }
     else if (e.target.closest?.("#btn-insp-focus")) { switchTab("view3d"); setCamera("iso"); }
     else if (e.target.closest?.("#btn-insp-clear")) selectElement(null);
   });
@@ -1096,6 +1243,25 @@ function initLayers() {
   });
   $("btn-layers-all").addEventListener("click", () => setAllLayers(true));
   $("btn-layers-none").addEventListener("click", () => setAllLayers(false));
+  $("layer-presets").addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-layer-preset]");
+    if (b) applyLayerPreset(b.dataset.layerPreset);
+  });
+}
+const LAYER_PRESETS = {
+  all: null,
+  structure: ["A-FLOOR", "A-WALL", "A-COLS", "A-BEAM", "A-STAIR", "C-ROAD"],
+  envelope: ["A-FLOOR", "A-WALL", "A-COLS", "A-BEAM", "A-STAIR", "A-ROOF", "A-DOOR", "A-WINDOW"],
+  fitout: ["A-FLOOR", "A-WALL", "A-DOOR", "A-WINDOW", "A-FURN", "A-ANNO"],
+};
+function applyLayerPreset(name) {
+  const layers = Object.keys(state.design?.layers || {});
+  const keep = LAYER_PRESETS[name];
+  state.isolatedId = null;
+  for (const l of layers) state.layersVisible[l] = keep ? keep.includes(l) : true;
+  renderLayerList();
+  applyLayerVisibility();
+  setStatus(`Layer preset: ${name}`);
 }
 
 function initPlanInteraction() {
@@ -1110,6 +1276,167 @@ function initRangeFills() {
     if (e.target?.matches?.("input[type=range]")) setRangeFill(e.target);
   });
   $$("input[type=range]").forEach(setRangeFill);
+}
+
+/* ---------- 4D/5D schedule tab ---------- */
+async function loadScheduleData() {
+  try {
+    const [tk, cf] = await Promise.all([api("/api/takeoff"), api("/api/cashflow")]);
+    state.takeoff = tk.takeoff;
+    state.bom = tk.bom;
+    state.cashflow = cf.cashflow;
+    state.gantt = cf.gantt;
+    renderScheduleTab();
+  } catch (e) {
+    if (state.activeTab === "schedule") $("sched-cards").innerHTML = `<div class="hint">Gagal memuat 4D/5D: ${esc(e.message)}</div>`;
+  }
+}
+function renderScheduleTab() {
+  if (!state.takeoff || !state.cashflow || !state.gantt) return;
+  const tk = state.takeoff;
+  const cf = state.cashflow;
+  const g = state.gantt;
+  const area = state.data?.summary?.floorAreaM2 || tk.quantities.floorAreaM2 || 0;
+  const cards = [
+    { label: "Total cost 5D", value: fmtIDR(cf.totalCost), sub: `${fmtIDR(cf.totalCost / Math.max(1, area))} / m²`, cls: "good" },
+    { label: "Durasi 4D", value: `${cf.durationDays} hari`, sub: `${cf.startDate} → ${state.schedule?.endDate || ""}`, cls: "accent" },
+    { label: "Aktivitas", value: String(g.activities.length), sub: `${g.groups.length} fase`, cls: "" },
+    { label: "Confidence", value: `${Math.round(tk.confidence * 100)}%`, sub: `${tk.flags.length} flag review`, cls: tk.confidence >= 0.95 ? "good" : "warn" },
+    { label: "Luas lantai", value: `${tk.quantities.floorAreaM2.toFixed(1)} m²`, sub: `${tk.quantities.wallLengthM.toFixed(1)} m dinding`, cls: "" },
+    { label: "Bata", value: tk.quantities.brickPieces.toLocaleString("id-ID"), sub: "pcs · 60/m² netto", cls: "" },
+    { label: "Beton", value: `${tk.quantities.concreteM3.toFixed(2)} m³`, sub: `${tk.quantities.columns} kolom · ${tk.quantities.beams} balok`, cls: "" },
+    { label: "Atap / Jalan", value: `${tk.quantities.roofAreaM2.toFixed(1)} / ${tk.quantities.roadAreaM2.toFixed(1)} m²`, sub: `${tk.quantities.stairSteps} anak tangga`, cls: "" },
+  ];
+  $("sched-cards").innerHTML = cards.map((c) => `<div class="stat-card ${c.cls}"><div class="sc-label">${esc(c.label)}</div><div class="sc-value">${esc(c.value)}</div><div class="sc-sub">${esc(c.sub)}</div></div>`).join("");
+  renderGantt();
+  renderTakeoff();
+  renderBOM();
+  updateScheduleDayUI();
+}
+function renderGantt() {
+  const g = state.gantt;
+  const dur = g.durationDays || 1;
+  const dayPct = Math.max(0, Math.min(100, (state.day / dur) * 100));
+  const parts = [];
+  for (const grp of g.groups) {
+    parts.push(`<div class="gantt-group"><i style="background:${grp.color}"></i>${esc(grp.name)}<span>${grp.activities.length} aktivitas</span></div>`);
+    for (const a of grp.activities) {
+      const left = (a.startDay / dur) * 100;
+      const width = Math.max(0.8, ((a.endDay - a.startDay) / dur) * 100);
+      parts.push(`<div class="gantt-row" data-el-id="${esc(a.id)}" data-start="${a.startDay}" data-end="${a.endDay}" title="${esc(a.name)} · Hari ${a.startDay}–${a.endDay} · ${fmtIDR(a.cost)}">
+        <div class="gantt-label">${esc(a.name)}</div>
+        <div class="gantt-track"><div class="gantt-bar" style="left:${left}%;width:${width}%;background:${grp.color}"></div><div class="gantt-cursor" style="left:${dayPct}%"></div></div>
+        <div class="gantt-cost">${fmtIDR(a.cost)}</div>
+      </div>`);
+    }
+  }
+  $("gantt").innerHTML = parts.join("");
+  $("gantt-meta").textContent = `${g.activities.length} aktivitas · ${g.startDate} → ${g.endDate}`;
+}
+function renderCashflowSVG(cf, day) {
+  const W = 520, H = 190, l = 46, r = 12, t = 14, b = 26;
+  const pw = W - l - r, ph = H - t - b;
+  const dur = cf.durationDays || 1;
+  const maxCost = Math.max(1, cf.totalCost);
+  const X = (d) => l + (d / dur) * pw;
+  const Y = (c) => t + ph - (c / maxCost) * ph;
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="ui-monospace, Menlo, Consolas, monospace">`);
+  for (const ph2 of state.schedule?.phases || []) {
+    const x0 = X(ph2.start * dur), x1 = X(ph2.end * dur);
+    parts.push(`<rect x="${x0}" y="${t}" width="${Math.max(0, x1 - x0)}" height="${ph}" fill="${ph2.color}" opacity="0.08"/>`);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const y = t + (ph * i) / 4;
+    const val = maxCost * (1 - i / 4);
+    parts.push(`<line x1="${l}" y1="${y}" x2="${W - r}" y2="${y}" stroke="#22303d" stroke-width="1"/>`);
+    parts.push(`<text x="${l - 5}" y="${y + 3}" text-anchor="end" font-size="8" fill="#5f7186">${fmtIDR(val)}</text>`);
+  }
+  const pts = cf.points.map((p) => [X(p.day), Y(p.cost)]);
+  const line = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const areaPath = `${line} L${X(dur).toFixed(1)},${Y(0).toFixed(1)} L${X(0).toFixed(1)},${Y(0).toFixed(1)} Z`;
+  parts.push(`<path d="${areaPath}" fill="rgba(63,185,80,.12)"/>`);
+  parts.push(`<path d="${line}" fill="none" stroke="#3fb950" stroke-width="2"/>`);
+  const d = Math.max(0, Math.min(dur, day));
+  const cum = cf.cumulative[Math.round(d)] ?? 0;
+  const mx = X(d), my = Y(cum);
+  parts.push(`<line x1="${mx}" y1="${t}" x2="${mx}" y2="${t + ph}" stroke="#4cc2ff" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+  parts.push(`<circle cx="${mx}" cy="${my}" r="4" fill="#4cc2ff" stroke="#0b0f14" stroke-width="1.5"/>`);
+  parts.push(`<text x="${Math.min(W - r - 4, mx + 6)}" y="${Math.max(t + 10, my - 6)}" font-size="9" fill="#4cc2ff" text-anchor="${mx > W - 100 ? "end" : "start"}">${fmtIDR(cum)}</text>`);
+  parts.push(`<text x="${l}" y="${H - 8}" font-size="8" fill="#5f7186">${esc(cf.startDate)}</text>`);
+  parts.push(`<text x="${W - r}" y="${H - 8}" font-size="8" fill="#5f7186" text-anchor="end">Hari ${dur}</text>`);
+  parts.push(`<text x="${(l + W - r) / 2}" y="${H - 8}" font-size="8" fill="#5f7186" text-anchor="middle">Hari ${Math.round(d)} · ${Math.round((cum / maxCost) * 100)}%</text>`);
+  parts.push("</svg>");
+  return parts.join("");
+}
+function renderTakeoff() {
+  const tk = state.takeoff;
+  const q = tk.quantities;
+  const rows = [
+    ["Luas lantai", q.floorAreaM2.toFixed(2), "m²"],
+    ["Panjang dinding", q.wallLengthM.toFixed(2), "m"],
+    ["Dinding bruto / netto", `${q.wallAreaGrossM2.toFixed(1)} / ${q.wallAreaNetM2.toFixed(1)}`, "m²"],
+    ["Bukaan (pintu / jendela)", `${q.doors} / ${q.windows}`, "pcs"],
+    ["Luas bukaan", q.openingsAreaM2.toFixed(2), "m²"],
+    ["Bata", q.brickPieces.toLocaleString("id-ID"), "pcs"],
+    ["Beton", q.concreteM3.toFixed(2), "m³"],
+    ["Baja / Kayu", `${q.steelM3.toFixed(2)} / ${q.woodM3.toFixed(2)}`, "m³"],
+    ["Kaca (bukaan)", q.glassAreaM2.toFixed(2), "m²"],
+    ["Genteng (lapisan 50mm)", q.tileM3.toFixed(2), "m³"],
+    ["Aspal", q.asphaltM3.toFixed(2), "m³"],
+    ["Luas atap", q.roofAreaM2.toFixed(2), "m²"],
+    ["Luas jalan", q.roadAreaM2.toFixed(2), "m²"],
+    ["Kolom / Balok", `${q.columns} / ${q.beams}`, "pcs"],
+    ["Anak tangga", String(q.stairSteps), "pcs"],
+    ["Furnitur", String(q.assets), "pcs"],
+  ];
+  $("takeoff-table").innerHTML = rows.map(([k, v, u]) => `<div class="tk-row"><span>${esc(k)}</span><span class="tk-val">${esc(v)}</span><span class="tk-unit">${esc(u)}</span></div>`).join("");
+  $("takeoff-meta").textContent = `confidence ${Math.round(tk.confidence * 100)}% · ${tk.flags.length} flag`;
+  const flags = tk.flags.length
+    ? tk.flags.slice(0, 12).map((f) => `<div class="flag ${f.severity === "error" ? "error" : "warn"}">[${esc(f.severity.toUpperCase())}] ${esc(f.message)}</div>`).join("")
+    : '<div class="flag ok">Tidak ada flag — semua angka punya sumber geometri &amp; rate.</div>';
+  $("takeoff-flags").innerHTML = flags;
+}
+function renderBOM() {
+  const bom = state.bom || [];
+  const total = bom.reduce((a, r) => a + r.cost, 0);
+  const head = '<div class="bom-row head"><span>Part</span><span>Spec</span><span class="b-num">Qty</span><span>Unit</span><span>Material</span><span class="b-num">Cost</span></div>';
+  const rows = bom.map((r) => `<div class="bom-row"><span class="b-part">${esc(r.part)}</span><span class="b-spec" title="${esc(r.spec)}">${esc(r.spec)}</span><span class="b-num">${r.qty}</span><span>${esc(r.unit)}</span><span>${esc(r.material || "-")}</span><span class="b-num">${fmtIDR(r.cost)}</span></div>`).join("");
+  $("bom-table").innerHTML = head + rows + `<div class="bom-row"><span class="b-part">TOTAL</span><span></span><span></span><span></span><span></span><span class="b-num">${fmtIDR(total)}</span></div>`;
+  $("bom-meta").textContent = `${bom.length} part · ${fmtIDR(total)}`;
+}
+function updateScheduleDayUI() {
+  if (!state.gantt || !state.cashflow) return;
+  const dur = state.gantt.durationDays || 1;
+  const day = state.day;
+  const pct = Math.max(0, Math.min(100, (day / dur) * 100));
+  for (const row of $$("#gantt .gantt-row")) {
+    const s = Number(row.dataset.start), e = Number(row.dataset.end);
+    const bar = row.querySelector(".gantt-bar");
+    const cur = row.querySelector(".gantt-cursor");
+    if (bar) {
+      bar.classList.toggle("done", day >= e);
+      bar.classList.toggle("active", day >= s && day < e);
+      bar.classList.toggle("future", day < s);
+    }
+    if (cur) cur.style.left = `${pct}%`;
+  }
+  $("gantt-meta").textContent = `Hari ${Math.round(day)}/${dur} · ${state.gantt.activities.length} aktivitas · ${state.gantt.startDate} → ${state.gantt.endDate}`;
+  $("cashflow-chart").innerHTML = renderCashflowSVG(state.cashflow, day);
+  const cum = state.cashflow.cumulative[Math.round(Math.max(0, Math.min(dur, day)))] ?? 0;
+  $("cashflow-meta").textContent = `${fmtIDR(cum)} / ${fmtIDR(state.cashflow.totalCost)} · ${Math.round((cum / Math.max(1, state.cashflow.totalCost)) * 100)}%`;
+}
+function initScheduleTab() {
+  $("gantt").addEventListener("click", (e) => {
+    const row = e.target.closest?.(".gantt-row");
+    if (!row) return;
+    const id = row.dataset.elId;
+    const start = Number(row.dataset.start);
+    if (Number.isFinite(start)) applyDay(start);
+    if (id) selectElement(id);
+  });
+  $("btn-sheets").addEventListener("click", () => window.open("/api/export/sheets.html", "_blank"));
+  $("btn-takeoff-refresh").addEventListener("click", () => { loadScheduleData(); toast("4D/5D data refreshed", "ok"); });
 }
 
 /* ---------- Data loading ---------- */
@@ -1132,8 +1459,8 @@ async function refreshState() {
   state.schedule = data.schedule;
   state.params = { ...data.params };
   state.rates = { ...data.rates };
-  if (!state.defaultParams) state.defaultParams = { ...data.params };
-  if (!state.defaultRates) state.defaultRates = { ...data.rates };
+  if (!state.defaultParams) state.defaultParams = { ...(data.defaults?.params || data.params) };
+  if (!state.defaultRates) state.defaultRates = { ...(data.defaults?.rates || data.rates) };
   const dur = data.schedule?.durationDays || 0;
   if (state.day === undefined || state.dayAtEnd) state.day = dur;
   else state.day = Math.min(state.day, dur);
@@ -1148,6 +1475,7 @@ async function refreshState() {
   state.design = design;
   for (const layer of Object.keys(design.layers || {})) if (!(layer in state.layersVisible)) state.layersVisible[layer] = true;
   if (state.selectedId && !design.elements.some((e) => e.id === state.selectedId)) state.selectedId = null;
+  if (state.isolatedId && !design.elements.some((e) => e.id === state.isolatedId)) state.isolatedId = null;
   setDesign3D(design, state.schedule);
   buildParamControls();
   buildRateSliders();
@@ -1162,6 +1490,7 @@ async function refreshState() {
   await loadSvg(state.view);
   if (seq !== state.refreshSeq) return;
   applyPlanProgress();
+  await loadScheduleData();
 }
 
 async function runTool(name, args = {}) {
@@ -1373,6 +1702,7 @@ async function boot() {
   initInspector();
   initLayers();
   initPlanInteraction();
+  initScheduleTab();
   initRangeFills();
   try {
     await refreshState();

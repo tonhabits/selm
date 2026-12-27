@@ -16,7 +16,8 @@
 ## Fase 2 — Integrasi CAD dalam
 
 - [ ] AutoCAD COM end-to-end: create layers/blocks/polylines, extract entities → design graph
-- [ ] accoreconsole headless: batch DWG → DXF/JSON takeoff
+- [x] accoreconsole headless: DXF R12 (AC1009) dibuka, di-regenerate, di-zoom, di-quit bersih (exit 0); tool `selm.autocad.accoreconsole` tersedia
+- [ ] Batch DWG → DXF/JSON takeoff otomatis via accoreconsole
 - [ ] SketchUp → SELM reverse sync (baca group/face/material kembali ke design graph)
 - [ ] DWG/DXF import → wall/room recognition (polyline → wall centerline)
 - [ ] Export OBJ/STL/glTF/IFC-lite
@@ -24,10 +25,13 @@
 
 ## Fase 3 — 4D/5D & Takeoff
 
-- [ ] Quantity takeoff dari elemen (volume beton, luas dinding, jumlah bata, bukaan)
-- [ ] Cost plan (NRM-like) + rate editor
-- [ ] Schedule ~50 aktivitas + logic link + Gantt + cash flow
-- [ ] 4D/5D viewer di web (timeline slider + phased build)
+- [x] Quantity takeoff dari elemen (volume beton, luas dinding, jumlah bata, bukaan, kaca, genteng, aspal) + confidence & review flags
+- [x] Cost plan (NRM-like) + rate editor live (5D)
+- [x] Schedule 38 aktivitas + fase + Gantt + cash flow S-curve
+- [x] 4D/5D viewer di web (timeline slider + phased build + ghost future + explode fase + phase color)
+- [x] BOM / cut list (kit of parts) + CSV/JSON export
+- [x] Construction sheet pack 6 lembar (cover, floor plan, roof plan, elevations, takeoff, BOM) SVG/HTML
+- [x] 3D lighting time-of-day (siang/dusk/malam) + layer package presets
 - [ ] Benchmark akurasi takeoff vs drawing pack
 
 ## Fase 4 — Agentic & Neural

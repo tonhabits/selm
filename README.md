@@ -32,17 +32,23 @@ Semua output geometri berasal dari **kernel parametrik deterministik** (dinding,
 
 ## Control Deck 4D/5D + Parametrik (interaktif)
 
-Web UI (`npm run web`) kini punya **Control Deck** yang bisa di-collapse/resize di sisi kanan, plus **command palette** (`Ctrl+K`):
+Web UI (`npm run web`) punya **Control Deck** yang bisa di-collapse/resize di sisi kanan, **command palette** (`Ctrl+K`), dan tab **4D/5D** khusus:
 
 - **4D · Time** — scrubber waktu (drag kursor), play/pause (`Space`), speed 0.5×–4×, loop, phase ribbon (Sitework → Structure → Envelope → Fit-out), ghost future, phase color, explode fase, dan timeline 4D overlay di viewport 3D. Elemen yang belum terbangun tampil ghost; plan SVG ikut memudar/terbangun sesuai hari.
 - **5D · Cost** — total biaya, biaya per m², breakdown per fase & material, slider rate material (IDR/m³) yang menghitung ulang biaya langsung.
 - **Parametric** — slider lebar/kedalaman/kamar/dinding/atap/jalan/tangga/kolom + toggle furnitur & sunlight; auto-apply (debounce) membangun ulang desain deterministik secara live. Preset siap pakai lewat command palette.
-- **Layers** — toggle visibilitas per layer di plan dan 3D.
+- **Layers** — toggle visibilitas per layer di plan dan 3D + preset paket **Structure / Envelope / Fit-out / All**.
 - **Inspector** — klik elemen di 3D atau plan untuk melihat material, fase, jadwal, biaya, dan mengedit parameter (tinggi dinding, pitch atap, lebar jalan, dll.) lalu Apply.
-- **Camera** — slider azimuth/elevasi/zoom, preset Iso/Top/Front/Eye, auto-rotate, dan drag-orbit + scroll-zoom di canvas 3D.
+- **Camera & Lighting** — slider azimuth/elevasi/zoom, preset Iso/Top/Front/Eye/Dusk, auto-rotate, drag-orbit + scroll-zoom, dan slider **jam 0–24** untuk lighting/sky deterministik (siang → dusk → malam).
+- **Tab 4D/5D** — **Gantt 4D** (38 aktivitas, klik bar untuk lompat hari + pilih elemen), **cash flow S-curve 5D** dengan marker hari aktif, **quantity takeoff** (luas lantai, dinding netto, bata 60/m², beton, baja, kayu, kaca, genteng, aspal, atap, jalan, pintu/jendela, tangga, furnitur) + confidence & review flags, dan **BOM / cut list**.
+- **Construction Sheets** — 6 lembar deterministik (A-001 Cover, A-101 Floor Plan, A-102 Roof Plan, A-201 Elevations, A-301 Takeoff & Cost, A-302 BOM/Cut List) dalam SVG + HTML siap print → PDF.
 
-Tool baru: `selm.parametric.update`, `selm.schedule.build`, `selm.schedule.state`, `selm.cost.rates`, `selm.element.update`.
-Endpoint baru: `GET /api/schedule?day=`, `POST /api/parametric`, `POST /api/rates`, `POST /api/element/update`, `GET /api/export/schedule.json`, `GET /api/export/schedule.csv`.
+Tool baru: `selm.parametric.update`, `selm.schedule.build`, `selm.schedule.state`, `selm.cost.rates`, `selm.element.update`, `selm.takeoff.build`, `selm.cashflow.build`, `selm.sheets.generate`, `selm.autocad.accoreconsole`.
+Endpoint baru: `GET /api/schedule?day=`, `GET /api/takeoff`, `GET /api/cashflow`, `POST /api/parametric`, `POST /api/rates`, `POST /api/element/update`, `GET /api/export/{schedule.json,schedule.csv,takeoff.json,takeoff.csv,bom.csv,cashflow.csv,sheets.html,sheet-<id>.svg}`.
+
+**AutoCAD 2021**: DXF writer sekarang memakai format **R12 (AC1009, POLYLINE/VERTEX/SEQEND + 3DFACE)** yang sudah diuji dibuka, di-regenerate, di-zoom, dan di-quit bersih oleh `accoreconsole.exe` headless (exit 0). **SketchUp 2026**: sync 84 solids → 84 groups, 8 layer, 7 material, `set_shadow` timezone + screenshot terverifikasi.
+
+Peta lengkap replace 8 video referensi + SUAPP AI/ELF → SELM ada di [`docs/reference-parity.md`](docs/reference-parity.md).
 
 ## Integrasi SketchUp + AutoCAD
 
@@ -53,7 +59,7 @@ Endpoint baru: `GET /api/schedule?day=`, `POST /api/parametric`, `POST /api/rate
 ## Quick start
 
 ```bash
-npm test                 # unit + integration tests (node:test)
+npm test                 # 35 unit + integration tests (node:test)
 npm run demo             # bangun rumah contoh, verifikasi, export DXF/SVG, jalankan agent
 npm run nano:train       # latih SELM-Nano (109K params) dari nol di CPU
 npm run nano:generate    # generate DSL tervalidasi

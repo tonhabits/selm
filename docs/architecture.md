@@ -12,9 +12,11 @@ flowchart LR
   V --> G
   G --> R[SVG Render AIR/AIC]
   G --> A[AIA Animation HTML]
-  G --> D[DXF Export]
+  G --> D[DXF R12 Export]
   G --> S[SketchUp Bridge 127.0.0.1:4571]
   G --> C[AutoCAD Bridge DXF/COM/accoreconsole]
+  G --> Q[4D Schedule + 5D Cost + Takeoff/BOM]
+  Q --> SH[Construction Sheets SVG/HTML]
   N --> K
   W[Web UI AIF :4580] --> O
   W --> G
@@ -22,12 +24,12 @@ flowchart LR
 
 ## Lapisan
 
-1. **Core (`src/core/`)** — matematika vektor/poligon, solid (box, orientedBox, prism, cylinder, cone), generator parametrik, sunlight, DXF writer/reader, DSL parser/compiler, design graph, verifier, cleanup, selection, render SVG, animation HTML.
+1. **Core (`src/core/`)** — matematika vektor/poligon, solid (box, orientedBox, prism, cylinder, cone), generator parametrik, sunlight, DXF writer/reader (R12 AC1009), DSL parser/compiler, design graph, verifier, cleanup, selection, render SVG, animation HTML, **schedule 4D/5D**, **parametric engine**, **takeoff/BOM**, **cash flow/Gantt**, **construction sheets**.
 2. **Nano (`src/nano/`)** — tokenizer char-level, MLP language model (context 24, emb 32, hidden 128, 109.219 params), dataset sintetis DSL, training Adam dari nol, grammar-constrained decoder, store JSON.
 3. **Agent (`src/agent/`)** — runtime, tool registry, planner intent (ID/EN), orchestrator DAG paralel dengan concurrency 4, critic/verifier, adapter LLM OpenAI-compatible (Ollama/llama.cpp).
 4. **Bridges (`src/bridges/`)** — SketchUp Ruby extension (HTTP server single-thread timer poller), SketchUp client, AutoCAD DXF/COM/accoreconsole.
 5. **MCP (`src/mcp/`)** — JSON-RPC 2.0 stdio + HTTP (`/mcp`, `/health`), tools/resources.
-6. **Web (`src/web/`)** — server API + SSE + UI vanilla JS (canvas plan/axon, 3D isometric, agent chat, timeline paralel, nano panel, files).
+6. **Web (`src/web/`)** — server API + SSE + UI vanilla JS (canvas plan/axon interaktif 4D, 3D isometric dengan picking + lighting, **Control Deck** 4D/5D/parametrik/layers/inspector/camera, tab **4D/5D** Gantt + cash flow + takeoff + BOM, agent chat, timeline paralel, nano panel, files).
 
 ## Design Graph
 

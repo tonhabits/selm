@@ -19,13 +19,15 @@ test("designToDXF produces parseable DXF with layers and entities", () => {
   const dxf = designToDXF(design);
   assert.ok(dxf.startsWith("0\nSECTION"));
   assert.ok(dxf.includes("ENTITIES"));
-  assert.ok(dxf.includes("LWPOLYLINE"));
+  assert.ok(dxf.includes("POLYLINE"));
+  assert.ok(dxf.includes("VERTEX"));
+  assert.ok(dxf.includes("AC1009"));
   assert.ok(dxf.includes("3DFACE"));
   const parsed = parseDXF(dxf);
   assert.ok(parsed.entities.length > 20);
   assert.ok(parsed.layers["A-WALL"]);
   assert.ok(parsed.layers["A-FLOOR"]);
-  assert.ok(parsed.entities.some((e) => e.type === "LWPOLYLINE"));
+  assert.ok(parsed.entities.some((e) => e.type === "POLYLINE" && e.points.length >= 2));
   assert.ok(parsed.entities.some((e) => e.type === "3DFACE"));
 });
 

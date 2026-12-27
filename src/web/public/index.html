@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SELM — Spatial Engineering &amp; Layout Machine</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234cc2ff'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='%23061018'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -55,6 +56,7 @@
         <nav class="tabs" id="tabs">
           <button data-tab="canvas" class="active">Canvas</button>
           <button data-tab="view3d">3D</button>
+          <button data-tab="schedule">4D/5D</button>
           <button data-tab="agent">Agent</button>
           <button data-tab="nano">SELM-Nano</button>
           <button data-tab="files">Files</button>
@@ -107,6 +109,38 @@
               </div>
               <div class="ribbon" data-ribbon></div>
               <input type="range" data-day-slider min="0" max="120" value="120" title="Scrub waktu 4D">
+            </div>
+          </div>
+        </section>
+        <section class="tab-panel" id="tab-schedule">
+          <div class="panel-toolbar">
+            <span class="hint">Gantt 4D · cash flow 5D · takeoff deterministik · BOM/cut list</span>
+            <div class="spacer"></div>
+            <button class="btn ghost small" id="btn-sheets">Construction Sheets</button>
+            <button class="btn ghost small" id="btn-takeoff-refresh">Refresh</button>
+          </div>
+          <div class="schedule-wrap" id="schedule-wrap">
+            <div class="sched-cards" id="sched-cards"></div>
+            <div class="sched-grid">
+              <div class="sched-card">
+                <div class="panel-title">Gantt 4D <span id="gantt-meta"></span></div>
+                <div class="gantt" id="gantt"></div>
+              </div>
+              <div class="sched-col">
+                <div class="sched-card">
+                  <div class="panel-title">Cash flow 5D <span id="cashflow-meta"></span></div>
+                  <div id="cashflow-chart" class="cashflow-chart"></div>
+                </div>
+                <div class="sched-card">
+                  <div class="panel-title">Takeoff <span id="takeoff-meta"></span></div>
+                  <div id="takeoff-table" class="takeoff-table"></div>
+                  <div id="takeoff-flags" class="flags"></div>
+                </div>
+              </div>
+            </div>
+            <div class="sched-card">
+              <div class="panel-title">BOM / Cut list <span id="bom-meta"></span></div>
+              <div id="bom-table" class="bom-table"></div>
             </div>
           </div>
         </section>
@@ -196,6 +230,7 @@
               <div class="toggles">
                 <label class="check"><input type="checkbox" id="ghost-future" checked> Ghost future</label>
                 <label class="check"><input type="checkbox" id="phase-color"> Phase color</label>
+                <label class="check"><input type="checkbox" id="cut-roof"> Cut roof</label>
                 <label class="check"><input type="checkbox" id="loop-play"> Loop</label>
               </div>
               <div class="row">
@@ -205,7 +240,7 @@
               </div>
             </div>
           </section>
-          <section class="deck-sec" data-sec="cost">
+          <section class="deck-sec open" data-sec="cost">
             <button class="sec-head" data-sec-toggle>
               <span class="sec-title"><i class="dot" style="background:#3fb950"></i>5D · Cost</span>
               <span class="sec-sum" id="sec-sum-cost">—</span>
@@ -262,6 +297,12 @@
               <span class="chev">▸</span>
             </button>
             <div class="sec-body">
+              <div class="preset-row" id="layer-presets">
+                <button class="btn ghost small" data-layer-preset="all">All</button>
+                <button class="btn ghost small" data-layer-preset="structure">Structure</button>
+                <button class="btn ghost small" data-layer-preset="envelope">Envelope</button>
+                <button class="btn ghost small" data-layer-preset="fitout">Fit-out</button>
+              </div>
               <div class="row">
                 <button class="btn ghost small" id="btn-layers-all">Show all</button>
                 <button class="btn ghost small" id="btn-layers-none">Hide all</button>
@@ -290,6 +331,7 @@
                 <div class="slider-row"><label>Azimuth</label><input type="range" id="cam-az" min="0" max="360" step="1" value="46"><span class="val" id="cam-az-val">46°</span></div>
                 <div class="slider-row"><label>Elevasi</label><input type="range" id="cam-el" min="5" max="85" step="1" value="32"><span class="val" id="cam-el-val">32°</span></div>
                 <div class="slider-row"><label>Zoom</label><input type="range" id="cam-zoom" min="0.4" max="3" step="0.01" value="1"><span class="val" id="cam-zoom-val">1.00×</span></div>
+                <div class="slider-row"><label>Jam (lighting)</label><input type="range" id="cam-hour" min="0" max="24" step="0.5" value="12"><span class="val" id="cam-hour-val">12:00</span></div>
               </div>
               <div class="toggles">
                 <label class="check"><input type="checkbox" id="auto-rotate-deck" checked> Auto-rotate</label>
@@ -299,6 +341,7 @@
                 <button class="btn ghost small" data-cam="top">Top</button>
                 <button class="btn ghost small" data-cam="front">Front</button>
                 <button class="btn ghost small" data-cam="eye">Eye</button>
+                <button class="btn ghost small" data-cam="dusk">Dusk</button>
                 <button class="btn ghost small" data-cam="reset">Reset</button>
               </div>
             </div>

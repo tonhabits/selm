@@ -1,6 +1,6 @@
 {
   "name": "selm",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "SELM — local-first Spatial Engineering & Layout Machine: deterministic CAD/BIM companion for SketchUp + AutoCAD with a tiny local neural DSL generator and parallel agent runtime.",
   "type": "module",
   "private": true,

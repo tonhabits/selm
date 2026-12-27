@@ -14,12 +14,15 @@ import {
 } from "../core/geometry.js";
 import { buildSchedule, scheduleAt, updateRates, formatIDR } from "../core/schedule.js";
 import { buildParametricDesign } from "../core/parametric.js";
+import { buildTakeoff, buildBOM, takeoffToCSV, bomToCSV } from "../core/takeoff.js";
+import { buildCashFlow, buildGantt, cashflowToCSV } from "../core/cashflow.js";
+import { generateSheets } from "../core/sheets.js";
 import { analyzeDesignSunlight } from "../core/sunlight.js";
 import { renderPlanSVG, renderAxonSVG, renderConcept, animationHTML } from "../core/render.js";
 import { designToDXF, parseDXF, designFromDXF } from "../core/dxf.js";
 import { solidsBounds } from "../core/solids.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
-import { autocadStatus, autocadCom, autocadExportDXF } from "../bridges/autocad.js";
+import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -95,6 +98,22 @@ export function buildTools(runtime) {
   });
 
   add("selm.design.verify", "Run deterministic verification on the current design (dimensions, openings, overlaps, metrics).", { type: "object", properties: {} }, async () => verifyDesign(runtime.project.design));
+
+  add("selm.design.critic", "Run the critic loop: verify → cleanup/repair → verify again + takeoff flags + confidence.", { type: "object", properties: {} }, async () => {
+    const before = verifyDesign(runtime.project.design);
+    const cleanup = cleanupDesign(runtime.project.design);
+    const after = verifyDesign(runtime.project.design);
+    const schedule = runtime.rebuildSchedule();
+    const takeoff = buildTakeoff(runtime.project.design, schedule);
+    return {
+      ok: after.ok,
+      before: { ok: before.ok, errors: before.errors.length, warnings: before.warnings.length },
+      cleanup: cleanup.report,
+      after: { ok: after.ok, errors: after.errors, warnings: after.warnings },
+      takeoff: { confidence: takeoff.confidence, flags: takeoff.flags },
+      summary: designSummary(runtime.project.design),
+    };
+  });
 
   add("selm.design.summary", "Return design summary metrics.", { type: "object", properties: {} }, async () => designSummary(runtime.project.design));
 
@@ -452,6 +471,35 @@ export function buildTools(runtime) {
       schedule,
     };
   });
+
+
+  add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {
+    const schedule = runtime.ensureSchedule();
+    const takeoff = buildTakeoff(runtime.project.design, schedule);
+    const bom = buildBOM(runtime.project.design, schedule);
+    return { ok: true, takeoff, bom };
+  });
+
+  add("selm.cashflow.build", "Build 4D Gantt activities and 5D cash-flow S-curve from the schedule.", { type: "object", properties: { buckets: { type: "number" } } }, async (args = {}) => {
+    const schedule = runtime.ensureSchedule();
+    const cashflow = buildCashFlow(schedule, { buckets: num(args.buckets, 12) });
+    const gantt = buildGantt(schedule);
+    return { ok: true, cashflow, gantt };
+  });
+
+  add("selm.sheets.generate", "Generate the deterministic construction sheet pack (cover, floor plan, roof plan, elevations, takeoff, BOM) as SVG + HTML.", { type: "object", properties: {} }, async () => {
+    const schedule = runtime.ensureSchedule();
+    const res = generateSheets(runtime.project.design, schedule);
+    for (const s of res.sheets) await writeArtifact(runtime, `sheet-${s.id}`, s.svg, "svg");
+    const htmlPath = await writeArtifact(runtime, "sheets", res.html, "html");
+    runtime.setArtifact("sheets", { path: htmlPath, sheets: res.sheets.map((s) => ({ id: s.id, title: s.title })), bytes: Buffer.byteLength(res.html) });
+    return { ok: true, sheets: res.sheets.map((s) => ({ id: s.id, title: s.title, bytes: Buffer.byteLength(s.svg) })), html: htmlPath, bytes: Buffer.byteLength(res.html) };
+  });
+
+  add("selm.autocad.accoreconsole", "Run AutoCAD accoreconsole headless with a drawing and script (batch DWG/DXF processing).", {
+    type: "object",
+    properties: { dwg: { type: "string" }, script: { type: "string" }, timeout: { type: "number" } },
+  }, async (args = {}) => accoreConsoleRun({ dwg: args.dwg, script: args.script, timeout: num(args.timeout, 60000) }));
 
   return tools;
 }

@@ -10,23 +10,26 @@ const ACAD_DIR = process.env.SELM_ACAD_DIR || "C:\\Program Files\\Autodesk\\Auto
 const ACCORE = join(ACAD_DIR, "accoreconsole.exe");
 const ACAD = join(ACAD_DIR, "acad.exe");
 
-export async function autocadStatus() {
+let autocadCache = { ts: 0, value: null };
+
+export async function autocadStatus({ force = false } = {}) {
+  if (!force && autocadCache.value && Date.now() - autocadCache.ts < 15000) return autocadCache.value;
   const installed = existsSync(ACAD);
   const accore = existsSync(ACCORE);
   let comRegistered = false;
   let running = false;
-  try {
-    const { stdout } = await execFileAsync("reg", ["query", "HKCR\\AutoCAD.Application"], { timeout: 3000 });
-    comRegistered = /AutoCAD\.Application/.test(stdout);
-  } catch { comRegistered = false; }
-  try {
-    const { stdout } = await execFileAsync("tasklist", [], { timeout: 3000 });
-    running = /acad\.exe/i.test(stdout);
-  } catch { running = false; }
-  return {
+  const [regRes, taskRes] = await Promise.allSettled([
+    execFileAsync("reg", ["query", "HKCR\\AutoCAD.Application"], { timeout: 1500 }),
+    execFileAsync("tasklist", ["/FI", "IMAGENAME eq acad.exe", "/NH"], { timeout: 1500 }),
+  ]);
+  if (regRes.status === "fulfilled") comRegistered = /AutoCAD\.Application/.test(regRes.value.stdout);
+  if (taskRes.status === "fulfilled") running = /acad\.exe/i.test(taskRes.value.stdout);
+  const value = {
     ok: installed, installed, accoreconsole: accore, acad: ACAD, comRegistered, running,
     mode: running && comRegistered ? "com" : (accore ? "accoreconsole" : "dxf-only"),
   };
+  autocadCache = { ts: Date.now(), value };
+  return value;
 }
 
 export async function autocadCom(action, params = {}, { timeout = 30000 } = {}) {

@@ -139,11 +139,13 @@ export function renderPlanSVG(design, opts = {}) {
     parts.push("</g>");
   }
   const title = opts.title || design.name || "SELM";
-  parts.push(`<g font-size="12" fill="${muted}">`);
-  parts.push(`<text x="${pad}" y="28" fill="${ink}" font-size="16" font-weight="700">${esc(title)}</text>`);
-  parts.push(`<text x="${pad}" y="46">SELM deterministic plan render · ${design.elements.length} elements · ${fmtNum(b.w / 1000, 2)} × ${fmtNum(b.d / 1000, 2)} m</text>`);
-  parts.push(`<text x="${W - pad}" y="28" text-anchor="end">${new Date().toISOString().slice(0, 10)}</text>`);
-  parts.push("</g>");
+  if (opts.showTitle !== false) {
+    parts.push(`<g font-size="12" fill="${muted}">`);
+    parts.push(`<text x="${pad}" y="28" fill="${ink}" font-size="16" font-weight="700">${esc(title)}</text>`);
+    parts.push(`<text x="${pad}" y="46">SELM deterministic plan render · ${design.elements.length} elements · ${fmtNum(b.w / 1000, 2)} × ${fmtNum(b.d / 1000, 2)} m</text>`);
+    parts.push(`<text x="${W - pad}" y="28" text-anchor="end">${new Date().toISOString().slice(0, 10)}</text>`);
+    parts.push("</g>");
+  }
   parts.push("</svg>");
   return parts.join("\n");
 }

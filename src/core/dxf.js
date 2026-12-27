@@ -20,9 +20,13 @@ function line(layer, a, b) {
     + pair(11, round(b[0], 3)) + pair(21, round(b[1], 3)) + pair(31, round(b[2] ?? 0, 3));
 }
 
-function lwpolyline(layer, points, closed = true, elevation = 0) {
-  let s = pair(0, "LWPOLYLINE") + pair(8, layer) + pair(90, points.length) + pair(70, closed ? 1 : 0) + pair(38, round(elevation, 3));
-  for (const p of points) s += pair(10, round(p[0], 3)) + pair(20, round(p[1], 3));
+function polyline(layer, points, closed = true, elevation = 0) {
+  let s = pair(0, "POLYLINE") + pair(8, layer) + pair(66, 1) + pair(70, closed ? 1 : 0)
+    + pair(10, 0) + pair(20, 0) + pair(30, round(elevation, 3));
+  for (const p of points) {
+    s += pair(0, "VERTEX") + pair(8, layer) + pair(10, round(p[0], 3)) + pair(20, round(p[1], 3)) + pair(30, round(elevation, 3));
+  }
+  s += pair(0, "SEQEND") + pair(8, layer);
   return s;
 }
 
@@ -56,7 +60,7 @@ export function designToDXF(design, { include3D = true } = {}) {
     if (el.type === "wall") {
       for (const s of el.solids || []) {
         const pts = s.vertices.slice(0, 4).map((v) => [v[0], v[1]]);
-        ents += lwpolyline(layer, pts, true);
+        ents += polyline(layer, pts, true);
       }
       const p = el.params;
       for (const o of p.openings || []) {
@@ -72,20 +76,20 @@ export function designToDXF(design, { include3D = true } = {}) {
         ents += line(opLayer, [b[0] - px, b[1] - py], [b[0] + px, b[1] + py]);
       }
     } else if (el.type === "floor") {
-      if (el.params?.polygon) ents += lwpolyline(layer, el.params.polygon, true);
+      if (el.params?.polygon) ents += polyline(layer, el.params.polygon, true);
     } else if (el.type === "column") {
       const p = el.params;
-      ents += lwpolyline(layer, [[p.x - p.w / 2, p.y - p.d / 2], [p.x + p.w / 2, p.y - p.d / 2], [p.x + p.w / 2, p.y + p.d / 2], [p.x - p.w / 2, p.y + p.d / 2]], true);
+      ents += polyline(layer, [[p.x - p.w / 2, p.y - p.d / 2], [p.x + p.w / 2, p.y - p.d / 2], [p.x + p.w / 2, p.y + p.d / 2], [p.x - p.w / 2, p.y + p.d / 2]], true);
     } else if (el.type === "beam" || el.type === "stair" || el.type === "asset" || el.type === "door" || el.type === "window") {
-      for (const s of el.solids || []) ents += lwpolyline(layer, footprintOfSolid(s), true);
+      for (const s of el.solids || []) ents += polyline(layer, footprintOfSolid(s), true);
     } else if (el.type === "roof") {
       const p = el.params;
       const x0 = p.x - p.overhang, y0 = p.y - p.overhang, x1 = p.x + p.w + p.overhang, y1 = p.y + p.d + p.overhang;
-      ents += lwpolyline(layer, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true);
+      ents += polyline(layer, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true);
     } else if (el.type === "road") {
       const p = el.params;
       const pts = p.centerline.map((q) => [q.x, q.y]);
-      ents += lwpolyline(layer, pts, false);
+      ents += polyline(layer, pts, false);
       for (const sign of [1, -1]) {
         const edge = [];
         for (let i = 0; i < p.centerline.length; i++) {
@@ -94,10 +98,10 @@ export function designToDXF(design, { include3D = true } = {}) {
           const L = Math.hypot(dx, dy) || 1;
           edge.push([p.centerline[i].x - (dy / L) * sign * p.width / 2, p.centerline[i].y + (dx / L) * sign * p.width / 2]);
         }
-        ents += lwpolyline(layer, edge, false);
+        ents += polyline(layer, edge, false);
       }
     } else if (el.type === "polyline") {
-      ents += lwpolyline(layer, el.params.points, Boolean(el.params.closed));
+      ents += polyline(layer, el.params.points, Boolean(el.params.closed));
     } else if (el.type === "label") {
       const p = el.params;
       ents += text(layer, p.text, p.x, p.y, 200, p.z ?? 0);
@@ -115,8 +119,7 @@ export function designToDXF(design, { include3D = true } = {}) {
   const allSolids = design.elements.flatMap((e) => e.solids || []);
   const b = solidsBounds(allSolids);
   const header = pair(0, "SECTION") + pair(2, "HEADER")
-    + pair(9, "$ACADVER") + pair(1, "AC1015")
-    + pair(9, "$INSUNITS") + pair(70, 4)
+    + pair(9, "$ACADVER") + pair(1, "AC1009")
     + pair(9, "$EXTMIN") + pair(10, round(Number.isFinite(b.min[0]) ? b.min[0] : 0, 2)) + pair(20, round(Number.isFinite(b.min[1]) ? b.min[1] : 0, 2)) + pair(30, 0)
     + pair(9, "$EXTMAX") + pair(10, round(Number.isFinite(b.max[0]) ? b.max[0] : 10000, 2)) + pair(20, round(Number.isFinite(b.max[1]) ? b.max[1] : 10000, 2)) + pair(30, 0)
     + pair(0, "ENDSEC");
@@ -137,11 +140,12 @@ export function parseDXF(text) {
   const entities = [];
   let section = null;
   let current = null;
+  let activePolyline = null;
   const pushCurrent = () => {
     if (!current) return;
     if (current.type === "LAYER") {
       layers[current.data[2] || "0"] = { color: current.data[62] || "7" };
-    } else if (current.type) {
+    } else if (current.type && current.type !== "VERTEX") {
       entities.push(current);
     }
     current = null;
@@ -153,29 +157,50 @@ export function parseDXF(text) {
       section = next && next[0] === 2 ? next[1] : null;
       continue;
     }
-    if (code === 0 && value === "ENDSEC") { pushCurrent(); section = null; continue; }
-    if (code === 0 && value === "EOF") { pushCurrent(); break; }
-    if (code === 0) {
+    if (code === 0 && value === "ENDSEC") {
+      if (activePolyline) { entities.push(activePolyline); activePolyline = null; }
       pushCurrent();
-      current = { type: value, data: {} };
+      section = null;
+      continue;
+    }
+    if (code === 0 && value === "EOF") {
+      if (activePolyline) { entities.push(activePolyline); activePolyline = null; }
+      pushCurrent();
+      break;
+    }
+    if (code === 0) {
+      if (value === "VERTEX" && activePolyline) {
+        current = { type: "VERTEX", data: {} };
+        continue;
+      }
+      if (value === "SEQEND" && activePolyline) {
+        entities.push(activePolyline);
+        activePolyline = null;
+        current = null;
+        continue;
+      }
+      if (activePolyline) { entities.push(activePolyline); activePolyline = null; current = null; }
+      pushCurrent();
+      if (value === "POLYLINE") {
+        current = { type: "POLYLINE", data: {}, points: [] };
+        activePolyline = current;
+      } else {
+        current = { type: value, data: {} };
+      }
       continue;
     }
     if (!current) continue;
+    if (current.type === "VERTEX") {
+      if (code === 10 && activePolyline) activePolyline.points.push([parseFloat(value), 0]);
+      else if (code === 20 && activePolyline && activePolyline.points.length) activePolyline.points[activePolyline.points.length - 1][1] = parseFloat(value);
+      continue;
+    }
     if (current.type === "LWPOLYLINE" && code === 10) {
       if (!current.points) current.points = [];
       current.points.push([parseFloat(value), 0]);
       continue;
     }
     if (current.type === "LWPOLYLINE" && code === 20) {
-      if (current.points?.length) current.points[current.points.length - 1][1] = parseFloat(value);
-      continue;
-    }
-    if (current.type === "VERTEX" && code === 10) {
-      if (!current.points) current.points = [];
-      current.points.push([parseFloat(value), 0]);
-      continue;
-    }
-    if (current.type === "VERTEX" && code === 20) {
       if (current.points?.length) current.points[current.points.length - 1][1] = parseFloat(value);
       continue;
     }
@@ -196,7 +221,7 @@ export function designFromDXF(text) {
         params: { points: [[parseFloat(e.data[10]), parseFloat(e.data[20])], [parseFloat(e.data[11]), parseFloat(e.data[21])]], closed: false },
         solids: [],
       });
-    } else if (e.type === "LWPOLYLINE" && e.points?.length >= 2) {
+    } else if ((e.type === "LWPOLYLINE" || e.type === "POLYLINE") && e.points?.length >= 2) {
       elements.push({
         type: "polyline", name: `DXF Polyline ${++n}`, layer, material: null,
         params: { points: e.points, closed: String(e.data[70] || "0") === "1" },

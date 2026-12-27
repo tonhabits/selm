@@ -199,9 +199,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { design, result } = await runBenchmark();
   await mkdir(OUT_DIR, { recursive: true });
   await writeFile(join(OUT_DIR, "752-high-st-benchmark.json"), JSON.stringify(result, null, 2));
-  for (const fmt of ["dwg", "skp", "glb", "ifc"]) {
+  for (const fmt of ["dwg", "skp", "glb", "ifc", "walkthrough.html"]) {
     const out = await exportDesign(design, fmt, { filename: "752-high-st-9-apartments" });
-    await writeFile(join(OUT_DIR, `752-high-st-9-apartments.${fmt}`), out.data);
+    await writeFile(join(OUT_DIR, out.filename), out.data);
   }
   const md = [
     "# 752 High St — 9 Apartment Takeoff Benchmark",
@@ -209,7 +209,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     `Source: ${result.source} (${result.doi})`,
     `Pages: floor plan ${result.pages.floorPlan}; windows ${result.pages.windows}; doors ${result.pages.doors}`,
     "",
-    "## Ground truth vs SELM Deterministic 1.0.0",
+    "## Ground truth vs SELM Deterministic 1.1.0",
     "",
     "| Metric | Drawing pack | SELM measured | Delta | Error |",
     "|---|---:|---:|---:|---:|",

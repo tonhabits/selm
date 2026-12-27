@@ -14,7 +14,7 @@ Semua angka di bawah berasal dari eksekusi nyata di sandbox Linux (Node 22, Pyth
 | --- | --- |
 | `npm test` (node:test) | **50/50 pass** — 45 test + 4 test walkthrough + 1 regresi tessellation polyline DWG |
 | `npm run recovery:verify` | **17/17 checks pass** (required 16/16; Ruby runtime opsional) |
-| Walkthrough first-person | WebGL2, WASD + mouse look, collision, 4 pintu otomatis, minimap, HUD, auto-tour 43.5 s; video MP4 1280×720 24 fps direkam dari frame nyata (`benchmarks/walkthrough.mp4`) |
+| Walkthrough first-person | WebGL2, WASD + mouse look, collision, pintu otomatis, minimap, HUD; demo 10×8: 5 ruang, 4 pintu, auto-tour 43.5 s → video MP4 1280×720 24 fps (`benchmarks/walkthrough.mp4`); model 752 High St: 9 apartemen, 36 dinding, 9 pintu, 157 collider, auto-tour 327 s → video 38.6 s (`benchmarks/752-high-st-9-apartments-walkthrough.mp4`) |
 | Benchmark vektor PDF independen | 9/9 apartemen: total **637.54 m² vs 639.1 m² tercetak (−0.243%)**, error per apartemen maks **0.47%**; deck 70.80 vs 70.7 m²; 38/38 baris schedule jendela; 9 kesalahan transkripsi SELM ditemukan & dikoreksi |
 | Validasi eksternal | ezdxf audit 0 error; IfcOpenShell IFC4 0 issue; trimesh load OK (volume 372.845 m³); Pillow PNG non-blank; glTF-Validator 0 error/0 warning; LibreDWG CLI DWG→DXF OK; import 144/144 DWG sampel nyata (R2000–R2018) |
 | SELM-Nano held-out | NLL 0.8694 / perplexity 2.386 (bigram 5.132, unigram 30.927); top-1 82.3%; grammar-valid 100%; compile+verify 100% (30/30 baris); raw unguarded completion 0/10 |
@@ -93,6 +93,7 @@ Integrasi:
 - CLI: `node src/cli.js walkthrough [--out f.html] [--demo]`.
 - Tool: `selm.walkthrough` (agent/MCP), export format `walkthrough.html`.
 - Rekaman: `node scripts/record-walkthrough.mjs --demo --out walkthrough.mp4` (Playwright Chromium + SwiftShader + ffmpeg). Hasil: `benchmarks/walkthrough.mp4` (1280×720, 24 fps, 43.5 s) + `benchmarks/walkthrough-poster.png`.
+- Walkthrough model benchmark 752 High St: `benchmarks/752-high-st-9-apartments-walkthrough.html` (36 dinding, 9 pintu, 9 ruang, 157 collider, 137 solids, auto-tour 327 s) + video 38.6 s `benchmarks/752-high-st-9-apartments-walkthrough.mp4` + poster; dihasilkan oleh `scripts/bench-752.mjs`.
 
 ---
 
@@ -276,7 +277,7 @@ deterministic/
 │   └── cli.js
 ├── scripts/                  # bench-752.mjs, bench-752-vector.py, validate-external.mjs, validate_external.py, eval-nano.mjs, record-walkthrough.mjs, export-all.mjs, autocad-com.ps1
 ├── bin/                      # selm, selm.cmd, selm.ps1
-├── benchmarks/               # 752-high-st-benchmark.{json,md}, 752-high-st-vector-benchmark.{json,md}, external-validation.{json,md}, nano-eval.{json,md}, walkthrough.mp4, walkthrough-poster.png + model DWG/SKP/GLB/IFC
+├── benchmarks/               # 752-high-st-benchmark.{json,md}, 752-high-st-vector-benchmark.{json,md}, external-validation.{json,md}, nano-eval.{json,md}, walkthrough.{mp4,png}, 752-high-st-9-apartments-walkthrough.{html,mp4,png} + model DWG/SKP/GLB/IFC
 ├── models/selm-nano.json     # model terlatih (2.2 MB)
 ├── docs/                     # recovery-autocad.md, recovery-sketchup.md, architecture.md, roadmap.md
 └── tests/                    # 50 tests (baseline + deterministic + walkthrough)

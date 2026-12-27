@@ -3,7 +3,7 @@
 Source: 752 High St, Thornbury — Gardiner Architects, FOR CONSTRUCTION 17/12/19 (10.26188/22124504.v1)
 Pages: floor plan A.103 (PDF p.4); windows A.501 + A.502 (PDF p.28-29); doors A.503 (PDF p.30)
 
-## Ground truth vs SELM Deterministic 1.0.0
+## Ground truth vs SELM Deterministic 1.1.0
 
 | Metric | Drawing pack | SELM measured | Delta | Error |
 |---|---:|---:|---:|---:|

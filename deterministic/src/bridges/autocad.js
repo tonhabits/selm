@@ -63,7 +63,7 @@ export async function autocadStatus() {
     installed: real.installed,
     mode,
     platform: process.platform,
-    engine: "SELM AutoCAD Recovery 1.0.0",
+    engine: "SELM AutoCAD Recovery 1.1.0",
     real,
     headless: { online: headless.online, url: headless.url, service: headless.service || null, entities: headless.entities ?? null, layers: headless.layers ?? null },
     accoreconsole: real.accoreconsole || "selm-acad (headless shim)",

@@ -9,7 +9,7 @@ export function sketchupRecoveryInfo() {
   return {
     ok: true,
     engine: "SELM SketchUp Recovery",
-    version: "1.0.0",
+    version: "1.1.0",
     mode: "headless-recovery",
     platforms: ["linux", "windows"],
     capabilities: [

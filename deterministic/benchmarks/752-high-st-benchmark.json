@@ -7,7 +7,7 @@
     "windows": "A.501 + A.502 (PDF p.28-29)",
     "doors": "A.503 (PDF p.30)"
   },
-  "generatedAt": "2026-12-27T16:32:21.506Z",
+  "generatedAt": "2026-12-27T17:32:38.350Z",
   "assumptions": {
     "wallThicknessMm": 150,
     "wallHeightMm": 2700,
@@ -24,8 +24,8 @@
     "totalApartmentAreaM2": 639.1,
     "totalDeckAreaM2": 70.7,
     "windows": 38,
-    "windowFrameAreaM2": 150.858,
-    "windowGlazedAreaM2": 115.67,
+    "windowFrameAreaM2": 153.104,
+    "windowGlazedAreaM2": 115.93,
     "entryDoors": 9,
     "entryDoorSize": "900 × 2400 (A.503 front entry doors)",
     "planWindowTags": 34,
@@ -37,7 +37,7 @@
     "totalApartmentAreaM2": 639.094,
     "totalDeckAreaM2": 70.7,
     "windows": 38,
-    "windowFrameAreaM2": 150.858,
+    "windowFrameAreaM2": 153.104,
     "entryDoors": 9,
     "entryDoorAreaM2": 19.44,
     "doors": 9,
@@ -52,16 +52,16 @@
       "volumeM3": 372.845,
       "surfaceM2": 4854.116,
       "floorAreaM2": 709.794,
-      "wallAreaM2": 1437.317,
+      "wallAreaM2": 1432.825,
       "roofAreaM2": 639.094,
       "roadAreaM2": 0,
       "openings": 47,
-      "openingAreaM2": 170.299,
+      "openingAreaM2": 172.545,
       "concreteM3": 104.612,
-      "bricks": 62239,
+      "bricks": 62044,
       "formworkM2": 1189.555,
       "rebarKg": 10461.2,
-      "paintM2": 2147.111,
+      "paintM2": 2142.619,
       "costIDR": 678898347
     }
   },
@@ -75,7 +75,7 @@
     "entryDoorCountDelta": 0,
     "windowFrameAreaDeltaM2": 0,
     "windowFrameAreaErrorPct": 0,
-    "windowGlazedVsFramePct": 23.33
+    "windowGlazedVsFramePct": 24.28
   },
   "perApartment": [
     {
@@ -204,7 +204,7 @@
       "id": "1.07",
       "w": 2413,
       "h": 4200,
-      "glazed": 8.03
+      "glazed": 8.07
     },
     {
       "id": "1.08",
@@ -221,13 +221,13 @@
     {
       "id": "1.01",
       "w": 1600,
-      "h": 1278,
+      "h": 1378,
       "glazed": 1.59
     },
     {
       "id": "1.02",
       "w": 1600,
-      "h": 1300,
+      "h": 1500,
       "glazed": 1.77
     },
     {
@@ -281,8 +281,8 @@
     {
       "id": "1.12",
       "w": 1600,
-      "h": 2300,
-      "glazed": 3.32
+      "h": 2500,
+      "glazed": 3.52
     },
     {
       "id": "1.13",
@@ -311,7 +311,7 @@
     {
       "id": "2.06",
       "w": 1600,
-      "h": 1300,
+      "h": 1500,
       "glazed": 1.77
     },
     {
@@ -335,14 +335,14 @@
     {
       "id": "2.02",
       "w": 1600,
-      "h": 1300,
+      "h": 1500,
       "glazed": 1.77
     },
     {
       "id": "2.03",
       "w": 2430,
       "h": 2145,
-      "glazed": 3.74
+      "glazed": 3.76
     },
     {
       "id": "2.04",
@@ -359,7 +359,7 @@
     {
       "id": "2.17",
       "w": 2430,
-      "h": 2445,
+      "h": 2645,
       "glazed": 4.82
     },
     {
@@ -413,7 +413,7 @@
     {
       "id": "2.11",
       "w": 1600,
-      "h": 1300,
+      "h": 1500,
       "glazed": 1.77
     }
   ],
@@ -457,8 +457,8 @@
       "wall": "Apt 2 Wall N",
       "label": "1.01",
       "width": 1600,
-      "height": 1278,
-      "areaM2": 2.045
+      "height": 1378,
+      "areaM2": 2.205
     },
     {
       "wall": "Apt 2 Wall N",
@@ -471,8 +471,8 @@
       "wall": "Apt 2 Wall S",
       "label": "1.02",
       "width": 1600,
-      "height": 1300,
-      "areaM2": 2.08
+      "height": 1500,
+      "areaM2": 2.4
     },
     {
       "wall": "Apt 2 Wall S",
@@ -520,8 +520,8 @@
       "wall": "Apt 4 Wall N",
       "label": "1.12",
       "width": 1600,
-      "height": 2300,
-      "areaM2": 3.68
+      "height": 2500,
+      "areaM2": 4
     },
     {
       "wall": "Apt 4 Wall N",
@@ -569,8 +569,8 @@
       "wall": "Apt 5 Wall S",
       "label": "2.06",
       "width": 1600,
-      "height": 1300,
-      "areaM2": 2.08
+      "height": 1500,
+      "areaM2": 2.4
     },
     {
       "wall": "Apt 5 Wall S",
@@ -597,8 +597,8 @@
       "wall": "Apt 6 Wall S",
       "label": "2.02",
       "width": 1600,
-      "height": 1300,
-      "areaM2": 2.08
+      "height": 1500,
+      "areaM2": 2.4
     },
     {
       "wall": "Apt 6 Wall S",
@@ -625,8 +625,8 @@
       "wall": "Apt 7 Wall S",
       "label": "2.17",
       "width": 2430,
-      "height": 2445,
-      "areaM2": 5.941
+      "height": 2645,
+      "areaM2": 6.427
     },
     {
       "wall": "Apt 7 Wall S",
@@ -674,8 +674,8 @@
       "wall": "Apt 9 Wall N",
       "label": "2.11",
       "width": 1600,
-      "height": 1300,
-      "areaM2": 2.08
+      "height": 1500,
+      "areaM2": 2.4
     },
     {
       "wall": "Apt 9 Wall S",

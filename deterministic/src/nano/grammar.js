@@ -10,21 +10,21 @@ const OPEN = "0123456789:;.-";
 export const COMMANDS = {
   PROJECT: { required: ["name"], keys: { name: { type: "string" } } },
   UNITS: { required: ["units"], keys: { units: { type: "enum", values: ["mm", "cm", "m"] } } },
-  MATERIAL: { required: ["name"], keys: { name: { type: "string" }, color: { type: "color" }, roughness: { type: "number" }, opacity: { type: "number" } } },
-  ROOM: { required: ["name", "x", "y", "w", "h"], keys: { name: { type: "string" }, x: { type: "number" }, y: { type: "number" }, w: { type: "number" }, h: { type: "number" }, material: { type: "enum", values: ["brick", "concrete", "wood", "tile", "plaster"] }, floorThickness: { type: "number" } } },
-  WALL: { required: ["x1", "y1", "x2", "y2"], keys: { x1: { type: "number" }, y1: { type: "number" }, x2: { type: "number" }, y2: { type: "number" }, thickness: { type: "number" }, height: { type: "number" }, base: { type: "number" }, material: { type: "enum", values: ["brick", "concrete", "wood", "plaster", "steel"] }, layer: { type: "string" }, openings: { type: "openings" } } },
-  DOOR: { required: ["x", "y"], keys: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" }, angle: { type: "number" }, label: { type: "string" } } },
-  WINDOW: { required: ["x", "y"], keys: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, height: { type: "number" }, sill: { type: "number" }, angle: { type: "number" }, label: { type: "string" } } },
-  AUTOWALL: { required: [], keys: { thickness: { type: "number" }, height: { type: "number" } } },
-  COLUMN: { required: ["x", "y"], keys: { x: { type: "number" }, y: { type: "number" }, w: { type: "number" }, d: { type: "number" }, height: { type: "number" }, z: { type: "number" }, material: { type: "enum", values: ["concrete", "steel", "wood"] } } },
-  BEAM: { required: ["x1", "y1", "x2", "y2"], keys: { x1: { type: "number" }, y1: { type: "number" }, x2: { type: "number" }, y2: { type: "number" }, width: { type: "number" }, depth: { type: "number" }, z: { type: "number" }, material: { type: "enum", values: ["concrete", "steel", "wood"] } } },
-  STAIR: { required: ["x", "y"], keys: { x: { type: "number" }, y: { type: "number" }, width: { type: "number" }, run: { type: "number" }, rise: { type: "number" }, steps: { type: "number" }, direction: { type: "enum", values: ["x", "y"] }, material: { type: "enum", values: ["concrete", "wood", "steel"] } } },
-  ROOF: { required: ["x", "y", "w", "d"], keys: { type: { type: "enum", values: ["gable", "hip", "flat"] }, x: { type: "number" }, y: { type: "number" }, w: { type: "number" }, d: { type: "number" }, pitch: { type: "number" }, overhang: { type: "number" }, baseZ: { type: "number" }, material: { type: "enum", values: ["tile", "concrete", "steel", "wood"] } } },
-  ROAD: { required: ["x1", "y1", "x2", "y2"], keys: { x1: { type: "number" }, y1: { type: "number" }, x2: { type: "number" }, y2: { type: "number" }, z1: { type: "number" }, z2: { type: "number" }, width: { type: "number" }, thickness: { type: "number" }, curb: { type: "number" }, curbHeight: { type: "number" }, markings: { type: "boolean" }, material: { type: "enum", values: ["asphalt", "concrete"] } } },
-  ASSET: { required: ["type", "x", "y"], keys: { type: { type: "enum", values: ["table", "chair", "sofa", "bed", "cabinet", "tree", "lamp", "car"] }, x: { type: "number" }, y: { type: "number" }, z: { type: "number" }, rot: { type: "number" }, scale: { type: "number" }, material: { type: "enum", values: ["wood", "fabric", "steel", "grass"] } } },
-  LABEL: { required: ["text", "x", "y"], keys: { text: { type: "string" }, x: { type: "number" }, y: { type: "number" }, z: { type: "number" } } },
+  MATERIAL: { required: ["name"], keys: { name: { type: "string" }, color: { type: "color" }, roughness: { type: "number", min: 0, max: 1 }, opacity: { type: "number", min: 0, max: 1 } } },
+  ROOM: { required: ["name", "x", "y", "w", "h"], keys: { name: { type: "string" }, x: { type: "number", min: -100000, max: 100000 }, y: { type: "number", min: -100000, max: 100000 }, w: { type: "number", min: 500, max: 100000 }, h: { type: "number", min: 500, max: 100000 }, material: { type: "enum", values: ["brick", "concrete", "wood", "tile", "plaster"] }, floorThickness: { type: "number", min: 50, max: 1000 } } },
+  WALL: { required: ["x1", "y1", "x2", "y2"], keys: { x1: { type: "number", min: -100000, max: 100000 }, y1: { type: "number", min: -100000, max: 100000 }, x2: { type: "number", min: -100000, max: 100000 }, y2: { type: "number", min: -100000, max: 100000 }, thickness: { type: "number", min: 50, max: 1000 }, height: { type: "number", min: 500, max: 20000 }, base: { type: "number", min: -10000, max: 100000 }, material: { type: "enum", values: ["brick", "concrete", "wood", "plaster", "steel"] }, layer: { type: "string" }, openings: { type: "openings" } } },
+  DOOR: { required: ["x", "y"], keys: { x: { type: "number", min: -100000, max: 100000 }, y: { type: "number", min: -100000, max: 100000 }, width: { type: "number", min: 300, max: 5000 }, height: { type: "number", min: 500, max: 5000 }, angle: { type: "number", min: -360, max: 360 }, label: { type: "string" } } },
+  WINDOW: { required: ["x", "y"], keys: { x: { type: "number", min: -100000, max: 100000 }, y: { type: "number", min: -100000, max: 100000 }, width: { type: "number", min: 300, max: 5000 }, height: { type: "number", min: 300, max: 5000 }, sill: { type: "number", min: 0, max: 5000 }, angle: { type: "number", min: -360, max: 360 }, label: { type: "string" } } },
+  AUTOWALL: { required: [], keys: { thickness: { type: "number", min: 50, max: 1000 }, height: { type: "number", min: 500, max: 20000 } } },
+  COLUMN: { required: ["x", "y"], keys: { x: { type: "number", min: -100000, max: 100000 }, y: { type: "number", min: -100000, max: 100000 }, w: { type: "number", min: 50, max: 5000 }, d: { type: "number", min: 50, max: 5000 }, height: { type: "number", min: 500, max: 20000 }, z: { type: "number", min: -10000, max: 100000 }, material: { type: "enum", values: ["concrete", "steel", "wood"] } } },
+  BEAM: { required: ["x1", "y1", "x2", "y2"], keys: { x1: { type: "number", min: -100000, max: 100000 }, y1: { type: "number", min: -100000, max: 100000 }, x2: { type: "number", min: -100000, max: 100000 }, y2: { type: "number", min: -100000, max: 100000 }, width: { type: "number", min: 50, max: 2000 }, depth: { type: "number", min: 50, max: 2000 }, z: { type: "number", min: -10000, max: 100000 }, material: { type: "enum", values: ["concrete", "steel", "wood"] } } },
+  STAIR: { required: ["x", "y"], keys: { x: { type: "number", min: -100000, max: 100000 }, y: { type: "number", min: -100000, max: 100000 }, width: { type: "number", min: 300, max: 5000 }, run: { type: "number", min: 500, max: 20000 }, rise: { type: "number", min: 500, max: 20000 }, steps: { type: "number", min: 3, max: 60 }, direction: { type: "enum", values: ["x", "y"] }, material: { type: "enum", values: ["concrete", "wood", "steel"] } } },
+  ROOF: { required: ["x", "y", "w", "d"], keys: { type: { type: "enum", values: ["gable", "hip", "flat"] }, x: { type: "number", min: -100000, max: 100000 }, y: { type: "number", min: -100000, max: 100000 }, w: { type: "number", min: 500, max: 100000 }, d: { type: "number", min: 500, max: 100000 }, pitch: { type: "number", min: 0, max: 75 }, overhang: { type: "number", min: 0, max: 3000 }, baseZ: { type: "number", min: 0, max: 100000 }, material: { type: "enum", values: ["tile", "concrete", "steel", "wood"] } } },
+  ROAD: { required: ["x1", "y1", "x2", "y2"], keys: { x1: { type: "number", min: -100000, max: 100000 }, y1: { type: "number", min: -100000, max: 100000 }, x2: { type: "number", min: -100000, max: 100000 }, y2: { type: "number", min: -100000, max: 100000 }, z1: { type: "number", min: -10000, max: 100000 }, z2: { type: "number", min: -10000, max: 100000 }, width: { type: "number", min: 500, max: 50000 }, thickness: { type: "number", min: 50, max: 2000 }, curb: { type: "number", min: 0, max: 1000 }, curbHeight: { type: "number", min: 0, max: 1000 }, markings: { type: "boolean" }, material: { type: "enum", values: ["asphalt", "concrete"] } } },
+  ASSET: { required: ["type", "x", "y"], keys: { type: { type: "enum", values: ["table", "chair", "sofa", "bed", "cabinet", "tree", "lamp", "car"] }, x: { type: "number", min: -100000, max: 100000 }, y: { type: "number", min: -100000, max: 100000 }, z: { type: "number", min: -10000, max: 100000 }, rot: { type: "number", min: -360, max: 360 }, scale: { type: "number", min: 0.1, max: 100 }, material: { type: "enum", values: ["wood", "fabric", "steel", "grass"] } } },
+  LABEL: { required: ["text", "x", "y"], keys: { text: { type: "string" }, x: { type: "number", min: -100000, max: 100000 }, y: { type: "number", min: -100000, max: 100000 }, z: { type: "number", min: -10000, max: 100000 } } },
   POLYLINE: { required: ["points"], keys: { points: { type: "points" }, closed: { type: "boolean" }, layer: { type: "string" } } },
-  SUNLIGHT: { required: [], keys: { date: { type: "date" }, lat: { type: "number" }, lon: { type: "number" }, tz: { type: "number" }, step: { type: "number" }, start: { type: "number" }, end: { type: "number" }, interval: { type: "number" } } },
+  SUNLIGHT: { required: [], keys: { date: { type: "date" }, lat: { type: "number", min: -90, max: 90 }, lon: { type: "number", min: -180, max: 180 }, tz: { type: "number", min: -12, max: 14 }, step: { type: "number", min: 1, max: 100000 }, start: { type: "number", min: 0, max: 24 }, end: { type: "number", min: 0, max: 24 }, interval: { type: "number", min: 1, max: 100000 } } },
   CLEANUP: { required: [], keys: {} },
 };
 
@@ -35,10 +35,17 @@ function maxValueLen(type) {
   return MAX_LEN[type] || 16;
 }
 
-function valueValid(type, value) {
+function valueValid(type, value, spec = {}) {
   if (!value) return false;
   switch (type) {
-    case "number": return /^-?\d+(\.\d+)?$/.test(value);
+    case "number": {
+      if (!/^-?\d+(\.\d+)?$/.test(value)) return false;
+      const n = Number(value);
+      if (!Number.isFinite(n)) return false;
+      if (spec.min !== undefined && n < spec.min) return false;
+      if (spec.max !== undefined && n > spec.max) return false;
+      return true;
+    }
     case "string": return /^[A-Za-z0-9_-]+$/.test(value);
     case "color": return /^#[0-9a-fA-F]{6}$/.test(value);
     case "date": return /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -69,8 +76,16 @@ function valuePrefixAllowed(type, prefix, spec) {
   if (type === "number") {
     if (prefix === "") return new Set("0123456789-".split(""));
     if (prefix === "-") return new Set("0123456789".split(""));
-    if (prefix.includes(".")) return new Set("0123456789".split(""));
-    return new Set("0123456789.".split(""));
+    const n = Number(prefix);
+    if (spec.max !== undefined && Number.isFinite(n) && n > spec.max) return allowed;
+    const digits = "0123456789".split("").filter((d) => {
+      if (spec.max === undefined) return true;
+      const next = Number(prefix + d);
+      return !Number.isFinite(next) || next <= spec.max;
+    });
+    for (const d of digits) allowed.add(d);
+    if (!prefix.includes(".") && !(spec.max !== undefined && Number.isFinite(n) && n >= spec.max)) allowed.add(".");
+    return allowed;
   }
   if (type === "date") {
     if (prefix.length === 4 || prefix.length === 7) return new Set(["-"]);
@@ -166,7 +181,7 @@ export function allowedNext(line, { command = null } = {}) {
     const kspec = spec.keys[key];
     if (!kspec) return allowed;
     const prefix = state.currentValue;
-    const valid = valueValid(kspec.type, prefix) && (kspec.type !== "enum" || kspec.values.includes(prefix));
+    const valid = valueValid(kspec.type, prefix, kspec) && (kspec.type !== "enum" || kspec.values.includes(prefix));
     if (valid) {
       allowed.add(" ");
       const requiredDone = spec.required.every((r) => usedKeys.has(r));
@@ -195,7 +210,7 @@ export function isCompleteLine(line) {
   for (const [k, v] of keys) {
     const ks = spec.keys[k];
     if (!ks) return false;
-    if (!valueValid(ks.type, v)) return false;
+    if (!valueValid(ks.type, v, ks)) return false;
     if (ks.type === "enum" && !ks.values.includes(v)) return false;
   }
   return true;

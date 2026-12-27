@@ -11,7 +11,7 @@ export function autocadRecoveryInfo() {
   return {
     ok: true,
     engine: "SELM AutoCAD Recovery",
-    version: "1.0.0",
+    version: "1.1.0",
     mode: "headless-recovery",
     platforms: ["linux", "windows"],
     capabilities: [

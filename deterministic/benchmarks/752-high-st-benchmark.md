@@ -13,18 +13,18 @@ Pages: floor plan A.103 (PDF p.4); windows A.501 + A.502 (PDF p.28-29); doors A.
 | Windows — schedule rows A.501/A.502 | 38 | 38 | 0 | 0% |
 | Windows — plan tags A.103 (SELM-2) | 34 (32 unique IDs) | 38 schedule rows | 4 | schedule rows vs plan tags |
 | Entry doors (count) | 9 | 9 | 0 | 0% |
-| Window frame area (m²) | 150.858 | 150.858 | 0 | 0% |
-| Window glazed area (m²) | 115.67 | — | frame area is 23.33% above glazed area (frame vs glass) | — |
+| Window frame area (m²) | 153.104 | 153.104 | 0 | 0% |
+| Window glazed area (m²) | 115.93 | — | frame area is 24.28% above glazed area (frame vs glass) | — |
 
 ## SELM takeoff totals for the 9-apartment model
 
 - Elements: 108 · solids: 99
 - Concrete: 104.612 m³
-- Bricks: 62239 pcs
+- Bricks: 62044 pcs
 - Formwork: 1189.555 m²
 - Rebar: 10461.2 kg
-- Paint: 2147.111 m²
-- Wall area: 1437.317 m²
+- Paint: 2142.619 m²
+- Wall area: 1432.825 m²
 - Cost: Rp 678.898.347
 
 ## Per apartment

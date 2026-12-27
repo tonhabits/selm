@@ -21,16 +21,18 @@ export const DRAWING_PACK = {
   pages: { floorPlan: "A.103 (PDF p.4)", windows: "A.501 + A.502 (PDF p.28-29)", doors: "A.503 (PDF p.30)" },
   // Areas/decks aligned with SELM-2 text-layer extraction (commit db25684, benchmarks/report-752high.md)
   // so both benchmarks are apple-to-apple: 639.1 m² total, 70.7 m² deck, 34 plan window tags (32 unique IDs).
+  // Window schedule rows corrected against independent PDF vector/text extraction (scripts/bench-752-vector.py):
+  // 1.01 1378, 1.02 1500, 1.07 glazed 8.07, 1.12 2500/3.52, 2.02 1500, 2.03 glazed 3.76, 2.06 1500, 2.11 1500, 2.17 2645.
   apartments: [
-    { id: "Apt 1", level: 1, areaM2: 79.3, deckM2: 9.1, overallMm: 17363, planTags: 5, windows: [["1.05", 1600, 2880, 3.48], ["1.06", 1600, 3570, 4.45], ["1.07", 2413, 4200, 8.03], ["1.08", 1600, 1500, 1.77], ["1.09", 1600, 1500, 1.77]] },
-    { id: "Apt 2", level: 1, areaM2: 84.2, deckM2: 8.6, overallMm: 14156, planTags: 4, windows: [["1.01", 1600, 1278, 1.59], ["1.02", 1600, 1300, 1.77], ["1.03", 2413, 2145, 3.73], ["1.04", 1600, 2700, 3.23]] },
+    { id: "Apt 1", level: 1, areaM2: 79.3, deckM2: 9.1, overallMm: 17363, planTags: 5, windows: [["1.05", 1600, 2880, 3.48], ["1.06", 1600, 3570, 4.45], ["1.07", 2413, 4200, 8.07], ["1.08", 1600, 1500, 1.77], ["1.09", 1600, 1500, 1.77]] },
+    { id: "Apt 2", level: 1, areaM2: 84.2, deckM2: 8.6, overallMm: 14156, planTags: 4, windows: [["1.01", 1600, 1378, 1.59], ["1.02", 1600, 1500, 1.77], ["1.03", 2413, 2145, 3.73], ["1.04", 1600, 2700, 3.23]] },
     { id: "Apt 3", level: 1, areaM2: 85.7, deckM2: 9.4, overallMm: 14845, planTags: 3, windows: [["1.16", 1600, 2700, 3.23], ["1.17", 2413, 2645, 4.79], ["1.18", 1600, 1500, 1.77], ["1.19", 1600, 1378, 1.59]] },
-    { id: "Apt 4", level: 1, areaM2: 76.5, deckM2: 8.8, overallMm: 12277, planTags: 5, windows: [["1.10", 1600, 1500, 1.77], ["1.11", 1600, 2937, 3.56], ["1.12", 1600, 2300, 3.32], ["1.13", 2413, 1500, 2.63], ["1.14", 1600, 900, 0.92], ["1.15", 1600, 1500, 1.77]] },
-    { id: "Apt 5", level: 2, areaM2: 51.0, deckM2: 5.9, overallMm: null, planTags: 3, windows: [["2.05", 1600, 900, 1.11], ["2.06", 1600, 1300, 1.77], ["2.07", 2430, 3150, 5.9], ["2.08", 1600, 3600, 4.49]] },
-    { id: "Apt 6", level: 2, areaM2: 78.4, deckM2: 7.5, overallMm: 14157, planTags: 4, windows: [["2.01", 1600, 1400, 1.62], ["2.02", 1600, 1300, 1.77], ["2.03", 2430, 2145, 3.74], ["2.04", 1600, 2700, 3.23]] },
-    { id: "Apt 7", level: 2, areaM2: 81.1, deckM2: 9.4, overallMm: 14845, planTags: 4, windows: [["2.16", 1600, 2700, 3.23], ["2.17", 2430, 2445, 4.82], ["2.18", 1600, 1500, 1.77], ["2.19", 1600, 1400, 1.62]] },
+    { id: "Apt 4", level: 1, areaM2: 76.5, deckM2: 8.8, overallMm: 12277, planTags: 5, windows: [["1.10", 1600, 1500, 1.77], ["1.11", 1600, 2937, 3.56], ["1.12", 1600, 2500, 3.52], ["1.13", 2413, 1500, 2.63], ["1.14", 1600, 900, 0.92], ["1.15", 1600, 1500, 1.77]] },
+    { id: "Apt 5", level: 2, areaM2: 51.0, deckM2: 5.9, overallMm: null, planTags: 3, windows: [["2.05", 1600, 900, 1.11], ["2.06", 1600, 1500, 1.77], ["2.07", 2430, 3150, 5.9], ["2.08", 1600, 3600, 4.49]] },
+    { id: "Apt 6", level: 2, areaM2: 78.4, deckM2: 7.5, overallMm: 14157, planTags: 4, windows: [["2.01", 1600, 1400, 1.62], ["2.02", 1600, 1500, 1.77], ["2.03", 2430, 2145, 3.76], ["2.04", 1600, 2700, 3.23]] },
+    { id: "Apt 7", level: 2, areaM2: 81.1, deckM2: 9.4, overallMm: 14845, planTags: 4, windows: [["2.16", 1600, 2700, 3.23], ["2.17", 2430, 2645, 4.82], ["2.18", 1600, 1500, 1.77], ["2.19", 1600, 1400, 1.62]] },
     { id: "Apt 8", level: 2, areaM2: 51.5, deckM2: 6.0, overallMm: null, planTags: 4, windows: [["2.12", 1600, 3600, 4.49], ["2.13", 2430, 3150, 5.9], ["2.14", 1600, 1500, 1.77], ["2.15", 1600, 900, 1.11]] },
-    { id: "Apt 9", level: 2, areaM2: 51.4, deckM2: 6.0, overallMm: null, planTags: 2, windows: [["2.09", 1600, 3600, 4.49], ["2.10", 2430, 3150, 5.9], ["2.11", 1600, 1300, 1.77]] },
+    { id: "Apt 9", level: 2, areaM2: 51.4, deckM2: 6.0, overallMm: null, planTags: 2, windows: [["2.09", 1600, 3600, 4.49], ["2.10", 2430, 3150, 5.9], ["2.11", 1600, 1500, 1.77]] },
   ],
 };
 

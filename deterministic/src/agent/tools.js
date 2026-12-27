@@ -22,6 +22,7 @@ import { recoveryStatus, startRecoveryBridges, stopRecoveryBridges, verifyRecove
 import { Model } from "../recovery/sketchup/model.js";
 import { analyzeDesignSunlight } from "../core/sunlight.js";
 import { renderPlanSVG, renderAxonSVG, renderConcept, animationHTML } from "../core/render.js";
+import { walkthroughHTML, buildWalkthroughScene } from "../core/walkthrough.js";
 import { designToDXF, parseDXF, designFromDXF } from "../core/dxf.js";
 import { solidsBounds } from "../core/solids.js";
 import { sketchupStatus, sketchupExec, ensureSketchupBridge } from "../bridges/sketchup-client.js";
@@ -482,7 +483,19 @@ export function buildTools(runtime) {
     return { ok: true, format, path, bytes: res.bytes, filename: res.filename, mime: res.mime };
   };
 
-  add("selm.export.format", "Export the current design to any supported format (dxf, dwg, skp, glb, obj, stl, ifc, dae, json, dsl, svg, png, csv, html, gantt.svg, cashflow.svg, schedule.json, schedule.csv).", {
+  add("selm.walkthrough", "Generate a standalone first-person WebGL walkthrough (WASD + mouse look, collision, doors, minimap, HUD, auto-tour) for the current design.", {
+    type: "object",
+    properties: { path: { type: "string" }, title: { type: "string" } },
+  }, async (args = {}) => {
+    const html = walkthroughHTML(runtime.project.design, { title: args.title || runtime.project.name });
+    const path = args.path || await writeArtifact(runtime, "walkthrough", html, "html");
+    if (args.path) await writeFile(args.path, html, "utf8");
+    const scene = buildWalkthroughScene(runtime.project.design);
+    runtime.setArtifact("walkthrough", { path, bytes: Buffer.byteLength(html), ext: "html" });
+    return { ok: true, path, bytes: Buffer.byteLength(html), rooms: scene.labels.length, doors: scene.doors.length, walls: scene.walls.length, colliders: scene.colliders.length, solids: scene.solids.length };
+  });
+
+  add("selm.export.format", "Export the current design to any supported format (dxf, dwg, skp, glb, obj, stl, ifc, dae, json, dsl, svg, png, csv, html, walkthrough.html, gantt.svg, cashflow.svg, schedule.json, schedule.csv).", {
     type: "object",
     properties: { format: { type: "string" }, path: { type: "string" }, view: { type: "string" }, width: { type: "number" }, height: { type: "number" }, filename: { type: "string" } },
     required: ["format"],
@@ -493,7 +506,7 @@ export function buildTools(runtime) {
     ["obj", "Wavefront OBJ"], ["stl", "STL ASCII"], ["ifc", "IFC4 STEP"], ["dae", "COLLADA DAE"],
     ["png", "PNG render"], ["dsl", "SELM DSL"], ["gantt.svg", "4D Gantt SVG"], ["cashflow.svg", "5D cashflow SVG"],
     ["takeoff.csv", "quantity takeoff CSV"], ["schedule.csv", "schedule CSV"], ["schedule.json", "schedule JSON"],
-    ["animation.html", "camera animation HTML"],
+    ["animation.html", "camera animation HTML"], ["walkthrough.html", "first-person WebGL walkthrough HTML"],
   ]) {
     const toolName = `selm.export.${fmt.replace(/\./g, "_")}`;
     add(toolName, `Export the design as ${desc}.`, {

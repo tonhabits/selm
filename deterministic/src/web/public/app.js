@@ -130,6 +130,7 @@ function switchTab(name) {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
   if (name === "view3d") requestAnimationFrame(() => draw3D());
+  if (name === "walkthrough") { const f = $("walkthrough-frame"); if (f) f.src = "/api/export/walkthrough.html?t=" + Date.now(); }
   if (name === "4d" && state.data) renderGantt(state.data);
   if (name === "recovery") refreshRecoveryStatus();
 }
@@ -143,7 +144,7 @@ function updatePills(data) {
     suEl.querySelector("b").textContent = `online :${su.port || 4571}`;
   } else if (suEngine?.ok) {
     suEl.className = "pill warn";
-    suEl.querySelector("b").textContent = "headless 1.0";
+    suEl.querySelector("b").textContent = "headless 1.1";
   } else {
     suEl.className = "pill off";
     suEl.querySelector("b").textContent = "offline";
@@ -156,7 +157,7 @@ function updatePills(data) {
     acEl.querySelector("b").textContent = ac.running ? "running (COM)" : ac.mode || "installed";
   } else if (acEngine?.ok) {
     acEl.className = "pill warn";
-    acEl.querySelector("b").textContent = "headless 1.0";
+    acEl.querySelector("b").textContent = "headless 1.1";
   } else {
     acEl.className = "pill off";
     acEl.querySelector("b").textContent = "not found";
@@ -223,7 +224,8 @@ const EXPORT_CARDS = [
   { label: "SVG · axon", desc: "Axonometric render", href: "/api/export/axon.svg", dl: false },
   { label: "SVG · 4D Gantt", desc: "Schedule + critical path", href: "/api/export/gantt.svg", dl: false },
   { label: "SVG · 5D cashflow", desc: "S-curve", href: "/api/export/cashflow.svg", dl: false },
-  { label: "HTML · walkthrough", desc: "Camera animation", href: "/api/export/animation.html", dl: false },
+  { label: "HTML · animation", desc: "Camera orbit animation", href: "/api/export/animation.html", dl: false },
+  { label: "HTML · walkthrough", desc: "First-person WebGL walkthrough", href: "/api/export/walkthrough.html", dl: false },
   { label: "CSV · takeoff", desc: "Quantity takeoff", href: "/api/export/takeoff.csv", dl: true },
   { label: "CSV · schedule", desc: "4D/5D task table", href: "/api/export/schedule.csv", dl: true },
   { label: "JSON · schedule", desc: "Phases + costs", href: "/api/export/schedule.json", dl: true },
@@ -999,30 +1001,30 @@ function getCommands() {
     { group: "Tools", title: "Sync SketchUp", run: () => runTool("selm.sketchup.sync", { clear: true }) },
     { group: "Tools", title: "CleanUp model", run: () => runTool("selm.cleanup.run", {}) },
     { group: "Tools", title: "Sunlight analysis", run: () => runTool("selm.sunlight.analyze", {}) },
-    { group: "Deterministic 1.0", title: "Quantity takeoff", run: () => runTool("selm.takeoff", {}) },
-    { group: "Deterministic 1.0", title: "4D Gantt + critical path", run: () => { switchTab("4d"); runTool("selm.gantt", { svg: true }); } },
-    { group: "Deterministic 1.0", title: "5D cashflow S-curve", run: () => { switchTab("4d"); runTool("selm.cashflow", { svg: true }); } },
-    { group: "Deterministic 1.0", title: "Snapshot versi desain", run: () => snapshotVersion("") },
-    { group: "Deterministic 1.0", title: "Diff dengan versi terakhir", run: () => { const v = state.versions[state.versions.length - 1]; if (v) runTool("selm.version.diff", { id: v.id }); else toast("Belum ada snapshot", "err"); } },
-    { group: "Deterministic 1.0", title: "Recovery verify (17 checks)", run: () => { switchTab("recovery"); $("btn-rec-verify").click(); } },
-    { group: "Deterministic 1.0", title: "Start recovery bridges", run: () => { switchTab("recovery"); $("btn-rec-start").click(); } },
-    { group: "Deterministic 1.0", title: "Sync all (SketchUp + DWG/SKP/DXF/GLB)", run: () => runTool("selm.sync.all", {}) },
-    { group: "Deterministic 1.0", title: "Reverse sync SketchUp → design", run: () => runTool("selm.sketchup.reverse_sync", {}) },
-    { group: "Deterministic 1.0", title: "Export DWG", run: () => runTool("selm.export.dwg", {}) },
-    { group: "Deterministic 1.0", title: "Export SKP", run: () => runTool("selm.export.skp", {}) },
-    { group: "Deterministic 1.0", title: "Export GLB", run: () => runTool("selm.export.glb", {}) },
-    { group: "Deterministic 1.0", title: "Export OBJ", run: () => runTool("selm.export.obj", {}) },
-    { group: "Deterministic 1.0", title: "Export STL", run: () => runTool("selm.export.stl", {}) },
-    { group: "Deterministic 1.0", title: "Export IFC4", run: () => runTool("selm.export.ifc", {}) },
-    { group: "Deterministic 1.0", title: "Export DAE", run: () => runTool("selm.export.dae", {}) },
-    { group: "Deterministic 1.0", title: "Export PNG render", run: () => runTool("selm.export.png", {}) },
-    { group: "Deterministic 1.0", title: "Export walkthrough HTML", run: () => runTool("selm.export.animation_html", {}) },
-    { group: "Deterministic 1.0", title: "Preset: Villa", run: () => runTool("selm.parametric.preset", { name: "villa" }) },
-    { group: "Deterministic 1.0", title: "Preset: Cafe", run: () => runTool("selm.parametric.preset", { name: "cafe" }) },
-    { group: "Deterministic 1.0", title: "Preset: Ruko", run: () => runTool("selm.parametric.preset", { name: "ruko" }) },
-    { group: "Deterministic 1.0", title: "Preset: Compact", run: () => runTool("selm.parametric.preset", { name: "compact" }) },
-    { group: "Deterministic 1.0", title: "Preset: Family", run: () => runTool("selm.parametric.preset", { name: "family" }) },
-    { group: "Deterministic 1.0", title: "Preset: Standard", run: () => runTool("selm.parametric.preset", { name: "standard" }) },
+    { group: "Deterministic 1.1", title: "Quantity takeoff", run: () => runTool("selm.takeoff", {}) },
+    { group: "Deterministic 1.1", title: "4D Gantt + critical path", run: () => { switchTab("4d"); runTool("selm.gantt", { svg: true }); } },
+    { group: "Deterministic 1.1", title: "5D cashflow S-curve", run: () => { switchTab("4d"); runTool("selm.cashflow", { svg: true }); } },
+    { group: "Deterministic 1.1", title: "Snapshot versi desain", run: () => snapshotVersion("") },
+    { group: "Deterministic 1.1", title: "Diff dengan versi terakhir", run: () => { const v = state.versions[state.versions.length - 1]; if (v) runTool("selm.version.diff", { id: v.id }); else toast("Belum ada snapshot", "err"); } },
+    { group: "Deterministic 1.1", title: "Recovery verify (17 checks)", run: () => { switchTab("recovery"); $("btn-rec-verify").click(); } },
+    { group: "Deterministic 1.1", title: "Start recovery bridges", run: () => { switchTab("recovery"); $("btn-rec-start").click(); } },
+    { group: "Deterministic 1.1", title: "Sync all (SketchUp + DWG/SKP/DXF/GLB)", run: () => runTool("selm.sync.all", {}) },
+    { group: "Deterministic 1.1", title: "Reverse sync SketchUp → design", run: () => runTool("selm.sketchup.reverse_sync", {}) },
+    { group: "Deterministic 1.1", title: "Export DWG", run: () => runTool("selm.export.dwg", {}) },
+    { group: "Deterministic 1.1", title: "Export SKP", run: () => runTool("selm.export.skp", {}) },
+    { group: "Deterministic 1.1", title: "Export GLB", run: () => runTool("selm.export.glb", {}) },
+    { group: "Deterministic 1.1", title: "Export OBJ", run: () => runTool("selm.export.obj", {}) },
+    { group: "Deterministic 1.1", title: "Export STL", run: () => runTool("selm.export.stl", {}) },
+    { group: "Deterministic 1.1", title: "Export IFC4", run: () => runTool("selm.export.ifc", {}) },
+    { group: "Deterministic 1.1", title: "Export DAE", run: () => runTool("selm.export.dae", {}) },
+    { group: "Deterministic 1.1", title: "Export PNG render", run: () => runTool("selm.export.png", {}) },
+    { group: "Deterministic 1.1", title: "Export walkthrough HTML", run: () => runTool("selm.export.walkthrough_html", {}) },
+    { group: "Deterministic 1.1", title: "Preset: Villa", run: () => runTool("selm.parametric.preset", { name: "villa" }) },
+    { group: "Deterministic 1.1", title: "Preset: Cafe", run: () => runTool("selm.parametric.preset", { name: "cafe" }) },
+    { group: "Deterministic 1.1", title: "Preset: Ruko", run: () => runTool("selm.parametric.preset", { name: "ruko" }) },
+    { group: "Deterministic 1.1", title: "Preset: Compact", run: () => runTool("selm.parametric.preset", { name: "compact" }) },
+    { group: "Deterministic 1.1", title: "Preset: Family", run: () => runTool("selm.parametric.preset", { name: "family" }) },
+    { group: "Deterministic 1.1", title: "Preset: Standard", run: () => runTool("selm.parametric.preset", { name: "standard" }) },
     { group: "Camera", title: "View: Iso", run: () => setCamera("iso") },
     { group: "Camera", title: "View: Top", run: () => setCamera("top") },
     { group: "Camera", title: "View: Front", run: () => setCamera("front") },

@@ -1,0 +1,679 @@
+{
+  "benchmark": "SELM Deterministic — external tool validation",
+  "generatedAt": "2026-12-27T18:06:35.863Z",
+  "tools": {
+    "ezdxf": "1.4.5",
+    "ifcopenshell": "0.9.0.post1",
+    "trimesh": "5.2.6",
+    "pillow": "13.0.0",
+    "gltfValidator": "2.0.0-dev.3.10",
+    "libredwg": "dwgread 0.15.9629"
+  },
+  "files": {
+    "752": {
+      "dxf": {
+        "bytes": 282736,
+        "filename": "752-high-st-9-apartments.dxf"
+      },
+      "dwg": {
+        "bytes": 54933,
+        "filename": "752-high-st-9-apartments.dwg"
+      },
+      "skp": {
+        "bytes": 73665,
+        "filename": "752-high-st-9-apartments.skp"
+      },
+      "glb": {
+        "bytes": 160624,
+        "filename": "752-high-st-9-apartments.glb"
+      },
+      "obj": {
+        "bytes": 262370,
+        "filename": "752-high-st-9-apartments.obj"
+      },
+      "stl": {
+        "bytes": 246661,
+        "filename": "752-high-st-9-apartments.stl"
+      },
+      "ifc": {
+        "bytes": 184475,
+        "filename": "752-high-st-9-apartments.ifc"
+      },
+      "dae": {
+        "bytes": 80344,
+        "filename": "752-high-st-9-apartments.dae"
+      },
+      "png": {
+        "bytes": 255043,
+        "filename": "752-high-st-9-apartments-iso.png"
+      },
+      "walkthrough.html": {
+        "bytes": 83925,
+        "filename": "752-high-st-9-apartments-walkthrough.html"
+      }
+    },
+    "demo": {
+      "dxf": {
+        "bytes": 201286,
+        "filename": "selm-demo.dxf"
+      },
+      "dwg": {
+        "bytes": 38435,
+        "filename": "selm-demo.dwg"
+      },
+      "skp": {
+        "bytes": 57963,
+        "filename": "selm-demo.skp"
+      },
+      "glb": {
+        "bytes": 93652,
+        "filename": "selm-demo.glb"
+      },
+      "obj": {
+        "bytes": 206026,
+        "filename": "selm-demo.obj"
+      },
+      "stl": {
+        "bytes": 212803,
+        "filename": "selm-demo.stl"
+      },
+      "ifc": {
+        "bytes": 110125,
+        "filename": "selm-demo.ifc"
+      },
+      "dae": {
+        "bytes": 62312,
+        "filename": "selm-demo.dae"
+      },
+      "png": {
+        "bytes": 286235,
+        "filename": "selm-demo-iso.png"
+      },
+      "walkthrough.html": {
+        "bytes": 60065,
+        "filename": "selm-demo-walkthrough.html"
+      }
+    }
+  },
+  "ezdxf": {
+    "version": "1.4.5",
+    "results": [
+      {
+        "label": "demo DXF",
+        "path": "/data/tmp/selm-ext-79953/demo.dxf",
+        "ok": true,
+        "dxfversion": "AC1032",
+        "entities": 801,
+        "layers": 15,
+        "blocks": 4,
+        "auditErrors": 0,
+        "auditFixes": 0,
+        "types": {
+          "3DFACE": 554,
+          "TEXT": 150,
+          "LWPOLYLINE": 79,
+          "LINE": 16,
+          "DIMENSION": 2
+        }
+      },
+      {
+        "label": "752 benchmark DXF",
+        "path": "/data/tmp/selm-ext-79953/752.dxf",
+        "ok": true,
+        "dxfversion": "AC1032",
+        "entities": 1099,
+        "layers": 16,
+        "blocks": 4,
+        "auditErrors": 0,
+        "auditFixes": 0,
+        "types": {
+          "3DFACE": 648,
+          "TEXT": 256,
+          "LWPOLYLINE": 99,
+          "LINE": 94,
+          "DIMENSION": 2
+        }
+      }
+    ]
+  },
+  "ifcopenshell": {
+    "version": "0.9.0.post1",
+    "results": [
+      {
+        "label": "demo IFC",
+        "path": "/data/tmp/selm-ext-79953/demo.ifc",
+        "ok": true,
+        "schema": "IFC4",
+        "entities": 455,
+        "types": {
+          "IfcPropertySingleValue": 99,
+          "IfcLocalPlacement": 36,
+          "IfcRelDefinesByProperties": 33,
+          "IfcPropertySet": 33,
+          "IfcProductDefinitionShape": 33,
+          "IfcShapeRepresentation": 33,
+          "IfcStyledItem": 33,
+          "IfcTriangulatedFaceSet": 33,
+          "IfcCartesianPointList3D": 33,
+          "IfcWall": 17,
+          "IfcPresentationLayerWithStyle": 7,
+          "IfcPresentationStyleAssignment": 7
+        },
+        "validationIssues": 0,
+        "spatial": {
+          "IfcProject": 1,
+          "IfcSite": 1,
+          "IfcBuilding": 1,
+          "IfcBuildingStorey": 1
+        },
+        "products": 36,
+        "productsWithGeometry": 33
+      },
+      {
+        "label": "752 benchmark IFC",
+        "path": "/data/tmp/selm-ext-79953/752.ifc",
+        "ok": true,
+        "schema": "IFC4",
+        "entities": 1233,
+        "types": {
+          "IfcPropertySingleValue": 297,
+          "IfcLocalPlacement": 102,
+          "IfcRelDefinesByProperties": 99,
+          "IfcPropertySet": 99,
+          "IfcProductDefinitionShape": 99,
+          "IfcShapeRepresentation": 99,
+          "IfcStyledItem": 99,
+          "IfcTriangulatedFaceSet": 99,
+          "IfcCartesianPointList3D": 99,
+          "IfcColumn": 36,
+          "IfcWall": 36,
+          "IfcBuildingElementProxy": 9
+        },
+        "validationIssues": 0,
+        "spatial": {
+          "IfcProject": 1,
+          "IfcSite": 1,
+          "IfcBuilding": 1,
+          "IfcBuildingStorey": 1
+        },
+        "products": 102,
+        "productsWithGeometry": 99
+      }
+    ]
+  },
+  "trimesh": {
+    "version": "5.2.6",
+    "results": [
+      {
+        "label": "demo GLB",
+        "path": "/data/tmp/selm-ext-79953/demo.glb",
+        "ok": true,
+        "vertices": 1902,
+        "faces": 1044,
+        "bounds": [
+          [
+            -0.3,
+            -0.15,
+            -8.3
+          ],
+          [
+            12.4,
+            5.283,
+            6.15
+          ]
+        ],
+        "extents": [
+          12.7,
+          5.433,
+          14.45
+        ],
+        "watertight": false,
+        "volume": 169.889,
+        "area": 942.811,
+        "components": 474
+      },
+      {
+        "label": "demo OBJ",
+        "path": "/data/tmp/selm-ext-79953/demo.obj",
+        "ok": true,
+        "vertices": 1782,
+        "faces": 1044,
+        "bounds": [
+          [
+            -0.3,
+            -0.15,
+            -8.3
+          ],
+          [
+            12.4,
+            5.283,
+            6.15
+          ]
+        ],
+        "extents": [
+          12.7,
+          5.433,
+          14.45
+        ],
+        "watertight": false,
+        "volume": 169.889,
+        "area": 942.811,
+        "components": 421
+      },
+      {
+        "label": "demo STL",
+        "path": "/data/tmp/selm-ext-79953/demo.stl",
+        "ok": true,
+        "vertices": 543,
+        "faces": 1044,
+        "bounds": [
+          [
+            -0.3,
+            -0.15,
+            -8.3
+          ],
+          [
+            12.4,
+            5.283,
+            6.15
+          ]
+        ],
+        "extents": [
+          12.7,
+          5.433,
+          14.45
+        ],
+        "watertight": false,
+        "volume": 169.889,
+        "area": 942.811,
+        "components": 114
+      },
+      {
+        "label": "752 benchmark GLB",
+        "path": "/data/tmp/selm-ext-79953/752.glb",
+        "ok": true,
+        "vertices": 2376,
+        "faces": 1188,
+        "bounds": [
+          [
+            -0.15,
+            -0.15,
+            -27.708
+          ],
+          [
+            67.791,
+            2.9,
+            0.15
+          ]
+        ],
+        "extents": [
+          67.941,
+          3.05,
+          27.858
+        ],
+        "watertight": false,
+        "volume": 372.845,
+        "area": 4854.111,
+        "components": 594
+      }
+    ]
+  },
+  "pillow": {
+    "version": "13.0.0",
+    "results": [
+      {
+        "label": "demo PNG render",
+        "path": "/data/tmp/selm-ext-79953/demo.png",
+        "ok": true,
+        "width": 1600,
+        "height": 900,
+        "mode": "RGBA",
+        "uniqueColors": 6624,
+        "stddev": [
+          50.73,
+          26.58,
+          13.54
+        ],
+        "nonBlank": true
+      }
+    ]
+  },
+  "gltfValidator": {
+    "version": "2.0.0-dev.3.10",
+    "results": [
+      {
+        "label": "demo GLB",
+        "ok": true,
+        "validatorVersion": "2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "infos": 33,
+        "hints": 0,
+        "issueCodes": {
+          "UNUSED_OBJECT": 33
+        },
+        "info": {
+          "version": "2.0",
+          "generator": "OpenSKP TypeScript Exporter",
+          "resources": [
+            {
+              "pointer": "/buffers/0",
+              "mimeType": "application/gltf-buffer",
+              "storage": "glb",
+              "byteLength": 67128
+            }
+          ],
+          "animationCount": 0,
+          "materialCount": 7,
+          "hasMorphTargets": false,
+          "hasSkins": false,
+          "hasTextures": false,
+          "hasDefaultScene": true,
+          "drawCallCount": 33,
+          "totalVertexCount": 1902,
+          "totalTriangleCount": 1044,
+          "maxUVs": 1,
+          "maxInfluences": 0,
+          "maxAttributes": 3
+        }
+      },
+      {
+        "label": "752 benchmark GLB",
+        "ok": true,
+        "validatorVersion": "2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "infos": 99,
+        "hints": 0,
+        "issueCodes": {
+          "UNUSED_OBJECT": 99
+        },
+        "info": {
+          "version": "2.0",
+          "generator": "OpenSKP TypeScript Exporter",
+          "resources": [
+            {
+              "pointer": "/buffers/0",
+              "mimeType": "application/gltf-buffer",
+              "storage": "glb",
+              "byteLength": 83160
+            }
+          ],
+          "animationCount": 0,
+          "materialCount": 4,
+          "hasMorphTargets": false,
+          "hasSkins": false,
+          "hasTextures": false,
+          "hasDefaultScene": true,
+          "drawCallCount": 99,
+          "totalVertexCount": 2376,
+          "totalTriangleCount": 1188,
+          "maxUVs": 1,
+          "maxInfluences": 0,
+          "maxAttributes": 3
+        }
+      }
+    ]
+  },
+  "libredwgCli": {
+    "available": true,
+    "version": "dwgread 0.15.9629",
+    "results": [
+      {
+        "label": "demo DWG",
+        "exitCode": 0,
+        "stderr": "SUCCESS",
+        "output": "/data/tmp/selm-ext-79953/demo-libredwg.dxf",
+        "outputBytes": 223960,
+        "ezdxf": {
+          "label": "demo DWG → LibreDWG DXF",
+          "path": "/data/tmp/selm-ext-79953/demo-libredwg.dxf",
+          "ok": true,
+          "dxfversion": "AC1032",
+          "entities": 801,
+          "layers": 15,
+          "blocks": 4,
+          "auditErrors": 0,
+          "auditFixes": 0,
+          "types": {
+            "3DFACE": 554,
+            "TEXT": 150,
+            "LWPOLYLINE": 79,
+            "LINE": 16,
+            "DIMENSION": 2
+          }
+        }
+      },
+      {
+        "label": "752 benchmark DWG",
+        "exitCode": 0,
+        "stderr": "SUCCESS",
+        "output": "/data/tmp/selm-ext-79953/752-libredwg.dxf",
+        "outputBytes": 306240,
+        "ezdxf": {
+          "label": "752 benchmark DWG → LibreDWG DXF",
+          "path": "/data/tmp/selm-ext-79953/752-libredwg.dxf",
+          "ok": true,
+          "dxfversion": "AC1032",
+          "entities": 1099,
+          "layers": 16,
+          "blocks": 4,
+          "auditErrors": 0,
+          "auditFixes": 0,
+          "types": {
+            "3DFACE": 648,
+            "TEXT": 256,
+            "LWPOLYLINE": 99,
+            "LINE": 94,
+            "DIMENSION": 2
+          }
+        }
+      }
+    ]
+  },
+  "dwgImportSamples": {
+    "available": true,
+    "dir": "/tmp/libredwg/test/test-data",
+    "root": [
+      {
+        "file": "example_2000.dwg",
+        "ok": true,
+        "elements": 46,
+        "types": [
+          "polyline",
+          "arc",
+          "label",
+          "circle",
+          "hatch",
+          "dimension"
+        ],
+        "roundTripEzdxf": {
+          "label": "example_2000.dwg → SELM import → DXF",
+          "path": "/data/tmp/selm-ext-79953/example-2000-imported.dxf",
+          "ok": true,
+          "dxfversion": "AC1032",
+          "entities": 900,
+          "layers": 7,
+          "blocks": 2,
+          "auditErrors": 0,
+          "auditFixes": 0,
+          "types": {
+            "TEXT": 863,
+            "LWPOLYLINE": 27,
+            "CIRCLE": 8,
+            "ARC": 2
+          }
+        }
+      },
+      {
+        "file": "example_2004.dwg",
+        "ok": true,
+        "elements": 46,
+        "types": [
+          "polyline",
+          "arc",
+          "label",
+          "circle",
+          "hatch",
+          "dimension"
+        ]
+      },
+      {
+        "file": "example_2007.dwg",
+        "ok": true,
+        "elements": 46,
+        "types": [
+          "polyline",
+          "arc",
+          "label",
+          "circle",
+          "hatch",
+          "dimension"
+        ]
+      },
+      {
+        "file": "example_2010.dwg",
+        "ok": true,
+        "elements": 46,
+        "types": [
+          "polyline",
+          "arc",
+          "label",
+          "circle",
+          "hatch",
+          "dimension"
+        ]
+      },
+      {
+        "file": "example_2013.dwg",
+        "ok": true,
+        "elements": 46,
+        "types": [
+          "polyline",
+          "arc",
+          "label",
+          "circle",
+          "hatch",
+          "dimension"
+        ]
+      },
+      {
+        "file": "example_2018.dwg",
+        "ok": true,
+        "elements": 46,
+        "types": [
+          "polyline",
+          "arc",
+          "label",
+          "circle",
+          "hatch",
+          "dimension"
+        ]
+      },
+      {
+        "file": "example_r13.dwg",
+        "ok": true,
+        "elements": 1345,
+        "types": [
+          "polyline",
+          "arc",
+          "label",
+          "circle",
+          "dimension"
+        ]
+      },
+      {
+        "file": "example_r14.dwg",
+        "ok": true,
+        "elements": 46,
+        "types": [
+          "polyline",
+          "arc",
+          "label",
+          "circle",
+          "hatch",
+          "dimension"
+        ]
+      },
+      {
+        "file": "sample_2000.dwg",
+        "ok": true,
+        "elements": 6,
+        "types": [
+          "circle",
+          "label",
+          "polyline"
+        ]
+      },
+      {
+        "file": "sample_2018.dwg",
+        "ok": true,
+        "elements": 6,
+        "types": [
+          "circle",
+          "label",
+          "polyline"
+        ]
+      }
+    ],
+    "versions": [
+      {
+        "version": "2000",
+        "files": 22,
+        "ok": 22,
+        "fail": 0,
+        "avgElements": 2,
+        "failures": []
+      },
+      {
+        "version": "2004",
+        "files": 21,
+        "ok": 21,
+        "fail": 0,
+        "avgElements": 1,
+        "failures": []
+      },
+      {
+        "version": "2007",
+        "files": 19,
+        "ok": 19,
+        "fail": 0,
+        "avgElements": 1,
+        "failures": []
+      },
+      {
+        "version": "2010",
+        "files": 18,
+        "ok": 18,
+        "fail": 0,
+        "avgElements": 1,
+        "failures": []
+      },
+      {
+        "version": "2013",
+        "files": 20,
+        "ok": 20,
+        "fail": 0,
+        "avgElements": 23,
+        "failures": []
+      },
+      {
+        "version": "2018",
+        "files": 44,
+        "ok": 44,
+        "fail": 0,
+        "avgElements": 1738,
+        "failures": []
+      }
+    ]
+  },
+  "summary": {
+    "ezdxf": true,
+    "ifcopenshell": true,
+    "trimesh": true,
+    "pillow": true,
+    "gltfValidator": true,
+    "libredwgCli": true,
+    "dwgImportSamples": true
+  }
+}

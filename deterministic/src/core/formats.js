@@ -2,6 +2,7 @@ import * as skp from "openskp";
 import { createDesign, addElement, designSummary } from "./design-graph.js";
 import { DEFAULT_MATERIALS } from "./materials.js";
 import { renderPlanSVG, renderAxonSVG, animationHTML } from "./render.js";
+import { walkthroughHTML } from "./walkthrough.js";
 import { compileDSL, designToDSL } from "./dsl.js";
 import { buildSchedule } from "./schedule.js";
 import { computeTakeoff, takeoffCSV } from "./takeoff.js";
@@ -12,7 +13,7 @@ import { createModel, Point3d, Color, Transform, Group, Face, mm, toMm } from ".
 import { modelToSkpBytes, skpBytesToModel } from "../recovery/sketchup/skp.js";
 import { renderModelToPng, renderModelToSvg, svgToPng } from "../recovery/sketchup/render.js";
 
-export const EXPORT_FORMATS = ["dxf", "dwg", "skp", "glb", "obj", "stl", "ifc", "dae", "json", "dsl", "svg", "png", "csv", "html", "gantt.svg", "cashflow.svg", "schedule.json", "schedule.csv", "takeoff.csv"];
+export const EXPORT_FORMATS = ["dxf", "dwg", "skp", "glb", "obj", "stl", "ifc", "dae", "json", "dsl", "svg", "png", "csv", "html", "walkthrough.html", "gantt.svg", "cashflow.svg", "schedule.json", "schedule.csv", "takeoff.csv"];
 
 export function mimeFor(format) {
   const f = String(format).toLowerCase();
@@ -28,7 +29,7 @@ export function mimeFor(format) {
   if (f === "svg" || f === "gantt.svg" || f === "cashflow.svg") return "image/svg+xml";
   if (f === "png") return "image/png";
   if (f === "csv" || f === "schedule.csv" || f === "takeoff.csv") return "text/csv";
-  if (f === "html") return "text/html";
+  if (f === "html" || f === "walkthrough.html" || f === "walkthrough") return "text/html";
   return "application/octet-stream";
 }
 
@@ -255,6 +256,7 @@ export async function designToPng(design, { view = "iso", width = 1600, height =
 export async function exportDesign(design, format, opts = {}) {
   let f = String(format || "json").toLowerCase();
   if (f === "animation.html" || f === "animation") f = "html";
+  if (f === "walkthrough.html" || f === "walkthrough") f = "walkthrough";
   const slug = (design.name || "selm").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "selm";
   const base = opts.filename ? String(opts.filename).replace(/\.[^.]+$/, "") : slug;
   let data, filename;
@@ -279,6 +281,9 @@ export async function exportDesign(design, format, opts = {}) {
   } else if (f === "html") {
     data = animationHTML(design, opts);
     filename = `${base}-animation.html`;
+  } else if (f === "walkthrough") {
+    data = walkthroughHTML(design, opts);
+    filename = `${base}-walkthrough.html`;
   } else if (f === "csv" || f === "takeoff.csv") {
     data = takeoffCSV(design, opts);
     filename = `${base}-takeoff.csv`;

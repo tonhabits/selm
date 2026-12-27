@@ -57,7 +57,8 @@ Usage:
   node src/cli.js sketchup import --file f.dxf
   node src/cli.js sketchup reverse           Read SketchUp model back into design
   node src/cli.js recovery status|start|stop|verify
-  node src/cli.js export <format> [--out f] [--demo]   Export design (dxf, dwg, skp, glb, obj, stl, ifc, dae, json, dsl, svg, png, csv, html, gantt.svg, cashflow.svg, schedule.json, schedule.csv, takeoff.csv)
+  node src/cli.js walkthrough [--out f.html] [--demo]  Generate first-person WebGL walkthrough (WASD, doors, minimap, auto-tour)
+  node src/cli.js export <format> [--out f] [--demo]   Export design (dxf, dwg, skp, glb, obj, stl, ifc, dae, json, dsl, svg, png, csv, html, walkthrough.html, gantt.svg, cashflow.svg, schedule.json, schedule.csv, takeoff.csv)
   node src/cli.js import <file> [--out f.json]         Import dxf/dwg/skp/json/dsl
   node src/cli.js takeoff [--demo] [--csv]             Quantity takeoff
   node src/cli.js gantt [--demo] [--out f.svg]         4D Gantt + critical path
@@ -175,6 +176,12 @@ async function cmdBridges() {
 
 function makeRuntime({ demo = false } = {}) {
   return new SelmRuntime({ name: flags.name || "SELM CLI", demo: Boolean(demo), dataDir: flags.data || undefined });
+}
+
+async function cmdWalkthrough() {
+  const rt = new SelmRuntime({ name: flags.name || "SELM Walkthrough", demo: !flags.empty });
+  const res = await rt.runTool("selm.walkthrough", { path: flags.out || undefined, title: flags.title || undefined });
+  console.log(JSON.stringify(res, null, 2));
 }
 
 async function cmdExport() {
@@ -346,6 +353,7 @@ try {
   else if (cmd === "autocad") await cmdAutocad();
   else if (cmd === "sketchup") await cmdSketchup();
   else if (cmd === "recovery") await cmdRecovery();
+  else if (cmd === "walkthrough") await cmdWalkthrough();
   else if (cmd === "export") await cmdExport();
   else if (cmd === "import") await cmdImport();
   else if (cmd === "takeoff") await cmdTakeoff();

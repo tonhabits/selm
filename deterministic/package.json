@@ -1,7 +1,7 @@
 {
   "name": "selm-deterministic",
-  "version": "1.0.0",
-  "description": "SELM Deterministic 1.0.0 — cross-platform deterministic BIM/CAD engine with headless AutoCAD + SketchUp recovery, DWG/DXF/SKP/GLB/OBJ/STL/IFC/DAE export, 4D Gantt, 5D cashflow, quantity takeoff, versioning, diff, web UI, CLI, MCP and SELM-Nano.",
+  "version": "1.1.0",
+  "description": "SELM Deterministic 1.1.0 \u2014 cross-platform deterministic BIM/CAD engine with headless AutoCAD + SketchUp recovery, first-person WebGL walkthrough, DWG/DXF/SKP/GLB/OBJ/STL/IFC/DAE export, 4D Gantt, 5D cashflow, quantity takeoff, versioning, diff, web UI, CLI, MCP and SELM-Nano.",
   "type": "module",
   "private": true,
   "license": "MIT",
@@ -25,7 +25,12 @@
     "cashflow": "node src/cli.js cashflow --demo",
     "verify": "node src/cli.js verify",
     "export:all": "node scripts/export-all.mjs",
-    "bench": "node scripts/bench-752.mjs"
+    "bench": "node scripts/bench-752.mjs",
+    "walkthrough": "node src/cli.js walkthrough",
+    "bench:vector": "python3 scripts/bench-752-vector.py",
+    "validate:external": "node scripts/validate-external.mjs",
+    "eval:nano": "node scripts/eval-nano.mjs",
+    "record:walkthrough": "node scripts/record-walkthrough.mjs --demo"
   },
   "engines": {
     "node": ">=20"

@@ -1,4 +1,4 @@
-# AutoCAD Headless Recovery (SELM Deterministic 1.0.0)
+# AutoCAD Headless Recovery (SELM Deterministic 1.1.0)
 
 Tujuan: menjalankan fungsi AutoCAD yang dibutuhkan pipeline SELM secara presisi di Linux dan Windows **tanpa AutoCAD terpasang**, dan otomatis memakai AutoCAD asli bila tersedia di Windows.
 

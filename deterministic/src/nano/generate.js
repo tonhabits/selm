@@ -57,7 +57,7 @@ export function validateDSLLine(line) {
 }
 
 export function generateDSL({
-  model, tokenizer, prompt = "", lines = 6, temperature = 0.8, seed = 1, maxRetries = 3, command = null,
+  model, tokenizer, prompt = "", lines = 6, temperature = 0.8, seed = 1, maxRetries = 8, command = null,
 } = {}) {
   const rng = seededRandom(seed * 7919 + 13);
   const out = [];

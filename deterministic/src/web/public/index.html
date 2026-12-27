@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SELM Deterministic 1.0 — Spatial Engineering &amp; Layout Machine</title>
+  <title>SELM Deterministic 1.1 — Spatial Engineering &amp; Layout Machine</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234cc2ff'/%3E%3Ctext x='16' y='22' font-size='18' text-anchor='middle' fill='%23061018'%3E%E2%97%88%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -13,7 +13,7 @@
       <div class="brand">
         <div class="brand-mark">◈</div>
         <div>
-          <div class="brand-name">SELM <span class="ver">v1.0 · deterministic</span></div>
+          <div class="brand-name">SELM <span class="ver">v1.1 · deterministic</span></div>
           <div class="brand-sub">AutoCAD + SketchUp headless recovery · DWG/SKP/IFC/GLB · 4D/5D · takeoff · versioning</div>
         </div>
       </div>
@@ -84,6 +84,7 @@
         <nav class="tabs" id="tabs">
           <button data-tab="canvas" class="active">Canvas</button>
           <button data-tab="view3d">3D</button>
+          <button data-tab="walkthrough">Walkthrough</button>
           <button data-tab="4d">4D/5D</button>
           <button data-tab="recovery">Recovery</button>
           <button data-tab="agent">Agent</button>
@@ -139,6 +140,17 @@
               <div class="ribbon" data-ribbon></div>
               <input type="range" data-day-slider min="0" max="120" value="120" title="Scrub waktu 4D">
             </div>
+          </div>
+        </section>
+        <section class="tab-panel" id="tab-walkthrough">
+          <div class="panel-toolbar">
+            <span class="hint">First-person WebGL · WASD + mouse look · collision · doors · minimap · auto-tour</span>
+            <div class="spacer"></div>
+            <button class="btn ghost small" id="btn-walk-reload">Reload</button>
+            <a class="btn ghost small" id="btn-walk-open" href="/api/export/walkthrough.html" target="_blank" rel="noopener">Open in new tab</a>
+          </div>
+          <div class="walkthrough-wrap">
+            <iframe id="walkthrough-frame" title="SELM first-person walkthrough" src="/api/export/walkthrough.html"></iframe>
           </div>
         </section>
         <section class="tab-panel" id="tab-4d">

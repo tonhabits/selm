@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 export class AcadApplication {
   constructor({ session } = {}) {
     this.Name = "SELM Headless AutoCAD Recovery";
-    this.Version = "1.0.0";
+    this.Version = "1.1.0";
     this.Visible = false;
     this.session = session || new AcadSession();
     this.Documents = new AcadDocuments(this);
@@ -108,7 +108,7 @@ export async function execCom(session, action, params = {}) {
   switch (act) {
     case "status":
       return {
-        ok: true, name: "SELM Headless AutoCAD Recovery", version: "1.0.0",
+        ok: true, name: "SELM Headless AutoCAD Recovery", version: "1.1.0",
         document: doc.Name, path: doc.FullName, entities: doc.Entities, layers: doc.Layers.Count,
         mode: "headless-recovery", engine: "acad-ts + libredwg-wasm",
       };

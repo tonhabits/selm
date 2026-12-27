@@ -1,0 +1,156 @@
+{
+  "benchmark": "SELM-Nano held-out evaluation",
+  "model": {
+    "path": "/data/home/.capy/worktrees/jam_01MAW2YJ8RAZ1DE41KF42MYDQ6/selm/deterministic/models/selm-nano.json",
+    "format": "selm-nano-1",
+    "params": 109219,
+    "vocab": 67,
+    "context": 24,
+    "embDim": 32,
+    "hiddenDim": 128,
+    "bytes": 2222616
+  },
+  "data": {
+    "train": {
+      "seed": 42,
+      "samples": 240,
+      "chars": 122953
+    },
+    "heldOut": {
+      "seed": 2027,
+      "samples": 60,
+      "chars": 30384
+    },
+    "note": "Held-out corpus generated with a different seed than training; no held-out text is in the training corpus."
+  },
+  "nextCharacter": {
+    "train": {
+      "positions": 6000,
+      "nll": 0.8252,
+      "perplexity": 2.282,
+      "top1": 0.8267,
+      "top5": 0.9442
+    },
+    "heldOut": {
+      "positions": 3000,
+      "nll": 0.8694,
+      "perplexity": 2.386,
+      "top1": 0.8227,
+      "top5": 0.9417
+    },
+    "baselines": {
+      "uniform": {
+        "nll": 4.2047,
+        "perplexity": 67,
+        "top1": 0.0149
+      },
+      "unigram": {
+        "nll": 3.4316,
+        "perplexity": 30.927,
+        "top1": 0.1626
+      },
+      "bigram": {
+        "nll": 1.6356,
+        "perplexity": 5.132,
+        "top1": 0.4121
+      }
+    },
+    "generalizationGapNll": 0.0442,
+    "perplexityVsBigram": 0.465
+  },
+  "generation": {
+    "rawGrammar": {
+      "attempts": 72,
+      "nonNull": 58,
+      "valid": 58,
+      "successRate": 0.8056,
+      "validityRate": 1,
+      "uniqueLines": 49,
+      "uniqueRate": 0.8448,
+      "commands": 18
+    },
+    "generateDSL": {
+      "runs": [
+        {
+          "seed": 1,
+          "lines": 30,
+          "validRate": 1,
+          "nanoRate": 1,
+          "fallback": 0,
+          "uniqueLines": 27,
+          "uniqueCommands": 12,
+          "compileErrors": 0,
+          "verifyErrors": 0,
+          "verifyWarnings": 1,
+          "elements": 27
+        }
+      ],
+      "totalLines": 30,
+      "validRate": 1,
+      "nanoRate": 1,
+      "fallbackLines": 0,
+      "uniqueLines": 27,
+      "uniqueRate": 0.9,
+      "uniqueCommands": 12,
+      "compileErrors": 0,
+      "verifyErrors": 0,
+      "compileRate": 1,
+      "verifyRate": 1
+    },
+    "templateBaseline": {
+      "lines": 100,
+      "valid": 100,
+      "validityRate": 1,
+      "uniqueLines": 79,
+      "uniqueRate": 0.79
+    },
+    "rawPromptCompletion": {
+      "attempts": 10,
+      "valid": 0,
+      "validityRate": 0,
+      "samples": [
+        {
+          "prompt": "ROOM name=living x=",
+          "completion": "0 y=0 w=5000 h=8000",
+          "valid": false
+        },
+        {
+          "prompt": "ROOM name=living x=",
+          "completion": "0 y=0 w=5400 h=8000",
+          "valid": false
+        },
+        {
+          "prompt": "WALL x1=0 y1=0 x2=",
+          "completion": "000 y=2000 y=2000 y=1000 w=4d0 y=200 xy2",
+          "valid": false
+        },
+        {
+          "prompt": "WALL x1=0 y1=0 x2=",
+          "completion": "1 0iyy0062200I00 y=2e0 deity00 x=5700 y=",
+          "valid": false
+        },
+        {
+          "prompt": "ROOF type=gable x=0 y=0 w=",
+          "completion": "8000 s=8000",
+          "valid": false
+        },
+        {
+          "prompt": "ROOF type=gable x=0 y=0 w=",
+          "completion": "4000 rdto==00 ricu=2800 siic",
+          "valid": false
+        },
+        {
+          "prompt": "DOOR x=",
+          "completion": "2100 y=0000 w=5000 h=2000",
+          "valid": false
+        },
+        {
+          "prompt": "DOOR x=",
+          "completion": "4000 y=0 width=400 heug=3",
+          "valid": false
+        }
+      ]
+    }
+  },
+  "generatedAt": "2026-12-27T17:52:04.440Z"
+}

@@ -10,7 +10,7 @@ import { AcadSession } from "../src/recovery/autocad/commands.js";
 import { evalLisp, createLispEnv } from "../src/recovery/autocad/lisp.js";
 import { execCom } from "../src/recovery/autocad/com.js";
 import { runAccoreConsole } from "../src/recovery/autocad/accoreconsole.js";
-import { readDwg, readDxf, writeDwg, writeDxf, validateDwgWithLibreDwg, docInfo, newCadDocument } from "../src/recovery/autocad/dwg.js";
+import { readDwg, readDxf, writeDwg, writeDwgBuffer, writeDxf, validateDwgWithLibreDwg, docInfo, newCadDocument } from "../src/recovery/autocad/dwg.js";
 import { startAutocadBridge, autocadBridgeExec, autocadBridgeStatus } from "../src/recovery/autocad/bridge.js";
 import { createModel, Model, Group, Face, Point3d, Color } from "../src/recovery/sketchup/model.js";
 import { modelToSkpBytes, skpBytesToModel, writeSkpFile, readSkpFile, skpInfo } from "../src/recovery/sketchup/skp.js";
@@ -309,6 +309,27 @@ test("formats: DXF, DWG, SKP round-trip exact (elements, solids, params)", async
   assert.equal(skpInfo(skp.data).valid, true);
 });
 
+test("DWG import: bulged polyline tessellation is adaptive (no 256x point explosion)", async () => {
+  const acad = await import("@node-projects/acad-ts");
+  const { LwPolyline, LwPolylineVertex, XY } = acad;
+  const doc = newCadDocument({ version: "AC1032" });
+  const verts = [];
+  for (let i = 0; i < 60; i++) {
+    const v = new LwPolylineVertex(new XY(i * 0.5, Math.sin(i) * 0.5));
+    v.bulge = 0.52;
+    verts.push(v);
+  }
+  const pl = new LwPolyline(verts);
+  pl.isClosed = true;
+  doc.modelSpace.entities.add(pl);
+  const bytes = writeDwgBuffer(doc);
+  const back = importDesign(bytes, "dwg");
+  const poly = back.elements.find((e) => e.type === "polyline");
+  assert.ok(poly, "polyline imported");
+  assert.ok(poly.params.points.length >= 60, `points ${poly.params.points.length}`);
+  assert.ok(poly.params.points.length <= 120, `points ${poly.params.points.length}`);
+});
+
 test("formats: GLB, OBJ, STL, IFC, DAE, PNG, SVG, DSL, HTML, CSV, Gantt, Cashflow", async () => {
   const design = demoDesign();
   const schedule = buildSchedule(design, {});
@@ -464,7 +485,7 @@ test("web server: new endpoints (takeoff, gantt, cashflow, exports, versions, im
   const post = async (p, body) => { const r = await fetch(base + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) }); return r.json(); };
   try {
     const state = JSON.parse((await get("/api/state")).text);
-    assert.equal(state.edition, "SELM Deterministic 1.0.0");
+    assert.equal(state.edition, "SELM Deterministic 1.1.0");
     assert.equal(state.summary.elements, 38);
     assert.equal(state.takeoff.totals.concreteM3, 17.488);
     assert.equal(state.gantt.rows.length, 38);
@@ -512,11 +533,11 @@ test("web server: new endpoints (takeoff, gantt, cashflow, exports, versions, im
   }
 });
 
-test("MCP: version 1.0.0 and new resources", async () => {
+test("MCP: version 1.1.0 and new resources", async () => {
   const rt = new SelmRuntime({ name: "MCP Test", dataDir: await tmp(), demo: true });
   const handle = createMcpHandler(rt);
   const init = await handle({ id: 1, method: "initialize", params: {} });
-  assert.equal(init.result.serverInfo.version, "1.0.0");
+  assert.equal(init.result.serverInfo.version, "1.1.0");
   const list = await handle({ id: 2, method: "resources/list" });
   const uris = list.result.resources.map((r) => r.uri);
   for (const u of ["selm://project/takeoff", "selm://project/gantt", "selm://project/cashflow", "selm://project/versions", "selm://recovery/status"]) assert.ok(uris.includes(u), u);
@@ -546,7 +567,7 @@ test("CLI: export, takeoff, gantt, recovery status", async () => {
 test("cross-platform static checks", async () => {
   const pkg = JSON.parse(await readFile("package.json", "utf8"));
   assert.equal(pkg.name, "selm-deterministic");
-  assert.equal(pkg.version, "1.0.0");
+  assert.equal(pkg.version, "1.1.0");
   assert.ok(pkg.scripts["recovery:verify"]);
   assert.ok(pkg.scripts["export:all"]);
   const files = execFileSync("rg", ["--files", "src"], { encoding: "utf8" }).trim().split("\n");

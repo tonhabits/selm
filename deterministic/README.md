@@ -1,19 +1,23 @@
-# SELM Deterministic 1.0.0
+# SELM Deterministic 1.1.0
 
 **Spatial Engineering & Layout Machine — Deterministic Edition.** Edisi terpisah di folder `deterministic/` yang berjalan **cross-platform (Linux + Windows)** tanpa perlu AutoCAD atau SketchUp terpasang. Seluruh geometri dihitung deterministik dalam milimeter; tidak ada generative geometry, tidak ada API key, tidak ada GPU.
 
-Edisi ini adalah rilis mandiri (versi `1.0.0`, tag `v1.0.0-deterministic`) di repo yang sama dengan SELM v0.2.0, dengan **headless recovery presisi untuk AutoCAD dan SketchUp**, pipeline 4D/5D, quantity takeoff, versioning/diff, export multi-format, web UI, CLI, MCP, dan SELM-Nano.
+Rilis `1.1.0` (tag `v1.1.0-deterministic`) menambahkan bukti langsung: **walkthrough first-person WebGL yang direkam menjadi video MP4**, **benchmark vektor PDF independen untuk 9 apartemen 752 High St**, **validasi eksternal dengan tool nyata (ezdxf, IfcOpenShell, trimesh, Pillow, Khronos glTF-Validator, GNU LibreDWG CLI)**, dan **evaluasi held-out SELM-Nano**.
 
 ---
 
 ## Bukti terukur (bukan klaim)
 
-Semua angka di bawah berasal dari eksekusi nyata di sandbox Linux (Node 22, Ruby 3.3.14, Chromium headless):
+Semua angka di bawah berasal dari eksekusi nyata di sandbox Linux (Node 22, Python 3, Chromium headless + SwiftShader, ffmpeg 7.1.6):
 
 | Verifikasi | Hasil |
 | --- | --- |
-| `npm test` (node:test) | **45/45 pass** — 26 test baseline + 19 test deterministic |
+| `npm test` (node:test) | **50/50 pass** — 45 test + 4 test walkthrough + 1 regresi tessellation polyline DWG |
 | `npm run recovery:verify` | **17/17 checks pass** (required 16/16; Ruby runtime opsional) |
+| Walkthrough first-person | WebGL2, WASD + mouse look, collision, 4 pintu otomatis, minimap, HUD, auto-tour 43.5 s; video MP4 1280×720 24 fps direkam dari frame nyata (`benchmarks/walkthrough.mp4`) |
+| Benchmark vektor PDF independen | 9/9 apartemen: total **637.54 m² vs 639.1 m² tercetak (−0.243%)**, error per apartemen maks **0.47%**; deck 70.80 vs 70.7 m²; 38/38 baris schedule jendela; 9 kesalahan transkripsi SELM ditemukan & dikoreksi |
+| Validasi eksternal | ezdxf audit 0 error; IfcOpenShell IFC4 0 issue; trimesh load OK (volume 372.845 m³); Pillow PNG non-blank; glTF-Validator 0 error/0 warning; LibreDWG CLI DWG→DXF OK; import 144/144 DWG sampel nyata (R2000–R2018) |
+| SELM-Nano held-out | NLL 0.8694 / perplexity 2.386 (bigram 5.132, unigram 30.927); top-1 82.3%; grammar-valid 100%; compile+verify 100% (30/30 baris); raw unguarded completion 0/10 |
 | Round-trip DXF / DWG / SKP | 38 elemen, 84 solids, 80 m², 66.2 m wall — **exact** (params + id + solid grouping) |
 | Validasi DWG dengan LibreDWG | `ok: true`, 802 entities, 224 KB DXF hasil konversi |
 | DWG biner | AC1032, 38 KB (demo 10×8), 801 entities, 14 layers |
@@ -23,8 +27,8 @@ Semua angka di bawah berasal dari eksekusi nyata di sandbox Linux (Node 22, Ruby
 | SketchUp bridge (:4571) | 84 solids → 84 groups, save .skp, screenshot PNG, GLB, reverse sync exact |
 | AutoCAD bridge (:4572) | polyline + circle → DWG 6.5 KB + PNG, AUDIT, AutoLISP, script |
 | Ruby runtime | memuat ekstensi asli `src/bridges/sketchup/selm.rb` tanpa modifikasi |
-| Web UI | 7 tab, 0 console error, screenshot diverifikasi (Canvas, 3D, 4D/5D, Recovery, Agent, Nano, Files) |
-| SELM-Nano | 109,219 params, vocab 67, final loss 1.0087, validRate 1.0, nanoRate 1.0 |
+| Web UI | **8 tab**, 0 console error, screenshot diverifikasi (Canvas, 3D, Walkthrough, 4D/5D, Recovery, Agent, Nano, Files) |
+| SELM-Nano | 109,219 params, vocab 67, final loss 1.0087 |
 
 ### Benchmark 752 High St (drawing pack asli)
 
@@ -34,7 +38,7 @@ Ground truth diambil dari drawing pack **752 High St, Thornbury — Gardiner Arc
 - **A.501 + A.502 Window Schedule** (PDF p.28–29): 38 jendela + dimensi frame & glazed area
 - **A.503 Door Schedule** (PDF p.30): entry door 900 × 2400
 
-| Metrik | Drawing pack | SELM Deterministic 1.0.0 | Delta | Error |
+| Metrik | Drawing pack | SELM Deterministic 1.1.0 | Delta | Error |
 | --- | ---: | ---: | ---: | ---: |
 | Apartemen | 9 | 9 | 0 | 0% |
 | Luas lantai apartemen (m²) | 639.1 | 639.094 | -0.006 | -0.001% |
@@ -42,14 +46,92 @@ Ground truth diambil dari drawing pack **752 High St, Thornbury — Gardiner Arc
 | Jendela — baris schedule A.501/A.502 | 38 | 38 | 0 | 0% |
 | Jendela — tag denah A.103 (SELM-2) | 34 (32 ID unik) | 38 baris schedule | +4 | schedule rows vs plan tags |
 | Entry door (jumlah) | 9 | 9 | 0 | 0% |
-| Luas frame jendela (m²) | 150.858 | 150.858 | 0 | 0% |
-| Luas kaca jendela (m²) | 115.67 | — | frame 23.33% di atas kaca (frame vs glass) | — |
+| Luas frame jendela (m²) | 153.104 | 153.104 | 0 | 0% |
+| Luas kaca jendela (m²) | 115.93 | — | frame 24.28% di atas kaca (frame vs glass) | — |
 
-Takeoff 9 apartemen (model 108 elemen, 99 solids): concrete **104.612 m³**, bricks **62,239 pcs**, formwork **1,189.555 m²**, rebar **10,461.2 kg**, paint **2,147.111 m²**, wall area **1,437.317 m²**, cost **Rp 678.898.347**.
+Takeoff 9 apartemen (model 108 elemen, 99 solids): concrete **104.612 m³**, bricks **62,044 pcs**, formwork **1,189.555 m²**, rebar **10,461.2 kg**, paint **2,142.619 m²**, wall area **1,432.825 m²**, cost **Rp 678.898.347**.
 
-> Catatan jujur: ground truth luas/deck (639.1 m² / 70.7 m²) dan tag jendela denah (34 tag, 32 ID unik) diselaraskan dengan benchmark SELM-2 di `benchmarks/report-752high.md` (commit `db25684`) agar apple-to-apple; schedule A.501/A.502 memuat 38 baris jendela untuk 9 apartemen (selisih +4 terhadap tag denah karena beberapa jendela identik ditandai sekali di denah). Luas lantai/deck dihitung dari dimensi overall drawing (A.103) + luas tercetak; jumlah/luas jendela dan entry door dicocokkan dengan schedule A.501–A.503. Kuantitas turunan (beton, bata, bekisting, rebar, cat, biaya) adalah output deterministik SELM dengan asumsi yang didokumentasikan di `benchmarks/752-high-st-benchmark.md` — drawing pack tidak memuat ground truth untuk kuantitas turunan tersebut. Core, koridor, retail, basement, dan level 3–4 berada di luar scope benchmark ini.
+### Benchmark vektor PDF independen (`scripts/bench-752-vector.py`)
 
-Reproduksi: `npm run bench` → `benchmarks/752-high-st-benchmark.{json,md}` + model DWG/SKP/GLB/IFC 9 apartemen.
+Ekstraksi langsung dari PDF memakai PyMuPDF + Shapely, **tanpa memakai data model SELM**: poligon floor-finish putih yang memuat label `APARTMENT N` + poligon kamar basah (label BATH/WC/ES) + poligon robe (label R), lalu morphological closing 0.15 m untuk ketebalan dinding internal. Schedule jendela & pintu diparse dari posisi kolom tabel A.501/A.502/A.503.
+
+| Metrik | Tercetak di gambar | Vektor PDF independen | Error | SELM 1.1.0 | Error SELM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Total luas apartemen (m²) | 639.1 | 637.54 | **-0.243%** | 639.094 | -0.001% |
+| Error per apartemen (maks) | — | 0.47% (Apt 2) | — | 0.008% | — |
+| Error per apartemen (rata-rata) | — | 0.37% | — | 0.003% | — |
+| Total deck (m²) | 70.7 | 70.80 | +0.14% | 70.7 | 0% |
+| Baris schedule jendela | 38 | 38 | 0 | 38 | 0 |
+| Luas frame jendela (m²) | 153.104 | 153.104 | 0 | 153.104 | 0% |
+| Luas kaca jendela (m²) | 115.93 | 115.93 | 0 | 115.93 | 0% |
+| Entry door | 9 × 900×2400 = 19.44 m² | 9 × 900×2400 = 19.44 m² | 0 | 9 × 19.44 m² | 0% |
+
+Per apartemen (vektor vs tercetak): Apt 1 79.65 vs 79.3 (+0.44%), Apt 2 83.80 vs 84.2 (−0.47%), Apt 3 85.32 vs 85.7 (−0.44%), Apt 4 76.19 vs 76.5 (−0.40%), Apt 5 50.78 vs 51.0 (−0.43%), Apt 6 78.23 vs 78.4 (−0.22%), Apt 7 81.12 vs 81.1 (+0.03%), Apt 8 51.27 vs 51.5 (−0.45%), Apt 9 51.17 vs 51.4 (−0.45%).
+
+**Temuan jujur:** ekstraksi vektor menemukan **9 kesalahan transkripsi di data benchmark SELM sebelumnya** (1.01 lebar 1378 vs 1278; 1.02 1500 vs 1300; 1.07 kaca 8.07 vs 8.03; 1.12 2500/3.52 vs 2300/3.32; 2.02 1500 vs 1300; 2.03 kaca 3.76 vs 3.74; 2.06 1500 vs 1300; 2.11 1500 vs 1300; 2.17 2645 vs 2445). `scripts/bench-752.mjs` sudah dikoreksi terhadap PDF dan dijalankan ulang; total frame naik dari 150.858 → **153.104 m²** dan kaca 115.67 → **115.93 m²**. Catatan deck: Apt 6 vektor +0.88 m² karena poligon deck ikut memuat strip dinding (7.5 tercetak vs 8.38 vektor); 8 apartemen lain dalam ±0.36 m².
+
+> Catatan jujur: ground truth luas/deck (639.1 m² / 70.7 m²) dan tag jendela denah (34 tag, 32 ID unik) diselaraskan dengan benchmark SELM-2 di `benchmarks/report-752high.md` (commit `db25684`) agar apple-to-apple; schedule A.501/A.502 memuat 38 baris jendela untuk 9 apartemen (selisih +4 terhadap tag denah karena beberapa jendela identik ditandai sekali di denah). Kuantitas turunan (beton, bata, bekisting, rebar, cat, biaya) adalah output deterministik SELM dengan asumsi yang didokumentasikan di `benchmarks/752-high-st-benchmark.md` — drawing pack tidak memuat ground truth untuk kuantitas turunan tersebut. Core, koridor, retail, basement, dan level 3–4 berada di luar scope benchmark ini.
+
+Reproduksi: `npm run bench` → `benchmarks/752-high-st-benchmark.{json,md}` + model DWG/SKP/GLB/IFC 9 apartemen; `npm run bench:vector` → `benchmarks/752-high-st-vector-benchmark.{json,md}`.
+
+---
+
+## Walkthrough first-person WebGL
+
+`src/core/walkthrough.js` membangun scene dari design graph (dinding + bukaan, pintu, jendela kaca, lantai, atap/plafon, kolom, tangga, furnitur, label ruangan) dan menghasilkan **satu file HTML mandiri** dengan engine WebGL2:
+
+- **Kontrol**: WASD / panah untuk jalan, mouse look dengan pointer lock (klik canvas), Shift lari, `E` buka/tutup semua pintu, `T` auto-tour, `R` reset.
+- **Collision**: circle-vs-segment terhadap dinding (bukaan pintu passable, jendela tidak) + AABB furnitur/kolom; sliding resolution 4 pass. Pintu yang tumpang tindih dengan dinding duplikat (layout rumah) di-subtract otomatis dari collider.
+- **Pintu**: daun pintu 3D berengsel yang membuka otomatis saat pemain mendekat (atau manual dengan `E`), swing dipilih ke sisi ruangan.
+- **Minimap**: denah live (lantai, dinding, pintu, label, posisi/heading pemain, jalur tour).
+- **HUD**: nama ruangan (point-in-polygon lantai), posisi, yaw, status tour, FPS.
+- **Auto-tour**: A* grid 80 mm dengan clearance 200 mm dari ruang ke ruang (living → kitchen → bedroom → bathroom → kembali), smoothing line-of-sight, pause 1.2 s sambil scan pandangan; durasi 43.5 s untuk demo 10×8 m.
+- **API deterministik**: `window.__walkthrough.setTime(t)` untuk merekam frame per frame, `setPose`, `press`, `setDoors`, `getState`.
+
+Integrasi:
+- Web UI: tab **Walkthrough** (iframe `/api/export/walkthrough.html`, tombol Reload / Open in new tab).
+- CLI: `node src/cli.js walkthrough [--out f.html] [--demo]`.
+- Tool: `selm.walkthrough` (agent/MCP), export format `walkthrough.html`.
+- Rekaman: `node scripts/record-walkthrough.mjs --demo --out walkthrough.mp4` (Playwright Chromium + SwiftShader + ffmpeg). Hasil: `benchmarks/walkthrough.mp4` (1280×720, 24 fps, 43.5 s) + `benchmarks/walkthrough-poster.png`.
+
+---
+
+## Validasi eksternal (`scripts/validate-external.mjs`)
+
+Semua export SELM (demo 10×8 dan model benchmark 752 High St 9 apartemen) divalidasi dengan tool pihak ketiga nyata:
+
+| Tool | Versi | Hasil |
+| --- | --- | --- |
+| ezdxf | 1.4.5 | DXF AC1032: 801 entities, 15 layers, 4 blocks, **0 audit error / 0 fix** (demo); 752 DXF juga 0 error |
+| IfcOpenShell | 0.9.0.post1 | IFC4: 1233 entities, **0 validation issue**, 99 products bergeometri, spatial Project/Site/Building/Storey lengkap |
+| trimesh | 5.2.6 | GLB/OBJ/STL load OK; GLB 2376 verts / 1188 faces, volume **372.845 m³** (sama dengan takeoff SELM), bounds 67.941 × 3.05 × 27.858 m |
+| Pillow | 13.0.0 | PNG 1600×900, non-blank (stddev RGB > 1) |
+| Khronos glTF-Validator | 2.0.0-dev.3.10 | GLB: **0 error, 0 warning**, 99 info `UNUSED_OBJECT` (TEXCOORD_0 tanpa tekstur); glTF 2.0, 4 material, 99 draw call, 1188 triangle |
+| GNU LibreDWG CLI | build dari source | `dwgread -O DXF` untuk DWG demo & 752: exit 0, DXF output tervalidasi ezdxf 0 audit error |
+| Import DWG nyata | test-data LibreDWG | **144/144 file** R2000/R2004/R2007/R2010/R2013/R2018 terbaca (0 gagal) + 10/10 `example_*.dwg`/`sample_*.dwg`; round-trip `example_2000.dwg` → SELM import → DXF → ezdxf 0 error |
+
+Reproduksi: `npm run validate:external -- --libredwg /path/to/libredwg/programs --gltf-validator /path/to/gltf-validator --samples /path/to/libredwg/test/test-data` → `benchmarks/external-validation.{json,md}`.
+
+---
+
+## SELM-Nano — evaluasi held-out (`scripts/eval-nano.mjs`)
+
+Model terlatih `models/selm-nano.json` (109,219 params, vocab 67, context 24, emb 32, hidden 128, 2.2 MB) diuji pada korpus held-out yang di-generate dengan seed berbeda (2027; training seed 42):
+
+| Metrik next-character | Train (seed 42) | Held-out (seed 2027) | Uniform | Unigram | Bigram |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| NLL | 0.8252 | **0.8694** | 4.2047 | 3.4316 | 1.6356 |
+| Perplexity | 2.282 | **2.386** | 67.0 | 30.927 | 5.132 |
+| Top-1 accuracy | 82.7% | **82.3%** | 1.5% | 16.3% | 41.2% |
+| Top-5 accuracy | 94.4% | **94.2%** | — | — | — |
+
+- Generalization gap train→held-out: **+0.0442 NLL**; perplexity held-out = **0.465× bigram**.
+- Grammar-masked generation (18 command, seed held-out): **58/58 valid (100%)**, success 80.6%, unique 84.5%.
+- `generateDSL` 30 baris: validRate **1.0**, nanoRate **1.0**, fallback **0/30**, unique **90%**, 12/18 command terpakai, **compile 100% + verify 100%** (0 error).
+- Baseline template (tanpa model): 100/100 valid, unique 79%.
+- **Jujur**: raw unguarded completion tanpa mask grammar **0/10 valid** — model 109K params kuat di sintaks/format dan distribusi nilai, tetapi validitas sintaksis tetap dijaga grammar mask; grammar kini juga membatasi range numerik (pitch 0–75, dimensi positif, dll.) sehingga output lolos compile + verify kernel deterministik.
+
+Reproduksi: `npm run eval:nano` → `benchmarks/nano-eval.{json,md}`.
 
 ---
 
@@ -84,16 +166,17 @@ Mesin CAD deterministik yang kompatibel dengan alur kerja AutoCAD, berjalan di L
 - **4D Gantt** (`src/core/gantt.js`): activities, dependencies, critical path, SVG render.
 - **5D cashflow**: daily/weekly S-curve, peak day/cost, SVG render.
 - **Versioning + diff** (`src/core/diff.js`): SHA-256 design hash, snapshot (max 30), diff added/removed/changed + summary deltas, restore.
-- **Formats** (`src/core/formats.js`): export/import DXF, DWG, SKP, GLB, OBJ, STL, IFC4, DAE, JSON, DSL, SVG, PNG, CSV, HTML, Gantt SVG, Cashflow SVG, schedule JSON/CSV, takeoff CSV.
+- **Formats** (`src/core/formats.js`): export/import DXF, DWG, SKP, GLB, OBJ, STL, IFC4, DAE, JSON, DSL, SVG, PNG, CSV, HTML, **walkthrough.html**, Gantt SVG, Cashflow SVG, schedule JSON/CSV, takeoff CSV.
+- **Walkthrough** (`src/core/walkthrough.js`): scene builder + first-person WebGL HTML generator.
 - **Schedule 4D/5D** dengan rate material yang bisa diubah live.
 
 ### 4. Interfaces
 
-- **Web UI** (`npm run web`, default `http://127.0.0.1:4580`): 7 tab — Canvas (plan/axon 4D), 3D viewport (orbit/zoom/pick/explode), 4D/5D (Gantt + cashflow + takeoff), Recovery (engine status, start/stop bridges, verify, aksi SketchUp/AutoCAD), Agent (parallel timeline), SELM-Nano, Files (19 format export + import DXF/DWG/SKP/JSON). Control Deck: 4D time, 5D cost, Parametric, Takeoff, Versions, Layers, Inspector, Camera. Command palette `Ctrl+K`, shortcut `1–7`, `Space` play.
-- **CLI** (`src/cli.js`): `demo`, `agent`, `web`, `mcp`, `nano`, `export`, `import`, `takeoff`, `gantt`, `cashflow`, `verify`, `recovery status|start|stop|verify`, `autocad check|dwg|dxf|script|lisp|render|bridge`, `sketchup status|bridge|save|screenshot|export|import|reverse`, `bridges`, `install-sketchup`.
-- **MCP server** (`src/mcp/server.js`): 84 tools, resources `selm://project/{current,summary,takeoff,gantt,cashflow,versions}`, `selm://recovery/status`, `selm://nano/info`; stdio + HTTP (:4570).
-- **Agent runtime**: 84 tools, planner dengan intent baru (DWG/SKP/GLB/OBJ/STL/IFC/DAE/PNG, takeoff, gantt, cashflow, version, diff, recovery, preset, walkthrough, sync all, import), orchestrator paralel + verifier.
-- **SELM-Nano**: model 109K params dilatih dari nol di CPU, grammar-constrained DSL generation, output selalu dikompilasi + diverifikasi kernel deterministik.
+- **Web UI** (`npm run web`, default `http://127.0.0.1:4580`): **8 tab** — Canvas (plan/axon 4D), 3D viewport (orbit/zoom/pick/explode), **Walkthrough** (first-person WebGL), 4D/5D (Gantt + cashflow + takeoff), Recovery (engine status, start/stop bridges, verify, aksi SketchUp/AutoCAD), Agent (parallel timeline), SELM-Nano, Files (20 format export + import DXF/DWG/SKP/JSON). Control Deck: 4D time, 5D cost, Parametric, Takeoff, Versions, Layers, Inspector, Camera. Command palette `Ctrl+K`, shortcut `1–8`, `Space` play.
+- **CLI** (`src/cli.js`): `demo`, `agent`, `web`, `mcp`, `nano`, `walkthrough`, `export`, `import`, `takeoff`, `gantt`, `cashflow`, `verify`, `recovery status|start|stop|verify`, `autocad check|dwg|dxf|script|lisp|render|bridge`, `sketchup status|bridge|save|screenshot|export|import|reverse`, `bridges`, `install-sketchup`.
+- **MCP server** (`src/mcp/server.js`): 85 tools, resources `selm://project/{current,summary,takeoff,gantt,cashflow,versions}`, `selm://recovery/status`, `selm://nano/info`; stdio + HTTP (:4570).
+- **Agent runtime**: 85 tools, planner dengan intent baru (DWG/SKP/GLB/OBJ/STL/IFC/DAE/PNG, takeoff, gantt, cashflow, version, diff, recovery, preset, walkthrough, sync all, import), orchestrator paralel + verifier.
+- **SELM-Nano**: model 109K params dilatih dari nol di CPU, grammar-constrained DSL generation dengan range numerik, output selalu dikompilasi + diverifikasi kernel deterministik.
 
 ---
 
@@ -102,13 +185,17 @@ Mesin CAD deterministik yang kompatibel dengan alur kerja AutoCAD, berjalan di L
 ```bash
 cd deterministic
 npm install                 # openskp, acad-ts, libredwg-web, resvg-js
-npm test                    # 45 tests
+npm test                    # 50 tests
 npm run demo                # demo rumah 10×8 + verifikasi + export
 npm run web                 # web UI http://127.0.0.1:4580 (demo design auto-load)
 npm run web:empty           # web UI mulai kosong
+npm run walkthrough         # generate walkthrough HTML first-person
 npm run recovery:verify     # 17 checks recovery
 npm run bench               # benchmark 752 High St
-npm run export:all          # 19 file export ke dist/
+npm run bench:vector        # benchmark vektor PDF independen (butuh PDF 752 High St)
+npm run validate:external   # validasi ezdxf/IfcOpenShell/trimesh/Pillow/glTF/LibreDWG
+npm run eval:nano           # evaluasi held-out SELM-Nano
+npm run export:all          # 20 file export ke dist/
 npm run nano:train          # latih SELM-Nano (CPU, ~2 detik)
 npm run nano:generate       # generate DSL tervalidasi
 ```
@@ -120,6 +207,7 @@ cd deterministic
 npm install
 bin\selm.cmd web --port 4580
 bin\selm.cmd recovery verify
+bin\selm.cmd walkthrough --out out\walkthrough.html
 bin\selm.cmd export dwg --demo --out out\demo.dwg
 ```
 
@@ -134,6 +222,8 @@ bin\selm.cmd export dwg --demo --out out\demo.dwg
 ## CLI examples
 
 ```bash
+node src/cli.js walkthrough --out out/walkthrough.html
+node src/cli.js export walkthrough.html --demo --out out/walkthrough.html
 node src/cli.js export dwg --demo --out out/house.dwg
 node src/cli.js export skp --demo --out out/house.skp
 node src/cli.js export glb --demo --out out/house.glb
@@ -164,7 +254,7 @@ node src/cli.js sketchup reverse
 | POST | `/api/diff` | diff vs version / design |
 | POST | `/api/import` | import DXF/DWG/SKP/JSON/DSL (base64 atau raw + `?format=`) |
 | POST | `/api/preset` | apply parametric preset |
-| GET | `/api/export/{design.dwg,design.skp,glb,obj,stl,ifc,dae,png,design.dxf,design.selm,gantt.svg,cashflow.svg,takeoff.csv,schedule.csv,schedule.json,animation.html,plan.svg,axon.svg}` | export |
+| GET | `/api/export/{design.dwg,design.skp,glb,obj,stl,ifc,dae,png,design.dxf,design.selm,gantt.svg,cashflow.svg,takeoff.csv,schedule.csv,schedule.json,animation.html,walkthrough.html,plan.svg,axon.svg}` | export |
 | GET/POST | `/api/recovery/status|start|stop|verify` | recovery engines + bridges |
 | POST | `/api/sync/sketchup|sketchup/reverse|autocad|all` | sinkronisasi |
 | POST | `/api/sketchup/{exec,save,screenshot,export}`, `/api/autocad/{exec,render,audit,lisp}` | aksi bridge |
@@ -178,18 +268,18 @@ deterministic/
 │   ├── recovery/sketchup/    # model API, SKP, exporters, render, ops, bridge, ruby-runtime
 │   ├── recovery/index.js     # recoveryStatus, start/stop bridges, verifyRecovery
 │   ├── bridges/              # autocad.js, sketchup-client.js, sketchup/ (ekstensi Ruby asli)
-│   ├── core/                 # design-graph, geometry, parametric, schedule, takeoff, gantt, diff, formats, render, dxf, dsl, verify, sunlight
-│   ├── agent/                # runtime, tools (84), planner, orchestrator
+│   ├── core/                 # design-graph, geometry, parametric, schedule, takeoff, gantt, diff, formats, render, dxf, dsl, verify, sunlight, walkthrough
+│   ├── agent/                # runtime, tools (85), planner, orchestrator
 │   ├── web/                  # server.js + public/ (index.html, app.js, styles.css)
 │   ├── mcp/server.js         # MCP stdio + HTTP
 │   ├── nano/                 # SELM-Nano model + tokenizer + grammar-constrained generator
 │   └── cli.js
-├── scripts/                  # bench-752.mjs, export-all.mjs, autocad-com.ps1
+├── scripts/                  # bench-752.mjs, bench-752-vector.py, validate-external.mjs, validate_external.py, eval-nano.mjs, record-walkthrough.mjs, export-all.mjs, autocad-com.ps1
 ├── bin/                      # selm, selm.cmd, selm.ps1
-├── benchmarks/               # 752-high-st-benchmark.{json,md} + model DWG/SKP/GLB/IFC
+├── benchmarks/               # 752-high-st-benchmark.{json,md}, 752-high-st-vector-benchmark.{json,md}, external-validation.{json,md}, nano-eval.{json,md}, walkthrough.mp4, walkthrough-poster.png + model DWG/SKP/GLB/IFC
 ├── models/selm-nano.json     # model terlatih (2.2 MB)
 ├── docs/                     # recovery-autocad.md, recovery-sketchup.md, architecture.md, roadmap.md
-└── tests/                    # 45 tests (baseline + deterministic)
+└── tests/                    # 50 tests (baseline + deterministic + walkthrough)
 ```
 
 ## Lisensi & dependensi

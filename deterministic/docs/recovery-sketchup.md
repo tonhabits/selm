@@ -1,4 +1,4 @@
-# SketchUp Headless Recovery (SELM Deterministic 1.0.0)
+# SketchUp Headless Recovery (SELM Deterministic 1.1.0)
 
 Tujuan: menjalankan fungsi SketchUp yang dibutuhkan pipeline SELM secara presisi di Linux dan Windows **tanpa SketchUp terpasang**, sambil tetap kompatibel dengan ekstensi Ruby SELM asli saat SketchUp tersedia.
 

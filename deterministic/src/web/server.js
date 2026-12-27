@@ -79,7 +79,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const cf = cashflow(schedule);
         return sendJson(res, 200, {
           project: runtime.project.name,
-          edition: "SELM Deterministic 1.0.0",
+          edition: "SELM Deterministic 1.1.0",
           summary: designSummary(runtime.project.design),
           report: verifyDesign(runtime.project.design),
           artifacts: runtime.project.artifacts,
@@ -93,7 +93,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           rates: runtime.project.rates,
           presets: Object.keys(PARAM_PRESETS),
           bridges: bridgeCache.value,
-          recovery: { edition: "SELM Deterministic 1.0.0", autocad: autocadRecoveryInfo(), sketchup: sketchupRecoveryInfo(), ruby: rubyAvailable() },
+          recovery: { edition: "SELM Deterministic 1.1.0", autocad: autocadRecoveryInfo(), sketchup: sketchupRecoveryInfo(), ruby: rubyAvailable() },
           nano: nano ? { trained: true, ...nano.info } : { trained: false },
           tools: runtime.listTools().map((t) => t.name),
         });
@@ -447,6 +447,11 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-schedule.csv"' });
           return res.end(csv);
+        }
+        if (kind === "walkthrough.html" || kind === "walkthrough") {
+          const out = await exportDesign(runtime.project.design, "walkthrough.html", { title: runtime.project.name });
+          res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+          return res.end(out.data);
         }
         if (kind === "animation.html") {
           const art = runtime.project.artifacts.animation;

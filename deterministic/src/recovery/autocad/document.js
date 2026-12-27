@@ -172,6 +172,46 @@ export function designToCadDocument(design, {
   return doc;
 }
 
+function lwPolylinePoints(e) {
+  const verts = Array.from(e.vertices || []);
+  if (!verts.length) return [];
+  if (!verts.some((v) => Math.abs(v.bulge || 0) > 1e-12)) return verts.map((v) => [v.location.x, v.location.y]);
+  const points = [];
+  const n = verts.length;
+  const segCount = e.isClosed ? n : n - 1;
+  for (let i = 0; i < segCount; i++) {
+    const cur = verts[i], nxt = verts[(i + 1) % n];
+    const ax = cur.location.x, ay = cur.location.y, bx = nxt.location.x, by = nxt.location.y;
+    const bulge = cur.bulge || 0;
+    if (Math.abs(bulge) < 1e-12 || (ax === bx && ay === by)) {
+      if (!points.length) points.push([ax, ay]);
+      points.push([bx, by]);
+      continue;
+    }
+    const chord = Math.hypot(bx - ax, by - ay);
+    const theta = 4 * Math.atan(Math.abs(bulge));
+    const radius = chord / (2 * Math.sin(theta / 2)) || 0;
+    const sagitta = radius * (1 - Math.cos(theta / 2));
+    const steps = sagitta < 0.25 ? 2 : Math.max(2, Math.min(32, Math.ceil(theta / (Math.PI / 18)) + 1));
+    const { center } = Arc.getCenter(new XY(ax, ay), new XY(bx, by), bulge);
+    const startAngle = Math.atan2(ay - center.y, ax - center.x);
+    let endAngle = Math.atan2(by - center.y, bx - center.x);
+    if (bulge > 0 && endAngle < startAngle) endAngle += Math.PI * 2;
+    else if (bulge < 0 && endAngle > startAngle) endAngle -= Math.PI * 2;
+    const increment = (endAngle - startAngle) / (steps - 1);
+    for (let k = points.length ? 1 : 0; k < steps; k++) {
+      const a = startAngle + increment * k;
+      points.push([center.x + radius * Math.cos(a), center.y + radius * Math.sin(a)]);
+    }
+    points[points.length - 1] = [bx, by];
+  }
+  if (e.isClosed && points.length > 1) {
+    const [fx, fy] = points[0], [lx, ly] = points[points.length - 1];
+    if (Math.hypot(fx - lx, fy - ly) < 1e-9) points.pop();
+  }
+  return points;
+}
+
 function entityToElement(e, design, prefix = "") {
   const layer = e.layer?.name || "0";
   const n = e.constructor.name;
@@ -180,7 +220,7 @@ function entityToElement(e, design, prefix = "") {
     return { ...base, type: "polyline", name: `${prefix}DXF Line`, params: { points: [[e.startPoint.x, e.startPoint.y], [e.endPoint.x, e.endPoint.y]], closed: false } };
   }
   if (n === "LwPolyline") {
-    const pts = (e.getPoints ? e.getPoints() : (e.vertices || []).map((v) => v.location)).map((q) => [q.x, q.y]);
+    const pts = lwPolylinePoints(e);
     return { ...base, type: "polyline", name: `${prefix}DXF Polyline`, params: { points: pts, closed: Boolean(e.isClosed) } };
   }
   if (n === "Polyline2D" || n === "Polyline") {

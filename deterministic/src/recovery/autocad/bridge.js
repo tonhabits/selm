@@ -22,7 +22,7 @@ export function createAutocadBridge({ port = DEFAULT_AUTOCAD_BRIDGE_PORT, host =
     try {
       const url = new URL(req.url, `http://${host}:${port}`);
       if (req.method === "GET" && (url.pathname === "/status" || url.pathname === "/")) {
-        return send(200, { ok: true, service: "selm-autocad-recovery", mode: "headless-recovery", version: "1.0.0", port, path: sess.path, entities: sess.doc.modelSpace.entities.count, layers: sess.doc.layers.count });
+        return send(200, { ok: true, service: "selm-autocad-recovery", mode: "headless-recovery", version: "1.1.0", port, path: sess.path, entities: sess.doc.modelSpace.entities.count, layers: sess.doc.layers.count });
       }
       if (req.method === "GET" && url.pathname === "/info") {
         return send(200, { ok: true, ...docInfo(sess.doc), path: sess.path });

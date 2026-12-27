@@ -1,0 +1,12 @@
+[package]
+name = "selm-formats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+selm-core = { path = "../selm-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+resvg = "0.45"
+sha2 = "0.10"

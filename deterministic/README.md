@@ -1,8 +1,27 @@
-# SELM Deterministic 1.1.0
+# SELM Deterministic 1.2.0
 
 **Spatial Engineering & Layout Machine — Deterministic Edition.** Edisi terpisah di folder `deterministic/` yang berjalan **cross-platform (Linux + Windows)** tanpa perlu AutoCAD atau SketchUp terpasang. Seluruh geometri dihitung deterministik dalam milimeter; tidak ada generative geometry, tidak ada API key, tidak ada GPU.
 
-Rilis `1.1.0` (tag `v1.1.0-deterministic`) menambahkan bukti langsung: **walkthrough first-person WebGL yang direkam menjadi video MP4**, **benchmark vektor PDF independen untuk 9 apartemen 752 High St**, **validasi eksternal dengan tool nyata (ezdxf, IfcOpenShell, trimesh, Pillow, Khronos glTF-Validator, GNU LibreDWG CLI)**, dan **evaluasi held-out SELM-Nano**.
+Rilis `1.2.0` menambahkan **aplikasi native Rust** (`deterministic/rust/`): `selm-gui` (eframe/egui, 8 tab: 2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Files & Export) dan `selm-rs` (CLI) — satu workspace CAD/BIM terpadu untuk menggantikan alur AutoCAD + SketchUp, dengan DXF R2000 native, GLB/OBJ/STL/IFC4/DAE/SVG/PNG native, walkthrough first-person native, dan bridge DWG/SKP ke engine recovery JS.
+
+| Bukti Rust 1.2.0 | Hasil |
+| --- | --- |
+| `cargo test --workspace` | **6/6 pass** (selm-core 3/3, selm-nano 3/3) |
+| Paritas core vs JS | demo 38 elemen / 84 solids / 80 m² / 66,2 m dinding; takeoff beton 17,488 m³, bata 14.882, bekisting 201,705 m², rebar 1.748,8 kg, cat 423,48 m², biaya Rp 569.399.811; 752: 108 elemen / 99 solids / 639,094 m² / 70,7 m² deck / 38 jendela / 153,104 m² frame / 9 pintu; beton 104,612 m³, bata 62.044, bekisting 1.189,555 m², rebar 10.461,2 kg, cat 2.142,619 m², biaya Rp 678.898.347 |
+| Paritas SELM-Nano vs JS | held-out NLL 0.8694 / ppl 2.386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58 valid, 49 unik; `generateDSL` 30 baris validRate 1.0, nanoRate 1.0, fallback 0, 27 unik, 12 command, compile+verify 0 error; **SHA-256 baris hasil identik dengan JS** |
+| DXF native | AC1015 R2000 dengan handle + subclass marker + tabel + blok; ezdxf strict `readfile` + audit **0 error / 0 fix** (demo 811, 752 1125 entitas); round-trip DXF→JSON **exact** |
+| IFC4 native | IfcOpenShell **0 validation issue** (demo 601 entitas, 752 1228 entitas; 36/33 dan 102/99 produk/bergeometri) |
+| GLB native | Khronos glTF-Validator **0 error / 0 warning / 0 info / 0 hint** (demo & 752) |
+| OBJ/STL/DAE/SVG/PNG | trimesh load OK, XML well-formed, Pillow non-blank 1600×1000 |
+| Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF), SKP 57.950 byte; re-import 38 elemen keduanya |
+| GUI native | 8 tab + 3 tampilan 752; screenshot 1280×800; video walkthrough native 42 s (demo) + 32 s (752); `--export-all` 14 format |
+| Binary release | `selm-rs` 5,1 MB, `selm-gui` 10,2 MB (stripped) |
+
+Detail: [`docs/rust-app.md`](docs/rust-app.md) · [`docs/replacement-matrix.md`](docs/replacement-matrix.md) · [`benchmarks/rust/rust-validation.md`](benchmarks/rust/rust-validation.md) · screenshot & video di [`benchmarks/rust/`](benchmarks/rust/).
+
+> Catatan jujur: aplikasi Rust ini adalah fondasi CAD/BIM terpadu yang terukur, **bukan** klon penuh AutoCAD/SketchUp. DIMENSION/HATCH/MTEXT/layout/xref/blok/ACIS/LISP dan Ruby API belum di Rust; DWG/SKP biner masih lewat bridge Node. Model proprietary (GPT-Ada, GPT Astra 6.3, Opus 5.6) **tidak** direcovery dan tidak diklaim setara — hanya SELM-Nano milik sendiri yang diukur.
+
+Rilis `1.1.0` (tag `v1.1.0-deterministic`) berisi bukti sebelumnya: **walkthrough first-person WebGL yang direkam menjadi video MP4**, **benchmark vektor PDF independen untuk 9 apartemen 752 High St**, **validasi eksternal dengan tool nyata (ezdxf, IfcOpenShell, trimesh, Pillow, Khronos glTF-Validator, GNU LibreDWG CLI)**, dan **evaluasi held-out SELM-Nano**.
 
 ---
 

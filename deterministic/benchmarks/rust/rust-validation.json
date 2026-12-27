@@ -1,0 +1,404 @@
+{
+ "engine": "SELM Deterministic Rust 1.2.0 (selm-rs / selm-gui)",
+ "rust_tests": {
+  "selm-core": "3/3 parity",
+  "selm-nano": "3/3 parity",
+  "workspace": "6/6"
+ },
+ "nano_parity": {
+  "heldOut": {
+   "nll": 0.8694,
+   "perplexity": 2.386,
+   "positions": 3000,
+   "top1": 0.8227,
+   "top5": 0.9417
+  },
+  "train": {
+   "nll": 0.8252,
+   "perplexity": 2.282,
+   "positions": 6000,
+   "top1": 0.8267,
+   "top5": 0.9442
+  },
+  "baselines": {
+   "bigram": {
+    "nll": 1.6356,
+    "perplexity": 5.132,
+    "top1": 0.4121
+   },
+   "uniform": {
+    "nll": 4.2047,
+    "perplexity": 67.0,
+    "top1": 0.0149
+   },
+   "unigram": {
+    "nll": 3.4316,
+    "perplexity": 30.927,
+    "top1": 0.1626
+   }
+  },
+  "rawGrammar": {
+   "attempts": 72,
+   "commands": 18,
+   "nonNull": 58,
+   "successRate": 0.8056,
+   "uniqueLines": 49,
+   "uniqueRate": 0.8448,
+   "valid": 58,
+   "validityRate": 1.0
+  },
+  "generateDSL": {
+   "compileErrors": 0,
+   "elements": 27,
+   "fallback": 0,
+   "lines": 30,
+   "nanoRate": 1.0,
+   "seed": 1,
+   "uniqueCommands": 12,
+   "uniqueLines": 27,
+   "validRate": 1.0,
+   "verifyErrors": 0,
+   "verifyWarnings": 1
+  },
+  "templateBaseline": {
+   "lines": 100,
+   "uniqueLines": 79,
+   "uniqueRate": 0.79,
+   "valid": 100,
+   "validityRate": 1.0
+  },
+  "rawPromptCompletion": {
+   "attempts": 10,
+   "valid": 0
+  },
+  "corpusChars": {
+   "train": 122953,
+   "heldOut": 30384
+  },
+  "matchesJsReference": {
+   "heldOut": true,
+   "train": true,
+   "baselines": true,
+   "rawGrammar": true,
+   "generateDSL": true,
+   "templateBaseline": true
+  },
+  "generatedLinesSha256": {
+   "generateDSL": "b4ef1b8037fbec9a5dc3481305d37b0fd4c530142ecee3fa47fb8738657e5fd7",
+   "rawGrammar": "2b87f6efdac9ca02c117a0b003413b32c108a96b2141b8372be2be1edf112714"
+  }
+ },
+ "dxf_roundtrip_exact": true,
+ "bridge": {
+  "dwg_bytes": 38467,
+  "skp_bytes": 57950,
+  "dwg_reimport_elements": 38,
+  "skp_reimport_elements": 38,
+  "libredwg_dwgread": "SUCCESS",
+  "libredwg_dxf_bytes": 223416
+ },
+ "external": [
+  {
+   "label": "rust-demo",
+   "dir": "/data/tmp/rs-rel-demo",
+   "files": {
+    "dxf": {
+     "file": "from-dwg-libredwg.dxf",
+     "bytes": 223416,
+     "dxfversion": "AC1032",
+     "entities": 800,
+     "types": {
+      "LWPOLYLINE": 79,
+      "LINE": 16,
+      "3DFACE": 554,
+      "TEXT": 149,
+      "DIMENSION": 2
+     },
+     "layers": [
+      "0",
+      "A-ANNO",
+      "A-BEAM",
+      "A-COLS",
+      "A-DOOR",
+      "A-FLOOR",
+      "A-FURN",
+      "A-ROOF",
+      "A-STAIR",
+      "A-WALL",
+      "A-WINDOW",
+      "C-ROAD",
+      "SELM-3D",
+      "SELM-META",
+      "Defpoints"
+     ],
+     "audit_errors": 0,
+     "audit_fixes": 0
+    },
+    "glb": {
+     "file": "demo-rumah-2br.glb",
+     "bytes": 93284,
+     "geometries": 7,
+     "vertices": 3132,
+     "faces": 1044,
+     "bounds": [
+      -300.0,
+      -6150.0,
+      -150.0,
+      12400.0,
+      8300.0,
+      5282.60595703125
+     ]
+    },
+    "obj": {
+     "file": "demo-rumah-2br.obj",
+     "bytes": 216001,
+     "vertices": 1782,
+     "faces": 1044,
+     "watertight": false
+    },
+    "stl": {
+     "file": "demo-rumah-2br.stl",
+     "bytes": 212871,
+     "vertices": 543,
+     "faces": 1044,
+     "watertight": false
+    },
+    "ifc": {
+     "file": "demo-rumah-2br.ifc",
+     "bytes": 68459,
+     "schema": "IFC4",
+     "counts": {
+      "IfcProject": 1,
+      "IfcSite": 1,
+      "IfcBuilding": 1,
+      "IfcBuildingStorey": 1,
+      "IfcSpace": 0,
+      "IfcWall": 17,
+      "IfcSlab": 5,
+      "IfcColumn": 4,
+      "IfcBeam": 0,
+      "IfcStair": 1,
+      "IfcRoof": 1,
+      "IfcDoor": 0,
+      "IfcWindow": 0,
+      "IfcFurnishingElement": 0,
+      "IfcTriangulatedFaceSet": 84,
+      "IfcStyledItem": 84,
+      "IfcPropertySet": 33
+     },
+     "validate_issues": 0
+    },
+    "dae": {
+     "file": "demo-rumah-2br.dae",
+     "bytes": 226423,
+     "well_formed": true,
+     "geometries": 33,
+     "triangle_sets": 33,
+     "vertices": 1044
+    },
+    "svg": {
+     "file": "demo-rumah-2br-plan.svg",
+     "bytes": 25253,
+     "well_formed": true,
+     "elements": 159
+    },
+    "png": {
+     "demo-rumah-2br-axon.png": {
+      "bytes": 183111,
+      "size": [
+       1600,
+       1000
+      ],
+      "non_background_fraction": 0.5132,
+      "unique_colors": 4238
+     },
+     "demo-rumah-2br-iso.png": {
+      "bytes": 240156,
+      "size": [
+       1600,
+       1000
+      ],
+      "non_background_fraction": 0.3326,
+      "unique_colors": 1361
+     }
+    },
+    "walkthrough": {
+     "file": "demo-rumah-2br-walkthrough.html",
+     "bytes": 65199,
+     "has_canvas": true,
+     "has_wasd": true,
+     "has_minimap": true
+    },
+    "takeoff_csv": {
+     "file": "demo-rumah-2br-takeoff.csv",
+     "bytes": 5646,
+     "rows": 39,
+     "header": "id,type,name,layer,material,phase,count,volumeM3,surfaceM2,floorAreaM2,wallAreaM2,roofAreaM2,roadAreaM2,openings,concreteM3,bricks,formworkM2,rebarKg,paintM2,costIDR"
+    }
+   }
+  },
+  {
+   "label": "rust-752",
+   "dir": "/data/tmp/rs-rel-bench",
+   "files": {
+    "dxf": {
+     "file": "752-high-st.dxf",
+     "bytes": 224330,
+     "dxfversion": "AC1015",
+     "entities": 1125,
+     "types": {
+      "LWPOLYLINE": 99,
+      "LINE": 94,
+      "3DFACE": 648,
+      "TEXT": 284
+     },
+     "layers": [
+      "0",
+      "A-ANNO",
+      "A-BEAM",
+      "A-COLS",
+      "A-DECK",
+      "A-DOOR",
+      "A-FLOOR",
+      "A-FURN",
+      "A-ROOF",
+      "A-STAIR",
+      "A-WALL",
+      "A-WINDOW",
+      "C-ROAD",
+      "SELM-3D",
+      "SELM-META",
+      "Defpoints"
+     ],
+     "audit_errors": 0,
+     "audit_fixes": 0
+    },
+    "glb": {
+     "file": "752-high-st.glb",
+     "bytes": 103184,
+     "geometries": 4,
+     "vertices": 3564,
+     "faces": 1188,
+     "bounds": [
+      -150.0,
+      -150.0,
+      -150.0,
+      67791.0,
+      27708.0,
+      2900.0
+     ]
+    },
+    "obj": {
+     "file": "752-high-st.obj",
+     "bytes": 252889,
+     "vertices": 2376,
+     "faces": 1188,
+     "watertight": false
+    },
+    "stl": {
+     "file": "752-high-st.stl",
+     "bytes": 247201,
+     "vertices": 792,
+     "faces": 1188,
+     "watertight": true
+    },
+    "ifc": {
+     "file": "752-high-st.ifc",
+     "bytes": 121719,
+     "schema": "IFC4",
+     "counts": {
+      "IfcProject": 1,
+      "IfcSite": 1,
+      "IfcBuilding": 1,
+      "IfcBuildingStorey": 1,
+      "IfcSpace": 0,
+      "IfcWall": 36,
+      "IfcSlab": 18,
+      "IfcColumn": 36,
+      "IfcBeam": 0,
+      "IfcStair": 0,
+      "IfcRoof": 9,
+      "IfcDoor": 0,
+      "IfcWindow": 0,
+      "IfcFurnishingElement": 0,
+      "IfcTriangulatedFaceSet": 99,
+      "IfcStyledItem": 99,
+      "IfcPropertySet": 99
+     },
+     "validate_issues": 0
+    },
+    "dae": {
+     "file": "752-high-st.dae",
+     "bytes": 329794,
+     "well_formed": true,
+     "geometries": 99,
+     "triangle_sets": 99,
+     "vertices": 1188
+    },
+    "svg": {
+     "file": "752-high-st-plan.svg",
+     "bytes": 53928,
+     "well_formed": true,
+     "elements": 364
+    },
+    "png": {
+     "752-high-st-axon.png": {
+      "bytes": 237696,
+      "size": [
+       1600,
+       1000
+      ],
+      "non_background_fraction": 0.2262,
+      "unique_colors": 4099
+     },
+     "752-high-st-iso.png": {
+      "bytes": 518079,
+      "size": [
+       1600,
+       1000
+      ],
+      "non_background_fraction": 0.2711,
+      "unique_colors": 2144
+     }
+    },
+    "walkthrough": {
+     "file": "752-high-st-walkthrough.html",
+     "bytes": 92728,
+     "has_canvas": true,
+     "has_wasd": true,
+     "has_minimap": true
+    },
+    "takeoff_csv": {
+     "file": "752-high-st-takeoff.csv",
+     "bytes": 15940,
+     "rows": 109,
+     "header": "id,type,name,layer,material,phase,count,volumeM3,surfaceM2,floorAreaM2,wallAreaM2,roofAreaM2,roadAreaM2,openings,concreteM3,bricks,formworkM2,rebarKg,paintM2,costIDR"
+    }
+   }
+  }
+ ],
+ "gltf_validator": {
+  "demo-rumah-2br.glb": {
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "hints": 0,
+   "generator": "SELM Rust Exporter",
+   "drawCalls": 7,
+   "vertices": 3132,
+   "triangles": 1044,
+   "materials": 7
+  },
+  "752-high-st.glb": {
+   "errors": 0,
+   "warnings": 0,
+   "infos": 0,
+   "hints": 0,
+   "generator": "SELM Rust Exporter",
+   "drawCalls": 4,
+   "vertices": 3564,
+   "triangles": 1188,
+   "materials": 4
+  }
+ }
+}

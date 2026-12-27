@@ -1,0 +1,154 @@
+{
+  "benchmark": "SELM-Nano held-out evaluation (Rust port)",
+  "data": {
+    "heldOut": {
+      "chars": 30384,
+      "samples": 60,
+      "seed": 2027
+    },
+    "train": {
+      "chars": 122953,
+      "samples": 240,
+      "seed": 42
+    }
+  },
+  "engine": "selm-nano (Rust)",
+  "generation": {
+    "generateDSL": {
+      "compileErrors": 0,
+      "compileRate": 1.0,
+      "fallbackLines": 0,
+      "nanoRate": 1.0,
+      "runs": [
+        {
+          "compileErrors": 0,
+          "elements": 27,
+          "fallback": 0,
+          "lines": 30,
+          "nanoRate": 1.0,
+          "seed": 1,
+          "uniqueCommands": 12,
+          "uniqueLines": 27,
+          "validRate": 1.0,
+          "verifyErrors": 0,
+          "verifyWarnings": 1
+        }
+      ],
+      "totalLines": 30,
+      "uniqueCommands": 12,
+      "uniqueLines": 27,
+      "uniqueRate": 0.9,
+      "validRate": 1.0,
+      "verifyErrors": 0,
+      "verifyRate": 1.0
+    },
+    "rawGrammar": {
+      "attempts": 72,
+      "commands": 18,
+      "nonNull": 58,
+      "successRate": 0.8056,
+      "uniqueLines": 49,
+      "uniqueRate": 0.8448,
+      "valid": 58,
+      "validityRate": 1.0
+    },
+    "rawPromptCompletion": {
+      "attempts": 10,
+      "samples": [
+        {
+          "completion": "0 y=0 w=5000 h=8000",
+          "prompt": "ROOM name=living x=",
+          "valid": false
+        },
+        {
+          "completion": "0 y=0 w=5400 h=8000",
+          "prompt": "ROOM name=living x=",
+          "valid": false
+        },
+        {
+          "completion": "000 y=2000 y=2000 y=1000 w=4d0 y=200 xy2",
+          "prompt": "WALL x1=0 y1=0 x2=",
+          "valid": false
+        },
+        {
+          "completion": "1 0iyy0062200I00 y=2e0 deity00 x=5700 y=",
+          "prompt": "WALL x1=0 y1=0 x2=",
+          "valid": false
+        },
+        {
+          "completion": "8000 s=8000",
+          "prompt": "ROOF type=gable x=0 y=0 w=",
+          "valid": false
+        },
+        {
+          "completion": "4000 rdto==00 ricu=2800 siic",
+          "prompt": "ROOF type=gable x=0 y=0 w=",
+          "valid": false
+        },
+        {
+          "completion": "2100 y=0000 w=5000 h=2000",
+          "prompt": "DOOR x=",
+          "valid": false
+        },
+        {
+          "completion": "4000 y=0 width=400 heug=3",
+          "prompt": "DOOR x=",
+          "valid": false
+        }
+      ],
+      "valid": 0,
+      "validityRate": 0.0
+    },
+    "templateBaseline": {
+      "lines": 100,
+      "uniqueLines": 79,
+      "uniqueRate": 0.79,
+      "valid": 100,
+      "validityRate": 1.0
+    }
+  },
+  "model": {
+    "context": 24,
+    "embDim": 32,
+    "format": "selm-nano-1",
+    "hiddenDim": 128,
+    "params": 109219,
+    "path": "../models/selm-nano.json",
+    "vocab": 67
+  },
+  "nextCharacter": {
+    "baselines": {
+      "bigram": {
+        "nll": 1.6356,
+        "perplexity": 5.132,
+        "top1": 0.4121
+      },
+      "uniform": {
+        "nll": 4.2047,
+        "perplexity": 67.0,
+        "top1": 0.0149
+      },
+      "unigram": {
+        "nll": 3.4316,
+        "perplexity": 30.927,
+        "top1": 0.1626
+      }
+    },
+    "generalizationGapNll": 0.0442,
+    "heldOut": {
+      "nll": 0.8694,
+      "perplexity": 2.386,
+      "positions": 3000,
+      "top1": 0.8227,
+      "top5": 0.9417
+    },
+    "perplexityVsBigram": 0.465,
+    "train": {
+      "nll": 0.8252,
+      "perplexity": 2.282,
+      "positions": 6000,
+      "top1": 0.8267,
+      "top5": 0.9442
+    }
+  }
+}

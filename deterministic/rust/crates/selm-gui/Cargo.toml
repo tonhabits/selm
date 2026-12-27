@@ -1,0 +1,18 @@
+[package]
+name = "selm-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "selm-gui"
+path = "src/main.rs"
+
+[dependencies]
+selm-core = { path = "../selm-core" }
+selm-formats = { path = "../selm-formats" }
+selm-nano = { path = "../selm-nano" }
+eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "x11"] }
+egui = "0.31"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+png = "0.17"

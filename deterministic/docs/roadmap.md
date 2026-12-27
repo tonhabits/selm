@@ -1,4 +1,17 @@
-# Roadmap & Status — SELM Deterministic 1.1.0
+# Roadmap & Status — SELM Deterministic 1.2.0
+
+## Selesai di 1.2.0 (aplikasi native Rust)
+
+- [x] Workspace Rust `deterministic/rust/` (5 crate: `selm-core`, `selm-formats`, `selm-nano`, `selm-cli`, `selm-gui`), versi 1.2.0, binary release `selm-rs` 5,1 MB + `selm-gui` 10,2 MB (stripped).
+- [x] `selm-core`: port design graph, solids, geometry, parametric, schedule, takeoff, verify, DSL, benchmark 752 — **3/3 test paritas vs JS** (angka takeoff & geometri identik).
+- [x] `selm-formats`: DXF AC1015 R2000 native (handle, subclass marker, tabel, blok, SELM-META) — ezdxf strict audit **0 error / 0 fix**; round-trip DXF→JSON **exact**; GLB (glTF-Validator **0/0/0/0**), OBJ, STL, IFC4 (IfcOpenShell **0 issue**), DAE, SVG, PNG (resvg), walkthrough HTML.
+- [x] `selm-nano`: inference + grammar mask + `generateDSL` + eval held-out — **3/3 test paritas**, baris hasil **SHA-256 identik** dengan JS; held-out NLL 0.8694 / ppl 2.386 / top-1 82,27% / top-5 94,17%.
+- [x] `selm-rs` CLI: `info`, `verify`, `takeoff`, `export`, `import`, `walkthrough`, `nano generate|eval`, `bench752`, `demo`, `bridge`, `gui`.
+- [x] `selm-gui` (eframe/egui): 8 tab — 2D Plan (pan/zoom/select, grid, pintu+jendela, skala), 3D Model (orbit, shading, ground, compass), Walkthrough (WASD, collision, pintu berengsel, auto-tour graph ruangan, minimap, HUD), Takeoff (kartu + tabel + CSV), Layers, Inspector, Nano AI, Files & Export; menu bar File/View/Tools/Help; shortcut 1–8, Ctrl+S; mode headless `--screenshot`, `--export-all`, `--tour`.
+- [x] Bukti GUI: 11 screenshot 1280×800 (8 tab demo + 3 tampilan 752), 2 video walkthrough native (`benchmarks/rust/rust-walkthrough-demo.mp4` 42 s, `rust-walkthrough-752.mp4` 32 s), contact sheet.
+- [x] Bridge DWG/SKP (`scripts/rs-bridge.mjs`): export DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF), SKP 57.950 byte; re-import 38 elemen keduanya.
+- [x] Dokumen: `docs/rust-app.md`, `docs/replacement-matrix.md` (matriks AutoCAD/SketchUp/SUAPP/video/AI jujur), `benchmarks/rust/rust-validation.{json,md}`, `benchmarks/rust/nano-eval-rust.json`.
+- [x] `cargo test --workspace` **6/6 pass**.
 
 ## Selesai di 1.1.0
 

@@ -36,6 +36,19 @@ Doors / Map / slider kecepatan); aplikasi Rust memakai eframe/egui dengan tab, m
 minimap, dan tombol keyboard (`T`, `M`, `E`, `R`, Shift) — fungsi setara, bukan pixel-identik.
 Video Rust direkam dari window native 1280×800 (bukan browser) via `ffmpeg x11grab`.
 
+### Referensi video tambahan (ringkasan transkrip dari SELM-2 — belum diverifikasi frame-by-frame di thread ini)
+
+SELM-2 menemukan 3 video tambahan saat device-nya offline; ringkasan di bawah berasal dari
+transkrip, bukan review frame-by-frame. Jangan dikutip sebagai bukti visual sampai diverifikasi.
+
+| Video | Inti (dari transkrip) | Pelajaran untuk SELM |
+|---|---|---|
+| `RKnvXouBrrw` — Turn Construction Drawings into a 5D Cost Model with Claude (Full Tutorial), 12:29, Opus 5.5, 5 prompt | 5D model dengan komponen clickable; toggle trade package (frame, facade, dll.); klik elemen → schedule item + cost + budget + spent to date; cost plan ter-link ke model; track against baseline; format shareable; detail konstruksi (hoarding, edge protection, temporary works, cranage, scaffolding, facade, timber roof, CLT frame) | Melengkapi video 1 (Astra 6.3): baseline/change tracking + share. SELM sudah punya takeoff + biaya per elemen (Rust) dan Gantt/cashflow (JS); baseline/change-order tracking dan shareable 5D view belum ada di GUI Rust |
+| `i3BVK_LaWJc` — Claude Fable 5.2 Turned Construction Drawings Into a Walkable 3D Apartment | Walkthrough fotoreal dari drawing pack; critic loop (run 1 → critic → run 2); "how close it is to the drawings"; landing page marketing + kustomisasi apartemen | Melengkapi video 4 (walkable 3D building). SELM Rust sudah punya walkthrough native + verifier; belum ada critic loop render, landing page, atau kustomisasi unit |
+| `IWrF7GBWXhI` — GPT Astra 6.2 vs Claude Fable 5.2 on Construction Use Cases, 11:41 | 4 tes: 5D cost model dari 2D drawing, video briefing driver 40 detik, proposal bid interaktif HTML, pitch deck PowerPoint; Fable lebih detail (brick-by-brick), Astra lebih murah/cepat | Menambah use case non-5D (briefing video, bid proposal, deck) yang belum ada di matriks SELM |
+
+Status di SELM Rust 1.2.0: belum diimplementasikan — dicatat sebagai backlog di §8.
+
 ## 3. Matriks penggantian AutoCAD
 
 | Kemampuan AutoCAD | Status di SELM Rust 1.2.0 | Bukti / catatan |
@@ -126,6 +139,9 @@ Video Rust direkam dari window native 1280×800 (bukan browser) via `ffmpeg x11g
 5. **Windows**: build release belum dijalankan di mesin Windows nyata (hanya kode
    cross-platform + `cfg!(windows)`).
 6. **Model AI proprietary**: tidak ada recovery; hanya SELM-Nano milik sendiri yang terukur.
+7. **Use case dari 3 video tambahan (transkrip SELM-2)**: baseline/change-order tracking 5D,
+   shareable 5D view, critic loop render, landing page/kustomisasi unit, video briefing,
+   proposal bid HTML, dan pitch deck — belum ada di SELM Rust 1.2.0.
 
 Semua angka di dokumen ini dapat direproduksi dengan:
 

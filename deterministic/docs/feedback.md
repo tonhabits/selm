@@ -20,6 +20,7 @@ node src/cli.js feedback add "Tombol render kadang tidak merespons" --kind bug -
 node src/cli.js feedback list
 node src/cli.js feedback list --status new --json
 node src/cli.js feedback inbox --out inbox.md
+node src/cli.js feedback inbox --csv --out inbox.csv
 node src/cli.js feedback status fb_xxxx triaged --note "sudah dicek"
 ```
 
@@ -30,7 +31,7 @@ Data disimpan di `data/feedback/inbox.json` (ubah dengan `--data <dir>`).
 | Method | Path | Body / query | Hasil |
 |---|---|---|---|
 | `POST` | `/api/feedback` | `{ message, kind?, severity?, contact?, route?, context? }` | `{ ok, entry }`; `400` bila pesan < 3 karakter |
-| `GET` | `/api/feedback` | `?status=&kind=&limit=` atau `?format=md` | `{ ok, items, stats }` atau Markdown |
+| `GET` | `/api/feedback` | `?status=&kind=&limit=` atau `?format=md｜csv` | `{ ok, items, stats }`, Markdown, atau CSV (kolom id, createdAt, status, kind, severity, contact, route, project, edition, message) |
 | `POST` | `/api/feedback/status` | `{ id, status, note? }` | item terbarui; `404` bila id tidak ada |
 
 ## Model data

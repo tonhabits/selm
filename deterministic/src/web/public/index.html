@@ -297,6 +297,22 @@
           </div>
           <div class="files-section">
             <div class="panel-title">Inbox <span id="feedback-meta"></span></div>
+            <div style="display:flex;gap:8px;margin:6px 0">
+              <select id="feedback-filter-status" class="mini-select" title="Filter status">
+                <option value="">all status</option>
+                <option value="new">new</option>
+                <option value="triaged">triaged</option>
+                <option value="resolved">resolved</option>
+                <option value="closed">closed</option>
+              </select>
+              <select id="feedback-filter-kind" class="mini-select" title="Filter jenis">
+                <option value="">all kinds</option>
+                <option value="bug">bug</option>
+                <option value="idea">idea</option>
+                <option value="question">question</option>
+                <option value="praise">praise</option>
+              </select>
+            </div>
             <div id="feedback-list" class="files-list"></div>
           </div>
         </section>

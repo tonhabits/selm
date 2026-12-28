@@ -1737,18 +1737,40 @@ function initFeedback() {
           <b>${esc(it.status)}</b>
           <span class="file-name">${esc(it.message)}</span>
           <span class="hint">${esc(it.createdAt)}</span>
+          ${it.status !== "resolved" && it.status !== "closed" ? `<button class="btn ghost small" data-fb-resolve="${esc(it.id)}">Resolve</button>` : ""}
         </div>`).join("")
       : '<div class="hint">Belum ada feedback.</div>';
   };
   const load = async () => {
     try {
-      const r = await fetch("/api/feedback");
+      const q = new URLSearchParams();
+      const fs = $("feedback-filter-status")?.value || "";
+      const fk = $("feedback-filter-kind")?.value || "";
+      if (fs) q.set("status", fs);
+      if (fk) q.set("kind", fk);
+      const r = await fetch("/api/feedback" + (q.toString() ? "?" + q.toString() : ""));
       const data = await r.json();
       render(data);
     } catch (e) {
       if (note) note.textContent = `Gagal memuat: ${e.message}`;
     }
   };
+  ["feedback-filter-status", "feedback-filter-kind"].forEach((id) => {
+    const el = $(id);
+    if (el) el.addEventListener("change", load);
+  });
+  list.addEventListener("click", async (ev) => {
+    const btn = ev.target.closest("[data-fb-resolve]");
+    if (!btn) return;
+    try {
+      await fetch("/api/feedback/status", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: btn.dataset.fbResolve, status: "resolved" }),
+      });
+      await load();
+    } catch (e) { if (note) note.textContent = `Gagal update: ${e.message}`; }
+  });
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const message = $("feedback-message").value.trim();

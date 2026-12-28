@@ -105,6 +105,12 @@ test("feedback: web API accepts, lists, filters and exports", async () => {
     assert.equal(upd.ok, true);
     assert.equal(upd.item.status, "resolved");
 
+    const filtered = await fetch(base + "/api/feedback?status=resolved").then((r) => r.json());
+    assert.equal(filtered.items.length, 1);
+    assert.equal(filtered.items[0].id, posted.entry.id);
+    const none = await fetch(base + "/api/feedback?status=new").then((r) => r.json());
+    assert.equal(none.items.length, 0);
+
     const nope = await fetch(base + "/api/feedback/status", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -115,6 +121,8 @@ test("feedback: web API accepts, lists, filters and exports", async () => {
     const ui = await fetch(base + "/").then((r) => r.text());
     assert.ok(ui.includes('data-tab="feedback"'));
     assert.ok(ui.includes('id="shortcuts-overlay"'));
+    assert.ok(ui.includes('id="feedback-filter-status"'));
+    assert.ok(ui.includes('id="feedback-filter-kind"'));
     assert.ok(ui.includes("feedback-form"));
   } finally {
     server.close();

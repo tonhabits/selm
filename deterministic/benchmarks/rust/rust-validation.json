@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T12:20:47.328065+00:00",
-  "version": "1.9.0",
+  "generatedAt": "2026-12-28T16:25:00Z",
+  "version": "1.10.0",
   "cargoTest": {
     "ok": true,
     "passed": 12,
@@ -1404,6 +1404,24 @@
           "sheetLabel": "SHEET: ELEVATION RIGHT"
         }
       ]
+    }
+  },
+  "feedback": {
+    "module": "src/core/feedback.js",
+    "api": [
+      "POST /api/feedback",
+      "GET /api/feedback",
+      "POST /api/feedback/status"
+    ],
+    "cli": "node src/cli.js feedback add|list|inbox|status",
+    "tests": "tests/feedback.test.js 4/4 pass (npm test 54/54)",
+    "measured": {
+      "cliSmoke": {
+        "added": 1,
+        "listed": 1,
+        "inboxMarkdown": true
+      },
+      "webEdition": "SELM Deterministic 1.10.0"
     }
   }
 }

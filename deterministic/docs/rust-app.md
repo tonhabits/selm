@@ -1,4 +1,4 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.9.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.10.0)
 
 SELM 1.9.0 adds **orthographic elevation pages** (`elev-front`, `elev-right`, `elev-back`,
 `elev-left`) to the native vector PDF plot exporter. SELM 1.8.0 extended the **native vector
@@ -210,6 +210,10 @@ the ground tint darkens; at hour 10 the output matches 1.3.0.
 --spp 8 --bounces 2` writes `frame_000.png … frame_023.png` plus `anim.json` (per-frame eye,
 time, total). The evidence MP4 is encoded with the system `ffmpeg` (12 fps, h264, 2.0 s loop);
 the renderer itself writes PNG frames, not video.
+
+## Community feedback (1.10.0)
+
+1.10.0 menambahkan kanal feedback komunitas di engine JS/web (bukan Rust): tab **Feedback** di web UI, CLI `node src/cli.js feedback add|list|inbox|status`, dan API `POST /api/feedback` + `GET /api/feedback?format=md` + `POST /api/feedback/status`; inbox owner di `data/feedback/inbox.json`. Detail: [`feedback.md`](feedback.md). `npm test` **54/54 pass** dan `cargo test --workspace` **14/14 pass**.
 
 ## PDF plot exporter (1.7.0 + 1.8.0 + 1.9.0)
 

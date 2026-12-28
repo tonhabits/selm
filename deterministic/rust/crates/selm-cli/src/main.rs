@@ -82,6 +82,9 @@ enum Commands {
         #[arg(long, default_value_t = 24)] frames: u32,
         #[arg(long, default_value_t = 360.0)] orbit: f32,
         #[arg(long, default_value_t = 24)] fps: u32,
+        /// Critic loop: render a low-spp preview, measure luminance/clipping, adjust exposure, then render final
+        #[arg(long)] critic: bool,
+        #[arg(long, default_value_t = 0.45)] critic_target: f32,
     },
     /// DWG/SKP bridge through the JS recovery engines (AutoCAD <-> SketchUp interop)
     Bridge {
@@ -583,7 +586,7 @@ struct RenderArgs {
     file: String, out: Option<String>, camera: String, width: u32, height: u32, spp: u32, bounces: u32, seed: u32,
     exposure: f32, hour: f64, door_open: f64, eye: Option<String>, target: Option<String>, fov: f32,
     no_denoise: bool, json: Option<String>, env: Option<String>, sun_intensity: f32, sky_intensity: f32,
-    anim: Option<String>, frames: u32, orbit: f32, fps: u32,
+    anim: Option<String>, frames: u32, orbit: f32, fps: u32, critic: bool, critic_target: f32,
 }
 
 fn cmd_render(a: RenderArgs) -> Result<(), String> {
@@ -635,7 +638,49 @@ fn cmd_render(a: RenderArgs) -> Result<(), String> {
     let out = a.out.as_deref().ok_or("--out is required unless --anim is used")?;
     let path = Path::new(out);
     if let Some(parent) = path.parent() { if !parent.as_os_str().is_empty() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; } }
-    let stats = selm_render::render_png(&design, &settings, path)?;
+    let mut critic_meta: Option<serde_json::Value> = None;
+    let stats = if a.critic {
+        let target = a.critic_target;
+        let orig_exp = settings.exposure;
+        let mut exp = orig_exp;
+        let mut iters = Vec::new();
+        let pw = settings.width.min(320).max(64);
+        let ph = ((settings.height as f32 * pw as f32 / settings.width as f32).round() as u32).max(36);
+        let mut preview = settings.clone();
+        preview.width = pw;
+        preview.height = ph;
+        preview.spp = settings.spp.min(8).max(4);
+        preview.max_bounces = settings.max_bounces.min(2);
+        preview.denoise = true;
+        for i in 0..5 {
+            preview.exposure = exp;
+            let (lin, _sc, _cam, _st) = selm_render::render_linear(&design, &preview)?;
+            let st = selm_render::stats(&lin, exp);
+            iters.push(json!({"iteration": i, "exposure": exp, "meanLum": st.mean_lum, "stdLum": st.std_lum, "clippedHigh": st.clipped_high, "crushedLow": st.crushed_low}));
+            let mut next = exp;
+            if st.mean_lum < target * 0.95 { next = exp * (target / st.mean_lum.max(0.01)).clamp(0.8, 1.6); }
+            else if st.mean_lum > target * 1.05 { next = exp * (target / st.mean_lum).clamp(0.6, 1.25); }
+            if st.clipped_high > 0.06 { next = next.min(exp * 0.85); }
+            next = next.clamp(0.25, 4.0);
+            let done = (next - exp).abs() < 0.01 && (st.mean_lum - target).abs() < 0.03;
+            exp = next;
+            if done { break; }
+        }
+        settings.exposure = exp;
+        let (lin, _sc, _cam, stats) = selm_render::render_linear(&design, &settings)?;
+        let fin = selm_render::stats(&lin, settings.exposure);
+        let rgba = selm_render::post::finish(&lin, settings.width, settings.height, settings.exposure, settings.denoise);
+        selm_render::post::write_png(path, &rgba, settings.width, settings.height)?;
+        critic_meta = Some(json!({
+            "targetMean": target, "originalExposure": orig_exp, "finalExposure": exp,
+            "preview": {"width": pw, "height": ph, "spp": preview.spp, "bounces": preview.max_bounces},
+            "iterations": iters,
+            "finalStats": {"meanLum": fin.mean_lum, "stdLum": fin.std_lum, "clippedHigh": fin.clipped_high, "crushedLow": fin.crushed_low},
+        }));
+        stats
+    } else {
+        selm_render::render_png(&design, &settings, path)?
+    };
     let meta = json!({
         "file": a.file, "out": out, "camera": a.camera, "width": stats.width, "height": stats.height,
         "spp": stats.spp, "maxBounces": stats.max_bounces, "triangles": stats.triangles, "materials": stats.materials,
@@ -643,8 +688,16 @@ fn cmd_render(a: RenderArgs) -> Result<(), String> {
         "cameraEye": stats.camera_eye, "cameraTarget": stats.camera_target, "sunDir": stats.sun_dir,
         "interior": stats.interior, "seed": a.seed, "hour": a.hour, "exposure": a.exposure,
         "envMap": stats.env_map, "sunIntensity": a.sun_intensity, "skyIntensity": a.sky_intensity,
+        "exposure": settings.exposure, "critic": critic_meta,
     });
     if let Some(j) = &a.json { write_out(j, serde_json::to_string_pretty(&meta).unwrap().as_bytes())?; }
+    if a.critic && a.json.is_none() {
+        let cpath = format!("{}.critic.json", out.trim_end_matches(".png"));
+        write_out(&cpath, serde_json::to_string_pretty(&meta).unwrap().as_bytes())?;
+    }
+    if let Some(c) = &critic_meta {
+        println!("critic: exposure {:.3} -> {:.3} · mean {:.3} · clipped {:.3} · crushed {:.3}", c["originalExposure"].as_f64().unwrap_or(0.0), c["finalExposure"].as_f64().unwrap_or(0.0), c["finalStats"]["meanLum"].as_f64().unwrap_or(0.0), c["finalStats"]["clippedHigh"].as_f64().unwrap_or(0.0), c["finalStats"]["crushedLow"].as_f64().unwrap_or(0.0));
+    }
     println!("render: {}x{} {} spp {} bounces · {} tris · {} mats · {} threads · {} ms ({:.1} ms/spp) · env {} -> {}", stats.width, stats.height, stats.spp, stats.max_bounces, stats.triangles, stats.materials, stats.threads, stats.time_ms, stats.ms_per_spp, if stats.env_map { "yes" } else { "no" }, out);
     Ok(())
 }
@@ -676,8 +729,8 @@ fn main() {
         Commands::Demo { out } => cmd_demo(&out),
         Commands::Formats => { println!("{}", EXPORT_FORMATS.join("\n")); Ok(()) }
         Commands::Gui { file } => cmd_gui(file),
-        Commands::Render { file, out, camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json, env, sun_intensity, sky_intensity, anim, frames, orbit, fps } =>
-            cmd_render(RenderArgs { file, out, camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json, env, sun_intensity, sky_intensity, anim, frames, orbit, fps }),
+        Commands::Render { file, out, camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json, env, sun_intensity, sky_intensity, anim, frames, orbit, fps, critic, critic_target } =>
+            cmd_render(RenderArgs { file, out, camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json, env, sun_intensity, sky_intensity, anim, frames, orbit, fps, critic, critic_target }),
         Commands::Bridge { action, file, format, out } => cmd_bridge(&action, &file, format, out),
     };
     if let Err(e) = result {

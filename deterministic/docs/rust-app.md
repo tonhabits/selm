@@ -1,15 +1,16 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.4.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.5.0)
 
-SELM 1.4.0 extends the **original Rust PBR path tracer** (`selm-render`) with equirectangular
-PNG environment maps (importance-sampled diffuse NEE + specular/camera lookup), a
-sun-altitude-dependent sky model (warm sunset horizon and sun colour at low sun), and orbit
-turntable animation (`--anim` renders a frame sequence that ffmpeg encodes to MP4). It also
-ships a **local self-managed autopilot daemon** (`scripts/selm-autopilot.mjs`) that runs on
-instabox without Capy automation: web-server health, `npm test`, queued render/build/test
-jobs, status and evidence commits. The 1.3.0 CAD upgrades (DXF `DIMENSION`/`HATCH`/`MTEXT`,
-ACI colours, OSNAP, measure, undo/redo, DWG/SKP version coverage) remain in place. The
-JavaScript engine remains the reference implementation and the recovery bridge for
-proprietary DWG/SKP bytes.
+SELM 1.5.0 adds a **critic loop render** to the original Rust PBR path tracer (`selm-render`):
+`selm-rs render --critic` renders a low-spp preview, measures tonemapped luminance, highlight
+clipping and shadow crushing, adjusts exposure iteratively, then renders the final image and
+writes the critic report — the "run 1 → critic → run 2" loop from the reference video,
+implemented deterministically in Rust. It also adds a **real local open-LLM comparison**:
+Qwen2.5-0.5B-Instruct and Qwen2.5-1.5B-Instruct (ONNX q4, onnxruntime CPU) run on instabox
+and generate SELM DSL lines evaluated with the same validator/compiler/verifier as SELM-Nano.
+The 1.4.0 renderer features (equirect PNG environment maps, sunset sky model, orbit turntable),
+the self-hosted instabox autoloop, and the 1.3.0 CAD upgrades remain in place. The JavaScript
+engine remains the reference implementation and the recovery bridge for proprietary DWG/SKP
+bytes.
 
 ## Workspace layout
 
@@ -85,6 +86,7 @@ selm-rs render <file> --out out.png [--camera exterior|interior|custom]
     [--sun-intensity 1.0] [--sky-intensity 1.0]
 selm-rs render <file> --anim frames-dir [--frames 24] [--orbit 360] [--fps 24]
     [--width 640] [--height 360] [--spp 8] [--bounces 2] [--hour 10] [--env sky.png]
+selm-rs render <file> --out out.png --critic [--critic-target 0.45] [--json critic.json]
 selm-rs bridge import|export <file> [--format dwg|skp] [-o out]
 selm-rs gui [file]
 ```
@@ -122,7 +124,8 @@ It is not a wrapper around Blender, Cycles, Embree, or any proprietary engine.
    bounce; Russian roulette from depth 2; sky gradient + sun glow (or the environment map
    lookup) on escape rays.
 5. **Post** — firefly clamp, edge-aware bilateral denoise (adaptive colour sigma), exposure,
-   ACES fitted tonemap, gamma 2.2, RGBA8 PNG.
+   ACES fitted tonemap, gamma 2.2, RGBA8 PNG. `post::stats` measures tonemapped luminance
+   mean/std, clipped highlights (>0.97) and crushed shadows (<0.03) for the critic loop.
 6. **Determinism** — per-pixel xorshift RNG seeded from `(seed, y, x)`; the same seed and
    settings produce bit-identical output (covered by a unit test).
 
@@ -148,6 +151,10 @@ centre (`--orbit` degrees over `--frames` frames, 13° elevation, 1.45× distanc
 | Demo exterior + env map (hour 17.5) | 960×540 | 32 | 3 | 1238 | 9.84 s | `benchmarks/rust/renders/demo-exterior-env-sunset-960x540.png` |
 | Demo exterior sunset sky (hour 17.5) | 960×540 | 32 | 3 | 1238 | 7.77 s | `benchmarks/rust/renders/demo-exterior-sunset-960x540.png` |
 | Demo orbit turntable (24 frames, 12 fps MP4) | 640×360 | 8 | 2 | 1238 | 22.04 s total | `benchmarks/rust/renders/demo-orbit-turntable.mp4` |
+| Demo exterior critic before (exposure 1.0) | 960×540 | 32 | 3 | 1238 | 10.56 s | `benchmarks/rust/renders/demo-exterior-critic-before-960x540.png` |
+| Demo exterior critic after (exposure 0.852) | 960×540 | 32 | 3 | 1238 | 8.37 s | `benchmarks/rust/renders/demo-exterior-critic-after-960x540.png` |
+| Demo interior critic before (exposure 1.0) | 640×360 | 16 | 3 | 1238 | 7.74 s | `benchmarks/rust/renders/demo-interior-critic-before-640x360.png` |
+| Demo interior critic after (exposure 0.705) | 640×360 | 16 | 3 | 1238 | 7.51 s | `benchmarks/rust/renders/demo-interior-critic-after-640x360.png` |
 
 The 1.3.0 final run was measured while the shared machine was under heavy external load (load
 average ~6–7 on 4 cores); an earlier isolated run of the same settings took 43.98 s, 134.82 s,
@@ -179,6 +186,54 @@ the ground tint darkens; at hour 10 the output matches 1.3.0.
 --spp 8 --bounces 2` writes `frame_000.png … frame_023.png` plus `anim.json` (per-frame eye,
 time, total). The evidence MP4 is encoded with the system `ffmpeg` (12 fps, h264, 2.0 s loop);
 the renderer itself writes PNG frames, not video.
+
+## Critic loop render (1.5.0)
+
+`selm-rs render <file> --out out.png --critic [--critic-target 0.45]` runs a deterministic
+critic loop before the final render:
+
+1. Render a preview (max 320 px wide, ≤ 8 spp, ≤ 2 bounces) with the current exposure.
+2. Measure `post::stats`: mean/std tonemapped luminance, clipped-high fraction (> 0.97),
+   crushed-low fraction (< 0.03).
+3. Adjust exposure toward the target mean (clamped 0.8–1.6× per step, 0.6–1.25× when too
+   bright, ×0.85 when clipping > 6%), up to 5 iterations, stopping when |Δexposure| < 0.01
+   and |mean − target| < 0.03.
+4. Render the final image at the adjusted exposure and write the report (iterations, final
+   stats, original/final exposure) into `--json` or `<out>.critic.json`.
+
+Measured evidence (`benchmarks/rust/renders/`):
+
+| Case | Original exposure | Final exposure | Preview iterations | Final mean lum | Clipped | Crushed |
+|---|---:|---:|---:|---:|---:|---:|
+| Demo exterior 960×540 32 spp | 1.000 | 0.852 | 3 | 0.466 | 0.000 | 0.000 |
+| Demo interior 640×360 16 spp | 1.000 | 0.705 | 4 | 0.499 | 0.000 | 0.000 |
+
+The critic is exposure-only (no relighting, material or composition critic); it is the
+deterministic image-statistics critic, not an AI vision critic.
+
+## Local open-LLM comparison (1.5.0)
+
+`scripts/compare-llm-local.py` runs a real open model on the instabox CPU (ONNX q4 via
+`onnxruntime`, KV-cache greedy/sampling loop, no API keys, no external service) and
+`scripts/eval-llm-output.mjs` evaluates the generated DSL with the same `validateDSLLine`,
+`compileDSL` and `verifyDesign` used for SELM-Nano. Task: generate 30 SELM DSL lines for a
+2-bedroom house from a zero-shot grammar prompt with two examples.
+
+| Model | Size | Valid lines | Unique valid | Commands | Compile errors | Verify errors | Elements | Time |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen2.5-0.5B-Instruct (q4, CPU) | 750 MB | 9/30 (30.0%) | 9 | 9 | 3 | 0 | 4 | 37.1 s (24.3 tok/s) |
+| Qwen2.5-1.5B-Instruct (q4, CPU) | 1.70 GB | 34/35 (97.1%) | 31 | 7 | 0 | 0 | 33 | 133.3 s (6.75 tok/s) |
+| SELM-Nano-1 (grammar-masked) | 2.2 MB (109,219 params) | 30/30 (100%) | 27 | 12 | 0 | 0 | 27 | < 1 s |
+
+A no-repetition-penalty run of the 0.5B model produced 29/30 syntactically valid lines but
+only 5 unique (it repeated one `DOOR` line); with a repetition penalty it hallucinated keys
+and dropped to 9/30 valid. The 1.5B model (repetition penalty 1.05, temperature 0.7) produced
+34/35 valid lines, 31 unique, 0 compile errors, 0 verify errors and 33 elements in 133.3 s
+(6.75 tok/s) — it follows the grammar well but covers only 7 commands (no STAIR/BEAM/COLUMN/
+SUNLIGHT) and takes ~130 s on 4 CPU cores, while SELM-Nano covers 12 commands in < 1 s. These
+are real open models running locally; the proprietary gateway models (GPT-Ada, GPT Astra 6.3,
+Opus 5.6) are not available on this machine (no credentials, no weights) and are not claimed
+or compared. Raw outputs: `benchmarks/rust/llm-qwen*-output.txt`.
 
 ## Self-hosted autoloop on instabox (no Capy automation)
 
@@ -295,8 +350,16 @@ See `benchmarks/rust/rust-validation.md` for the full evidence table. Summary:
   top-1 82.27%, top-5 94.17%; grammar-masked 58/58 valid, 49 unique; `generateDSL` 30 lines
   validRate 1.0, nanoRate 1.0, fallback 0, unique 27, commands 12, compile/verify 0 errors;
   generated line set SHA-256 identical to the JS engine.
-- **Render tests** (`cargo test -p selm-render`): 4/4 — solar position sanity, BVH nearest
-  hit + occlusion, same-seed bit-identical non-blank render, interior render.
+- **Render tests** (`cargo test -p selm-render`): 5/5 — solar position sanity, BVH nearest
+  hit + occlusion, same-seed bit-identical non-blank render, interior render, post::stats
+  black/white/mid luminance statistics.
+- **Critic loop**: demo exterior exposure 1.000 → 0.852 (mean 0.466, 3 iterations, 0
+  clipped/crushed); demo interior 1.000 → 0.705 (mean 0.499, 4 iterations); before/after
+  PNGs + JSON reports in `benchmarks/rust/renders/`.
+- **Local open-LLM comparison**: Qwen2.5-0.5B-Instruct (ONNX q4, CPU, 24.3 tok/s, 9/30 valid)
+  and Qwen2.5-1.5B-Instruct (6.75 tok/s, 34/35 valid, 0 compile errors, 7 commands, 133 s) vs
+  SELM-Nano-1 (30/30 valid, 12 commands, < 1 s) on the same 30-line DSL task; full results in
+  `benchmarks/rust/llm-comparison.{json,md}`.
 - **DXF**: strict AC1015 R2000; ezdxf `readfile` + audit 0 errors / 0 fixes on demo (827
   entities incl. 10 DIMENSION, 6 HATCH, 5 MTEXT, 11 `*D` blocks) and 752 (1188 entities incl.
   36 DIMENSION, 27 HATCH, 9 MTEXT); DXF round-trip JSON equality exact (38/38 elements).
@@ -328,7 +391,7 @@ Twinmotion: it does not implement every AutoCAD command, ARX/LISP runtime, dynam
 xrefs, layouts/paperspace plotting, ACIS solids, or every SketchUp extension and Ruby API;
 the renderer is a CPU path tracer without GPU denoising, displacement, caustics, volumetrics,
 light caches or a built-in video encoder (environment maps are equirect PNGs, sky-only;
-turntables are PNG frames encoded with ffmpeg), and its interior renders take minutes rather
-than seconds. DWG/SKP binary encoding/decoding is delegated to the existing JS recovery engines
+turntables are PNG frames encoded with ffmpeg), the critic loop is exposure-only, and its
+interior renders take minutes rather than seconds. DWG/SKP binary encoding/decoding is delegated to the existing JS recovery engines
 through `scripts/rs-bridge.mjs`. The nano model is SELM's own 109,219-parameter character
 model; it is not a recovery or clone of any proprietary model.

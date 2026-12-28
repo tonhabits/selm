@@ -1,0 +1,79 @@
+{
+  "camera": "exterior",
+  "cameraEye": [
+    -4256.8447265625,
+    18814.046875,
+    6762.1796875
+  ],
+  "cameraTarget": [
+    -4256.33056640625,
+    18813.224609375,
+    6761.9375
+  ],
+  "critic": {
+    "finalExposure": 0.8524702787399292,
+    "finalStats": {
+      "clippedHigh": 0.0,
+      "crushedLow": 0.0,
+      "meanLum": 0.4653562903404236,
+      "stdLum": 0.20809011161327362
+    },
+    "iterations": [
+      {
+        "clippedHigh": 0.0,
+        "crushedLow": 0.0007812500116415322,
+        "exposure": 1.0,
+        "iteration": 0,
+        "meanLum": 0.4984334409236908,
+        "stdLum": 0.20921337604522705
+      },
+      {
+        "clippedHigh": 0.0,
+        "crushedLow": 0.0007812500116415322,
+        "exposure": 0.9028286337852478,
+        "iteration": 1,
+        "meanLum": 0.4765830636024475,
+        "stdLum": 0.20879963040351868
+      },
+      {
+        "clippedHigh": 0.0,
+        "crushedLow": 0.0007812500116415322,
+        "exposure": 0.8524702787399292,
+        "iteration": 2,
+        "meanLum": 0.46440577507019043,
+        "stdLum": 0.2082478106021881
+      }
+    ],
+    "originalExposure": 1.0,
+    "preview": {
+      "bounces": 2,
+      "height": 180,
+      "spp": 8,
+      "width": 320
+    },
+    "targetMean": 0.44999998807907104
+  },
+  "envMap": false,
+  "exposure": 0.8524702787399292,
+  "file": "/data/tmp/selm-demo/demo-rumah-2br.json",
+  "height": 540,
+  "hour": 10.0,
+  "interior": false,
+  "materials": 8,
+  "maxBounces": 3,
+  "msPerSpp": 261.625,
+  "out": "../benchmarks/rust/renders/demo-exterior-critic-after-960x540.png",
+  "seed": 1,
+  "skyIntensity": 1.0,
+  "spp": 32,
+  "sunDir": [
+    0.4381311535835266,
+    0.48269301652908325,
+    0.7583195567131042
+  ],
+  "sunIntensity": 1.0,
+  "threads": 4,
+  "timeMs": 8372,
+  "triangles": 1238,
+  "width": 960
+}

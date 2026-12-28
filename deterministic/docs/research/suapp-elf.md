@@ -29,3 +29,25 @@
 - SUAPP mengandalkan cloud GPU + model generatif besar. SELM membalik hipotesis: **kualitas datang dari kelengkapan tools deterministik + verifier**, bukan dari ukuran model.
 - Semua fitur di atas berjalan lokal di i5-6300HQ / 8 GB RAM / GTX 960M 4 GB tanpa API key.
 - SELM-Nano-1 hanya 109.219 parameter (2,2 MB JSON), dilatih dari nol di CPU ~7,5 detik, dan menghasilkan DSL yang selalu lolos grammar + compiler.
+
+
+## Verifikasi publik suapp.ai (2026-12-28)
+
+Halaman publik `https://suapp.ai/` (diambil 2026-12-28) menyebut enam tool: **SUAPP AIR**
+(visualisasi AI), **SUAPP AIC** (arah konsep dari brief/sketsa), **AI Animation** (gambar
+statis → video), **AI Modeling** (gambar/intent → model 3D), **SUAPP AIT** (asisten dialog
+desain), **SUAPP AIF** (kanvas gabungan gambar/teks/model/gambar teknik/video/dokumen).
+Situs menyatakan pemrosesan memakai **cloud GPU** (browser, tanpa workstation tinggi),
+generasi tipikal ~20 detik, dan "does not replace existing design software" — diposisikan
+sebagai lapisan AI di samping alur kerja desain.
+
+Perbandingan jujur:
+- **Tidak ada akun/akses premium SUAPP** di mesin ini; tidak ada bypass lisensi, scraping
+  berbayar, atau ekstraksi aset proprietary. Perbandingan hanya memakai halaman publik di atas
+  dan fitur SELM yang terukur.
+- SUAPP AI = generatif berbasis cloud GPU (gambar/video/model 3D dari prompt/gambar).
+  SELM = deterministik lokal: geometri mm dari design graph + verifier + compiler DSL,
+  path tracer CPU asli (env map, sunset, turntable, critic loop exposure), ekspor
+  DXF/DWG/SKP/GLB/IFC4/DAE/SVG/PNG, walkthrough native, takeoff, 4D/5D.
+- Padanan modul (AIR/AIC/AIA/AIM/AIT/AIF) di tabel atas adalah padanan fungsional
+  deterministik, bukan klaim kualitas setara dengan model generatif SUAPP.

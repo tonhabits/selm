@@ -44,6 +44,43 @@ fn denoise_bilateral(linear: &[f32], w: usize, h: usize) -> Vec<f32> {
     out
 }
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ImageStats {
+    pub mean_lum: f32,
+    pub std_lum: f32,
+    pub clipped_high: f32,
+    pub crushed_low: f32,
+}
+
+/// Luminance statistics of the tonemapped sRGB image (luminance in 0..1).
+pub fn stats(linear: &[f32], exposure: f32) -> ImageStats {
+    let n = linear.len() / 3;
+    if n == 0 { return ImageStats::default(); }
+    let mut sum = 0.0f64;
+    let mut sum2 = 0.0f64;
+    let mut high = 0usize;
+    let mut low = 0usize;
+    for i in 0..n {
+        let o = i * 3;
+        let r = aces(linear[o] * exposure).powf(1.0 / 2.2);
+        let g = aces(linear[o + 1] * exposure).powf(1.0 / 2.2);
+        let b = aces(linear[o + 2] * exposure).powf(1.0 / 2.2);
+        let l = (0.2126 * r + 0.7152 * g + 0.0722 * b) as f64;
+        sum += l;
+        sum2 += l * l;
+        if l > 0.97 { high += 1; }
+        if l < 0.03 { low += 1; }
+    }
+    let mean = sum / n as f64;
+    let var = (sum2 / n as f64 - mean * mean).max(0.0);
+    ImageStats {
+        mean_lum: mean as f32,
+        std_lum: var.sqrt() as f32,
+        clipped_high: high as f32 / n as f32,
+        crushed_low: low as f32 / n as f32,
+    }
+}
+
 #[inline]
 fn aces(x: f32) -> f32 {
     let a = 2.51f32;
@@ -88,4 +125,23 @@ pub fn write_png(path: &Path, rgba: &[u8], w: u32, h: u32) -> Result<(), String>
     let mut writer = enc.write_header().map_err(|e| format!("png header: {e}"))?;
     writer.write_image_data(rgba).map_err(|e| format!("png data: {e}"))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stats_black_white_and_mid() {
+        let black = vec![0.0f32; 3 * 100];
+        let s = stats(&black, 1.0);
+        assert!(s.mean_lum < 0.01 && s.crushed_low > 0.99, "{s:?}");
+        let white = vec![8.0f32; 3 * 100];
+        let s = stats(&white, 1.0);
+        assert!(s.mean_lum > 0.97 && s.clipped_high > 0.99, "{s:?}");
+        let mut mid = vec![0.0f32; 3 * 100];
+        for i in 0..100 { mid[i * 3] = 0.18; mid[i * 3 + 1] = 0.18; mid[i * 3 + 2] = 0.18; }
+        let s = stats(&mid, 1.0);
+        assert!(s.mean_lum > 0.3 && s.mean_lum < 0.75 && s.clipped_high == 0.0 && s.crushed_low == 0.0, "{s:?}");
+    }
 }

@@ -10,8 +10,9 @@ use std::path::Path;
 use selm_core::design::Design;
 
 pub use env::EnvMap;
+pub use post::{stats, ImageStats};
 pub use scene::{build_scene, solar_position, sun_vector, Material, Scene, SceneOptions};
-pub use tracer::{CameraSpec, RenderSettings, RenderStats};
+pub use tracer::{render_linear, CameraSpec, RenderSettings, RenderStats};
 
 pub fn render_rgba(design: &Design, settings: &RenderSettings) -> Result<(Vec<u8>, RenderStats), String> {
     let (linear, _scene, _camera, stats) = tracer::render_linear(design, settings)?;

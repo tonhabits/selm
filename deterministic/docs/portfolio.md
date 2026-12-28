@@ -1,24 +1,28 @@
-# SELM Deterministic 1.4.0 — Portfolio
+# SELM Deterministic 1.5.0 — Portfolio
 
 **Satu aplikasi Rust ringan untuk menggantikan alur AutoCAD + SketchUp, plus renderer PBR
 asli:** drafting 2D presisi dengan OSNAP/measure/undo-redo, model 3D, walkthrough
 first-person, quantity takeoff, layer, inspector, nano AI lokal, path tracer CPU orisinal,
 dan pertukaran format CAD/BIM — semuanya dari satu design graph deterministik dalam milimeter.
 
-- **Rilis:** [v1.4.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.4.0-deterministic)
+- **Rilis:** [v1.5.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.5.0-deterministic)
 - **Binary:** `selm-rs` ~5 MB · `selm-gui` ~11 MB (stripped, Linux x86_64; source cross-platform Linux + Windows)
 - **Kode:** `deterministic/rust/` (6 crate) · **Bukti:** `deterministic/benchmarks/rust/`
 
 ---
 
-## 1. Render PBR asli (1.3.0 + 1.4.0)
+## 1. Render PBR asli (1.3.0 + 1.4.0 + 1.5.0)
 
 Path tracer CPU yang ditulis dari nol di Rust (`selm-render`, hanya dependensi `selm-core` +
 `png`): BVH median-split, sun NEE + soft shadow, sky NEE, GGX specular, Fresnel glass dengan
 refraksi, fill-light interior, tekstur prosedural bata/genteng/rumput/beton/kayu, bilateral
-denoise, ACES tonemap, deterministik per seed. **Baru di 1.4.0:** environment map equirect
-PNG (importance-sampled diffuse NEE + lookup specular/kamera), sky model yang berubah menurut
+denoise, ACES tonemap, deterministik per seed. **1.4.0:** environment map equirect PNG
+(importance-sampled diffuse NEE + lookup specular/kamera), sky model yang berubah menurut
 altitude matahari (sunset), dan turntable orbit (`--anim` → frame PNG → MP4 via ffmpeg).
+**1.5.0:** **critic loop render** (`--critic`): preview 320 px → ukur luminance/clipping/
+crushed → sesuaikan exposure (3–4 iterasi) → render final + laporan critic JSON; dan
+**perbandingan LLM lokal nyata** (Qwen2.5-0.5B/1.5B-Instruct ONNX q4 di CPU instabox vs
+SELM-Nano pada task DSL yang sama).
 
 | Demo house — exterior 1280×720, 48 spp, 4 bounces | Demo house — interior 1280×720, 32 spp, 3 bounces |
 |---|---|
@@ -86,14 +90,15 @@ Video walkthrough direkam langsung dari window native (`ffmpeg x11grab`, 1280×8
 
 | Verifikasi | Hasil |
 |---|---|
-| `cargo test --workspace` | **10/10 pass** (selm-core 3/3, selm-nano 3/3, selm-render 4/4) |
+| `cargo test --workspace` | **11/11 pass** (selm-core 3/3, selm-nano 3/3, selm-render 5/5) |
 | `npm test` (engine JS) | **50/50 pass** |
 | Paritas core vs JS | demo 38 elemen / 84 solids / 80 m² / 66,2 m dinding; 752 108 elemen / 99 solids / 639,094 m² / 70,7 m² deck / 38 jendela / 153,104 m² frame / 9 pintu |
 | Takeoff demo | beton 17,488 m³ · bata 14.882 · bekisting 201,705 m² · rebar 1.748,8 kg · cat 423,48 m² · biaya **Rp 569.399.811** |
 | Takeoff 752 | beton 104,612 m³ · bata 62.044 · bekisting 1.189,555 m² · rebar 10.461,2 kg · cat 2.142,619 m² · biaya **Rp 678.898.347** |
 | SELM-Nano held-out | NLL **0.8694** · ppl **2.386** (bigram 5.132, unigram 30.927) · top-1 **82,27%** · top-5 **94,17%** |
 | SELM-Nano generasi | grammar-masked 58/58 valid, 49 unik; `generateDSL` 30 baris validRate 1.0, nanoRate 1.0, fallback 0, 27 unik, 12 command, 0 compile/verify error; **SHA-256 baris identik dengan JS** |
-| Render PBR | 4 render final 1.3.0 (demo & 752, exterior & interior) + JSON statistik; determinisme per seed diuji; waktu 33,8–134,8 s di 4 core; **1.4.0**: env map 9,84 s, sunset 7,77 s, turntable 24 frame 22,04 s (640×360, 8 spp) → MP4 2,0 s |
+| Render PBR | 4 render final 1.3.0 (demo & 752, exterior & interior) + JSON statistik; determinisme per seed diuji; waktu 33,8–134,8 s di 4 core; **1.4.0**: env map 9,84 s, sunset 7,77 s, turntable 24 frame 22,04 s (640×360, 8 spp) → MP4 2,0 s; **1.5.0**: critic loop exterior exposure 1,000→0,852 (mean 0,466, 3 iterasi), interior 1,000→0,705 (mean 0,499, 4 iterasi) |
+| LLM lokal nyata | Qwen2.5-0.5B-Instruct ONNX q4 di CPU instabox (24,3 tok/s): 9/30 valid, 9 unik, 9 command, 3 compile error, 4 elemen; Qwen2.5-1.5B-Instruct (6,75 tok/s): 34/35 valid (97,1%), 31 unik, 7 command, 0 compile error, 0 verify error, 33 elemen, 133,3 s; SELM-Nano-1 grammar-masked: 30/30 valid, 27 unik, 12 command, 0 error, 27 elemen, < 1 s; tanpa repetition penalty Qwen 0.5B 29/30 valid tapi hanya 5 unik (loop DOOR) — bukti nyata pentingnya grammar mask + compiler deterministik |
 | DXF native | AC1015 R2000; ezdxf strict `readfile` + audit **0 error / 0 fix** (demo 827 entitas: 10 DIMENSION, 6 HATCH, 5 MTEXT, 11 blok `*D`; 752 1188 entitas: 36 DIMENSION, 27 HATCH, 9 MTEXT); round-trip DXF→JSON **exact** |
 | IFC4 native | IfcOpenShell **0 validation issue** (demo 601, 752 1228 entitas; 36/33 dan 102/99 produk/bergeometri) |
 | GLB native | Khronos glTF-Validator **0 error / 0 warning / 0 info / 0 hint** (demo & 752) |
@@ -133,7 +138,7 @@ flowchart LR
 | `selm-core` | design graph, solids, geometry, parametric, schedule, takeoff, verify, DSL, benchmark 752 | 3/3 paritas |
 | `selm-formats` | DXF R2000 + DIMENSION/HATCH/MTEXT/ACI, GLB, OBJ, STL, IFC4, DAE, SVG, PNG, walkthrough HTML; import JSON/DSL/DXF | validasi eksternal |
 | `selm-nano` | model `selm-nano-1`, grammar mask, generateDSL, eval held-out | 3/3 paritas |
-| `selm-render` | path tracer CPU asli: BVH, NEE, env map equirect, GGX, glass, patterns, denoise, ACES, orbit anim, PNG | 4/4 unit |
+| `selm-render` | path tracer CPU asli: BVH, NEE, env map equirect, GGX, glass, patterns, denoise, ACES, orbit anim, critic loop, PNG | 5/5 unit |
 | `selm-cli` (`selm-rs`) | info, verify, takeoff, export, import, walkthrough, nano, bench752, demo, render, bridge, gui | end-to-end |
 | `selm-gui` (`selm-gui`) | 2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export | screenshot + video |
 
@@ -166,8 +171,10 @@ klon penuh AutoCAD, SketchUp, Enscape, V-Ray, atau Twinmotion. TABLE, MLEADER,
 layout/paperspace/plot, xref, blok/INSERT umum, ACIS 3D solid, AutoLISP/ARX,
 komponen/scene/LayOut SketchUp, dan Ruby API belum diimplementasikan di Rust. Renderer masih
 CPU-only: belum ada GPU realtime, displacement, caustics, volumetrics, light cache, asset
-library, atau denoiser AI; environment map sudah ada (equirect PNG sky-only) dan animasi
-turntable sudah ada (frame PNG → MP4 via ffmpeg). Encoding/decoding biner DWG/SKP masih melalui
+library, atau denoiser AI; environment map sudah ada (equirect PNG sky-only), animasi
+turntable sudah ada (frame PNG → MP4 via ffmpeg), dan critic loop-nya exposure-only (bukan
+AI vision critic). Perbandingan model memakai model open lokal (Qwen2.5 ONNX) karena model
+gateway proprietary (GPT-Ada, GPT Astra 6.3, Opus 5.6) tidak tersedia di mesin ini. Encoding/decoding biner DWG/SKP masih melalui
 bridge Node ke engine recovery JS; DWG pre-R10 dan ACIS `Solid3D` belum terbaca. Model
 proprietary (GPT-Ada, GPT Astra 6.3, Opus 5.6) **tidak** direcovery, tidak dikloning, dan tidak
 diklaim setara; hanya SELM-Nano (109.219 parameter) milik sendiri yang diukur.

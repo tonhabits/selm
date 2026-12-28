@@ -1,0 +1,37 @@
+{
+  "camera": "interior",
+  "cameraEye": [
+    2028.4700927734375,
+    4063.059814453125,
+    1550.0
+  ],
+  "cameraTarget": [
+    2028.917236328125,
+    4062.16552734375,
+    1550.02197265625
+  ],
+  "critic": null,
+  "envMap": false,
+  "exposure": 1.0,
+  "file": "/data/tmp/selm-demo/demo-rumah-2br.json",
+  "height": 360,
+  "hour": 10.0,
+  "interior": true,
+  "materials": 8,
+  "maxBounces": 3,
+  "msPerSpp": 483.4375,
+  "out": "../benchmarks/rust/renders/demo-interior-critic-before-640x360.png",
+  "seed": 1,
+  "skyIntensity": 1.0,
+  "spp": 16,
+  "sunDir": [
+    0.4381311535835266,
+    0.48269301652908325,
+    0.7583195567131042
+  ],
+  "sunIntensity": 1.0,
+  "threads": 4,
+  "timeMs": 7735,
+  "triangles": 1238,
+  "width": 640
+}

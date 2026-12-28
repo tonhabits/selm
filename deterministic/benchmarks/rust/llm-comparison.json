@@ -1,0 +1,186 @@
+{
+  "generatedAt": "2026-12-28T02:26:38.509Z",
+  "task": "Generate 30 SELM DSL lines for a 2-bedroom house; validated with validateDSLLine, compiled with compileDSL, verified with verifyDesign",
+  "note": "Qwen2.5 models are real open models running locally on instabox CPU (ONNX q4, onnxruntime). Proprietary gateway models (GPT-Ada, GPT Astra 6.3, Opus 5.6) are not available on this machine (no credentials/weights) and are not claimed or compared here.",
+  "models": [
+    {
+      "id": "qwen2.5-0.5b-instruct",
+      "label": "Qwen2.5-0.5B-Instruct (ONNX q4, CPU)",
+      "outputFile": "llm-qwen-output.txt",
+      "model": "Qwen2.5-0.5B-Instruct (onnx-community, ONNX q4, CPU)",
+      "modelFileBytes": 786156820,
+      "runtime": "onnxruntime 1.32.0 CPUExecutionProvider, 4 intra-op threads",
+      "promptTokens": 760,
+      "generatedTokens": 900,
+      "generateMs": 37120.1,
+      "tokensPerSec": 24.25,
+      "temperature": 0.8,
+      "topP": 0.9,
+      "repetitionPenalty": 1.2,
+      "seed": 42,
+      "linesRequested": 30,
+      "candidateLines": 30,
+      "validLines": 9,
+      "validRate": 0.3,
+      "uniqueValidLines": 9,
+      "uniqueRate": 1,
+      "uniqueCommands": 9,
+      "commands": {
+        "PROJECT": 1,
+        "ROOM": 1,
+        "WALL": 1,
+        "DOOR": 1,
+        "WINDOW": 1,
+        "STAIR": 1,
+        "BEAM": 1,
+        "ROOF": 1,
+        "UNITS": 1
+      },
+      "compileOk": false,
+      "compileErrors": 3,
+      "verifyErrors": 0,
+      "verifyWarnings": 2,
+      "elements": 4,
+      "invalidExamples": [
+        {
+          "line": "CLOTHERS wall=text<x mm y mm thickness=y mm materials=cloth text,y, ... |text, ..|",
+          "reason": "unknown command CLOTHERS"
+        },
+        {
+          "line": "CEILING thinness=<mm> stackable=false",
+          "reason": "unknown command CEILING"
+        },
+        {
+          "line": "HEATING thermostat=x h=z t=-30 s=h=50 v=f=m r=incr. 48h=6pm (default)",
+          "reason": "unknown command HEATING"
+        },
+        {
+          "line": "SAVING date=YYYY-MM-DD tz=<n> start=<h>-end=<t-seconds>-steps=x directions-x-y|r=y-slip|z=silence material=plastic, meta",
+          "reason": "unknown command SAVING"
+        },
+        {
+          "line": "DIRCON",
+          "reason": "unknown command DIRCON"
+        },
+        {
+          "line": "CELL",
+          "reason": "unknown command CELL"
+        }
+      ]
+    },
+    {
+      "id": "qwen2.5-1.5b-instruct",
+      "label": "Qwen2.5-1.5B-Instruct (ONNX q4, CPU)",
+      "outputFile": "llm-qwen15-output.txt",
+      "model": "Qwen2.5-1.5B-Instruct (onnx-community, ONNX q4, CPU)",
+      "modelFileBytes": 1787566590,
+      "runtime": "onnxruntime 1.32.0 CPUExecutionProvider, 4 intra-op threads",
+      "promptTokens": 760,
+      "generatedTokens": 900,
+      "generateMs": 133303.5,
+      "tokensPerSec": 6.75,
+      "temperature": 0.7,
+      "topP": 0.9,
+      "repetitionPenalty": 1.05,
+      "seed": 42,
+      "linesRequested": 30,
+      "candidateLines": 35,
+      "validLines": 34,
+      "validRate": 0.9714,
+      "uniqueValidLines": 31,
+      "uniqueRate": 0.9118,
+      "uniqueCommands": 7,
+      "commands": {
+        "PROJECT": 1,
+        "ROOM": 2,
+        "WALL": 2,
+        "WINDOW": 2,
+        "ROOF": 2,
+        "ASSET": 7,
+        "LABEL": 18
+      },
+      "compileOk": true,
+      "compileErrors": 0,
+      "verifyErrors": 0,
+      "verifyWarnings": 4,
+      "elements": 33,
+      "invalidExamples": [
+        {
+          "line": "COLLISION",
+          "reason": "unknown command COLLISION"
+        }
+      ]
+    }
+  ],
+  "selmNano": {
+    "model": "SELM-Nano-1 (109219 params, 67 vocab, context 24)",
+    "runtime": "selm-nano Rust / JS (CPU, no external runtime)",
+    "linesRequested": 30,
+    "validLines": 30,
+    "validRate": 1,
+    "uniqueValidLines": 27,
+    "uniqueRate": 0.9,
+    "uniqueCommands": 12,
+    "compileOk": true,
+    "compileErrors": 0,
+    "verifyErrors": 0,
+    "verifyWarnings": 1,
+    "elements": 27,
+    "nanoRate": 1,
+    "fallbackLines": 0,
+    "rawGrammar": {
+      "attempts": 72,
+      "valid": 58,
+      "validityRate": 1,
+      "successRate": 0.8056,
+      "uniqueLines": 49
+    },
+    "rawPromptCompletion": {
+      "attempts": 10,
+      "samples": [
+        {
+          "completion": "0 y=0 w=5000 h=8000",
+          "prompt": "ROOM name=living x=",
+          "valid": false
+        },
+        {
+          "completion": "0 y=0 w=5400 h=8000",
+          "prompt": "ROOM name=living x=",
+          "valid": false
+        },
+        {
+          "completion": "000 y=2000 y=2000 y=1000 w=4d0 y=200 xy2",
+          "prompt": "WALL x1=0 y1=0 x2=",
+          "valid": false
+        },
+        {
+          "completion": "1 0iyy0062200I00 y=2e0 deity00 x=5700 y=",
+          "prompt": "WALL x1=0 y1=0 x2=",
+          "valid": false
+        },
+        {
+          "completion": "8000 s=8000",
+          "prompt": "ROOF type=gable x=0 y=0 w=",
+          "valid": false
+        },
+        {
+          "completion": "4000 rdto==00 ricu=2800 siic",
+          "prompt": "ROOF type=gable x=0 y=0 w=",
+          "valid": false
+        },
+        {
+          "completion": "2100 y=0000 w=5000 h=2000",
+          "prompt": "DOOR x=",
+          "valid": false
+        },
+        {
+          "completion": "4000 y=0 width=400 heug=3",
+          "prompt": "DOOR x=",
+          "valid": false
+        }
+      ],
+      "valid": 0,
+      "validityRate": 0
+    }
+  }
+}

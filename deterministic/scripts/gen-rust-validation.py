@@ -18,8 +18,9 @@ BENCH = DET / "benchmarks" / "rust"
 RENDERS = BENCH / "renders"
 JSON_PATH = BENCH / "rust-validation.json"
 MD_PATH = BENCH / "rust-validation.md"
-VERSION = "1.4.0"
-AUTOPILOT_STATUS = Path.home() / ".capy" / "work" / "selm-autopilot" / "status.json"
+VERSION = "1.5.0"
+AUTOPILOT_STATUS = Path("/data/home/.capy/autoloop/selm/status.json")
+AUTOPILOT_FALLBACK = Path.home() / ".capy" / "work" / "selm-autopilot" / "status.json"
 
 RENDER_NAMES = [
     "demo-exterior-1280x720",
@@ -28,6 +29,10 @@ RENDER_NAMES = [
     "752-interior-960x540",
     "demo-exterior-sunset-960x540",
     "demo-exterior-env-sunset-960x540",
+    "demo-exterior-critic-before-960x540",
+    "demo-exterior-critic-after-960x540",
+    "demo-interior-critic-before-640x360",
+    "demo-interior-critic-after-640x360",
 ]
 
 
@@ -113,18 +118,55 @@ def main():
                 orbit["mp4ProbeError"] = str(e)
         data["orbit"] = orbit
 
-    if AUTOPILOT_STATUS.exists():
+    critic = {}
+    for name in ["demo-exterior-critic-before-960x540", "demo-exterior-critic-after-960x540", "demo-interior-critic-before-640x360", "demo-interior-critic-after-640x360"]:
+        meta = RENDERS / f"{name}.json"
+        if meta.exists():
+            m = json.loads(meta.read_text())
+            if m.get("critic"):
+                critic[name] = m["critic"]
+    if critic:
+        data["critic"] = critic
+
+    llm_path = BENCH / "llm-comparison.json"
+    if llm_path.exists():
         try:
-            st = json.loads(AUTOPILOT_STATUS.read_text())
-            data["autopilot"] = {
-                "script": "scripts/selm-autopilot.mjs",
-                "cycle": st.get("cycle"),
-                "updatedAt": st.get("updatedAt"),
-                "web": st.get("web"),
-                "npmTest": st.get("npmTest"),
-                "diskFreeGb": st.get("diskFreeGb"),
-                "jobsRun": st.get("jobsRun"),
+            l = json.loads(llm_path.read_text())
+            data["llmComparison"] = {
+                "task": l.get("task"),
+                "note": l.get("note"),
+                "models": [{k: m.get(k) for k in ["model", "modelFileBytes", "runtime", "candidateLines", "validLines", "validRate", "uniqueValidLines", "uniqueCommands", "compileErrors", "verifyErrors", "elements", "generateMs", "tokensPerSec"]} for m in l.get("models", [])],
+                "selmNano": {k: l.get("selmNano", {}).get(k) for k in ["model", "validLines", "validRate", "uniqueValidLines", "uniqueCommands", "compileErrors", "verifyErrors", "elements"]},
             }
+        except Exception:  # noqa: BLE001
+            pass
+
+    ap_path = AUTOPILOT_STATUS if AUTOPILOT_STATUS.exists() else AUTOPILOT_FALLBACK
+    if ap_path.exists():
+        try:
+            st = json.loads(ap_path.read_text())
+            if "verify_rc" in st:
+                data["autopilot"] = {
+                    "script": "scripts/instabox-autoloop.sh (systemd user timer selm-autoloop.timer)",
+                    "updatedAt": st.get("updated_at"),
+                    "commit": st.get("commit"),
+                    "verifyRc": st.get("verify_rc"),
+                    "benchmarkRc": st.get("benchmark_rc"),
+                    "web": {"edition": st.get("web_edition")},
+                    "npmTest": {"pass": st.get("npm_pass"), "fail": st.get("npm_fail")},
+                    "diskFreeGb": st.get("disk_free_gb"),
+                    "bench": st.get("bench"),
+                }
+            else:
+                data["autopilot"] = {
+                    "script": "scripts/selm-autopilot.mjs",
+                    "cycle": st.get("cycle"),
+                    "updatedAt": st.get("updatedAt"),
+                    "web": st.get("web"),
+                    "npmTest": st.get("npmTest"),
+                    "diskFreeGb": st.get("diskFreeGb"),
+                    "jobsRun": st.get("jobsRun"),
+                }
         except Exception:  # noqa: BLE001
             pass
 
@@ -132,6 +174,8 @@ def main():
 
     md = MD_PATH.read_text()
     md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.3.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
+    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.4.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
+    md = md.replace("solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render.", "solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render, post::stats black/white/mid luminance statistics.")
     header = "| Render | Resolution | SPP | Bounces | Triangles | Materials | Threads | Time | ms/spp | Mean lum | Std lum | Unique colors | Non-blank |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|\n"
     rows = []
     for fname, r in sorted(renders.items()):
@@ -158,14 +202,51 @@ def main():
         )
     if "autopilot" in data:
         a = data["autopilot"]
+        nt = a.get("npmTest") or {}
         extra += (
-            f"- Local autopilot (`{a['script']}`): cycle {a['cycle']} at {a['updatedAt']}, web `{(a.get('web') or {}).get('edition')}`, "
-            f"npm test {(a.get('npmTest') or {}).get('pass')}/{(a.get('npmTest') or {}).get('pass', 0) + (a.get('npmTest') or {}).get('fail', 0)}, "
-            f"disk free {a.get('diskFreeGb')} GB, queued jobs run {a.get('jobsRun')}.\n"
+            f"- Local autoloop (`{a['script']}`): {a.get('updatedAt')} commit `{a.get('commit', '?')}`, verify_rc {a.get('verifyRc', '?')}, "
+            f"benchmark_rc {a.get('benchmarkRc', '?')}, web `{(a.get('web') or {}).get('edition')}`, "
+            f"npm test {nt.get('pass')}/{((nt.get('pass') or 0) + (nt.get('fail') or 0))}, disk free {a.get('diskFreeGb')} GB.\n"
         )
+    extra2 = "\n\n### Critic loop render (1.5.0)\n\n"
+    if "critic" in data:
+        for name, c in data["critic"].items():
+            fs = c.get("finalStats", {})
+            extra2 += (
+                f"- `{name}`: exposure {c.get('originalExposure'):.3f} -> {c.get('finalExposure'):.3f} "
+                f"(target mean {c.get('targetMean'):.2f}), {len(c.get('iterations', []))} preview iterations, "
+                f"final mean {fs.get('meanLum', 0):.3f}, clipped {fs.get('clippedHigh', 0):.4f}, crushed {fs.get('crushedLow', 0):.4f}.\n"
+            )
+    if "llmComparison" in data:
+        l = data["llmComparison"]
+        extra2 += "\n### Local open-LLM comparison (1.5.0)\n\n"
+        for m in l.get("models", []):
+            extra2 += (
+                f"- {m.get('model')}: {m.get('validLines')}/{m.get('candidateLines')} valid lines "
+                f"({(m.get('validRate') or 0) * 100:.1f}%), {m.get('uniqueValidLines')} unique, {m.get('uniqueCommands')} commands, "
+                f"compile errors {m.get('compileErrors')}, verify errors {m.get('verifyErrors')}, {m.get('elements')} elements, "
+                f"{m.get('generateMs', 0) / 1000:.1f} s ({m.get('tokensPerSec')} tok/s).\n"
+            )
+        n = l.get("selmNano", {})
+        extra2 += f"- SELM-Nano-1 (grammar-masked): {n.get('validLines')}/30 valid ({(n.get('validRate') or 0) * 100:.1f}%), {n.get('uniqueValidLines')} unique, {n.get('uniqueCommands')} commands, compile errors {n.get('compileErrors')}, verify errors {n.get('verifyErrors')}, {n.get('elements')} elements.\n"
+        extra2 += f"- Note: {l.get('note')}\n"
     marker = "\n\n## External validators on Rust exports"
     if "### Environment map, sunset sky and orbit turntable (1.4.0)" not in md:
         md = md.replace(marker, extra + marker, 1)
+    else:
+        import re as _re
+        if "autopilot" in data:
+            a = data["autopilot"]
+            nt = a.get("npmTest") or {}
+            ap_line = (
+                f"- Local autoloop (`{a['script']}`): {a.get('updatedAt')} commit `{a.get('commit', '?')}`, verify_rc {a.get('verifyRc', '?')}, "
+                f"benchmark_rc {a.get('benchmarkRc', '?')}, web `{(a.get('web') or {}).get('edition')}`, "
+                f"npm test {nt.get('pass')}/{((nt.get('pass') or 0) + (nt.get('fail') or 0))}, disk free {a.get('diskFreeGb')} GB."
+            )
+            md = _re.sub(r"- Local autopilot \(`scripts/selm-autopilot\.mjs`\):.*", ap_line, md)
+            md = _re.sub(r"- Local autoloop \(`[^`]+`\):.*", ap_line, md)
+    if "### Critic loop render (1.5.0)" not in md:
+        md = md.replace(marker, extra2 + marker, 1)
     MD_PATH.write_text(md)
     print(f"updated {JSON_PATH.name} and {MD_PATH.name}: {len(renders)} renders, orbit={'orbit' in data}, autopilot={'autopilot' in data}")
 

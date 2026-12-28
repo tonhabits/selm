@@ -1,0 +1,35 @@
+PROJECT name=rumah-2br
+ROOM name=RuangTamu x=0 y=0 w=5000 h=4000 material=tile
+WALL x1=0 y1=0 x2=5000 y2=0 thickness=150 height=2800 material=brick openings=1:1500:1200:900
+WINDOW x=2500 y=0 width=1200 height=1200 sill=900 angle=0 label=Jendela
+ROOF type=gable x=0 y=0 w=5000 d=4000 pitch=30 overhang=400 material=tile
+ROOM name=GamingRoom x=0 y=2800 w=5000 h=2000 material=tile
+WALL x1=0 y1=0 x2=5000 y2=0 thickness=150 height=2800 material=brick openings=1:1500:1200:900
+WINDOW x=2500 y=0 width=1200 height=1200 sill=900 angle=0 label=Jendela
+ROOF type=gable x=0 y=0 w=5000 d=4000 pitch=30 overhang=400 material=tile
+COLLISION
+ASSET type=table x=2500 y=150 rot=0 scale=1 material=wood
+ASSET type=chair x=1500 y=150 rot=0 scale=1 material=fabric
+ASSET type=cabinet x=2500 y=150 rot=0 scale=1 material=steel
+ASSET type=bed x=1500 y=150 rot=0 scale=1 material=wood
+ASSET type=lamp x=2500 y=250 rot=0 scale=1 material=steel
+ASSET type=lamp x=1500 y=250 rot=0 scale=1 material=metal
+ASSET type=car x=2500 y=450 rot=0 scale=1 material=metal
+LABEL text=Rumah 2 BR x=0 y=0
+LABEL text=Gaming Room x=0 y=2800
+LABEL text=Bedroom 1 x=1500 y=150
+LABEL text=Bedroom 2 x=2500 y=150
+LABEL text=Bed x=1500 y=250
+LABEL text=Lamp x=2500 y=250
+LABEL text=Table x=2500 y=150
+LABEL text=Chair x=1500 y=150
+LABEL text=Chair x=2500 y=150
+LABEL text=Desk x=2500 y=450
+LABEL text=Bookshelf x=2500 y=150
+LABEL text=Light x=2500 y=250
+LABEL text=Door x=1500 y=250 width=600 height=200 angle=0 label=Kamar Game
+LABEL text=Window x=1500 y=250 width=600 height=200 sill=250 angle=0 label=Jendela
+LABEL text=Door x=2500 y=250 width=600 height=200 angle=0 label=Kamar Tidur
+LABEL text=Window x=2500 y=250 width=600 height=200 sill=250 angle=0 label=Jendela
+LABEL text=Door x=1500 y=450 width=600 height=200 angle=0 label=Tasbih
+LABEL text=Window x=1500 y=450 width=

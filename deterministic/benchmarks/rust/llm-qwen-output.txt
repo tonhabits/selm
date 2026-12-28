@@ -1,0 +1,45 @@
+PROJECT name=rumah-2br
+ROOM x1=<mm> y1=<mm> x2=<mm> y2=<mm>
+WALL thickness=<mm> height=<mm> material=<str> opening count=<count:offset:sill>:width[,|]:thickness=<mm>,;...
+DOOR x=<mm> y=<mm> width=<mm> height=<mm> angle=<deg> label=<str>
+WINDOW x=<mm> y=<mm> width=<mm> height=<mm> sill=<mm> angle=<deg> label=<str>
+STAIR x=<mm> y=<mm> width=<mm> run=<mm> rise=<mm> steps=<n> direction=x|y material=<str>|steel|wood
+BEAM x1=<mm> y1=<mm> x2=<mm> y2=<mm> width=<mm> depth=<mm> material=<str> slab type=<stair>
+CLOTHERS wall=text<x mm y mm thickness=y mm materials=cloth text,y, ... |text, ..|
+BASements floorDepth=<mm> height=<mm>
+CEILING thinness=<mm> stackable=false
+HEATING thermostat=x h=z t=-30 s=h=50 v=f=m r=incr. 48h=6pm (default)
+SAVING date=YYYY-MM-DD tz=<n> start=<h>-end=<t-seconds>-steps=x directions-x-y|r=y-slip|z=silence material=plastic, metal
+
+DIRCON
+CELL
+RANCHERIES rooms=<int>x <int>y w=<int>m d=<int>m cwidthx<height>c u=<cdepth><m<uinf></paulo>
+
+ROOF roofType=gable|h flat|x=<int> y=<int> z=<float>w=<float>d=<decimodal elevation> zeroposition=(position) pitch=<indegree> overhang=<flot-a-step-unit> msurfaceThickness=<fleash length> mmaterial=<strengthened wood,cast steel or composite board>. The top layer is more resistant to weather and has less exposure to UV rays than the bottom layer.
+RIPEADER beams=
+SOLDIER windows=negative@open[negative] npositive@closed[Open]
+MAINTENANCE maintenance=1 days|maintenance_period|maintain_time|maintain_condition|maintain_category|
+
+DOORS doorCount=[door_count][floor_depth]<mm> open doorCount[-ofl],[closed doorCount,-Closed doorCount]|.. doors[]
+doors[x=<mm> y=<mm>];... closed=true|false;
+INFRONT INDEX INFRONT OFMARGIN frontIndex true|false
+
+CORRIDOR corridorLength=<int>x walls length_<int>'s thick<mm> left|=right|-left|south|north'|top|bottom'|skipping|roof door counter_flag|.
+windowCounter openWindowCounter[-nd1]- [ns2-nw][out_northOutSide ofNurder[count][-iD]]|..
+
+ACTIONS actions="v" "e"|.." ;"-"
+SHelves shelves[] shelves[];
+
+ASSISTANT ANDALIA
+LIVING AREA building_occupancy_type=cinderella_hotel slant_height_limbless_floor_height_z_a_x_e_w_c_d_x_y_purn_shelldocuments_storage_doors_heating_energy_radiation_building_priority_admission
+
+OBJECTIVE objects="clay", "glass," "metal","stone," "fiberboard," "paperboard," "concrete," "plywood"
+
+TOILET fixtures[i]=water_faucet[i], drainage[i], flapper[i], finish[i], flush[i]
+
+BEDBATH TABLES TOILETS SLENDERY tableBasement[yngbkh1]'s baseHeight' [-baseHeight y 'll' pebbleSlip' -pebbleSlip >msurfaceLayer-width>baseLayer-thickness-layer]
+
+
+UNITS units=mm|cm|m|u||g
+PREMIUM MATERIAL_NAME=pure copper or stainless steel
+UPPER WALLthickness=top surface+cladding+finishing value-upper-wall thickness-metal>+acoustic value-u-valueUpperWall+distinguishable upper-layer-ducting side|lower_wall_thickness-differentiable lower layer-bond-coated glass-clad-top

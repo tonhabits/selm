@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-28T01:02:01.170446+00:00",
-  "version": "1.4.0",
+  "generatedAt": "2026-12-28T02:28:06.261616+00:00",
+  "version": "1.5.0",
   "cargoTest": {
     "ok": true,
-    "passed": 10,
+    "passed": 11,
     "failed": 0,
     "suites": [
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
@@ -12,8 +12,8 @@
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s",
-      "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s",
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
@@ -675,6 +675,134 @@
       "hour": 17.5,
       "exposure": 1.100000023841858,
       "envMap": true
+    },
+    "demo-exterior-critic-before-960x540.png": {
+      "bytes": 432308,
+      "size": [
+        960,
+        540
+      ],
+      "unique_colors": 16525,
+      "mean_luminance": 127.61,
+      "std_luminance": 52.76,
+      "non_blank": true,
+      "spp": 32,
+      "bounces": 3,
+      "triangles": 1238,
+      "materials": 8,
+      "threads": 4,
+      "time_ms": 10558,
+      "ms_per_spp": 329.9375,
+      "camera": "exterior",
+      "cameraEye": [
+        -4256.8447265625,
+        18814.046875,
+        6762.1796875
+      ],
+      "sunDir": [
+        0.4381311535835266,
+        0.48269301652908325,
+        0.7583195567131042
+      ],
+      "hour": 10.0,
+      "exposure": 1.0,
+      "envMap": false
+    },
+    "demo-exterior-critic-after-960x540.png": {
+      "bytes": 423632,
+      "size": [
+        960,
+        540
+      ],
+      "unique_colors": 15444,
+      "mean_luminance": 118.88,
+      "std_luminance": 52.58,
+      "non_blank": true,
+      "spp": 32,
+      "bounces": 3,
+      "triangles": 1238,
+      "materials": 8,
+      "threads": 4,
+      "time_ms": 8372,
+      "ms_per_spp": 261.625,
+      "camera": "exterior",
+      "cameraEye": [
+        -4256.8447265625,
+        18814.046875,
+        6762.1796875
+      ],
+      "sunDir": [
+        0.4381311535835266,
+        0.48269301652908325,
+        0.7583195567131042
+      ],
+      "hour": 10.0,
+      "exposure": 0.8524702787399292,
+      "envMap": false
+    },
+    "demo-interior-critic-before-640x360.png": {
+      "bytes": 342391,
+      "size": [
+        640,
+        360
+      ],
+      "unique_colors": 16715,
+      "mean_luminance": 148.91,
+      "std_luminance": 48.07,
+      "non_blank": true,
+      "spp": 16,
+      "bounces": 3,
+      "triangles": 1238,
+      "materials": 8,
+      "threads": 4,
+      "time_ms": 7735,
+      "ms_per_spp": 483.4375,
+      "camera": "interior",
+      "cameraEye": [
+        2028.4700927734375,
+        4063.059814453125,
+        1550.0
+      ],
+      "sunDir": [
+        0.4381311535835266,
+        0.48269301652908325,
+        0.7583195567131042
+      ],
+      "hour": 10.0,
+      "exposure": 1.0,
+      "envMap": false
+    },
+    "demo-interior-critic-after-640x360.png": {
+      "bytes": 342651,
+      "size": [
+        640,
+        360
+      ],
+      "unique_colors": 15381,
+      "mean_luminance": 127.98,
+      "std_luminance": 46.36,
+      "non_blank": true,
+      "spp": 16,
+      "bounces": 3,
+      "triangles": 1238,
+      "materials": 8,
+      "threads": 4,
+      "time_ms": 7505,
+      "ms_per_spp": 469.0625,
+      "camera": "interior",
+      "cameraEye": [
+        2028.4700927734375,
+        4063.059814453125,
+        1550.0
+      ],
+      "sunDir": [
+        0.4381311535835266,
+        0.48269301652908325,
+        0.7583195567131042
+      ],
+      "hour": 10.0,
+      "exposure": 0.7045499086380005,
+      "envMap": false
     }
   },
   "roundTrip": {
@@ -912,21 +1040,168 @@
     }
   },
   "autopilot": {
-    "script": "scripts/selm-autopilot.mjs",
-    "cycle": 3,
-    "updatedAt": "2026-12-28T01:00:18.599Z",
+    "script": "scripts/instabox-autoloop.sh (systemd user timer selm-autoloop.timer)",
+    "updatedAt": "2026-12-28T02:28:02.935222Z",
+    "commit": "f69233c",
+    "verifyRc": 0,
+    "benchmarkRc": 0,
     "web": {
-      "restarted": false,
-      "edition": "SELM Deterministic 1.4.0",
-      "elements": 38
+      "edition": "SELM Deterministic 1.5.0"
     },
     "npmTest": {
-      "ok": true,
       "pass": 50,
-      "fail": 0,
-      "ms": 7406
+      "fail": 0
     },
-    "diskFreeGb": 11.56,
-    "jobsRun": 0
+    "diskFreeGb": 8.55,
+    "bench": {
+      "ok": true,
+      "checks": 15,
+      "js_demo_takeoff_ms": 248.5,
+      "rust_bench752_ms": 60.7,
+      "rust_render_320x180_8spp_ms": 283.0,
+      "rust": "ran"
+    }
+  },
+  "critic": {
+    "demo-exterior-critic-after-960x540": {
+      "finalExposure": 0.8524702787399292,
+      "finalStats": {
+        "clippedHigh": 0.0,
+        "crushedLow": 0.0,
+        "meanLum": 0.4653562903404236,
+        "stdLum": 0.20809011161327362
+      },
+      "iterations": [
+        {
+          "clippedHigh": 0.0,
+          "crushedLow": 0.0007812500116415322,
+          "exposure": 1.0,
+          "iteration": 0,
+          "meanLum": 0.4984334409236908,
+          "stdLum": 0.20921337604522705
+        },
+        {
+          "clippedHigh": 0.0,
+          "crushedLow": 0.0007812500116415322,
+          "exposure": 0.9028286337852478,
+          "iteration": 1,
+          "meanLum": 0.4765830636024475,
+          "stdLum": 0.20879963040351868
+        },
+        {
+          "clippedHigh": 0.0,
+          "crushedLow": 0.0007812500116415322,
+          "exposure": 0.8524702787399292,
+          "iteration": 2,
+          "meanLum": 0.46440577507019043,
+          "stdLum": 0.2082478106021881
+        }
+      ],
+      "originalExposure": 1.0,
+      "preview": {
+        "bounces": 2,
+        "height": 180,
+        "spp": 8,
+        "width": 320
+      },
+      "targetMean": 0.44999998807907104
+    },
+    "demo-interior-critic-after-640x360": {
+      "finalExposure": 0.7045499086380005,
+      "finalStats": {
+        "clippedHigh": 0.0,
+        "crushedLow": 0.0,
+        "meanLum": 0.4988643229007721,
+        "stdLum": 0.18779674172401428
+      },
+      "iterations": [
+        {
+          "clippedHigh": 1.7361111531499773e-05,
+          "crushedLow": 1.7361111531499773e-05,
+          "exposure": 1.0,
+          "iteration": 0,
+          "meanLum": 0.5428518652915955,
+          "stdLum": 0.205722376704216
+        },
+        {
+          "clippedHigh": 1.7361111531499773e-05,
+          "crushedLow": 1.7361111531499773e-05,
+          "exposure": 0.8289554119110107,
+          "iteration": 1,
+          "meanLum": 0.5002737641334534,
+          "stdLum": 0.2013457715511322
+        },
+        {
+          "clippedHigh": 0.0,
+          "crushedLow": 1.7361111531499773e-05,
+          "exposure": 0.7456516027450562,
+          "iteration": 2,
+          "meanLum": 0.47625187039375305,
+          "stdLum": 0.19790077209472656
+        },
+        {
+          "clippedHigh": 0.0,
+          "crushedLow": 1.7361111531499773e-05,
+          "exposure": 0.7045499086380005,
+          "iteration": 3,
+          "meanLum": 0.4634481966495514,
+          "stdLum": 0.19578097760677338
+        }
+      ],
+      "originalExposure": 1.0,
+      "preview": {
+        "bounces": 2,
+        "height": 180,
+        "spp": 8,
+        "width": 320
+      },
+      "targetMean": 0.44999998807907104
+    }
+  },
+  "llmComparison": {
+    "task": "Generate 30 SELM DSL lines for a 2-bedroom house; validated with validateDSLLine, compiled with compileDSL, verified with verifyDesign",
+    "note": "Qwen2.5 models are real open models running locally on instabox CPU (ONNX q4, onnxruntime). Proprietary gateway models (GPT-Ada, GPT Astra 6.3, Opus 5.6) are not available on this machine (no credentials/weights) and are not claimed or compared here.",
+    "models": [
+      {
+        "model": "Qwen2.5-0.5B-Instruct (onnx-community, ONNX q4, CPU)",
+        "modelFileBytes": 786156820,
+        "runtime": "onnxruntime 1.32.0 CPUExecutionProvider, 4 intra-op threads",
+        "candidateLines": 30,
+        "validLines": 9,
+        "validRate": 0.3,
+        "uniqueValidLines": 9,
+        "uniqueCommands": 9,
+        "compileErrors": 3,
+        "verifyErrors": 0,
+        "elements": 4,
+        "generateMs": 37120.1,
+        "tokensPerSec": 24.25
+      },
+      {
+        "model": "Qwen2.5-1.5B-Instruct (onnx-community, ONNX q4, CPU)",
+        "modelFileBytes": 1787566590,
+        "runtime": "onnxruntime 1.32.0 CPUExecutionProvider, 4 intra-op threads",
+        "candidateLines": 35,
+        "validLines": 34,
+        "validRate": 0.9714,
+        "uniqueValidLines": 31,
+        "uniqueCommands": 7,
+        "compileErrors": 0,
+        "verifyErrors": 0,
+        "elements": 33,
+        "generateMs": 133303.5,
+        "tokensPerSec": 6.75
+      }
+    ],
+    "selmNano": {
+      "model": "SELM-Nano-1 (109219 params, 67 vocab, context 24)",
+      "validLines": 30,
+      "validRate": 1,
+      "uniqueValidLines": 27,
+      "uniqueCommands": 12,
+      "compileErrors": 0,
+      "verifyErrors": 0,
+      "elements": 27
+    }
   }
 }

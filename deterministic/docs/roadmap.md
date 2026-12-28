@@ -1,4 +1,12 @@
-# Roadmap & Status — SELM Deterministic 1.4.0
+# Roadmap & Status — SELM Deterministic 1.5.0
+
+## Selesai di 1.5.0 (critic loop render + perbandingan LLM lokal nyata)
+
+- [x] **Critic loop render** (`selm-rs render --critic [--critic-target 0.45]`): `post::stats` (mean/std luminance tonemapped, clipped-high >0.97, crushed-low <0.03), preview ≤320 px ≤8 spp ≤2 bounces, penyesuaian exposure iteratif (maks 5, clamp 0.25–4.0), render final + laporan critic di `--json` atau `<out>.critic.json`; unit test `post::stats` (selm-render 5/5).
+- [x] Bukti critic: `demo-exterior-critic-{before,after}-960x540.{png,json}` (exposure 1.000→0.852, mean 0.466, 3 iterasi, 10,56 s / 8,37 s), `demo-interior-critic-{before,after}-640x360.{png,json}` (1.000→0.705, mean 0.499, 4 iterasi, 7,74 s / 7,51 s).
+- [x] **Perbandingan LLM lokal nyata di instabox**: `scripts/compare-llm-local.py` (Qwen2.5-0.5B-Instruct & 1.5B-Instruct ONNX q4, onnxruntime CPU, KV-cache, tanpa API key) + `scripts/eval-llm-output.mjs` (validator/compiler/verifier SELM yang sama) → `benchmarks/rust/llm-comparison.{json,md}`, `llm-qwen*-output.txt`, `llm-qwen*-meta.json`. Qwen 0.5B: 9/30 valid, 9 unik, 9 command, 3 compile error, 4 elemen, 37,1 s (24,3 tok/s); tanpa repetition penalty 29/30 valid tapi 5 unik (loop DOOR); Qwen 1.5B: 34/35 valid (97,1%), 31 unik, 7 command, 0 compile error, 0 verify error, 33 elemen, 133,3 s (6,75 tok/s); SELM-Nano-1: 30/30 valid, 27 unik, 12 command, 0 error, 27 elemen, < 1 s.
+- [x] Versi 1.5.0 di Rust workspace, JS engine, MCP, GUI, IFC exporter; `cargo test --workspace` **11/11 pass** (selm-core 3/3, selm-nano 3/3, selm-render 5/5), `npm test` **50/50 pass**.
+- [x] Dokumen: `docs/rust-app.md` (critic loop + LLM lokal), `docs/replacement-matrix.md` (critic loop ✅ di §9 + baris model AI), `docs/portfolio.md`, `README.md`, `benchmarks/rust/rust-validation.{md,json}`.
 
 ## Selesai di 1.4.0 (env map, sunset sky, turntable, autopilot lokal)
 
@@ -68,9 +76,10 @@
 - [x] Windows wrappers (`bin/selm.cmd`, `bin/selm.ps1`) + PowerShell COM script.
 - [x] 45 test pass, 17/17 recovery checks, screenshot UI terverifikasi.
 
-## Berikutnya (pasca-1.4.0)
+## Berikutnya (pasca-1.5.0)
 
-- [ ] Renderer: displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, dukungan `.hdr`/`.exr`, timeline animasi/keyframe, encoder video internal.
+- [ ] Renderer: displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, dukungan `.hdr`/`.exr`, timeline animasi/keyframe, encoder video internal, critic loop yang juga menilai material/komposisi.
+- [ ] LLM lokal: prompt few-shot lebih kaya / model open lebih besar (Qwen2.5-1.5B sudah diunduh & diuji), plus evaluasi NLL/ppl yang setara tokenizer.
 - [ ] DXF: TABLE, MLEADER, layout/paperspace/plot, xref, blok/INSERT umum.
 - [ ] DWG pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` decoding.
 - [ ] GUI: multi-select, drag vertex, dialog edit properti, print/plot, scene/halaman, kontrol env map di tab Render.

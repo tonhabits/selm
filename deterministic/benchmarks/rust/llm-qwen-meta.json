@@ -1,0 +1,17 @@
+{
+  "model": "Qwen2.5-0.5B-Instruct (onnx-community, ONNX q4, CPU)",
+  "modelFileBytes": 786156820,
+  "runtime": "onnxruntime 1.32.0 CPUExecutionProvider, 4 intra-op threads",
+  "promptTokens": 760,
+  "generatedTokens": 900,
+  "maxNewTokens": 900,
+  "temperature": 0.8,
+  "topP": 0.9,
+  "seed": 42,
+  "repetitionPenalty": 1.2,
+  "loadMs": 1642.9,
+  "generateMs": 37120.1,
+  "tokensPerSec": 24.25,
+  "outputFile": "benchmarks/rust/llm-qwen-output.txt",
+  "outputBytes": 2871
+}

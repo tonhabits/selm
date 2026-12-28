@@ -22,7 +22,9 @@ if [[ -x rust/target/release/selm-rs ]]; then
     ./rust/target/release/selm-rs --version
     rm -rf /tmp/selm-autoloop-demo
     ./rust/target/release/selm-rs demo --out /tmp/selm-autoloop-demo >/dev/null
-    ./rust/target/release/selm-rs verify /tmp/selm-autoloop-demo/demo-rumah-2br.json | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("ok") is True, d; print("rust verify ok")'
+    ./rust/target/release/selm-rs verify /tmp/selm-autoloop-demo/demo-rumah-2br.json > /tmp/selm-autoloop-verify.txt
+    head -n 3 /tmp/selm-autoloop-verify.txt
+    grep -q '^verify: OK' /tmp/selm-autoloop-verify.txt
     ./rust/target/release/selm-rs render /tmp/selm-autoloop-demo/demo-rumah-2br.json --out /tmp/selm-autoloop-a.png --width 160 --height 90 --spp 4 --bounces 2 >/dev/null
     ./rust/target/release/selm-rs render /tmp/selm-autoloop-demo/demo-rumah-2br.json --out /tmp/selm-autoloop-b.png --width 160 --height 90 --spp 4 --bounces 2 >/dev/null
     cmp /tmp/selm-autoloop-a.png /tmp/selm-autoloop-b.png

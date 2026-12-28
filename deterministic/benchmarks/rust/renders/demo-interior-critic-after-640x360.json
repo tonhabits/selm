@@ -1,0 +1,87 @@
+{
+  "camera": "interior",
+  "cameraEye": [
+    2028.4700927734375,
+    4063.059814453125,
+    1550.0
+  ],
+  "cameraTarget": [
+    2028.917236328125,
+    4062.16552734375,
+    1550.02197265625
+  ],
+  "critic": {
+    "finalExposure": 0.7045499086380005,
+    "finalStats": {
+      "clippedHigh": 0.0,
+      "crushedLow": 0.0,
+      "meanLum": 0.4988643229007721,
+      "stdLum": 0.18779674172401428
+    },
+    "iterations": [
+      {
+        "clippedHigh": 0.000017361111531499773,
+        "crushedLow": 0.000017361111531499773,
+        "exposure": 1.0,
+        "iteration": 0,
+        "meanLum": 0.5428518652915955,
+        "stdLum": 0.205722376704216
+      },
+      {
+        "clippedHigh": 0.000017361111531499773,
+        "crushedLow": 0.000017361111531499773,
+        "exposure": 0.8289554119110107,
+        "iteration": 1,
+        "meanLum": 0.5002737641334534,
+        "stdLum": 0.2013457715511322
+      },
+      {
+        "clippedHigh": 0.0,
+        "crushedLow": 0.000017361111531499773,
+        "exposure": 0.7456516027450562,
+        "iteration": 2,
+        "meanLum": 0.47625187039375305,
+        "stdLum": 0.19790077209472656
+      },
+      {
+        "clippedHigh": 0.0,
+        "crushedLow": 0.000017361111531499773,
+        "exposure": 0.7045499086380005,
+        "iteration": 3,
+        "meanLum": 0.4634481966495514,
+        "stdLum": 0.19578097760677338
+      }
+    ],
+    "originalExposure": 1.0,
+    "preview": {
+      "bounces": 2,
+      "height": 180,
+      "spp": 8,
+      "width": 320
+    },
+    "targetMean": 0.44999998807907104
+  },
+  "envMap": false,
+  "exposure": 0.7045499086380005,
+  "file": "/data/tmp/selm-demo/demo-rumah-2br.json",
+  "height": 360,
+  "hour": 10.0,
+  "interior": true,
+  "materials": 8,
+  "maxBounces": 3,
+  "msPerSpp": 469.0625,
+  "out": "../benchmarks/rust/renders/demo-interior-critic-after-640x360.png",
+  "seed": 1,
+  "skyIntensity": 1.0,
+  "spp": 16,
+  "sunDir": [
+    0.4381311535835266,
+    0.48269301652908325,
+    0.7583195567131042
+  ],
+  "sunIntensity": 1.0,
+  "threads": 4,
+  "timeMs": 7505,
+  "triangles": 1238,
+  "width": 640
+}

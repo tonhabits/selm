@@ -45,7 +45,7 @@ transkrip, bukan review frame-by-frame. Jangan dikutip sebagai bukti visual samp
 | Video | Inti (dari transkrip) | Pelajaran untuk SELM |
 |---|---|---|
 | `RKnvXouBrrw` — Turn Construction Drawings into a 5D Cost Model with Claude (Full Tutorial), 12:29, Opus 5.5, 5 prompt | 5D model dengan komponen clickable; toggle trade package (frame, facade, dll.); klik elemen → schedule item + cost + budget + spent to date; cost plan ter-link ke model; track against baseline; format shareable; detail konstruksi (hoarding, edge protection, temporary works, cranage, scaffolding, facade, timber roof, CLT frame) | Melengkapi video 1 (Astra 6.3): baseline/change tracking + share. SELM sudah punya takeoff + biaya per elemen (Rust) dan Gantt/cashflow (JS); baseline/change-order tracking dan shareable 5D view belum ada di GUI Rust |
-| `i3BVK_LaWJc` — Claude Fable 5.2 Turned Construction Drawings Into a Walkable 3D Apartment | Walkthrough fotoreal dari drawing pack; critic loop (run 1 → critic → run 2); "how close it is to the drawings"; landing page marketing + kustomisasi apartemen | Melengkapi video 4 (walkable 3D building). SELM Rust sudah punya walkthrough native + verifier; belum ada critic loop render, landing page, atau kustomisasi unit |
+| `i3BVK_LaWJc` — Claude Fable 5.2 Turned Construction Drawings Into a Walkable 3D Apartment | Walkthrough fotoreal dari drawing pack; critic loop (run 1 → critic → run 2); "how close it is to the drawings"; landing page marketing + kustomisasi apartemen | Melengkapi video 4 (walkable 3D building). SELM Rust sudah punya walkthrough native + verifier; **critic loop render (exposure critic) sudah ada di 1.5.0** (`selm-rs render --critic`, preview → stats → adjust → final); landing page dan kustomisasi unit belum ada |
 | `IWrF7GBWXhI` — GPT Astra 6.2 vs Claude Fable 5.2 on Construction Use Cases, 11:41 | 4 tes: 5D cost model dari 2D drawing, video briefing driver 40 detik, proposal bid interaktif HTML, pitch deck PowerPoint; Fable lebih detail (brick-by-brick), Astra lebih murah/cepat | Menambah use case non-5D (briefing video, bid proposal, deck) yang belum ada di matriks SELM |
 
 Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog di §8.
@@ -126,7 +126,7 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
 | Model | Ukuran | Status | Bukti |
 |---|---|---|---|
 | SELM-Nano (milik sendiri) | 109.219 params, 2,2 MB JSON, vocab 67, context 24, emb 32, hidden 128 | ✅ dilatih dari nol di CPU; inference Rust bit-identik dengan JS | Held-out NLL 0.8694 / ppl 2.386 / top-1 82,27% / top-5 94,17% (bigram 5.132, unigram 30.927); grammar-masked 58/58 valid; `generateDSL` 30/30 valid, 0 fallback, 27 unik, compile+verify 0 error; raw unguarded 0/10 |
-| GPT-Ada, GPT Astra 6.3, Opus 5.6 (proprietary) | tidak diketahui | ❌ **tidak direcovery, tidak diklaim** | Tidak ada ekstraksi bobot, cloning, atau bypass lisensi. GPT-Ada adalah model internal OpenAI (Voyager) yang tidak tersedia publik (riset SELM-2: openai.com/index/voyager); GPT-6.3 Astra dan Claude Opus 5.6 hanya punya halaman resmi publik. Yang bisa diukur hanya perilaku eksternal (video/benchmark); model proprietary tidak dapat direproduksi persis dari luar. Klaim "setara" tidak dibuat tanpa benchmark head-to-head yang sah. |
+| GPT-Ada, GPT Astra 6.3, Opus 5.6 (proprietary) | tidak diketahui | ❌ **tidak direcovery, tidak diklaim** | Tidak ada ekstraksi bobot, cloning, atau bypass lisensi. GPT-Ada adalah model internal OpenAI (Voyager) yang tidak tersedia publik (riset SELM-2: openai.com/index/voyager); GPT-6.3 Astra dan Claude Opus 5.6 hanya punya halaman resmi publik. Yang bisa diukur hanya perilaku eksternal (video/benchmark); model proprietary tidak dapat direproduksi persis dari luar. Klaim "setara" tidak dibuat tanpa benchmark head-to-head yang sah. **1.5.0**: perbandingan nyata dilakukan terhadap model open yang benar-benar berjalan lokal di instabox (Qwen2.5-0.5B/1.5B-Instruct ONNX q4 CPU) dengan task DSL yang sama; hasil di `benchmarks/rust/llm-comparison.{json,md}`. |
 
 ## 8. Celah yang tersisa (jujur)
 
@@ -154,7 +154,7 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
 Tidak ada decompile, kloning, atau ekstraksi aset proprietary. Perbandingan hanya memakai
 fitur yang dipublikasikan dan hasil render sendiri.
 
-| Kemampuan | SELM `selm-render` 1.4.0 | Enscape | V-Ray | Twinmotion |
+| Kemampuan | SELM `selm-render` 1.5.0 | Enscape | V-Ray | Twinmotion |
 |---|---|---|---|---|
 | Sifat | Path tracer CPU asli, Rust, tanpa dependensi render eksternal | Real-time raster/RT GPU, plugin CAD/BIM | Production ray tracer CPU/GPU, plugin CAD/BIM | Real-time GPU, sinkron CAD/BIM |
 | Sun + sky | ✅ posisi NOAA + sky gradient + sun glow + sky model sunset | ✅ | ✅ | ✅ |
@@ -170,6 +170,7 @@ fitur yang dipublikasikan dan hasil render sendiri.
 | GPU / realtime viewport | ❌ (CPU, ~1–4 s/spp 1280×720) | ✅ | ✅ | ✅ |
 | Asset library / vegetasi | ❌ (hanya 8 aset parametrik) | ✅ | ✅ | ✅ |
 | Animasi / video render | ✅ turntable orbit PNG frame → MP4 via ffmpeg (24 frame 640×360 8 spp = 22 s; belum ada keyframe/timeline editor) | ✅ | ✅ | ✅ |
+| Critic loop render | ✅ exposure critic deterministik (preview 320 px → luminance/clipping stats → adjust → final; 3–4 iterasi; bukan AI vision critic) | ❌ (manual) | ❌ (manual) | ❌ (manual) |
 | Integrasi CAD/BIM | ✅ satu model graph dengan 2D/3D/walkthrough/takeoff | ✅ plugin | ✅ plugin | ✅ sinkron |
 | Harga / lisensi | ✅ kode sendiri, tanpa lisensi pihak ketiga | komersial | komersial | komersial |
 

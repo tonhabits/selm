@@ -1,4 +1,12 @@
-# Roadmap & Status — SELM Deterministic 1.6.0
+# Roadmap & Status — SELM Deterministic 1.7.0
+
+## Selesai di 1.7.0 (plot PDF vektor native)
+
+- [x] **Exporter PDF vektor** `selm-formats/src/pdf.rs` (tanpa crate PDF): PDF 1.4 (catalog, pages, page + MediaBox, content stream, font base-14 Helvetica + Courier, ExtGState alpha), sheet **A4/A3/A2 landscape** (A3 default 1190,55×841,89 pt), border ganda, grid 1 m, layer plan lengkap (floor fill alpha, road polygon + centerline putus-putus, roof dashed, wall fill + tick bukaan, column/beam/stair/asset/door/window, polyline, label), dimensi keseluruhan (lebar × tinggi m), scale bar 5 m + skala tercetak (1:8 demo, 1:22 752), title block (nama proyek ter-clip, sheet, paper, skala, ukuran, jumlah elemen/layer/solid, luas floor/wall, hash, versi).
+- [x] Format `pdf` di `EXPORT_FORMATS`, `export_design`/`export_design_sheet` (`--format pdf|plot`, `sheet` A3 default), CLI `selm-rs export --format pdf`, GUI Export menu + Files tab (`PDF Plot (A3)`), `--export-all` 15 format, `demo`/`bench752` ikut mengekspor PDF; unit test `plot_pdf_has_valid_structure`.
+- [x] Validasi eksternal **PyMuPDF**: `plot-demo-a3.pdf` 1 halaman, MediaBox 1190,6×841,9, 157 path vektor, 424 karakter teks, 22.432 byte; `plot-752-a3.pdf` 358 path, 618 karakter, 38.770 byte; 0 error sintaks setelah perbaikan `ExtGState` (`/G0 gs` reset, bukan `/ca gs`); render 110 dpi non-blank (`benchmarks/rust/plot-demo-a3.png`, `plot-752-a3.png`).
+- [x] Versi 1.7.0 di Rust workspace, JS engine, MCP, GUI, IFC exporter; `cargo test --workspace` **12/12 pass** (selm-core 3, selm-nano 3, selm-render 5, selm-formats 1), `npm test` **50/50 pass**.
+- [x] Dokumen: `docs/rust-app.md` (bagian PDF plot exporter), `docs/replacement-matrix.md` (baris Print/plot PDF), `docs/portfolio.md`, `README.md`.
 
 ## Selesai di 1.6.0 (GUI CAD aktif: multi-select, drag vertex, edit properti)
 
@@ -85,13 +93,14 @@
 - [x] Windows wrappers (`bin/selm.cmd`, `bin/selm.ps1`) + PowerShell COM script.
 - [x] 45 test pass, 17/17 recovery checks, screenshot UI terverifikasi.
 
-## Berikutnya (pasca-1.6.0)
+## Berikutnya (pasca-1.7.0)
 
 - [ ] Renderer: displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, dukungan `.hdr`/`.exr`, timeline animasi/keyframe, encoder video internal, critic loop yang juga menilai material/komposisi.
 - [ ] LLM lokal: prompt few-shot lebih kaya / model open lebih besar, plus evaluasi NLL/ppl yang setara tokenizer.
-- [ ] DXF: TABLE, MLEADER, layout/paperspace/plot, xref, blok/INSERT umum.
+- [ ] DXF: TABLE, MLEADER, layout/paperspace (multi-sheet), xref, blok/INSERT umum.
+- [ ] PDF: sheet isometrik/axon kedua, multi-sheet per lantai, ukuran kertas dari CLI (`--sheet`).
 - [ ] DWG pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` decoding.
-- [ ] GUI: print/plot, scene/halaman, layer manager edit, kontrol env map di tab Render, edit teks/dimensi lanjutan.
+- [ ] GUI: scene/halaman, layer manager edit, kontrol env map di tab Render, edit teks/dimensi lanjutan.
 - [ ] Windows: verifikasi build release di mesin Windows nyata.
 
 ## Berikutnya (pasca-1.1.0)

@@ -51,7 +51,7 @@ fn parse_args() -> GuiArgs {
         a.file = a.file.take();
         let mut app = SelmApp::new(&a);
         app.export_dir = dir;
-        for fmt in ["dxf", "dwg", "skp", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
+        for fmt in ["dxf", "dwg", "skp", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "pdf", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
             app.export(fmt);
             println!("{}", app.status);
         }
@@ -168,7 +168,7 @@ impl eframe::App for SelmApp {
                         for (label, fmt) in [
                             ("DXF (AC1015 R2000)", "dxf"), ("DWG (AutoCAD bridge)", "dwg"), ("SKP (SketchUp bridge)", "skp"),
                             ("GLB (glTF 2.0)", "glb"), ("OBJ", "obj"), ("STL", "stl"), ("IFC4", "ifc"), ("DAE (COLLADA)", "dae"),
-                            ("SVG Plan", "svg"), ("PNG Plan", "png"), ("JSON", "json"), ("DSL (.selm)", "dsl"),
+                            ("SVG Plan", "svg"), ("PNG Plan", "png"), ("PDF Plot (A3)", "pdf"), ("JSON", "json"), ("DSL (.selm)", "dsl"),
                             ("Walkthrough HTML", "walkthrough.html"), ("Takeoff CSV", "takeoff.csv"),
                         ] {
                             if ui.button(label).clicked() { self.export(fmt); ui.close_menu(); }
@@ -217,8 +217,8 @@ impl eframe::App for SelmApp {
                     }
                 });
                 ui.menu_button("Help", |ui| {
-                    if ui.button("About SELM Deterministic 1.6.0").clicked() {
-                        self.toast("SELM Deterministic 1.6.0 · native Rust CAD/BIM engine · AutoCAD + SketchUp unified workspace · PBR path tracer");
+                    if ui.button("About SELM Deterministic 1.7.0").clicked() {
+                        self.toast("SELM Deterministic 1.7.0 · native Rust CAD/BIM engine · AutoCAD + SketchUp unified workspace · PBR path tracer");
                         ui.close_menu();
                     }
                 });
@@ -256,7 +256,7 @@ impl eframe::App for SelmApp {
                 ui.label(RichText::new(dot).color(col).size(10.0));
                 ui.label(RichText::new(&self.status).size(11.0).color(theme::TEXT));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new("v1.6.0 · Rust + eframe").size(10.0).color(theme::MUTED));
+                    ui.label(RichText::new("v1.7.0 · Rust + eframe").size(10.0).color(theme::MUTED));
                     ui.separator();
                     ui.label(RichText::new(format!("{} elements · {} layers · {} solids", self.design.elements.len(), self.design.layers.len(), self.design.elements.iter().map(|e| e.solids.len()).sum::<usize>())).size(11.0).color(theme::MUTED));
                 });

@@ -1,6 +1,15 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.6.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.7.0)
 
-SELM 1.6.0 adds **active CAD editing** to the native GUI (`selm-gui`): **multi-select**
+SELM 1.7.0 adds a **native vector PDF plot exporter** (`selm-formats/src/pdf.rs`, format
+`pdf`): A4/A3/A2 landscape sheets with sheet border, 1 m grid, layered plan geometry (floors,
+roads, roofs dashed, walls filled with opening ticks, columns/beams/stairs/assets/doors/
+windows, polylines, labels), overall dimension strings, a 5 m scale bar with computed plot
+scale (1:8 demo, 1:22 for 752 High St) and a title block (project name, sheet, paper, size,
+element/layer/solid counts, floor/wall areas, hash, version) — validated with PyMuPDF
+(page count, MediaBox, vector path count, text, rendered non-blank). Exported from the CLI
+(`selm-rs export --format pdf`), the GUI Export menus (`PDF Plot (A3)`) and `--export-all`.
+
+SELM 1.6.0 added **active CAD editing** to the native GUI (`selm-gui`): **multi-select**
 (Shift+click, Ctrl+A, batch delete/duplicate/move), **drag-vertex editing** in 2D Plan
 (endpoint/vertex handles on selected walls, beams, floors, polylines, columns, assets, doors,
 windows, stairs and labels with live solids rebuild and takeoff/verify recompute), and a
@@ -105,7 +114,7 @@ selm-rs gui [file]
 
 Input formats: `.json`, `.selm`/`.dsl`, `.dxf`, `.dwg`, `.skp`. Export formats: `dxf`, `dwg`,
 `skp`, `glb`, `obj`, `stl`, `ifc`, `dae`, `svg`, `png`, `json`, `dsl`, `walkthrough.html`,
-`takeoff.csv`.
+`takeoff.csv`, `pdf`.
 
 ## PBR renderer (`selm-render`)
 
@@ -198,6 +207,24 @@ the ground tint darkens; at hour 10 the output matches 1.3.0.
 --spp 8 --bounces 2` writes `frame_000.png … frame_023.png` plus `anim.json` (per-frame eye,
 time, total). The evidence MP4 is encoded with the system `ffmpeg` (12 fps, h264, 2.0 s loop);
 the renderer itself writes PNG frames, not video.
+
+## PDF plot exporter (1.7.0)
+
+`selm-formats/src/pdf.rs` writes a PDF 1.4 file from scratch (no PDF crate): catalog, pages,
+page with `MediaBox`, one content stream (path/circle-free operators `m`, `l`, `re`, `f`,
+`S`, `BT … Tj ET`, `gs` for layer alpha), two base-14 fonts (Helvetica, Courier) and three
+`ExtGState` alpha states. Sheet sizes: A4 (841.89×595.28 pt), A3 (1190.55×841.89 pt, default),
+A2 (1683.78×1190.55 pt). The plot is computed in millimetres and scaled to the drawing area
+at a single uniform factor; the computed scale is printed on the scale bar and title block.
+
+| File | Sheet | Elements | Vector paths (PyMuPDF `get_drawings`) | Text chars | Bytes |
+|---|---|---:|---:|---:|---:|
+| `plot-demo-a3.pdf` (demo house) | A3 landscape | 38 | 157 | 424 | 22,432 |
+| `plot-752-a3.pdf` (752 High St) | A3 landscape | 108 | 358 | 601 | 38,752 |
+
+Evidence images rendered from the PDFs with PyMuPDF at 110 dpi:
+`benchmarks/rust/plot-demo-a3.png`, `benchmarks/rust/plot-752-a3.png` (both non-blank, 383
+and 302 colours at 64×36 sample). CLI: `selm-rs export <file> --format pdf --out sheet.pdf`.
 
 ## Critic loop render (1.5.0)
 
@@ -403,6 +430,9 @@ See `benchmarks/rust/rust-validation.md` for the full evidence table. Summary:
 - **GUI**: 9 tab screenshots (including Render tab with live path-traced image), 2D OSNAP /
   measure / delete / undo / redo / duplicate / move screenshots, 42 s demo walkthrough video
   and 32 s 752 walkthrough video recorded from the native app.
+- **PDF plot (1.7.0)**: native vector PDF 1.4 sheets (A4/A3/A2) with title block, scale bar,
+  dimensions and layered plan; PyMuPDF reports 1 page, A3 MediaBox, 157 / 358 vector paths,
+  424 / 601 text characters, 0 syntax errors; rendered previews non-blank.
 - **GUI active editing (1.6.0)**: `--selftest` run — multi-select 2 walls (`gui-2d-multiselect.png`),
   Inspector property edit (`gui-inspector-edit.png`), applied thickness 150→250 / height
   2800→3000 with volume 1.8825→3.4275 m³ and bricks 14882→14983 (`gui-inspector-edit-applied.png`),

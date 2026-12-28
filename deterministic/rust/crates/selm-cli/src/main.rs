@@ -516,7 +516,7 @@ fn cmd_bench752(out_dir: &str) -> Result<(), String> {
     fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {}", out_dir, e))?;
     let base = "752-high-st";
     write_out(&format!("{}/752-high-st-benchmark.json", out_dir), serde_json::to_string_pretty(&bench).unwrap().as_bytes())?;
-    for fmt in ["dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
+    for fmt in ["dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "pdf", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
         let res = export_design(&design, fmt, base, "plan", 1600, 1000)?;
         write_out(&format!("{}/{}", out_dir, res.filename), &res.data)?;
         println!("  {} ({} bytes)", res.filename, res.data.len());
@@ -535,7 +535,7 @@ fn cmd_demo(out_dir: &str) -> Result<(), String> {
     let design = selm_core::parametric::demo_design();
     fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {}", out_dir, e))?;
     let base = "demo-rumah-2br";
-    for fmt in ["dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
+    for fmt in ["dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "pdf", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
         let res = export_design(&design, fmt, base, "plan", 1600, 1000)?;
         write_out(&format!("{}/{}", out_dir, res.filename), &res.data)?;
         println!("  {} ({} bytes)", res.filename, res.data.len());

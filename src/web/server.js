@@ -105,6 +105,16 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         return sendJson(res, 200, { ok: true, schedule, state: scheduleAt(schedule, day) });
       }
 
+      if (req.method === "POST" && path === "/api/schedule/update") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        try {
+          const result = await runtime.runTool("selm.schedule.update", body);
+          return sendJson(res, 200, { ok: true, result, schedule: runtime.ensureSchedule() });
+        } catch (e) {
+          return sendJson(res, 200, { ok: false, error: String(e.message || e) });
+        }
+      }
+
       if (req.method === "GET" && path === "/api/takeoff") {
         const schedule = runtime.ensureSchedule();
         const takeoff = buildTakeoff(runtime.project.design, schedule);

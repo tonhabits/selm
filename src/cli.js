@@ -83,6 +83,7 @@ async function cmdAgent() {
 async function cmdWeb() {
   const port = Number(flags.port || process.env.SELM_PORT || 4580);
   const rt = new SelmRuntime({ name: flags.name || "SELM Project" });
+  if (!flags.empty) await rt.runTool("selm.parametric.update", {});
   const { port: p } = await startWebServer(rt, { port });
   console.log(`SELM web UI: http://127.0.0.1:${p}`);
   console.log("Press Ctrl+C to stop.");

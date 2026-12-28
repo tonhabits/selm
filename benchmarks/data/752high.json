@@ -1,0 +1,182 @@
+{
+  "source": {
+    "title": "752 High St Architectural Drawing Set",
+    "authors": "Xavier Cadorel / Gardiner Architects",
+    "doi": "10.26188/22124504.v1",
+    "license": "CC BY 4.0",
+    "sheet": "A.103 FLOOR PLAN - LEVEL 01 + 02",
+    "page": 4,
+    "scale": "1:100 @ A1",
+    "note": "Ground truth extracted from the vector PDF text layer (apartment labels, printed areas, deck areas, window tags). The redacted benchmark sheet removes the printed areas; SELM's takeoff is compared against these figures."
+  },
+  "apartments": [
+    {
+      "name": "APARTMENT 1",
+      "level": 1,
+      "printedAreaM2": 79.3,
+      "deckAreaM2": 9.1,
+      "windowCount": 5,
+      "windowIds": [
+        "1.06",
+        "1.07",
+        "1.08",
+        "1.09",
+        "1.10"
+      ]
+    },
+    {
+      "name": "APARTMENT 2",
+      "level": 1,
+      "printedAreaM2": 84.2,
+      "deckAreaM2": 8.6,
+      "windowCount": 4,
+      "windowIds": [
+        "1.02",
+        "1.03",
+        "1.04",
+        "1.05"
+      ]
+    },
+    {
+      "name": "APARTMENT 3",
+      "level": 1,
+      "printedAreaM2": 85.7,
+      "deckAreaM2": 9.4,
+      "windowCount": 3,
+      "windowIds": [
+        "1.16",
+        "1.17",
+        "1.18"
+      ]
+    },
+    {
+      "name": "APARTMENT 4",
+      "level": 1,
+      "printedAreaM2": 76.5,
+      "deckAreaM2": 8.8,
+      "windowCount": 5,
+      "windowIds": [
+        "1.11",
+        "1.12",
+        "1.13",
+        "1.14",
+        "1.15"
+      ]
+    },
+    {
+      "name": "APARTMENT 5",
+      "level": 2,
+      "printedAreaM2": 51,
+      "deckAreaM2": 5.9,
+      "windowCount": 3,
+      "windowIds": [
+        "2.06",
+        "2.07",
+        "2.08"
+      ]
+    },
+    {
+      "name": "APARTMENT 6",
+      "level": 2,
+      "printedAreaM2": 78.4,
+      "deckAreaM2": 7.5,
+      "windowCount": 4,
+      "windowIds": [
+        "2.02",
+        "2.03",
+        "2.04",
+        "2.05"
+      ]
+    },
+    {
+      "name": "APARTMENT 7",
+      "level": 2,
+      "printedAreaM2": 81.1,
+      "deckAreaM2": 9.4,
+      "windowCount": 4,
+      "windowIds": [
+        "2.03",
+        "2.15",
+        "2.16",
+        "2.16"
+      ]
+    },
+    {
+      "name": "APARTMENT 8",
+      "level": 2,
+      "printedAreaM2": 51.5,
+      "deckAreaM2": 6,
+      "windowCount": 4,
+      "windowIds": [
+        "2.11",
+        "2.12",
+        "2.13",
+        "2.14"
+      ]
+    },
+    {
+      "name": "APARTMENT 9",
+      "level": 2,
+      "printedAreaM2": 51.4,
+      "deckAreaM2": 6,
+      "windowCount": 2,
+      "windowIds": [
+        "2.09",
+        "2.10"
+      ]
+    }
+  ],
+  "measured": {
+    "windowTagsOnSheet": 34,
+    "uniqueWindowIds": 32,
+    "windowScheduleRows": 38,
+    "windowFrameAreaM2": 153.104,
+    "windowGlazedAreaM2": 115.93,
+    "entryDoors": 9,
+    "entryDoorAreaM2": 19.44,
+    "apartmentCount": 9,
+    "printedAreaTotalM2": 639.1,
+    "deckAreaTotalM2": 70.7,
+    "vectorAreaTotalM2": 637.54,
+    "vectorAreaErrorPct": -0.243,
+    "vectorDeckTotalM2": 70.8,
+    "vectorAreaCheck": {
+      "apartment": "APARTMENT 5",
+      "method": "floor-finish polygon clipped at party wall x=655.9 minus deck polygon",
+      "measuredAreaM2": 51,
+      "printedAreaM2": 51,
+      "errorPct": 0
+    }
+  },
+  "windowSchedule": {
+    "source": "A.501 + A.502 (PDF p.28-29)",
+    "rows": 38,
+    "frameAreaM2": 153.104,
+    "glazedAreaM2": 115.93,
+    "rowsMatchingSelm": 38,
+    "rowsWithDiscrepancies": 0,
+    "note": "Row-level schedule data and independent vector extraction live in deterministic/benchmarks/752-high-st-vector-benchmark.md; this JS benchmark cross-checks the aggregate."
+  },
+  "entryDoors": {
+    "source": "A.503 (PDF p.30)",
+    "count": 9,
+    "widthMm": 900,
+    "heightMm": 2400,
+    "areaM2": 19.44,
+    "note": "Front entry door row, Apartments 1-9."
+  },
+  "vectorBenchmark": {
+    "source": "deterministic/benchmarks/752-high-st-vector-benchmark.md",
+    "method": "Independent PyMuPDF + Shapely extraction from the drawing pack PDF (no SELM model data)",
+    "totalPrintedM2": 639.1,
+    "totalVectorM2": 637.54,
+    "deltaM2": -1.56,
+    "errorPct": -0.243,
+    "maxApartmentErrorPct": 0.47,
+    "meanAbsErrorPct": 0.37,
+    "deckPrintedM2": 70.7,
+    "deckVectorM2": 70.8,
+    "deckDeltaM2": 0.1,
+    "note": "Vector extraction is independent of SELM; SELM deterministic model matches printed areas at -0.001% (see deterministic benchmark)."
+  }
+}

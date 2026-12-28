@@ -1,5 +1,7 @@
 node_modules/
 data/
+!benchmarks/data/
+!benchmarks/data/752high.json
 models/*.json
 !models/.gitkeep
 *.log

@@ -38,6 +38,28 @@ const state = {
   cashflow: null,
   gantt: null,
   hour: 12,
+  undoStack: [],
+  lastAppliedRates: null,
+  lastAppliedParams: null,
+  onCosts: { prelims: 10, overheads: 5, risk: 4 },
+  baseline: null,
+  packagesVisible: {},
+  packageSolo: null,
+  showServices: false,
+  xrayServices: false,
+  highlightLive: false,
+  context: false,
+  levelFilter: "all",
+  m5Tab: "model",
+  sheetId: "A-101",
+  sheetLoaded: null,
+  resetArmed: false,
+  resetTimer: null,
+  lastM5Paint: 0,
+  packageCache: new Map(),
+  deckAutoCollapsed: false,
+  sidebarAutoHidden: false,
+  showBaseline: true,
 };
 
 async function api(path, opts = {}) {
@@ -94,6 +116,118 @@ function scheduleStateAt(day) {
   };
 }
 
+const PACKAGES = [
+  { id: "site", name: "Site & preliminaries", color: "#8b9bb0", mep: false },
+  { id: "groundworks", name: "Groundworks", color: "#a1887f", mep: false },
+  { id: "concrete", name: "Concrete & podium", color: "#90a4ae", mep: false },
+  { id: "frame", name: "CLT & structural steel", color: "#d29922", mep: false },
+  { id: "stairs", name: "Stairs & guarding", color: "#bcaaa4", mep: false },
+  { id: "facade", name: "Façade & screens", color: "#c97b63", mep: false },
+  { id: "windows", name: "Windows & doors", color: "#4cc2ff", mep: false },
+  { id: "roofing", name: "Roofing & decks", color: "#e05d44", mep: false },
+  { id: "partitions", name: "Partitions & linings", color: "#cfd8dc", mep: false },
+  { id: "finishes", name: "Finishes", color: "#7c5cff", mep: false },
+  { id: "joinery", name: "Joinery & equipment", color: "#3fb950", mep: false },
+  { id: "publichealth", name: "Public health", color: "#26c6da", mep: true },
+  { id: "hvac", name: "Heating & ventilation", color: "#66bb6a", mep: true },
+  { id: "electrical", name: "Electrical & PV", color: "#ffca28", mep: true },
+  { id: "fire", name: "Fire protection", color: "#ef5350", mep: true },
+  { id: "lift", name: "Passenger lift", color: "#ab47bc", mep: true },
+  { id: "carstacker", name: "Car stacker", color: "#78909c", mep: true },
+  { id: "external", name: "External works", color: "#8d6e63", mep: false },
+];
+
+function packageIdForElement(el) {
+  const t = el.type;
+  const m = el.material || "";
+  const n = String(el.name || "").toLowerCase();
+  const layer = el.layer || "";
+  if (t === "road") return "external";
+  if (t === "floor") return m === "concrete" ? "groundworks" : "finishes";
+  if (t === "column" || t === "beam") return (m === "wood" || m === "steel") ? "frame" : "concrete";
+  if (t === "stair") return "stairs";
+  if (t === "wall") return (m === "brick" || m === "glass") ? "facade" : "partitions";
+  if (t === "window" || t === "door") return "windows";
+  if (t === "roof") return "roofing";
+  if (t === "asset") {
+    if (n.includes("car")) return "carstacker";
+    if (n.includes("tree")) return "external";
+    return "joinery";
+  }
+  if (t === "mep") {
+    if (layer === "M-ELEC") return "electrical";
+    if (layer === "M-PLUMB") return "publichealth";
+    if (layer === "M-HVAC") return "hvac";
+    if (layer === "M-FIRE") return "fire";
+    return "electrical";
+  }
+  if (t === "label" || t === "polyline" || t === "sunlight") return "site";
+  return "external";
+}
+
+function isPackageVisible(id) {
+  if (state.packageSolo) return id === state.packageSolo;
+  return state.packagesVisible[id] !== false;
+}
+
+function visibleScheduleElements() {
+  return (state.schedule?.elements || []).filter((e) => isPackageVisible(packageIdForElement(e)));
+}
+
+function elementSpentToDate(e, day) {
+  const d = Number(day) || 0;
+  if (d >= e.endDay) return e.cost;
+  if (d <= e.startDay) return 0;
+  const span = Math.max(1, e.endDay - e.startDay);
+  return e.cost * Math.max(0, Math.min(1, (d - e.startDay) / span));
+}
+
+function visibleScopeAt(day) {
+  const els = visibleScheduleElements();
+  const total = els.reduce((a, e) => a + e.cost, 0);
+  const toDate = els.reduce((a, e) => a + elementSpentToDate(e, day), 0);
+  return { elements: els, total, toDate, pct: total ? toDate / total : 0, left: total - toDate };
+}
+
+function monthlyBuckets(cf) {
+  if (!cf) return [];
+  const start = new Date(`${cf.startDate}T00:00:00Z`);
+  const end = new Date(`${addDays(cf.startDate, cf.durationDays)}T00:00:00Z`);
+  const months = [];
+  let cur = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
+  while (cur <= end) {
+    const key = `${cur.getUTCFullYear()}-${String(cur.getUTCMonth() + 1).padStart(2, "0")}`;
+    months.push({ key, label: cur.toLocaleString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" }), spend: 0, cumulative: 0 });
+    cur = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, 1));
+  }
+  for (let d = 0; d <= cf.durationDays; d++) {
+    const date = new Date(`${addDays(cf.startDate, d)}T00:00:00Z`);
+    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+    const m = months.find((x) => x.key === key);
+    if (m) m.spend += cf.daily[d] || 0;
+  }
+  let acc = 0;
+  for (const m of months) { acc += m.spend; m.cumulative = acc; }
+  return months;
+}
+
+function packageTotals() {
+  const totals = Object.fromEntries(PACKAGES.map((p) => [p.id, { cost: 0, count: 0 }]));
+  for (const e of state.schedule?.elements || []) {
+    const id = packageIdForElement(e);
+    if (!totals[id]) totals[id] = { cost: 0, count: 0 };
+    totals[id].cost += e.cost;
+    totals[id].count++;
+  }
+  return totals;
+}
+
+function onCostTotal(base) {
+  const oc = state.onCosts || { prelims: 10, overheads: 5, risk: 4 };
+  const pct = (Number(oc.prelims) || 0) + (Number(oc.overheads) || 0) + (Number(oc.risk) || 0);
+  return { pct, amount: base * pct / 100 };
+}
+
 const AI_MODULES = [
   { id: "AIR", name: "AIR", desc: "AI Render", tab: "canvas", run: () => runTool("selm.render.svg", { view: "plan" }) },
   { id: "AIC", name: "AIC", desc: "Concept", tab: "canvas", run: () => runTool("selm.concept.generate", { count: 3 }) },
@@ -131,8 +265,32 @@ function switchTab(name) {
   state.activeTab = name;
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
+  const deck = $("deck");
+  const layout = $("layout");
+  if (name === "model5d") {
+    if (deck && !deck.classList.contains("collapsed")) {
+      state.deckAutoCollapsed = true;
+      deck.classList.add("collapsed");
+      $("btn-deck")?.classList.remove("active");
+    }
+    if (layout && !layout.classList.contains("side-hidden")) {
+      state.sidebarAutoHidden = true;
+      layout.classList.add("side-hidden");
+    }
+  } else {
+    if (state.deckAutoCollapsed) {
+      state.deckAutoCollapsed = false;
+      deck?.classList.remove("collapsed");
+      $("btn-deck")?.classList.add("active");
+    }
+    if (state.sidebarAutoHidden) {
+      state.sidebarAutoHidden = false;
+      layout?.classList.remove("side-hidden");
+    }
+  }
   if (name === "view3d") requestAnimationFrame(() => draw3D());
   if (name === "schedule") loadScheduleData();
+  if (name === "model5d") requestAnimationFrame(() => { draw3D(); renderModel5D(); });
 }
 
 function updatePills(data) {
@@ -294,6 +452,13 @@ function updateTimeUI(opts = {}) {
     applyPlanProgress();
     updateScheduleDayUI();
   }
+  if (state.activeTab === "model5d") {
+    const now = performance.now();
+    if (now - state.lastM5Paint > 80) {
+      state.lastM5Paint = now;
+      updateModel5DDayUI();
+    }
+  }
 }
 
 function updateCostUI() {
@@ -418,15 +583,19 @@ function scheduleParamApply() {
   clearTimeout(state.paramTimer);
   state.paramTimer = setTimeout(() => applyParams(), 320);
 }
-async function applyParams({ manual = false } = {}) {
+async function applyParams({ manual = false, skipUndo = false } = {}) {
   clearTimeout(state.paramTimer);
   state.paramDirty = false;
   $("btn-param-apply").classList.remove("active");
   setStatus("Parametric rebuild…");
   try {
+    if (!skipUndo && state.lastAppliedParams && JSON.stringify(state.lastAppliedParams) !== JSON.stringify(state.params)) {
+      pushUndo({ kind: "params", params: { ...state.lastAppliedParams } });
+    }
     const res = await api("/api/parametric", { method: "POST", body: JSON.stringify(state.params) });
     if (!res.ok) throw new Error(res.error || "Parametric failed");
     state.params = { ...res.result.params };
+    state.lastAppliedParams = { ...res.result.params };
     state.schedule = res.schedule;
     if (state.dayAtEnd) state.day = res.schedule.durationDays;
     else state.day = Math.min(state.day, res.schedule.durationDays);
@@ -461,24 +630,30 @@ function syncRateSliders() {
     if (val) val.textContent = `${(Number(v) / 1e6).toFixed(1)} jt`;
   }
 }
-async function applyRates() {
+async function applyRates({ skipUndo = false } = {}) {
   clearTimeout(state.rateTimer);
   try {
+    if (!skipUndo && state.lastAppliedRates && JSON.stringify(state.lastAppliedRates) !== JSON.stringify(state.rates)) {
+      pushUndo({ kind: "rates", rates: { ...state.lastAppliedRates } });
+    }
     const res = await api("/api/rates", { method: "POST", body: JSON.stringify({ rates: state.rates }) });
     if (!res.ok) throw new Error(res.error || "Rates failed");
     state.rates = { ...res.result.rates };
+    state.lastAppliedRates = { ...res.result.rates };
     state.schedule = res.schedule;
     updateCostUI();
     updateTimeUI();
     loadScheduleData();
+    if (state.activeTab === "model5d") renderModel5D();
     setStatus(`5D cost: ${fmtIDR(res.result.totalCost)}`);
   } catch (e) { toast(e.message, "err"); }
 }
 function resetRates() {
   if (!state.defaultRates) return;
+  pushUndo({ kind: "rates", rates: { ...state.rates } });
   state.rates = { ...state.defaultRates };
   syncRateSliders();
-  applyRates();
+  applyRates({ skipUndo: true });
 }
 
 /* ---------- Layers ---------- */
@@ -534,6 +709,13 @@ function renderInspector() {
   const mats = Object.keys(state.design.materials || {});
   const phases = state.schedule?.phases || [];
   const p = el.params || {};
+  const pkg = PACKAGES.find((x) => x.id === packageIdForElement(el)) || PACKAGES[0];
+  const pkgTotals = packageTotals()[pkg.id] || { cost: 0, count: 0 };
+  const spent = sched ? elementSpentToDate(sched, state.day) : 0;
+  const remaining = sched ? Math.max(0, sched.cost - spent) : 0;
+  const progress = sched ? Math.max(0, Math.min(1, (state.day - sched.startDay) / Math.max(1, sched.endDay - sched.startDay))) : 0;
+  const phaseEnd = sched ? Math.max(...(state.schedule?.elements || []).filter((x) => x.phase === sched.phase).map((x) => x.endDay), sched.endDay) : 0;
+  const floatDays = sched ? Math.max(0, phaseEnd - sched.endDay) : 0;
   const fields = [];
   const numField = (key, label, val, step = 10) => fields.push(`<div class="field"><label>${esc(label)}</label><input type="number" data-insp-param="${key}" value="${Number(val) || 0}" step="${step}"></div>`);
   const selField = (key, label, val, options) => fields.push(`<div class="field"><label>${esc(label)}</label><select data-insp-param="${key}">${options.map((o) => `<option value="${esc(o)}" ${o === val ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`);
@@ -555,8 +737,18 @@ function renderInspector() {
       <div class="insp-meta">
         <span class="meta-chip">${esc(phaseName)}</span>
         ${sched ? `<span class="meta-chip">Hari ${sched.startDay}–${sched.endDay}</span><span class="meta-chip">${fmtIDR(sched.cost)}</span>` : ""}
+        <span class="meta-chip">${esc(pkg.name)}</span>
         <span class="meta-chip">${(el.solids || []).length} solids</span>
       </div>
+      ${sched ? `<div class="insp-5d">
+        <div class="kv"><span>Package</span><b>${esc(pkg.name)}</b></div>
+        <div class="kv"><span>Schedule item</span><b>Hari ${sched.startDay}–${sched.endDay} · ${sched.endDay - sched.startDay} hari</b></div>
+        <div class="kv"><span>Float / critical</span><b>${floatDays} hari · ${floatDays === 0 ? "critical" : "float"}</b></div>
+        <div class="kv"><span>Cost</span><b>${fmtIDR(sched.cost)}</b></div>
+        <div class="kv"><span>Budget (package)</span><b>${fmtIDR(pkgTotals.cost)}</b></div>
+        <div class="kv"><span>Spent to date</span><b>${fmtIDR(spent)} · ${Math.round(progress * 100)}%</b></div>
+        <div class="kv"><span>Remaining</span><b>${fmtIDR(remaining)}</b></div>
+      </div>` : ""}
       <div class="insp-grid">
         <div class="field"><label>Material</label><select id="insp-material">${mats.map((m) => `<option value="${esc(m)}" ${m === el.material ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></div>
         <div class="field"><label>Fase</label><select id="insp-phase">${phases.map((ph) => `<option value="${esc(ph.id)}" ${ph.id === (sched?.phase || el.phase) ? "selected" : ""}>${esc(ph.name)}</option>`).join("")}</select></div>
@@ -582,6 +774,7 @@ async function applyInspector() {
   });
   setStatus("Updating element…");
   try {
+    pushUndo({ kind: "element", id: el.id, material: el.material, phase: el.phase || null, params: { ...el.params } });
     const res = await api("/api/element/update", { method: "POST", body: JSON.stringify({ id: el.id, material, phase, params }) });
     if (!res.ok) throw new Error(res.error || "Update failed");
     toast(`Element updated: ${el.name}`, "ok");
@@ -595,7 +788,8 @@ function selectElement(id) {
   renderInspector();
   applyPlanProgress();
   draw3D();
-  if (id) openDeckSection("inspect");
+  if (state.activeTab === "model5d") renderRightPanel();
+  else if (id) openDeckSection("inspect");
 }
 function openDeckSection(name) {
   const deck = $("deck");
@@ -627,7 +821,11 @@ function setDesign3D(design, schedule) {
         id: el.id,
         type: el.type,
         name: el.name,
+        material: el.material || "",
         layer: el.layer || "0",
+        level: el.params?.level ?? 1,
+        packageId: packageIdForElement(el),
+        isService: el.type === "mep" || String(el.layer || "").startsWith("M-"),
         phase,
         phaseIndex: phaseIndex.get(phase) ?? 0,
         startDay: s?.startDay ?? 0,
@@ -677,8 +875,13 @@ function shadeTint(hex, f, tint) {
 }
 
 function draw3D() {
-  const c = view3d.canvas;
-  if (!c) return;
+  if (view3d.canvas && view3d.ctx) draw3DCanvas(view3d.canvas, view3d.ctx, "main");
+  if (view3d.canvas5d && view3d.ctx5d) draw3DCanvas(view3d.canvas5d, view3d.ctx5d, "5d");
+  syncCameraUI();
+}
+
+function draw3DCanvas(c, ctx, key) {
+  if (!c || !ctx) return;
   const dpr = window.devicePixelRatio || 1;
   const W = c.clientWidth, H = c.clientHeight;
   if (!W || !H) return;
@@ -686,7 +889,6 @@ function draw3D() {
     c.width = Math.round(W * dpr);
     c.height = Math.round(H * dpr);
   }
-  const ctx = view3d.ctx;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
   const sky = skyAt(state.hour);
@@ -728,8 +930,12 @@ function draw3D() {
   for (const s of solids) {
     if (state.isolatedId && s.id !== state.isolatedId) continue;
     if (state.layersVisible[s.layer] === false) continue;
+    if (!isPackageVisible(s.packageId)) continue;
+    if (state.levelFilter !== "all" && String(s.level) !== String(state.levelFilter)) continue;
+    if (!state.showServices && s.isService) continue;
     let alpha = 1;
     let ghost = false;
+    let live = false;
     if (s.hasSchedule) {
       if (d < s.startDay) {
         if (!state.ghostFuture) continue;
@@ -737,8 +943,10 @@ function draw3D() {
         ghost = true;
       } else if (d < s.endDay) {
         alpha = 0.82;
+        live = true;
       }
     }
+    if (s.isService && state.xrayServices) alpha *= 0.35;
     visibleSolids++;
     if (!ghost) builtSolids++;
     const zOff = state.explode * s.phaseIndex * 1400;
@@ -759,7 +967,7 @@ function draw3D() {
       const nl = Math.hypot(...n) || 1;
       const dot = (n[0] * sunDir[0] + n[1] * sunDir[1] + n[2] * sunDir[2]) / (nl * sunLen);
       const light = Math.max(0.3, Math.min(1.25, ambient + diffuse * Math.max(0, dot) + 0.12 * Math.abs(dot)));
-      faces.push({ projPts, depth, color: shadeTint(baseColor, light, sky.tint), opacity: (s.opacity ?? 1) * alpha, ghost, selected, id: s.id });
+      faces.push({ projPts, depth, color: shadeTint(baseColor, light, sky.tint), opacity: (s.opacity ?? 1) * alpha, ghost, selected, live, id: s.id });
     }
   }
   faces.sort((a, b) => a.depth - b.depth);
@@ -772,6 +980,42 @@ function draw3D() {
   const sc = Math.min((W - 100) / Math.max(maxX - minX, 1), (H - 150) / Math.max(maxY - minY, 1)) * view3d.zoom;
   const ox = 50 + (W - 100 - (maxX - minX) * sc) / 2;
   const oy = 50 + (H - 150 - (maxY - minY) * sc) / 2;
+  if (state.context) {
+    const Wm = maxX - minX, Dm = maxY - minY;
+    const boxes = [
+      { x: minX - Wm * 0.45 - 4000, y: minY + Dm * 0.05, w: Wm * 0.35, d: Dm * 0.9, h: 8500 },
+      { x: maxX + Wm * 0.1 + 4000, y: minY + Dm * 0.1, w: Wm * 0.4, d: Dm * 0.8, h: 11000 },
+      { x: minX + Wm * 0.1, y: minY - Dm * 0.45 - 4000, w: Wm * 0.8, d: Dm * 0.35, h: 7000 },
+      { x: minX + Wm * 0.05, y: maxY + Dm * 0.1 + 4000, w: Wm * 0.9, d: Dm * 0.4, h: 9500 },
+    ];
+    const boxFaces = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
+    for (const b of boxes) {
+      const v = [
+        [b.x, b.y, 0], [b.x + b.w, b.y, 0], [b.x + b.w, b.y + b.d, 0], [b.x, b.y + b.d, 0],
+        [b.x, b.y, b.h], [b.x + b.w, b.y, b.h], [b.x + b.w, b.y + b.d, b.h], [b.x, b.y + b.d, b.h],
+      ];
+      const pv = v.map(proj);
+      const bf = boxFaces.map((f) => {
+        const pts = f.map((i) => pv[i]);
+        const depth = f.reduce((a, i) => a + v[i][0] * sinA + v[i][1] * cosA + v[i][2] * 0.5, 0) / 4;
+        return { pts, depth };
+      }).sort((a, c2) => a.depth - c2.depth);
+      for (const f of bf) {
+        ctx.beginPath();
+        f.pts.forEach((p, i) => {
+          const x = ox + (p[0] - minX) * sc;
+          const y = oy + (p[1] - minY) * sc;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = "rgba(120,135,150,0.16)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(139,155,176,0.32)";
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+      }
+    }
+  }
   for (const f of faces) {
     ctx.beginPath();
     const screenPts = [];
@@ -786,8 +1030,9 @@ function draw3D() {
     ctx.globalAlpha = f.opacity;
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = f.selected ? "rgba(76,194,255,.95)" : (f.ghost ? "rgba(76,194,255,.12)" : "rgba(11,15,20,.55)");
-    ctx.lineWidth = f.selected ? 1.6 : 0.6;
+    const liveStroke = state.highlightLive && f.live;
+    ctx.strokeStyle = f.selected ? "rgba(76,194,255,.95)" : (liveStroke ? "rgba(240,192,64,.95)" : (f.ghost ? "rgba(76,194,255,.12)" : "rgba(11,15,20,.55)"));
+    ctx.lineWidth = f.selected ? 1.6 : (liveStroke ? 1.2 : 0.6);
     ctx.stroke();
     if (f.ghost) ghostPick.push({ id: f.id, pts: screenPts, depth: f.depth });
     else pickFaces.push({ id: f.id, pts: screenPts, depth: f.depth });
@@ -840,14 +1085,15 @@ function draw3D() {
     ctx.lineWidth = 1.2;
     ctx.stroke();
   }
-  view3d.pickFaces = [...ghostPick, ...pickFaces];
+  const pick = [...ghostPick, ...pickFaces];
+  if (key === "5d") view3d.pickFaces5d = pick; else view3d.pickFaces = pick;
   const activePhase = [...phases].reverse().find((p) => d >= p.start * dur) || phases[0];
   const sel = state.selectedId ? state.design?.elements.find((e) => e.id === state.selectedId) : null;
   const azDeg = Math.round(((az * 180 / Math.PI) % 360 + 360) % 360);
-  $("view3d-hud").innerHTML = `${builtSolids}/${solids.length} solids built · ${faces.length} faces · az ${azDeg}° · el ${(el * 180 / Math.PI).toFixed(0)}° · zoom ${view3d.zoom.toFixed(2)}×`
+  const hud = key === "5d" ? $("view5d-hud") : $("view3d-hud");
+  if (hud) hud.innerHTML = `${builtSolids}/${solids.length} solids built · ${faces.length} faces · az ${azDeg}° · el ${(el * 180 / Math.PI).toFixed(0)}° · zoom ${view3d.zoom.toFixed(2)}×`
     + (state.schedule ? `<br>Hari ${Math.round(d)}/${dur} · ${activePhase?.name || ""}` : "")
     + (sel ? `<br><span style="color:#4cc2ff">▸ ${esc(sel.name)}</span>` : "");
-  syncCameraUI();
 }
 
 function pointInPolygon(x, y, pts) {
@@ -859,11 +1105,12 @@ function pointInPolygon(x, y, pts) {
   }
   return inside;
 }
-function pickElementAt(e) {
-  const c = view3d.canvas;
+function pickElementAt(e, key = "main") {
+  const c = key === "5d" ? view3d.canvas5d : view3d.canvas;
+  if (!c) return;
   const rect = c.getBoundingClientRect();
   const x = e.clientX - rect.left, y = e.clientY - rect.top;
-  const faces = view3d.pickFaces || [];
+  const faces = (key === "5d" ? view3d.pickFaces5d : view3d.pickFaces) || [];
   for (let i = faces.length - 1; i >= 0; i--) {
     if (pointInPolygon(x, y, faces[i].pts)) { selectElement(faces[i].id); return; }
   }
@@ -875,7 +1122,10 @@ const CAM_PRESETS = {
   top: { az: 0, el: 84, zoom: 1 },
   front: { az: 0, el: 8, zoom: 1 },
   eye: { az: 35, el: 12, zoom: 1.15 },
+  street: { az: 20, el: 6, zoom: 1.1 },
+  home: { az: 46, el: 32, zoom: 1 },
   dusk: { az: 35, el: 14, zoom: 1.05, hour: 18.2 },
+  night: { az: 35, el: 14, zoom: 1.05, hour: 20.5 },
   reset: { az: 46, el: 32, zoom: 1, hour: 12 },
 };
 function setCamera(name) {
@@ -912,12 +1162,22 @@ function syncAutoRotate() {
 
 function init3D() {
   view3d.canvas = $("view3d");
-  view3d.ctx = view3d.canvas.getContext("2d");
-  const c = view3d.canvas;
-  c.addEventListener("mousedown", (e) => {
-    view3d.drag = { x: e.clientX, y: e.clientY, az: view3d.az, el: view3d.el, moved: false };
-    view3d.paused = true;
-  });
+  view3d.ctx = view3d.canvas?.getContext("2d") || null;
+  view3d.canvas5d = $("view5d");
+  view3d.ctx5d = view3d.canvas5d?.getContext("2d") || null;
+  const attach = (canvas, key) => {
+    if (!canvas) return;
+    canvas.addEventListener("mousedown", (e) => {
+      view3d.drag = { x: e.clientX, y: e.clientY, az: view3d.az, el: view3d.el, moved: false, key };
+      view3d.paused = true;
+    });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      view3d.zoom = Math.max(0.4, Math.min(3, view3d.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    }, { passive: false });
+  };
+  attach(view3d.canvas, "main");
+  attach(view3d.canvas5d, "5d");
   window.addEventListener("mousemove", (e) => {
     if (!view3d.drag) return;
     const dx = e.clientX - view3d.drag.x, dy = e.clientY - view3d.drag.y;
@@ -931,13 +1191,9 @@ function init3D() {
     if (!view3d.drag) return;
     const d = view3d.drag;
     view3d.drag = null;
-    if (!d.moved) pickElementAt(e);
+    if (!d.moved) pickElementAt(e, d.key);
     setTimeout(() => { view3d.paused = false; }, 900);
   });
-  c.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    view3d.zoom = Math.max(0.4, Math.min(3, view3d.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
-  }, { passive: false });
   $("auto-rotate").addEventListener("change", (e) => { view3d.auto = e.target.checked; $("auto-rotate-deck").checked = e.target.checked; });
   $("auto-rotate-deck").addEventListener("change", (e) => { view3d.auto = e.target.checked; $("auto-rotate").checked = e.target.checked; });
   $("btn-reset-view").addEventListener("click", () => setCamera("reset"));
@@ -955,9 +1211,15 @@ function getCommands() {
     { group: "Navigasi", title: "Canvas — Plan / Axon", hint: "1", run: () => switchTab("canvas") },
     { group: "Navigasi", title: "3D Viewport", hint: "2", run: () => switchTab("view3d") },
     { group: "Navigasi", title: "4D/5D — Gantt, Cash flow, Takeoff, BOM", hint: "3", run: () => switchTab("schedule") },
-    { group: "Navigasi", title: "Agent", hint: "4", run: () => switchTab("agent") },
-    { group: "Navigasi", title: "SELM-Nano", hint: "5", run: () => switchTab("nano") },
-    { group: "Navigasi", title: "Files & Exports", hint: "6", run: () => switchTab("files") },
+    { group: "Navigasi", title: "5D Model — packages, drawings, programme, cash flow, cost plan, basis", hint: "4", run: () => switchTab("model5d") },
+    { group: "Navigasi", title: "Agent", hint: "5", run: () => switchTab("agent") },
+    { group: "Navigasi", title: "SELM-Nano", hint: "6", run: () => switchTab("nano") },
+    { group: "Navigasi", title: "Files & Exports", hint: "7", run: () => switchTab("files") },
+    { group: "5D Model", title: "Undo last edit", hint: "Ctrl+Z", run: undoLast },
+    { group: "5D Model", title: "Save project copy (JSON)", run: saveCopy },
+    { group: "5D Model", title: "Reset project to default", run: resetAll },
+    { group: "5D Model", title: "Toggle context buildings", run: () => { state.context = !state.context; $("m5-context")?.classList.toggle("active", state.context); draw3D(); } },
+    { group: "5D Model", title: "Toggle live work highlight", run: () => { state.highlightLive = !state.highlightLive; $("m5-live")?.classList.toggle("active", state.highlightLive); draw3D(); } },
     { group: "4D · Time", title: "Play / Pause build", hint: "Space", run: togglePlay },
     { group: "4D · Time", title: "Jump ke hari 0", run: () => applyDay(0) },
     { group: "4D · Time", title: "Jump ke handover (selesai)", run: () => applyDay(state.schedule?.durationDays || 0) },
@@ -1074,9 +1336,10 @@ function initKeyboard() {
       return;
     }
     if (typing) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undoLast(); return; }
     if (e.code === "Space" && tag !== "button") { e.preventDefault(); togglePlay(); return; }
-    if (["1", "2", "3", "4", "5", "6"].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      switchTab(["canvas", "view3d", "schedule", "agent", "nano", "files"][Number(e.key) - 1]);
+    if (["1", "2", "3", "4", "5", "6", "7"].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      switchTab(["canvas", "view3d", "schedule", "model5d", "agent", "nano", "files"][Number(e.key) - 1]);
     }
   });
 }
@@ -1439,6 +1702,638 @@ function initScheduleTab() {
   $("btn-takeoff-refresh").addEventListener("click", () => { loadScheduleData(); toast("4D/5D data refreshed", "ok"); });
 }
 
+/* ---------- 5D Model workspace ---------- */
+const SHEETS = [
+  { id: "A-101", label: "Ground floor" },
+  { id: "A-102", label: "Roof plan" },
+  { id: "A-103", label: "Sections" },
+  { id: "A-201", label: "Elevations" },
+  { id: "A-202", label: "Site plan" },
+  { id: "A-301", label: "Takeoff & cost" },
+  { id: "A-302", label: "BOM / cut list" },
+  { id: "A-401", label: "Schedules" },
+  { id: "A-402", label: "Details" },
+  { id: "A-001", label: "Cover" },
+];
+const RISKS = [
+  { id: "R1", name: "Rate escalation", prob: 0.3, impact: 0.05, mitigation: "Lock supplier rates; monthly re-rate against active schedule." },
+  { id: "R2", name: "Design change", prob: 0.25, impact: 0.03, mitigation: "Change control; baseline tracking; undo stack." },
+  { id: "R3", name: "Weather delay", prob: 0.2, impact: 0.02, mitigation: "Float in programme; weather days; critical path review." },
+  { id: "R4", name: "MEP scope gap", prob: 0.5, impact: 0.08, mitigation: "Model MEP packages (public health, HVAC, electrical, fire, lift, car stacker) before tender." },
+];
+
+function renderModel5D() {
+  if (!state.schedule || !state.design) return;
+  $("m5-project").textContent = state.data?.project || "SELM Project";
+  $("m5-subtitle").textContent = `${state.schedule.startDate} → ${state.schedule.endDate} · ${state.schedule.durationDays} hari`;
+  renderKpis();
+  renderPackages();
+  renderRightPanel();
+  renderModel5DView();
+  updateUndoUI();
+}
+
+function renderKpis() {
+  const s = state.schedule;
+  if (!s) return;
+  const base = s.totalCost;
+  const oc = onCostTotal(base);
+  const projectCost = base + oc.amount;
+  const area = state.data?.summary?.floorAreaM2 || 0;
+  const costM2 = projectCost / Math.max(1, area);
+  const scope = visibleScopeAt(state.day);
+  const baselineDays = state.baseline?.durationDays ?? s.durationDays;
+  const timeImpact = (s.durationDays - baselineDays) / 7;
+  const cards = [
+    { label: "Project cost", value: fmtIDR(projectCost), sub: `base ${fmtIDR(base)} + on-costs ${oc.pct}%`, cls: "good" },
+    { label: "Cost / m²", value: fmtIDR(costM2), sub: `${area.toFixed(1)} m² GIFA`, cls: "accent" },
+    { label: "Completion", value: s.endDate, sub: `${s.durationDays} hari · ${(s.durationDays / 7).toFixed(1)} minggu`, cls: "" },
+    { label: "Time impact", value: `${timeImpact.toFixed(1)} wks`, sub: `baseline ${baselineDays} hari`, cls: timeImpact > 0 ? "warn" : "good" },
+    { label: "Planned to date", value: fmtIDR(scope.toDate), sub: `${Math.round(scope.pct * 100)}% visible scope · ${fmtIDR(scope.left)} left`, cls: "good" },
+  ];
+  $("m5-kpis").innerHTML = cards.map((c) => `<div class="m5-kpi ${c.cls}"><div class="k-label">${esc(c.label)}</div><div class="k-value">${esc(c.value)}</div><div class="k-sub">${esc(c.sub)}</div></div>`).join("");
+  const oc2 = state.onCosts || {};
+  $("m5-prelims").textContent = `${oc2.prelims ?? 0}% · ${fmtIDR(base * (Number(oc2.prelims) || 0) / 100)}`;
+  $("m5-overheads").textContent = `${oc2.overheads ?? 0}% · ${fmtIDR(base * (Number(oc2.overheads) || 0) / 100)}`;
+  $("m5-risk").textContent = `${oc2.risk ?? 0}% · ${fmtIDR(base * (Number(oc2.risk) || 0) / 100)}`;
+}
+
+function renderPackages() {
+  const totals = packageTotals();
+  const visibleCount = PACKAGES.filter((p) => isPackageVisible(p.id)).length;
+  $("m5-pkg-meta").textContent = `${visibleCount}/${PACKAGES.length}`;
+  $("m5-package-list").innerHTML = PACKAGES.map((p) => {
+    const t = totals[p.id] || { cost: 0, count: 0 };
+    const on = isPackageVisible(p.id);
+    const solo = state.packageSolo === p.id;
+    const notModelled = t.count === 0;
+    return `<div class="m5-pkg-row ${on ? "" : "off"} ${p.mep ? "mep" : ""} ${solo ? "solo" : ""} ${notModelled ? "not-modelled" : ""}" data-pkg-row="${p.id}" title="${esc(p.name)} · ${t.count} elemen · ${fmtIDR(t.cost)}">
+      <input type="checkbox" data-pkg-toggle="${p.id}" ${on ? "checked" : ""}>
+      <i class="pkg-dot" style="background:${p.color}"></i>
+      <span class="pkg-main"><span class="pkg-name">${esc(p.name)}</span><span class="pkg-count">${t.count}</span></span>
+      <span class="pkg-cost">${notModelled ? "not modelled" : fmtIDR(t.cost)}</span>
+      <button class="pkg-solo" data-pkg-solo="${p.id}" title="Solo package">Solo</button>
+    </div>`;
+  }).join("");
+}
+
+function renderRightPanel() {
+  const s = state.schedule;
+  if (!s) return;
+  const st = scheduleStateAt(state.day);
+  const scope = visibleScopeAt(state.day);
+  $("m5-progress-date").textContent = st.date;
+  $("m5-progress-pct").textContent = `${Math.round(scope.pct * 100)}%`;
+  $("m5-progress-sub").textContent = `${fmtIDR(scope.toDate)} of ${fmtIDR(scope.total)} · ${fmtIDR(scope.left)} left`;
+  const months = monthlyBuckets(state.cashflow);
+  $("m5-spend").innerHTML = `<div class="spend-title">Monthly spend &amp; cumulative</div>${renderMonthlySpendSVG(months, state.day)}`;
+  const active = visibleScheduleElements().filter((e) => e.startDay <= state.day && e.endDay > state.day).sort((a, b) => b.cost - a.cost).slice(0, 5);
+  $("m5-inprogress-meta").textContent = active.length ? `${active.length} active` : "—";
+  $("m5-inprogress-list").innerHTML = active.length ? active.map((e) => {
+    const p = Math.max(0, Math.min(1, (state.day - e.startDay) / Math.max(1, e.endDay - e.startDay)));
+    const pkg = PACKAGES.find((x) => x.id === packageIdForElement(e));
+    return `<div class="m5-ip-row"><div class="ip-name">${esc(e.name)}</div><div class="ip-meta"><span>${esc(pkg?.name || e.phase)}</span><span>${Math.round(p * 100)}% · ${fmtIDR(e.cost)}</span></div><div class="m5-ip-bar"><div class="m5-ip-fill" style="width:${Math.round(p * 100)}%"></div></div></div>`;
+  }).join("") : `<div class="m5-empty">${state.day >= s.durationDays ? "Handover — no activity in progress." : "No activity in progress at this date."}</div>`;
+  renderSelected5D();
+}
+
+function renderSelected5D() {
+  const host = $("m5-selected");
+  if (!host) return;
+  const sel = state.selectedId ? state.design?.elements.find((e) => e.id === state.selectedId) : null;
+  const sched = sel ? state.schedule?.elements.find((e) => e.id === sel.id) : null;
+  if (!sel || !sched) {
+    host.innerHTML = `<div class="panel-title">Selected element <span>—</span></div><div class="m5-empty">Click an element in 3D or Programme to see schedule item, cost, budget, and spent to date.</div>`;
+    return;
+  }
+  const pkg = PACKAGES.find((x) => x.id === packageIdForElement(sel));
+  const spent = elementSpentToDate(sched, state.day);
+  const progress = Math.max(0, Math.min(1, (state.day - sched.startDay) / Math.max(1, sched.endDay - sched.startDay)));
+  host.innerHTML = `<div class="panel-title">Selected element <span>${esc(sel.type)}</span></div>
+    <div class="m5-sel-name">${esc(sel.name)}</div>
+    <div class="m5-sel-meta">${esc(pkg?.name || "")} · ${esc(sel.material || "")}</div>
+    <div class="kv"><span>Schedule</span><b>Hari ${sched.startDay}–${sched.endDay}</b></div>
+    <div class="kv"><span>Cost</span><b>${fmtIDR(sched.cost)}</b></div>
+    <div class="kv"><span>Spent to date</span><b>${fmtIDR(spent)} · ${Math.round(progress * 100)}%</b></div>
+    <div class="kv"><span>Remaining</span><b>${fmtIDR(Math.max(0, sched.cost - spent))}</b></div>
+    <div class="insp-actions"><button class="btn ghost small" id="m5-sel-clear">Deselect</button></div>`;
+}
+
+function renderMonthlySpendSVG(months, day) {
+  if (!months?.length) return "";
+  const W = 300, H = 130, l = 6, r = 6, t = 8, b = 22;
+  const pw = W - l - r, ph = H - t - b;
+  const maxSpend = Math.max(1, ...months.map((m) => m.spend));
+  const maxCum = Math.max(1, ...months.map((m) => m.cumulative));
+  const bw = pw / months.length;
+  const parts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="ui-monospace, Menlo, Consolas, monospace">`];
+  months.forEach((m, i) => {
+    const h = (m.spend / maxSpend) * ph;
+    const x = l + i * bw + bw * 0.18;
+    const y = t + ph - h;
+    parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.64).toFixed(1)}" height="${h.toFixed(1)}" fill="#3fb950" opacity="0.55" rx="1"/>`);
+    if (i % 2 === 0) parts.push(`<text x="${(l + i * bw + bw / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="7" fill="#5f7186">${esc(m.label.split(" ")[0])}</text>`);
+  });
+  const pts = months.map((m, i) => [l + i * bw + bw / 2, t + ph - (m.cumulative / maxCum) * ph]);
+  parts.push(`<path d="${pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}" fill="none" stroke="#4cc2ff" stroke-width="1.6"/>`);
+  const curMonth = new Date(`${addDays(state.schedule.startDate, day)}T00:00:00Z`);
+  const curKey = `${curMonth.getUTCFullYear()}-${String(curMonth.getUTCMonth() + 1).padStart(2, "0")}`;
+  const ci = months.findIndex((m) => m.key === curKey);
+  if (ci >= 0) parts.push(`<line x1="${(l + ci * bw + bw / 2).toFixed(1)}" y1="${t}" x2="${(l + ci * bw + bw / 2).toFixed(1)}" y2="${t + ph}" stroke="#4cc2ff" stroke-width="1" stroke-dasharray="3 2"/>`);
+  parts.push("</svg>");
+  return parts.join("");
+}
+
+function renderModel5DView() {
+  const tab = state.m5Tab || "model";
+  $$("#m5-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.m5 === tab));
+  for (const id of ["model", "drawings", "programme", "cashflow", "costplan", "basis"]) {
+    const el = $(`m5-view-${id}`);
+    if (el) el.classList.toggle("hidden", id !== tab);
+  }
+  if (tab === "model") { populateLevelSelect(); requestAnimationFrame(() => draw3D()); }
+  if (tab === "drawings") renderDrawings();
+  if (tab === "programme") renderProgramme();
+  if (tab === "cashflow") renderCashflowView();
+  if (tab === "costplan") renderCostPlan();
+  if (tab === "basis") renderBasis();
+}
+
+function populateLevelSelect() {
+  const sel = $("m5-level");
+  if (!sel) return;
+  const levels = new Set();
+  for (const el of state.design?.elements || []) {
+    const lv = el.params?.level;
+    if (lv !== undefined && lv !== null) levels.add(String(lv));
+  }
+  if (!levels.size) levels.add("1");
+  const current = state.levelFilter || "all";
+  sel.innerHTML = `<option value="all">All levels</option>` + [...levels].sort((a, b) => Number(a) - Number(b)).map((lv) => `<option value="${esc(lv)}">Level ${esc(lv)}</option>`).join("");
+  sel.value = current === "all" || [...levels].includes(current) ? current : "all";
+  state.levelFilter = sel.value;
+}
+
+function renderDrawings() {
+  const tabs = $("m5-sheet-tabs");
+  if (tabs) tabs.innerHTML = SHEETS.map((s) => `<button class="btn ghost small ${s.id === state.sheetId ? "active" : ""}" data-sheet="${s.id}">${esc(s.label)}</button>`).join("");
+  if (state.sheetLoaded !== state.sheetId) loadSheet(state.sheetId);
+  renderDrawingsProgress();
+}
+
+async function loadSheet(id) {
+  const host = $("m5-sheet-host");
+  if (!host) return;
+  state.sheetId = id;
+  state.sheetLoaded = id;
+  host.innerHTML = '<div class="hint">Loading sheet…</div>';
+  try {
+    const res = await fetch(`/api/export/sheet-${encodeURIComponent(id)}.svg?t=${Date.now()}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    host.innerHTML = await res.text();
+    renderDrawingsProgress();
+  } catch (e) {
+    host.innerHTML = `<div class="hint">Gagal memuat sheet ${esc(id)}: ${esc(e.message)}</div>`;
+  }
+}
+
+function renderDrawingsProgress() {
+  const overlay = $("m5-sheet-overlay");
+  if (!overlay) return;
+  const scope = visibleScopeAt(state.day);
+  const active = visibleScheduleElements().filter((e) => e.startDay <= state.day && e.endDay > state.day);
+  const activeCost = active.reduce((a, e) => a + e.cost, 0);
+  const livePct = scope.total ? Math.min(12, (activeCost / scope.total) * 100) : 0;
+  overlay.style.setProperty("--p", `${Math.round(scope.pct * 100)}%`);
+  overlay.style.setProperty("--live", `${livePct.toFixed(1)}%`);
+  const sheet = SHEETS.find((s) => s.id === state.sheetId) || SHEETS[0];
+  $("m5-sheet-title").textContent = `${sheet.label} (${sheet.id}), progress at ${scheduleStateAt(state.day).date}`;
+}
+
+function activityFloat(a) {
+  const phaseEnd = Math.max(...(state.schedule?.elements || []).filter((x) => x.phase === a.phase).map((x) => x.endDay), a.endDay);
+  return Math.max(0, phaseEnd - a.endDay);
+}
+
+function renderProgramme() {
+  const s = state.schedule;
+  if (!s) return;
+  const dur = s.durationDays || 1;
+  const dayPct = Math.max(0, Math.min(100, (state.day / dur) * 100));
+  const parts = [`<div class="m5-gantt-head"><span>ID</span><span>Activity</span><span>Days</span><span>Start</span><span>Finish</span><span>Float</span><span>Timeline</span></div>`];
+  let idx = 0;
+  for (const ph of s.phases) {
+    const list = s.elements.filter((e) => e.phase === ph.id);
+    for (const a of list) {
+      idx++;
+      const days = Math.max(1, a.endDay - a.startDay);
+      const fl = activityFloat(a);
+      const critical = fl === 0;
+      const left = (a.startDay / dur) * 100;
+      const width = Math.max(0.8, (days / dur) * 100);
+      const base = state.baseline?.activities?.[a.id];
+      const baseLeft = base ? (base.startDay / dur) * 100 : null;
+      const baseWidth = base ? Math.max(0.8, ((base.endDay - base.startDay) / dur) * 100) : null;
+      parts.push(`<div class="m5-gantt-row" data-m5-gantt="${esc(a.id)}" data-start="${a.startDay}" data-end="${a.endDay}" title="${esc(a.name)} · ${fmtIDR(a.cost)}">
+        <span class="g-id">A-${String(idx).padStart(3, "0")}</span>
+        <span class="g-name">${esc(a.name)}</span>
+        <span class="g-num">${days}</span>
+        <span class="g-num">${addDays(s.startDate, a.startDay).slice(5)}</span>
+        <span class="g-num">${addDays(s.startDate, a.endDay).slice(5)}</span>
+        <span class="g-num g-float ${critical ? "zero" : ""}">${fl}</span>
+        <div class="m5-gantt-track">
+          ${base ? `<div class="m5-gantt-base" style="left:${baseLeft}%;width:${baseWidth}%"></div>` : ""}
+          <div class="m5-gantt-bar ${critical ? "critical" : ""}" data-gantt-bar="${esc(a.id)}" style="left:${left}%;width:${width}%;background:${ph.color}"></div>
+          <div class="m5-gantt-cursor" style="left:${dayPct}%"></div>
+        </div>
+      </div>`);
+    }
+  }
+  $("m5-gantt").innerHTML = parts.join("");
+  $("m5-programme-meta").textContent = `${s.elements.length} aktivitas · ${s.startDate} → ${s.endDate} · critical = float 0`;
+  updateModel5DProgrammeDay();
+}
+
+function updateModel5DProgrammeDay() {
+  const s = state.schedule;
+  if (!s) return;
+  const dur = s.durationDays || 1;
+  const pct = Math.max(0, Math.min(100, (state.day / dur) * 100));
+  for (const row of $$("#m5-gantt .m5-gantt-row")) {
+    const st = Number(row.dataset.start), en = Number(row.dataset.end);
+    const bar = row.querySelector(".m5-gantt-bar");
+    if (bar) {
+      bar.classList.toggle("done", state.day >= en);
+      bar.classList.toggle("active", state.day >= st && state.day < en);
+      bar.classList.toggle("future", state.day < st);
+    }
+    const cur = row.querySelector(".m5-gantt-cursor");
+    if (cur) cur.style.left = `${pct}%`;
+  }
+}
+
+async function updateScheduleActivity(id, startDay, endDay) {
+  const el = state.schedule?.elements.find((e) => e.id === id);
+  if (!el) return;
+  pushUndo({ kind: "schedule", id, startDay: el.startDay, endDay: el.endDay });
+  try {
+    const res = await api("/api/schedule/update", { method: "POST", body: JSON.stringify({ id, startDay, endDay }) });
+    if (!res.ok) throw new Error(res.error || "Schedule update failed");
+    state.schedule = res.schedule;
+    await refreshState();
+    toast(`Activity moved: ${el.name}`, "ok");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+function renderCashflowView() {
+  const cf = state.cashflow;
+  if (!cf) return;
+  const months = monthlyBuckets(cf);
+  const cum = cf.cumulative[Math.round(Math.max(0, Math.min(cf.durationDays, state.day)))] ?? 0;
+  $("m5-cashflow-meta").textContent = `${fmtIDR(cum)} / ${fmtIDR(cf.totalCost)} · ${Math.round((cum / Math.max(1, cf.totalCost)) * 100)}%`;
+  $("m5-cashflow-chart").innerHTML = renderMonthlyCashflowSVG(months, state.day);
+  const total = cf.totalCost || 1;
+  const rows = months.map((m) => `<div class="m5-cf-row"><span>${esc(m.label)}</span><span class="num">${fmtIDR(m.spend)}</span><span class="num">${fmtIDR(m.cumulative)}</span><span class="num">${Math.round((m.cumulative / total) * 100)}%</span></div>`).join("");
+  $("m5-cashflow-table").innerHTML = `<div class="m5-cf-row head"><span>Month</span><span class="num">Spend</span><span class="num">Cumulative</span><span class="num">%</span></div>${rows}<div class="m5-cf-row"><b>Total</b><span class="num">${fmtIDR(cf.totalCost)}</span><span class="num">${fmtIDR(cf.totalCost)}</span><span class="num">100%</span></div>`;
+}
+
+function renderMonthlyCashflowSVG(months, day) {
+  if (!months?.length) return "";
+  const W = 760, H = 260, l = 54, r = 16, t = 16, b = 34;
+  const pw = W - l - r, ph = H - t - b;
+  const maxSpend = Math.max(1, ...months.map((m) => m.spend));
+  const maxCum = Math.max(1, ...months.map((m) => m.cumulative));
+  const bw = pw / months.length;
+  const parts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="ui-monospace, Menlo, Consolas, monospace">`];
+  for (let i = 0; i <= 4; i++) {
+    const y = t + (ph * i) / 4;
+    parts.push(`<line x1="${l}" y1="${y}" x2="${W - r}" y2="${y}" stroke="#22303d" stroke-width="1"/>`);
+    parts.push(`<text x="${l - 6}" y="${y + 3}" text-anchor="end" font-size="8" fill="#5f7186">${fmtIDR(maxCum * (1 - i / 4))}</text>`);
+  }
+  months.forEach((m, i) => {
+    const h = (m.spend / maxSpend) * ph;
+    const x = l + i * bw + bw * 0.2;
+    const y = t + ph - h;
+    parts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw * 0.6).toFixed(1)}" height="${h.toFixed(1)}" fill="#3fb950" opacity="0.5" rx="1"/>`);
+    parts.push(`<text x="${(l + i * bw + bw / 2).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="8" fill="#5f7186">${esc(m.label)}</text>`);
+  });
+  const pts = months.map((m, i) => [l + i * bw + bw / 2, t + ph - (m.cumulative / maxCum) * ph]);
+  parts.push(`<path d="${pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")}" fill="none" stroke="#4cc2ff" stroke-width="2"/>`);
+  const curMonth = new Date(`${addDays(state.schedule.startDate, day)}T00:00:00Z`);
+  const curKey = `${curMonth.getUTCFullYear()}-${String(curMonth.getUTCMonth() + 1).padStart(2, "0")}`;
+  const ci = months.findIndex((m) => m.key === curKey);
+  if (ci >= 0) {
+    const x = l + ci * bw + bw / 2;
+    parts.push(`<line x1="${x.toFixed(1)}" y1="${t}" x2="${x.toFixed(1)}" y2="${t + ph}" stroke="#4cc2ff" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+  }
+  parts.push(`<text x="${l}" y="${H - 2}" font-size="8" fill="#5f7186">Bars = monthly spend · line = cumulative</text>`);
+  parts.push("</svg>");
+  return parts.join("");
+}
+
+function renderCostPlan() {
+  const s = state.schedule;
+  if (!s) return;
+  const totals = packageTotals();
+  const base = s.totalCost;
+  const rows = PACKAGES.map((p) => {
+    const t = totals[p.id] || { cost: 0, count: 0 };
+    return `<div class="m5-cp-row"><span class="cp-name">${esc(p.name)}${p.mep ? " · MEP" : ""}</span><span class="num">${t.count}</span><span class="num">${t.count ? fmtIDR(t.cost) : "—"}</span><span class="num">${base ? ((t.cost / base) * 100).toFixed(1) + "%" : "—"}</span></div>`;
+  }).join("");
+  $("m5-costplan-packages").innerHTML = `<div class="m5-cp-row head"><span>Package</span><span class="num">Elemen</span><span class="num">Cost</span><span class="num">%</span></div>${rows}`;
+  const rateKeys = Object.keys(state.rates || {}).filter((k) => k !== "default");
+  $("m5-costplan-rates").innerHTML = rateKeys.map((k) => `<label class="m5-rate-row">${esc(k)}<input type="number" data-m5-rate="${esc(k)}" value="${Number(state.rates[k]) || 0}" step="50000" min="0"></label>`).join("");
+  const oc = state.onCosts || { prelims: 10, overheads: 5, risk: 4 };
+  $("m5-oncosts").innerHTML = ["prelims", "overheads", "risk"].map((k) => `<label class="m5-oncost-row">${k}<input type="number" data-m5-oncost="${k}" value="${Number(oc[k]) || 0}" step="0.5" min="0" max="100"></label>`).join("");
+  const ocTotal = onCostTotal(base);
+  const project = base + ocTotal.amount;
+  const area = state.data?.summary?.floorAreaM2 || 0;
+  $("m5-costplan-total").innerHTML = `
+    <div class="tot-row"><span>Base cost plan</span><b>${fmtIDR(base)}</b></div>
+    <div class="tot-row"><span>On-costs (${ocTotal.pct}%)</span><b>${fmtIDR(ocTotal.amount)}</b></div>
+    <div class="tot-row big"><span>Project cost</span><b>${fmtIDR(project)}</b></div>
+    <div class="tot-row"><span>Cost / m²</span><b>${fmtIDR(project / Math.max(1, area))}</b></div>`;
+  $("m5-costplan-meta").textContent = `${rateKeys.length} rates · ${PACKAGES.length} packages · ${fmtIDR(project)}`;
+}
+
+function renderBasis() {
+  const s = state.schedule;
+  if (!s) return;
+  const tk = state.takeoff;
+  const base = s.totalCost;
+  const area = state.data?.summary?.floorAreaM2 || 0;
+  const assumptions = [
+    `GIFA ${area.toFixed(2)} m² · ${state.data?.summary?.elements || 0} elemen · ${state.data?.summary?.solids || 0} solids.`,
+    `Cost plan base ${fmtIDR(base)} · ${fmtIDR(base / Math.max(1, area))} / m² · ${s.durationDays} hari (${(s.durationDays / 7).toFixed(1)} minggu).`,
+    `Schedule ${s.startDate} → ${s.endDate} · ${s.elements.length} aktivitas · 4 fase (sitework, structure, envelope, fitout).`,
+    ...(tk?.assumptions || []),
+    "Preliminaries, overheads, dan risk adalah on-cost scenario di UI; tidak mengubah base schedule sampai disepakati.",
+    "Critical path dihitung dari zero float dalam fase (belum ada dependency graph antar aktivitas).",
+    "MEP/services belum dimodelkan sebagai geometri; toggle Services tersedia untuk model yang punya layer M-*.",
+  ];
+  $("m5-basis-assumptions").innerHTML = `<div class="m5-basis-list">${assumptions.map((a) => `<div class="b-item">${esc(a)}</div>`).join("")}</div>`;
+  const flags = tk?.flags || [];
+  const riskRows = RISKS.map((r) => {
+    const ev = r.prob * r.impact * base;
+    return `<div class="m5-risk-row"><span>${esc(r.name)}</span><span class="num">${Math.round(r.prob * 100)}%</span><span class="num">${Math.round(r.impact * 100)}%</span><span class="num">${fmtIDR(ev)}</span><div class="m5-risk-mit">${esc(r.mitigation)}</div></div>`;
+  }).join("");
+  const flagHtml = flags.length ? flags.slice(0, 8).map((f) => `<div class="m5-flag ${f.severity === "error" ? "error" : "warn"}">[${esc(String(f.severity).toUpperCase())}] ${esc(f.message)}</div>`).join("") : `<div class="m5-flag ok">Tidak ada flag takeoff — semua angka punya sumber geometri &amp; rate.</div>`;
+  $("m5-basis-risks").innerHTML = `<div class="m5-risk-row head"><span>Risk</span><span class="num">Prob</span><span class="num">Impact</span><span class="num">Expected</span></div>${riskRows}<div class="panel-title" style="margin-top:12px">Takeoff flags <span>${flags.length}</span></div>${flagHtml}`;
+  $("m5-basis-flags-meta").textContent = `${flags.length} flags · ${RISKS.length} risks`;
+}
+
+function updateModel5DDayUI() {
+  if (!state.schedule) return;
+  renderKpis();
+  renderRightPanel();
+  if (state.m5Tab === "drawings") renderDrawingsProgress();
+  if (state.m5Tab === "programme") updateModel5DProgrammeDay();
+  if (state.m5Tab === "cashflow") renderCashflowView();
+  if (state.m5Tab === "model") draw3D();
+}
+
+function pushUndo(entry) {
+  state.undoStack.push(entry);
+  if (state.undoStack.length > 50) state.undoStack.shift();
+  updateUndoUI();
+}
+
+function updateUndoUI() {
+  const btn = $("m5-undo");
+  if (!btn) return;
+  const n = state.undoStack.length;
+  btn.disabled = n === 0;
+  const count = $("m5-undo-count");
+  if (count) count.textContent = n ? `(${n})` : "";
+}
+
+async function undoLast() {
+  const entry = state.undoStack.pop();
+  if (!entry) return;
+  updateUndoUI();
+  try {
+    if (entry.kind === "rates") {
+      state.rates = { ...entry.rates };
+      syncRateSliders();
+      await applyRates({ skipUndo: true });
+    } else if (entry.kind === "params") {
+      state.params = { ...entry.params };
+      syncParamControls();
+      await applyParams({ manual: false, skipUndo: true });
+    } else if (entry.kind === "element") {
+      const res = await api("/api/element/update", { method: "POST", body: JSON.stringify({ id: entry.id, material: entry.material, phase: entry.phase, params: entry.params }) });
+      if (!res.ok) throw new Error(res.error || "Undo failed");
+      await refreshState();
+    } else if (entry.kind === "schedule") {
+      const res = await api("/api/schedule/update", { method: "POST", body: JSON.stringify({ id: entry.id, startDay: entry.startDay, endDay: entry.endDay }) });
+      if (!res.ok) throw new Error(res.error || "Undo failed");
+      await refreshState();
+    } else if (entry.kind === "onCosts") {
+      state.onCosts = { ...entry.onCosts };
+      renderModel5D();
+    }
+    toast("Undo ✓", "ok");
+  } catch (e) { toast(`Undo: ${e.message}`, "err"); }
+}
+
+function saveCopy() {
+  const payload = {
+    project: state.data?.project || "SELM Project",
+    savedAt: new Date().toISOString(),
+    params: state.params,
+    rates: state.rates,
+    onCosts: state.onCosts,
+    design: state.design,
+    schedule: state.schedule,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `selm-5d-copy-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Project copy downloaded ✓", "ok");
+}
+
+async function resetAll() {
+  const btn = $("m5-reset-all");
+  if (!state.resetArmed) {
+    state.resetArmed = true;
+    if (btn) btn.textContent = "Confirm reset?";
+    clearTimeout(state.resetTimer);
+    state.resetTimer = setTimeout(() => { state.resetArmed = false; if (btn) btn.textContent = "Reset all"; }, 3000);
+    return;
+  }
+  state.resetArmed = false;
+  clearTimeout(state.resetTimer);
+  if (btn) btn.textContent = "Reset all";
+  try {
+    await api("/api/reset", { method: "POST" });
+    const defaults = state.defaultParams || state.data?.defaults?.params;
+    if (defaults) await api("/api/parametric", { method: "POST", body: JSON.stringify(defaults) });
+    state.undoStack = [];
+    state.baseline = null;
+    state.packagesVisible = {};
+    state.packageSolo = null;
+    state.onCosts = { prelims: 10, overheads: 5, risk: 4 };
+    state.dayAtEnd = true;
+    await refreshState();
+    toast("Project reset to default parametric design", "ok");
+  } catch (e) { toast(`Reset: ${e.message}`, "err"); }
+}
+
+function initModel5D() {
+  $("m5-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest?.("button[data-m5]");
+    if (!b) return;
+    state.m5Tab = b.dataset.m5;
+    renderModel5DView();
+  });
+  $("m5-package-list").addEventListener("change", (e) => {
+    const cb = e.target.closest?.("[data-pkg-toggle]");
+    if (!cb) return;
+    state.packagesVisible[cb.dataset.pkgToggle] = cb.checked;
+    if (state.packageSolo === cb.dataset.pkgToggle && !cb.checked) state.packageSolo = null;
+    renderModel5D();
+    applyPlanProgress();
+    draw3D();
+  });
+  $("m5-package-list").addEventListener("click", (e) => {
+    const solo = e.target.closest?.("[data-pkg-solo]");
+    if (!solo) return;
+    e.stopPropagation();
+    const id = solo.dataset.pkgSolo;
+    state.packageSolo = state.packageSolo === id ? null : id;
+    renderModel5D();
+    applyPlanProgress();
+    draw3D();
+  });
+  $("m5-pkg-all").addEventListener("click", () => {
+    state.packageSolo = null;
+    for (const p of PACKAGES) state.packagesVisible[p.id] = true;
+    renderModel5D(); applyPlanProgress(); draw3D();
+  });
+  $("m5-pkg-none").addEventListener("click", () => {
+    state.packageSolo = null;
+    for (const p of PACKAGES) state.packagesVisible[p.id] = false;
+    renderModel5D(); applyPlanProgress(); draw3D();
+  });
+  $("m5-pkg-mep").addEventListener("click", () => {
+    state.packageSolo = null;
+    for (const p of PACKAGES) state.packagesVisible[p.id] = p.mep;
+    renderModel5D(); applyPlanProgress(); draw3D();
+  });
+  $("m5-level").addEventListener("change", (e) => { state.levelFilter = e.target.value; draw3D(); });
+  $("m5-services").addEventListener("click", (e) => {
+    state.showServices = !state.showServices;
+    e.currentTarget.classList.toggle("active", state.showServices);
+    const hasServices = (state.design?.elements || []).some((el) => el.type === "mep" || String(el.layer || "").startsWith("M-"));
+    if (state.showServices && !hasServices) toast("No MEP/services elements in this model (gap)", "err");
+    draw3D();
+  });
+  $("m5-xray").addEventListener("click", (e) => {
+    state.xrayServices = !state.xrayServices;
+    e.currentTarget.classList.toggle("active", state.xrayServices);
+    draw3D();
+  });
+  const setExplode = (v) => {
+    state.explode = v;
+    const slider = $("explode");
+    if (slider) { slider.value = v; setRangeFill(slider); }
+    const val = $("explode-val");
+    if (val) val.textContent = `${Math.round(v * 100)}%`;
+    draw3D();
+  };
+  $("m5-explode").addEventListener("click", () => setExplode(state.explode > 0.1 ? 0 : 0.45));
+  $("m5-expand").addEventListener("click", () => setExplode(state.explode > 0.9 ? 0 : 1));
+  $("m5-top").addEventListener("click", () => setCamera("top"));
+  $("m5-street").addEventListener("click", () => setCamera("street"));
+  $("m5-home").addEventListener("click", () => setCamera("home"));
+  $("m5-context").addEventListener("click", (e) => {
+    state.context = !state.context;
+    e.currentTarget.classList.toggle("active", state.context);
+    draw3D();
+  });
+  $("m5-live").addEventListener("click", (e) => {
+    state.highlightLive = !state.highlightLive;
+    e.currentTarget.classList.toggle("active", state.highlightLive);
+    draw3D();
+  });
+  $("m5-daynight").addEventListener("click", (e) => {
+    const night = state.hour < 18;
+    state.hour = night ? 20.5 : 12;
+    e.currentTarget.textContent = night ? "Night" : "Day";
+    e.currentTarget.classList.toggle("active", night);
+    syncCameraUI();
+    draw3D();
+  });
+  $("m5-sheet-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-sheet]");
+    if (!b) return;
+    state.sheetId = b.dataset.sheet;
+    state.sheetLoaded = null;
+    renderDrawings();
+  });
+  $("m5-sheet-full").addEventListener("click", () => window.open(`/api/export/sheet-${encodeURIComponent(state.sheetId)}.svg`, "_blank"));
+  $("m5-gantt").addEventListener("pointerdown", (e) => {
+    const bar = e.target.closest?.("[data-gantt-bar]");
+    if (!bar) return;
+    e.preventDefault();
+    const id = bar.dataset.ganttBar;
+    const row = bar.closest(".m5-gantt-row");
+    const track = bar.closest(".m5-gantt-track");
+    const startDay = Number(row.dataset.start), endDay = Number(row.dataset.end);
+    const dur = state.schedule.durationDays;
+    const rect = track.getBoundingClientRect();
+    const startX = e.clientX;
+    const span = Math.max(1, endDay - startDay);
+    let newStart = startDay;
+    const move = (ev) => {
+      const delta = Math.round(((ev.clientX - startX) / Math.max(1, rect.width)) * dur);
+      newStart = Math.max(0, Math.min(dur - span, startDay + delta));
+      bar.style.left = `${(newStart / dur) * 100}%`;
+    };
+    const up = async () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      if (newStart === startDay) return;
+      await updateScheduleActivity(id, newStart, newStart + span);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  });
+  $("m5-gantt").addEventListener("click", (e) => {
+    const row = e.target.closest?.(".m5-gantt-row");
+    if (!row) return;
+    const id = row.dataset.m5Gantt;
+    if (id) selectElement(id);
+  });
+  $("m5-costplan-rates").addEventListener("change", (e) => {
+    const inp = e.target.closest?.("[data-m5-rate]");
+    if (!inp) return;
+    state.rates[inp.dataset.m5Rate] = Number(inp.value) || 0;
+    applyRates();
+  });
+  $("m5-oncosts").addEventListener("change", (e) => {
+    const inp = e.target.closest?.("[data-m5-oncost]");
+    if (!inp) return;
+    pushUndo({ kind: "onCosts", onCosts: { ...state.onCosts } });
+    state.onCosts[inp.dataset.m5Oncost] = Number(inp.value) || 0;
+    renderModel5D();
+  });
+  $("m5-costplan-reset").addEventListener("click", resetRates);
+  $("m5-save-copy").addEventListener("click", saveCopy);
+  $("m5-undo").addEventListener("click", undoLast);
+  $("m5-reset-all").addEventListener("click", resetAll);
+  $("m5-selected").addEventListener("click", (e) => { if (e.target.closest?.("#m5-sel-clear")) selectElement(null); });
+  $("m5-minus7").addEventListener("click", () => applyDay(state.day - 7));
+  $("m5-plus7").addEventListener("click", () => applyDay(state.day + 7));
+  $("m5-full").addEventListener("click", () => applyDay(state.schedule?.durationDays || 0));
+  $("m5-speed").addEventListener("change", (e) => { state.playSpeed = Number(e.target.value) || 1; });
+}
+
 /* ---------- Data loading ---------- */
 async function loadSvg(view) {
   try {
@@ -1459,6 +2354,15 @@ async function refreshState() {
   state.schedule = data.schedule;
   state.params = { ...data.params };
   state.rates = { ...data.rates };
+  state.lastAppliedRates = { ...data.rates };
+  state.lastAppliedParams = { ...data.params };
+  if (!state.baseline && data.schedule?.elements?.length) {
+    state.baseline = {
+      durationDays: data.schedule.durationDays,
+      totalCost: data.schedule.totalCost,
+      activities: Object.fromEntries(data.schedule.elements.map((e) => [e.id, { startDay: e.startDay, endDay: e.endDay }])),
+    };
+  }
   if (!state.defaultParams) state.defaultParams = { ...(data.defaults?.params || data.params) };
   if (!state.defaultRates) state.defaultRates = { ...(data.defaults?.rates || data.rates) };
   const dur = data.schedule?.durationDays || 0;
@@ -1491,6 +2395,7 @@ async function refreshState() {
   if (seq !== state.refreshSeq) return;
   applyPlanProgress();
   await loadScheduleData();
+  if (state.activeTab === "model5d") renderModel5D();
 }
 
 async function runTool(name, args = {}) {
@@ -1703,6 +2608,7 @@ async function boot() {
   initLayers();
   initPlanInteraction();
   initScheduleTab();
+  initModel5D();
   initRangeFills();
   try {
     await refreshState();

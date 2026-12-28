@@ -425,6 +425,16 @@ export function buildTools(runtime) {
     return { ok: true, ...scheduleAt(schedule, num(args.day, schedule.durationDays)) };
   });
 
+  add("selm.schedule.update", "Move one 4D activity (start/end day) and persist the override across schedule rebuilds.", {
+    type: "object",
+    properties: { id: { type: "string" }, startDay: { type: "number" }, endDay: { type: "number" } },
+    required: ["id", "startDay", "endDay"],
+  }, async (args = {}) => {
+    const schedule = runtime.updateScheduleActivity(args.id, args.startDay, args.endDay);
+    const el = schedule.elements.find((e) => e.id === args.id);
+    return { ok: true, activity: el, schedule };
+  });
+
   add("selm.cost.rates", "Update 5D material rates (IDR per m³) and recompute the cost model.", {
     type: "object",
     properties: { rates: { type: "object" } },

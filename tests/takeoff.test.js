@@ -51,11 +51,11 @@ test("cash flow S-curve and Gantt activities derive from the schedule", () => {
   assert.ok(cashflowToCSV(cf).startsWith('"day","date","dailyIDR"'));
 });
 
-test("construction sheet pack has 6 deterministic sheets and printable HTML", () => {
+test("construction sheet pack has 10 deterministic sheets and printable HTML", () => {
   const { design } = buildParametricDesign({ w: 10000, d: 8000, bedrooms: 2 });
   const schedule = buildSchedule(design);
   const res = generateSheets(design, schedule);
-  assert.deepEqual(res.sheets.map((s) => s.id), ["A-001", "A-101", "A-102", "A-201", "A-301", "A-302"]);
+  assert.deepEqual(res.sheets.map((s) => s.id), ["A-001", "A-101", "A-102", "A-103", "A-201", "A-202", "A-301", "A-302", "A-401", "A-402"]);
   for (const s of res.sheets) {
     assert.ok(s.svg.startsWith("<svg"));
     assert.ok(s.svg.includes("SELM"));
@@ -95,7 +95,7 @@ test("takeoff, cashflow, sheets tools and web endpoints work end-to-end", async 
   assert.equal(cfTool.gantt.activities.length, tkTool.takeoff.byType ? Object.values(tkTool.takeoff.byType).reduce((a, r) => a + r.count, 0) : cfTool.gantt.activities.length);
   const shTool = await rt.runTool("selm.sheets.generate", {});
   assert.equal(shTool.ok, true);
-  assert.equal(shTool.sheets.length, 6);
+  assert.equal(shTool.sheets.length, 10);
   const { server, port } = await startWebServer(rt, { port: 0 });
   const base = `http://127.0.0.1:${port}`;
   try {

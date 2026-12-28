@@ -19,6 +19,7 @@ export class SelmRuntime {
       history: [],
       schedule: null,
       scheduleFingerprint: null,
+      scheduleOverrides: {},
       params: { ...DEFAULT_PARAMS },
       rates: { ...DEFAULT_RATES },
       createdAt: new Date().toISOString(),
@@ -66,6 +67,7 @@ export class SelmRuntime {
     this.project.history = [];
     this.project.schedule = null;
     this.project.scheduleFingerprint = null;
+    this.project.scheduleOverrides = {};
     this.project.params = { ...DEFAULT_PARAMS };
     this.emit({ type: "project:reset", name });
     return this.project.design;
@@ -98,13 +100,36 @@ export class SelmRuntime {
   rebuildSchedule({ startDate, durationDays, rates } = {}) {
     if (rates) this.project.rates = { ...this.project.rates, ...rates };
     const prev = this.project.schedule;
-    this.project.schedule = buildSchedule(this.project.design, {
+    const schedule = buildSchedule(this.project.design, {
       startDate: startDate || prev?.startDate || "2026-01-05",
       durationDays: durationDays ?? prev?.durationDays ?? 120,
       rates: this.project.rates,
     });
+    const overrides = this.project.scheduleOverrides || {};
+    for (const el of schedule.elements) {
+      const o = overrides[el.id];
+      if (!o) continue;
+      const start = Math.max(0, Math.min(schedule.durationDays - 1, Math.round(Number(o.startDay))));
+      const end = Math.max(start + 1, Math.min(schedule.durationDays, Math.round(Number(o.endDay))));
+      el.startDay = start;
+      el.endDay = end;
+    }
+    this.project.schedule = schedule;
     this.project.scheduleFingerprint = this.designFingerprint();
     return this.project.schedule;
+  }
+
+  updateScheduleActivity(id, startDay, endDay) {
+    const schedule = this.ensureSchedule();
+    const el = schedule.elements.find((e) => e.id === id);
+    if (!el) throw new Error(`Unknown activity: ${id}`);
+    const dur = schedule.durationDays;
+    const start = Math.max(0, Math.min(dur - 1, Math.round(Number(startDay))));
+    const end = Math.max(start + 1, Math.min(dur, Math.round(Number(endDay))));
+    this.project.scheduleOverrides[id] = { startDay: start, endDay: end };
+    this.project.schedule = null;
+    this.project.scheduleFingerprint = null;
+    return this.ensureSchedule();
   }
 
   summary() {
@@ -145,6 +170,7 @@ export class SelmRuntime {
       design: this.project.design,
       params: this.project.params,
       rates: this.project.rates,
+      scheduleOverrides: this.project.scheduleOverrides || {},
       artifacts: Object.keys(this.project.artifacts),
     };
     const path = join(dir, `${slug}.json`);
@@ -162,6 +188,7 @@ export class SelmRuntime {
     this.project.design = deserializeDesign(payload.design);
     if (payload.params) this.project.params = { ...DEFAULT_PARAMS, ...payload.params };
     if (payload.rates) this.project.rates = { ...DEFAULT_RATES, ...payload.rates };
+    this.project.scheduleOverrides = payload.scheduleOverrides || {};
     this.project.schedule = null;
     this.project.scheduleFingerprint = null;
     this.project.artifacts = {};

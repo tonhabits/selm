@@ -278,6 +278,138 @@ function bomSheet(design, schedule, bom) {
   return parts.join("\n");
 }
 
+function sectionsSheet(design) {
+  const b = solidsBounds(design.elements.flatMap((e) => e.solids || []));
+  if (!Number.isFinite(b.min[0])) return `<text x="60" y="200" font-size="14" fill="#6b7280">Tidak ada geometri.</text>`;
+  const W = Math.max(1000, b.max[0] - b.min[0]);
+  const H = Math.max(1000, b.max[2] - b.min[2]);
+  const wall = design.elements.find((e) => e.type === "wall");
+  const roof = design.elements.find((e) => e.type === "roof");
+  const floor = design.elements.find((e) => e.type === "floor");
+  const wallH = wall?.params?.height || H;
+  const wallT = wall?.params?.thickness || 150;
+  const floorT = floor?.params?.thickness || 150;
+  const pitch = roof?.params?.pitch || 0;
+  const roofType = roof?.params?.type || "flat";
+  const overhang = roof?.params?.overhang || 0;
+  const parts = [];
+  const panelX = 60, panelY = 120, panelW = 1280, panelH = 600;
+  parts.push(`<rect x="${panelX}" y="${panelY}" width="${panelW}" height="${panelH}" fill="#fbf8f2" stroke="#c9c2b6"/>`);
+  parts.push(`<text x="${panelX + 12}" y="${panelY + 20}" font-size="11" font-weight="700" fill="#1f2328">SECTION A-A · through building</text>`);
+  const sc = Math.min((panelW - 160) / W, (panelH - 160) / Math.max(H, wallH + 1000));
+  const ox = panelX + 80 + (panelW - 160 - W * sc) / 2;
+  const baseY = panelY + panelH - 80;
+  const X = (x) => round(ox + (x - b.min[0]) * sc, 2);
+  const Y = (z) => round(baseY - z * sc, 2);
+  parts.push(`<line x1="${panelX + 30}" y1="${Y(0)}" x2="${panelX + panelW - 30}" y2="${Y(0)}" stroke="#1f2328" stroke-width="1.5"/>`);
+  parts.push(`<rect x="${X(b.min[0])}" y="${Y(0)}" width="${W * sc}" height="${Math.max(4, floorT * sc)}" fill="#d9d2c5" stroke="#1f2328" stroke-width="1"/>`);
+  const wallTop = Y(wallH);
+  parts.push(`<rect x="${X(b.min[0])}" y="${wallTop}" width="${Math.max(4, wallT * sc)}" height="${Y(0) - wallTop}" fill="#c97b63" stroke="#1f2328" stroke-width="1"/>`);
+  parts.push(`<rect x="${X(b.max[0]) - Math.max(4, wallT * sc)}" y="${wallTop}" width="${Math.max(4, wallT * sc)}" height="${Y(0) - wallTop}" fill="#c97b63" stroke="#1f2328" stroke-width="1"/>`);
+  if (roofType === "flat") {
+    parts.push(`<line x1="${X(b.min[0] - overhang)}" y1="${Y(wallH)}" x2="${X(b.max[0] + overhang)}" y2="${Y(wallH)}" stroke="#1f2328" stroke-width="3"/>`);
+  } else {
+    const ridgeH = wallH + (W / 2) * Math.tan((pitch * Math.PI) / 180);
+    parts.push(`<polyline points="${X(b.min[0] - overhang)},${Y(wallH)} ${X((b.min[0] + b.max[0]) / 2)},${Y(ridgeH)} ${X(b.max[0] + overhang)},${Y(wallH)}" fill="none" stroke="#1f2328" stroke-width="3"/>`);
+    parts.push(`<line x1="${X((b.min[0] + b.max[0]) / 2)}" y1="${Y(ridgeH)}" x2="${X((b.min[0] + b.max[0]) / 2)}" y2="${Y(wallH)}" stroke="#6b7280" stroke-width="1" stroke-dasharray="5 4"/>`);
+  }
+  parts.push(`<line x1="${X(b.min[0]) - 24}" y1="${Y(0)}" x2="${X(b.min[0]) - 24}" y2="${Y(wallH)}" stroke="#6b7280" stroke-width="1"/>`);
+  parts.push(`<text x="${X(b.min[0]) - 30}" y="${Y(wallH / 2)}" text-anchor="middle" font-size="10" fill="#6b7280" transform="rotate(-90 ${X(b.min[0]) - 30} ${Y(wallH / 2)})">${(wallH / 1000).toFixed(2)} m</text>`);
+  parts.push(`<line x1="${X(b.min[0])}" y1="${Y(0) + 26}" x2="${X(b.max[0])}" y2="${Y(0) + 26}" stroke="#6b7280" stroke-width="1"/>`);
+  parts.push(`<text x="${X((b.min[0] + b.max[0]) / 2)}" y="${Y(0) + 40}" text-anchor="middle" font-size="10" fill="#6b7280">${(W / 1000).toFixed(2)} m</text>`);
+  parts.push(`<text x="${panelX + 20}" y="${panelY + panelH - 20}" font-size="10" fill="#6b7280">Wall ${wallT} mm · floor ${floorT} mm · roof ${roofType} ${pitch}° · overhang ${overhang} mm</text>`);
+  return parts.join("\n");
+}
+
+function sitePlanSheet(design) {
+  const b = solidsBounds(design.elements.flatMap((e) => e.solids || []));
+  if (!Number.isFinite(b.min[0])) return `<text x="60" y="200" font-size="14" fill="#6b7280">Tidak ada geometri.</text>`;
+  const pad = 4000;
+  const x0 = b.min[0] - pad, y0 = b.min[1] - pad, x1 = b.max[0] + pad, y1 = b.max[1] + pad;
+  const W = x1 - x0, D = y1 - y0;
+  const panelX = 60, panelY = 120, panelW = 1280, panelH = 600;
+  const sc = Math.min((panelW - 120) / W, (panelH - 120) / D);
+  const ox = panelX + 60 + (panelW - 120 - W * sc) / 2;
+  const oy = panelY + 60 + (panelH - 120 - D * sc) / 2;
+  const X = (x) => round(ox + (x - x0) * sc, 2);
+  const Y = (y) => round(oy + (y1 - y) * sc, 2);
+  const parts = [];
+  parts.push(`<rect x="${panelX}" y="${panelY}" width="${panelW}" height="${panelH}" fill="#fbf8f2" stroke="#c9c2b6"/>`);
+  parts.push(`<text x="${panelX + 12}" y="${panelY + 20}" font-size="11" font-weight="700" fill="#1f2328">SITE PLAN · context &amp; access</text>`);
+  parts.push(`<rect x="${X(x0)}" y="${Y(y1)}" width="${W * sc}" height="${D * sc}" fill="#f3ede2" stroke="#c9c2b6" stroke-dasharray="6 4"/>`);
+  for (const el of design.elements) {
+    if (el.type === "floor" && el.params?.polygon) {
+      const pts = el.params.polygon.map((p) => `${X(p[0])},${Y(p[1])}`).join(" ");
+      parts.push(`<polygon points="${pts}" fill="#c97b63" fill-opacity="0.35" stroke="#1f2328" stroke-width="1"/>`);
+    }
+    if (el.type === "road") {
+      const pts = el.params.centerline || [];
+      const line = pts.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ");
+      parts.push(`<polyline points="${line}" fill="none" stroke="#6b7280" stroke-width="${Math.max(4, (el.params.width || 6000) * sc)}" stroke-opacity="0.35"/>`);
+      parts.push(`<polyline points="${line}" fill="none" stroke="#1f2328" stroke-width="1" stroke-dasharray="8 5"/>`);
+    }
+  }
+  parts.push(`<g transform="translate(${panelX + panelW - 60},${panelY + 60})"><circle r="18" fill="none" stroke="#1f2328" stroke-width="1"/><path d="M0,-14 L5,4 L0,0 L-5,4 Z" fill="#1f2328"/><text x="0" y="-22" text-anchor="middle" font-size="9" fill="#1f2328">N</text></g>`);
+  parts.push(`<text x="${panelX + 20}" y="${panelY + panelH - 20}" font-size="10" fill="#6b7280">Site ${(W / 1000).toFixed(1)} × ${(D / 1000).toFixed(1)} m · building footprint ${((b.max[0] - b.min[0]) / 1000).toFixed(1)} × ${((b.max[1] - b.min[1]) / 1000).toFixed(1)} m</text>`);
+  return parts.join("\n");
+}
+
+function schedulesSheet(design) {
+  const parts = [];
+  const rows = [];
+  for (const el of design.elements) {
+    if (el.type === "door" || el.type === "window") {
+      rows.push([el.type.toUpperCase(), el.name, String(Math.round(el.params?.width || 0)), String(Math.round(el.params?.height || 0)), el.material || "-", "1"]);
+    }
+    if (el.type === "wall") {
+      for (const o of el.params?.openings || []) {
+        rows.push([String(o.kind || "opening").toUpperCase(), el.name, String(Math.round(o.width || 0)), String(Math.round(o.height || 0)), el.material || "-", "1"]);
+      }
+    }
+  }
+  const summary = rows.length ? rows : [["—", "Tidak ada pintu/jendela sebagai elemen terpisah", "", "", "", ""]];
+  table(parts, 60, 120, 1280, [
+    { label: "TYPE", width: 120 }, { label: "NAME", width: 360 }, { label: "WIDTH (mm)", width: 140, align: "right" },
+    { label: "HEIGHT (mm)", width: 140, align: "right" }, { label: "MATERIAL", width: 160 }, { label: "QTY", width: 80, align: "right" },
+  ], summary, { rowH: 22, fontSize: 10 });
+  const wallRows = design.elements.filter((e) => e.type === "wall").slice(0, 12).map((e) => [e.name, `${Math.round(e.params?.length || 0)}`, `${Math.round(e.params?.height || 0)}`, `${Math.round(e.params?.thickness || 0)}`, e.material || "-"]);
+  if (wallRows.length) {
+    parts.push(`<text x="60" y="420" font-size="12" font-weight="700" fill="#1f2328">WALL SCHEDULE</text>`);
+    table(parts, 60, 436, 1280, [
+      { label: "WALL", width: 420 }, { label: "LENGTH (mm)", width: 180, align: "right" }, { label: "HEIGHT (mm)", width: 180, align: "right" },
+      { label: "THICKNESS (mm)", width: 180, align: "right" }, { label: "MATERIAL", width: 180 },
+    ], wallRows, { rowH: 20, fontSize: 9.5 });
+  }
+  return parts.join("\n");
+}
+
+function detailsSheet(design) {
+  const parts = [];
+  const wall = design.elements.find((e) => e.type === "wall");
+  const floor = design.elements.find((e) => e.type === "floor");
+  const roof = design.elements.find((e) => e.type === "roof");
+  const col = design.elements.find((e) => e.type === "column");
+  const beam = design.elements.find((e) => e.type === "beam");
+  const stair = design.elements.find((e) => e.type === "stair");
+  const cards = [
+    { title: "WALL", lines: wall ? [`${Math.round(wall.params?.thickness || 0)} mm thick`, `${Math.round(wall.params?.height || 0)} mm high`, `material: ${wall.material || "-"}`, `openings: ${(wall.params?.openings || []).length}`] : ["not modelled"] },
+    { title: "FLOOR", lines: floor ? [`${Math.round(floor.params?.thickness || 0)} mm slab`, `material: ${floor.material || "-"}`, `area: ${(polygonArea(floor.params?.polygon || []) / 1e6).toFixed(1)} m²`] : ["not modelled"] },
+    { title: "ROOF", lines: roof ? [`${roof.params?.type || "gable"} ${roof.params?.pitch || 0}°`, `overhang ${Math.round(roof.params?.overhang || 0)} mm`, `material: ${roof.material || "-"}`] : ["not modelled"] },
+    { title: "COLUMN", lines: col ? [`${Math.round(col.params?.w || 0)}×${Math.round(col.params?.d || 0)} mm`, `height ${Math.round(col.params?.height || 0)} mm`, `material: ${col.material || "-"}`] : ["not modelled"] },
+    { title: "BEAM", lines: beam ? [`${Math.round(beam.params?.width || 0)}×${Math.round(beam.params?.depth || 0)} mm`, `material: ${beam.material || "-"}`] : ["not modelled"] },
+    { title: "STAIR", lines: stair ? [`${stair.params?.steps || 0} steps`, `rise ${Math.round(stair.params?.rise || 0)} mm · run ${Math.round(stair.params?.run || 0)} mm`, `material: ${stair.material || "-"}`] : ["not modelled"] },
+  ];
+  cards.forEach((c, i) => {
+    const x = 60 + (i % 3) * 430, y = 120 + Math.floor(i / 3) * 260;
+    parts.push(`<rect x="${x}" y="${y}" width="400" height="230" fill="#fbf8f2" stroke="#c9c2b6"/>`);
+    parts.push(`<text x="${x + 14}" y="${y + 24}" font-size="12" font-weight="700" fill="#1f2328">${c.title}</text>`);
+    c.lines.forEach((line, j) => parts.push(`<text x="${x + 14}" y="${y + 54 + j * 22}" font-size="11" fill="#1f2328">${esc(line)}</text>`));
+    parts.push(`<rect x="${x + 260}" y="${y + 50}" width="110" height="110" fill="none" stroke="#1f2328" stroke-width="1.5"/>`);
+    parts.push(`<line x1="${x + 260}" y1="${y + 105}" x2="${x + 370}" y2="${y + 105}" stroke="#6b7280" stroke-width="1" stroke-dasharray="4 3"/>`);
+  });
+  return parts.join("\n");
+}
+
 export function sheetsHTML(sheets, design) {
   const nav = sheets.map((s, i) => `<button data-sheet="${i}" class="${i === 0 ? "active" : ""}">${esc(s.id)} · ${esc(s.title)}</button>`).join("");
   const pages = sheets.map((s, i) => `<section class="sheet ${i === 0 ? "active" : ""}" data-sheet="${i}">${s.svg}</section>`).join("\n");
@@ -314,9 +446,13 @@ export function generateSheets(design, schedule, takeoff = null) {
       { id: "A-001", title: "Cover & General Notes" },
       { id: "A-101", title: "Floor Plan" },
       { id: "A-102", title: "Roof Plan" },
+      { id: "A-103", title: "Sections" },
       { id: "A-201", title: "Elevations" },
+      { id: "A-202", title: "Site Plan" },
       { id: "A-301", title: "Takeoff & Cost Summary" },
       { id: "A-302", title: "BOM / Cut List" },
+      { id: "A-401", title: "Schedules" },
+      { id: "A-402", title: "Details" },
     ],
   };
   const date = new Date().toISOString().slice(0, 10);
@@ -328,8 +464,12 @@ export function generateSheets(design, schedule, takeoff = null) {
   const planBody = planInner.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
   sheets.push({ id: "A-101", title: "Floor Plan", svg: frame("A-101", "Floor Plan", "Denah lantai · dimensi mm", `<g transform="translate(40,96)">${planBody}</g>`, "1:100") });
   sheets.push({ id: "A-102", title: "Roof Plan", svg: frame("A-102", "Roof Plan", "Rencana atap & kemiringan", roofPlanSheet(design), "1:100") });
+  sheets.push({ id: "A-103", title: "Sections", svg: frame("A-103", "Sections", "Potongan bangunan · dimensi utama", sectionsSheet(design), "1:100") });
   sheets.push({ id: "A-201", title: "Elevations", svg: frame("A-201", "Elevations", "Tampak depan / kanan / belakang / kiri", elevationsSheet(design), "1:100") });
+  sheets.push({ id: "A-202", title: "Site Plan", svg: frame("A-202", "Site Plan", "Site, footprint, akses & orientasi", sitePlanSheet(design), "1:200") });
   sheets.push({ id: "A-301", title: "Takeoff & Cost Summary", svg: frame("A-301", "Takeoff & Cost Summary", "Quantity takeoff deterministik + 5D cost", takeoffSheet(design, schedule, tk), "NTS") });
   sheets.push({ id: "A-302", title: "BOM / Cut List", svg: frame("A-302", "BOM / Cut List", "Kit of parts · cut list", bomSheet(design, schedule, bom), "NTS") });
+  sheets.push({ id: "A-401", title: "Schedules", svg: frame("A-401", "Schedules", "Door / window / wall schedule", schedulesSheet(design), "NTS") });
+  sheets.push({ id: "A-402", title: "Details", svg: frame("A-402", "Details", "Wall / floor / roof / column / beam / stair", detailsSheet(design), "NTS") });
   return { sheets, takeoff: tk, bom, html: sheetsHTML(sheets, design) };
 }

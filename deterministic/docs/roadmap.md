@@ -2,6 +2,7 @@
 
 ## Selesai di 1.10.0 (community feedback + performa)
 
+- [x] **Shortcut sheet**: tombol `?` membuka overlay daftar shortcut keyboard (1–9 tab termasuk Walkthrough & Feedback, Space play/pause, Ctrl/⌘+K palette, Esc, ?), `#btn-shortcuts-close` menutup; tes markup `shortcuts-overlay` di `tests/feedback.test.js` pass.
 - [x] **Performa state API**: `SelmRuntime.derived()` cache (summary/report/takeoff/gantt/cashflow per fingerprint+rates) dan cache `recoveryInfo` 30 s; `scripts/bench-state.mjs` 100 iterasi: `/api/state` p50 **13,931 → 1,343 ms**, p95 21,03 → 2,52 ms; `tests/perf.test.js` 1/1 pass.
 
 - [x] **Modul feedback** `src/core/feedback.js`: validasi (pesan 3–4000 kar., kind/severity/status whitelist, pembuangan karakter kontrol, batas konteks), store atomik `data/feedback/inbox.json`, statistik, update status + catatan, ekspor Markdown.

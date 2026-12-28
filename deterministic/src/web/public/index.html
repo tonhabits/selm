@@ -301,6 +301,29 @@
           </div>
         </section>
       </main>
+      <div id="shortcuts-overlay" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(8,10,14,.72)">
+        <div style="background:#12151c;border:1px solid #2a3140;border-radius:12px;padding:18px 22px;min-width:320px;max-width:520px;color:#dfe6f2;font:13px/1.6 ui-monospace,monospace">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <b style="font-size:14px">Keyboard shortcuts</b>
+            <button class="btn ghost small" id="btn-shortcuts-close">Esc</button>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:4px 14px">
+            <b>1</b><span>Canvas</span>
+            <b>2</b><span>3D view</span>
+            <b>3</b><span>Walkthrough</span>
+            <b>4</b><span>4D/5D</span>
+            <b>5</b><span>Recovery</span>
+            <b>6</b><span>Agent</span>
+            <b>7</b><span>SELM-Nano</span>
+            <b>8</b><span>Files</span>
+            <b>9</b><span>Feedback</span>
+            <b>Space</b><span>Play / pause 4D timeline</span>
+            <b>Ctrl/⌘+K</b><span>Command palette</span>
+            <b>Esc</b><span>Close palette / deselect / close this</span>
+            <b>?</b><span>Toggle this shortcut sheet</span>
+          </div>
+        </div>
+      </div>
       <aside class="deck" id="deck">
         <div class="deck-resizer" id="deck-resizer" title="Drag untuk resize deck"></div>
         <div class="deck-head">

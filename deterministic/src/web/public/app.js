@@ -1096,6 +1096,8 @@ function initPalette() {
   $("btn-palette").addEventListener("click", openPalette);
 }
 function initKeyboard() {
+  const scClose = $("btn-shortcuts-close");
+  if (scClose) scClose.addEventListener("click", () => toggleShortcuts(false));
   window.addEventListener("keydown", (e) => {
     const tag = (e.target?.tagName || "").toLowerCase();
     const typing = tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable;
@@ -1105,14 +1107,17 @@ function initKeyboard() {
       return;
     }
     if (e.key === "Escape") {
+      const overlay = $("shortcuts-overlay");
+      if (overlay && !overlay.hidden) { overlay.hidden = true; return; }
       if (state.palette.open) closePalette();
       else if (state.selectedId) selectElement(null);
       return;
     }
     if (typing) return;
     if (e.code === "Space" && tag !== "button") { e.preventDefault(); togglePlay(); return; }
-    if (["1", "2", "3", "4", "5", "6", "7"].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      switchTab(["canvas", "view3d", "4d", "recovery", "agent", "nano", "files"][Number(e.key) - 1]);
+    if (e.key === "?") { e.preventDefault(); toggleShortcuts(); return; }
+    if (["1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      switchTab(["canvas", "view3d", "walkthrough", "4d", "recovery", "agent", "nano", "files", "feedback"][Number(e.key) - 1]);
     }
   });
 }
@@ -1771,4 +1776,11 @@ function initFeedback() {
   const refresh = $("btn-feedback-refresh");
   if (refresh) refresh.addEventListener("click", load);
   load();
+}
+
+
+function toggleShortcuts(force) {
+  const overlay = $("shortcuts-overlay");
+  if (!overlay) return;
+  overlay.hidden = force === undefined ? !overlay.hidden : !force;
 }

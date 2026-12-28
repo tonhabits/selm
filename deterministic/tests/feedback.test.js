@@ -108,6 +108,7 @@ test("feedback: web API accepts, lists, filters and exports", async () => {
 
     const ui = await fetch(base + "/").then((r) => r.text());
     assert.ok(ui.includes('data-tab="feedback"'));
+    assert.ok(ui.includes('id="shortcuts-overlay"'));
     assert.ok(ui.includes("feedback-form"));
   } finally {
     server.close();

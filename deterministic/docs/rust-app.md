@@ -180,23 +180,35 @@ the ground tint darkens; at hour 10 the output matches 1.3.0.
 time, total). The evidence MP4 is encoded with the system `ffmpeg` (12 fps, h264, 2.0 s loop);
 the renderer itself writes PNG frames, not video.
 
-## Local autopilot (instabox)
+## Self-hosted autoloop on instabox (no Capy automation)
 
-`scripts/selm-autopilot.mjs` is a self-managed Node daemon that runs directly on the device
-(no Capy automation, no cloud scheduler). Every cycle (default 1200 s, `SELM_AUTOPILOT_INTERVAL`)
-it: checks/restarts the local web server on port 4581; fetches `origin/main` and fast-forwards
-when clean; runs `npm test` and `node --check` on the scripts; executes queued jobs from
-`~/.capy/work/selm-autopilot/queue.json` (`render`, `cargo-test`, `cargo-build`, `script`);
-commits and pushes evidence produced by queued jobs; and writes `status.json` + `autopilot.log`
-in `~/.capy/work/selm-autopilot/`. It performs deterministic work only — it cannot start an
-LLM agent turn by itself; agent turns still need a message or platform event. Usage:
+The SELM repo runs its own maintenance loop directly on instabox as a **systemd user timer**
+(`selm-autoloop.timer`, `OnCalendar=*:5/15` UTC — offset from the shared `instabox-heartbeat.timer`),
+installed by `scripts/install-instabox-autoloop.sh`:
 
-```bash
-node scripts/selm-autopilot.mjs --once
-node scripts/selm-autopilot.mjs --status
-node scripts/selm-autopilot.mjs --enqueue '{"type":"render","args":["design.json","--out","out.png"]}'
-node scripts/selm-autopilot.mjs            # daemon loop
-```
+- `scripts/instabox-autoloop.sh` — flock (`/tmp/selm-autoloop.lock`), `git fetch` +
+  `pull --ff-only` when `main` is clean, ensures the local web server on port 4581, runs
+  `scripts/verify.sh`, runs `scripts/autoloop-benchmark.sh` when verify passes, keeps
+  `instabox-keepbusy.service` active, writes `status.json`, `stream.jsonl` and `autoloop.log`
+  to `/data/home/.capy/autoloop/selm/`.
+- `scripts/verify.sh` — `npm test` (50/50), `node --check` on all `scripts/*.mjs`, web-server
+  edition check, `scripts/verify-evidence.py` (version consistency, non-blank renders/GUI
+  screenshots, env map, orbit MP4, DWG coverage 31/37, nano eval, model file), and when the
+  release binary is built: `selm-rs demo` + `verify` + same-seed bit-identical render check.
+- `scripts/autoloop-benchmark.sh` — read-only benchmark: JS demo takeoff totals asserted
+  against expected values (concrete 17.488 m³, bricks 14882, formwork 201.705 m², rebar
+  1748.8 kg, paint 423.48 m², cost Rp 569,399,811), JS verify; when `selm-rs` exists also
+  752 takeoff totals (concrete 104.612 m³, bricks 62044, formwork 1189.555 m², rebar
+  10461.2 kg, paint 2142.619 m², cost Rp 678,898,347, area 639.094 m²) and a 320×180 8 spp
+  render timing.
+- `scripts/selm-autopilot.mjs` — optional Node daemon/queue tool (`--once`, `--status`,
+  `--enqueue` for `render`/`cargo-test`/`cargo-build`/`script` jobs); the systemd timer is
+  the primary loop.
+
+Test run (2026-12-28T02:12:27Z, commit `d5d22fa`): `VERIFY_OK`, `BENCH rc=0`, web
+`SELM Deterministic 1.4.0`, npm 50/50, 7 benchmark checks, disk 13.54 GB free. The loop is
+deterministic maintenance — it cannot start an LLM agent turn by itself; agent turns still
+need a message or platform event.
 
 ## CAD upgrades in 1.3.0
 

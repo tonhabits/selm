@@ -101,7 +101,7 @@ Video walkthrough direkam langsung dari window native (`ffmpeg x11grab`, 1280×8
 | Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF) · SKP 57.944 byte · re-import 38 elemen; 752 DWG 54.772 byte · SKP 73.702 byte · re-import 108 elemen |
 | Coverage versi DWG | **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018); pre-R10 & ACIS `Solid3D` jujur gagal |
 | GUI | 9 tab · screenshot 2D OSNAP/measure/delete/duplicate/undo/move · screenshot Render tab · 2 video native · `--export-all` 14 format |
-| Autopilot lokal | `scripts/selm-autopilot.mjs` daemon di instabox (web server health, `npm test` 50/50, queue job render/build/test, status + log, commit bukti) — tanpa Capy automation |
+| Autoloop self-hosted | systemd user timer `selm-autoloop.timer` di instabox (`:05/:20/:35/:50` UTC): flock, git pull --ff-only, verify (`npm test` 50/50, evidence, native checks), benchmark takeoff demo/752, `status.json` + `stream.jsonl` + log di `/data/home/.capy/autoloop/selm/`; run uji `VERIFY_OK` — tanpa Capy automation |
 
 Tabel lengkap: [`../benchmarks/rust/rust-validation.md`](../benchmarks/rust/rust-validation.md) ·
 JSON: [`../benchmarks/rust/rust-validation.json`](../benchmarks/rust/rust-validation.json) ·

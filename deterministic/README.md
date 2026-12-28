@@ -17,7 +17,7 @@ Rilis `1.4.0` memperluas **renderer PBR path tracing asli** (`selm-render`, Rust
 | Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF), SKP 57.944 byte; 752 DWG 54.772 byte, SKP 73.702 byte; re-import 38/108 elemen |
 | Coverage versi DWG | **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018); pre-R10 & ACIS `Solid3D` jujur gagal |
 | GUI native | 9 tab + 3 tampilan 752; screenshot 2D OSNAP/measure/delete/duplicate/undo/move + tab Render; video walkthrough native 42 s (demo) + 32 s (752); `--export-all` 14 format |
-| Autopilot lokal | `scripts/selm-autopilot.mjs` daemon di instabox: health web 4581, `npm test` 50/50, queue job render/build/test, status + log, commit bukti — tanpa Capy automation |
+| Autoloop self-hosted | `scripts/instabox-autoloop.sh` + installer systemd user timer `selm-autoloop.timer` (`:05/:20/:35/:50` UTC): flock, git pull --ff-only, verify (`npm test` 50/50, evidence, native checks), benchmark takeoff demo/752, `status.json` + `stream.jsonl` + log di `/data/home/.capy/autoloop/selm/`; run uji `VERIFY_OK` — tanpa Capy automation |
 | Binary release | `selm-rs` ~5 MB, `selm-gui` ~11 MB (stripped) |
 
 Detail: [`docs/rust-app.md`](docs/rust-app.md) · [`docs/replacement-matrix.md`](docs/replacement-matrix.md) · [`benchmarks/rust/rust-validation.md`](benchmarks/rust/rust-validation.md) · [`benchmarks/rust/dwg-version-coverage.md`](benchmarks/rust/dwg-version-coverage.md) · screenshot, render & video di [`benchmarks/rust/`](benchmarks/rust/).

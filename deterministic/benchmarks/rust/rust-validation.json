@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-28T02:47:08.462322+00:00",
-  "version": "1.6.0",
+  "generatedAt": "2026-12-28T03:48:21.688873+00:00",
+  "version": "1.8.0",
   "cargoTest": {
     "ok": true,
-    "passed": 11,
+    "passed": 12,
     "failed": 0,
     "suites": [
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s",
-      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s",
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
@@ -1060,22 +1060,22 @@
   },
   "autopilot": {
     "script": "scripts/instabox-autoloop.sh (systemd user timer selm-autoloop.timer)",
-    "updatedAt": "2026-12-28T02:35:13.463586Z",
-    "commit": "1067de1",
+    "updatedAt": "2026-12-28T03:36:30.609549Z",
+    "commit": "18b535f",
     "verifyRc": 0,
     "benchmarkRc": 0,
     "web": {
-      "edition": "SELM Deterministic 1.5.0"
+      "edition": "SELM Deterministic 1.7.0"
     },
     "npmTest": {
       "pass": 50,
       "fail": 0
     },
-    "diskFreeGb": 13.54,
+    "diskFreeGb": 13.09,
     "bench": {
       "ok": true,
       "checks": 7,
-      "js_demo_takeoff_ms": 291.1,
+      "js_demo_takeoff_ms": 1198.3,
       "rust_bench752_ms": null,
       "rust_render_320x180_8spp_ms": null,
       "rust": "skipped (release binary not built)"
@@ -1221,6 +1221,81 @@
       "compileErrors": 0,
       "verifyErrors": 0,
       "elements": 27
+    }
+  },
+  "pdfPlot": {
+    "plot-demo-a3.pdf": {
+      "pages": 2,
+      "bytes": 73825,
+      "pageDetails": [
+        {
+          "page": 0,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 157,
+          "textChars": 424,
+          "previewPng": "plot-demo-a3-p0.png",
+          "previewColors": 403
+        },
+        {
+          "page": 1,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 280,
+          "textChars": 295,
+          "previewPng": "plot-demo-a3-axon.png",
+          "previewColors": 598
+        }
+      ]
+    },
+    "plot-752-a3.pdf": {
+      "pages": 2,
+      "bytes": 98733,
+      "pageDetails": [
+        {
+          "page": 0,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 358,
+          "textChars": 601,
+          "previewPng": "plot-752-a3-p0.png",
+          "previewColors": 423
+        },
+        {
+          "page": 1,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 331,
+          "textChars": 355,
+          "previewPng": "plot-752-a3-axon.png",
+          "previewColors": 572
+        }
+      ]
+    },
+    "plot-752-a4.pdf": {
+      "pages": 1,
+      "bytes": 38661,
+      "pageDetails": [
+        {
+          "page": 0,
+          "mediaBox": [
+            841.89,
+            595.28
+          ],
+          "vectorPaths": 358,
+          "textChars": 601,
+          "previewPng": "plot-752-a4.png",
+          "previewColors": 453
+        }
+      ]
     }
   }
 }

@@ -3,7 +3,7 @@ use selm_core::design::Design;
 use selm_core::dsl::compile_dsl;
 use selm_core::takeoff::{compute_takeoff, takeoff_csv, takeoff_json};
 use selm_core::verify::verify_design;
-use selm_formats::{export_design, import_design, EXPORT_FORMATS};
+use selm_formats::{export_design, export_design_pdf, import_design, EXPORT_FORMATS};
 use selm_nano::{build_corpus, generate_dsl, generate_grammar_line, generate_text, template_line, validate_dsl_line, GenerateOptions, NanoModel, COMMAND_NAMES};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
@@ -37,6 +37,10 @@ enum Commands {
         #[arg(long, default_value = "plan")] view: String,
         #[arg(long, default_value_t = 1600)] width: u32,
         #[arg(long, default_value_t = 1000)] height: u32,
+        /// PDF sheet size: a4 | a3 | a2
+        #[arg(long, default_value = "a3")] sheet: String,
+        /// PDF pages: plan,axon (comma separated)
+        #[arg(long, default_value = "plan,axon")] pages: String,
     },
     /// Import DXF / JSON / DSL into a design JSON
     Import { file: String, #[arg(long, short)] out: Option<String> },
@@ -262,7 +266,7 @@ fn cmd_takeoff(file: &str, csv: Option<String>, json_out: Option<String>) -> Res
     Ok(())
 }
 
-fn cmd_export(file: &str, format: &str, out: Option<String>, view: &str, width: u32, height: u32) -> Result<(), String> {
+fn cmd_export(file: &str, format: &str, out: Option<String>, view: &str, width: u32, height: u32, sheet: &str, pages: &str) -> Result<(), String> {
     let design = load_design(file)?;
     let base = slugify(&design.name);
     let f_lower = format.to_lowercase();
@@ -270,7 +274,12 @@ fn cmd_export(file: &str, format: &str, out: Option<String>, view: &str, width: 
         let path = out.unwrap_or_else(|| format!("{}.{}", base, f_lower));
         return bridge_export(&design, &f_lower, &path);
     }
-    let res = export_design(&design, format, &base, view, width, height)?;
+    let res = if f_lower == "pdf" || f_lower == "plot" {
+        let page_list: Vec<&str> = pages.split(',').map(|p| p.trim()).filter(|p| !p.is_empty()).collect();
+        export_design_pdf(&design, &base, sheet, &page_list)?
+    } else {
+        export_design(&design, format, &base, view, width, height)?
+    };
     let path = out.unwrap_or_else(|| res.filename.clone());
     write_out(&path, &res.data)?;
     println!("exported {} ({} bytes) -> {}", res.format, res.data.len(), path);
@@ -516,7 +525,7 @@ fn cmd_bench752(out_dir: &str) -> Result<(), String> {
     fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {}", out_dir, e))?;
     let base = "752-high-st";
     write_out(&format!("{}/752-high-st-benchmark.json", out_dir), serde_json::to_string_pretty(&bench).unwrap().as_bytes())?;
-    for fmt in ["dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
+    for fmt in ["dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "pdf", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
         let res = export_design(&design, fmt, base, "plan", 1600, 1000)?;
         write_out(&format!("{}/{}", out_dir, res.filename), &res.data)?;
         println!("  {} ({} bytes)", res.filename, res.data.len());
@@ -535,7 +544,7 @@ fn cmd_demo(out_dir: &str) -> Result<(), String> {
     let design = selm_core::parametric::demo_design();
     fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {}", out_dir, e))?;
     let base = "demo-rumah-2br";
-    for fmt in ["dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
+    for fmt in ["dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "pdf", "json", "dsl", "walkthrough.html", "takeoff.csv"] {
         let res = export_design(&design, fmt, base, "plan", 1600, 1000)?;
         write_out(&format!("{}/{}", out_dir, res.filename), &res.data)?;
         println!("  {} ({} bytes)", res.filename, res.data.len());
@@ -718,7 +727,7 @@ fn main() {
         Commands::Info { file, json } => cmd_info(&file, json),
         Commands::Verify { file } => cmd_verify(&file),
         Commands::Takeoff { file, csv, json } => cmd_takeoff(&file, csv, json),
-        Commands::Export { file, format, out, view, width, height } => cmd_export(&file, &format, out, &view, width, height),
+        Commands::Export { file, format, out, view, width, height, sheet, pages } => cmd_export(&file, &format, out, &view, width, height, &sheet, &pages),
         Commands::Import { file, out } => cmd_import(&file, out),
         Commands::Walkthrough { file, out } => cmd_walkthrough(&file, out),
         Commands::Nano { cmd } => match cmd {

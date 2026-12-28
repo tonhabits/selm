@@ -18,7 +18,7 @@ BENCH = DET / "benchmarks" / "rust"
 RENDERS = BENCH / "renders"
 JSON_PATH = BENCH / "rust-validation.json"
 MD_PATH = BENCH / "rust-validation.md"
-VERSION = "1.6.0"
+VERSION = "1.8.0"
 AUTOPILOT_STATUS = Path("/data/home/.capy/autoloop/selm/status.json")
 AUTOPILOT_FALLBACK = Path.home() / ".capy" / "work" / "selm-autopilot" / "status.json"
 
@@ -176,6 +176,8 @@ def main():
     md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.3.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
     md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.4.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
     md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.5.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
+    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.6.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
+    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.7.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
     md = md.replace("solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render.", "solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render, post::stats black/white/mid luminance statistics.")
     header = "| Render | Resolution | SPP | Bounces | Triangles | Materials | Threads | Time | ms/spp | Mean lum | Std lum | Unique colors | Non-blank |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|\n"
     rows = []
@@ -231,6 +233,15 @@ def main():
         n = l.get("selmNano", {})
         extra2 += f"- SELM-Nano-1 (grammar-masked): {n.get('validLines')}/30 valid ({(n.get('validRate') or 0) * 100:.1f}%), {n.get('uniqueValidLines')} unique, {n.get('uniqueCommands')} commands, compile errors {n.get('compileErrors')}, verify errors {n.get('verifyErrors')}, {n.get('elements')} elements.\n"
         extra2 += f"- Note: {l.get('note')}\n"
+    extra3 = "\n\n### Native PDF plot (1.7.0, PyMuPDF)\n\n"
+    if "pdfPlot" in data:
+        for name, p in data["pdfPlot"].items():
+            extra3 += f"- `{name}`: {p.get('pages')} page(s), {p.get('bytes')} bytes\n"
+            for pg in p.get("pageDetails", []):
+                extra3 += (
+                    f"  - page {pg.get('page')}: MediaBox {pg.get('mediaBox')} pt, {pg.get('vectorPaths')} vector paths, "
+                    f"{pg.get('textChars')} text chars; preview `{pg.get('previewPng')}` {pg.get('previewColors')} colors.\n"
+                )
     marker = "\n\n## External validators on Rust exports"
     if "### Environment map, sunset sky and orbit turntable (1.4.0)" not in md:
         md = md.replace(marker, extra + marker, 1)
@@ -248,6 +259,11 @@ def main():
             md = _re.sub(r"- Local autoloop \(`[^`]+`\):.*", ap_line, md)
     if "### Critic loop render (1.5.0)" not in md:
         md = md.replace(marker, extra2 + marker, 1)
+    import re as _re2
+    if "### Native PDF plot" in md:
+        _re2.sub(r"### Native PDF plot \([^)]*\)", "### Native PDF plot (1.8.0, PyMuPDF)", md)
+    if "### Native PDF plot (1.7.0, PyMuPDF)" not in md:
+        md = md.replace(marker, extra3 + marker, 1)
     MD_PATH.write_text(md)
     print(f"updated {JSON_PATH.name} and {MD_PATH.name}: {len(renders)} renders, orbit={'orbit' in data}, autopilot={'autopilot' in data}")
 

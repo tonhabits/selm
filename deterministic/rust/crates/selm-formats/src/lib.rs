@@ -1,5 +1,6 @@
 pub mod dxf;
 pub mod export;
+pub mod pdf;
 pub mod svg;
 pub mod walkthrough;
 
@@ -7,7 +8,7 @@ use selm_core::design::*;
 use selm_core::takeoff::*;
 
 pub const EXPORT_FORMATS: &[&str] = &[
-    "dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "json", "dsl", "walkthrough.html", "takeoff.csv",
+    "dxf", "glb", "obj", "stl", "ifc", "dae", "svg", "png", "pdf", "json", "dsl", "walkthrough.html", "takeoff.csv",
 ];
 
 pub struct ExportOutput {
@@ -18,6 +19,10 @@ pub struct ExportOutput {
 }
 
 pub fn export_design(design: &Design, format: &str, base: &str, view: &str, width: u32, height: u32) -> Result<ExportOutput, String> {
+    export_design_sheet(design, format, base, view, width, height, "a3")
+}
+
+pub fn export_design_sheet(design: &Design, format: &str, base: &str, view: &str, width: u32, height: u32, sheet: &str) -> Result<ExportOutput, String> {
     let f = format.to_lowercase();
     let slug = if base.is_empty() {
         design.name.to_lowercase().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect::<String>().trim_matches('-').to_string()
@@ -38,6 +43,10 @@ pub fn export_design(design: &Design, format: &str, base: &str, view: &str, widt
             let svg = if view == "axon" { svg::render_axon_svg(design, width as f64, height as f64, true) } else { svg::render_plan_svg(design, width as f64, height as f64, true) };
             let png = svg::svg_to_png(&svg, width, height)?;
             (format!("{}-{}.png", slug, if view == "axon" { "axon" } else { "iso" }), "image/png".into(), png)
+        }
+        "pdf" | "plot" => {
+            let sheet_name = if sheet.is_empty() { "a3".to_string() } else { sheet.to_lowercase() };
+            (format!("{}-plot-{}.pdf", slug, sheet_name), "application/pdf".into(), pdf::plot_pdf(design, sheet)?)
         }
         "json" => (format!("{}.json", slug), "application/json".into(), serde_json::to_vec_pretty(design).map_err(|e| e.to_string())?),
         "dsl" | "selm" => (format!("{}.selm", slug), "text/plain".into(), selm_core::dsl::design_to_dsl(design).into_bytes()),
@@ -61,4 +70,16 @@ pub fn import_design(data: &[u8], format: &str) -> Result<Design, String> {
         "dxf" => dxf::design_from_dxf(&String::from_utf8_lossy(data)),
         other => Err(format!("Unsupported import format: {} (use bridge for dwg/skp)", other)),
     }
+}
+
+
+/// Export a PDF plot with explicit sheet size and page list ("plan", "axon").
+pub fn export_design_pdf(design: &Design, base: &str, sheet: &str, pages: &[&str]) -> Result<ExportOutput, String> {
+    let slug = if base.is_empty() {
+        design.name.to_lowercase().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect::<String>().trim_matches('-').to_string()
+    } else { base.to_string() };
+    let slug = if slug.is_empty() { "selm".to_string() } else { slug };
+    let sheet_name = if sheet.is_empty() { "a3" } else { sheet };
+    let data = pdf::plot_pdf_pages(design, sheet_name, pages)?;
+    Ok(ExportOutput { format: "pdf".into(), filename: format!("{}-plot-{}.pdf", slug, sheet_name.to_lowercase()), mime: "application/pdf".into(), data })
 }

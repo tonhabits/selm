@@ -8,7 +8,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 
 - **11 video referensi** ditonton ulang frame-by-frame: **1.354 frame**, **90 contact sheet** (1 frame / 4 detik, 4×4 berlabel timestamp). Semua 90 sheet diperiksa visual; temuan ada di `docs/research/videos.md`.
 - **SELM JS (root)**: 40/40 test lulus; 5D Model workspace (KPI, 18 packages, 3D, Drawings 10 sheet, Programme, Cash flow, Cost plan, Basis, right panel, timeline, Save copy/Undo/Reset all); 10 construction sheets; benchmark 752 High St diperbarui (38 schedule rows, 9 entry doors, vector 637.54 m² / -0.243%); CDP 5D Model **0 console error**.
-- **SELM-3 Rust (`deterministic/`)**: v1.8.0 di `origin/main`; 6 crate, GUI 9 tab, path tracer PBR, walkthrough first-person, active CAD editing, PDF plot A4/A3/A2 + multi-page, vector benchmark 637.54 m² (-0.243%), 38 window rows, 9 entry doors, 153.104 m² frame, 115.93 m² glazed, 19.44 m² entry doors.
+- **SELM-3 Rust (`deterministic/`)**: v1.9.0 di `origin/main`; 6 crate, GUI 9 tab, path tracer PBR, walkthrough first-person, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis, vector benchmark 637.54 m² (-0.243%), 38 window rows, 9 entry doors, 153.104 m² frame, 115.93 m² glazed, 19.44 m² entry doors.
 - **Yang belum digantikan (jujur)**: MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, NRM1 elemental cost plan, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS, Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k piece model, earned value PV/EV/AC, baseline/current toggle, drawing ref/cost plan ref di panel elemen.
 - **Model proprietary** (GPT-6.3 Astra, GPT-6.2 Astra, Claude Opus 5.6, Claude Fable 5.2, GPT-Ada) **tidak** direcovery/dicloning; tidak ada klaim ekuivalensi. Yang diukur hanya perilaku eksternal dari video/benchmark publik dan model lokal sendiri (SELM-Nano 109.219 params + Qwen2.5 lokal di Rust).
 
@@ -85,7 +85,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 
 ## 5. Matriks AutoCAD & SketchUp (cross-link SELM-3 Rust)
 
-| Kemampuan | Status SELM Rust v1.8.0 | Bukti / catatan |
+| Kemampuan | Status SELM Rust v1.9.0 | Bukti / catatan |
 | --- | --- | --- |
 | DXF R2000 (AC1015) tulis | ✅ | Writer lengkap; ezdxf strict audit 0 error / 0 fix (demo 827 entitas, 752 1188 entitas) |
 | DXF baca / round-trip | ✅ | Parser section-aware; round-trip exact 38/38 elemen; import LibreDWG `example_2000.dxf` 21 entitas |
@@ -96,7 +96,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 | Dimensi (DIMENSION) | ✅ | 2 dimensi linear per floor; demo 10, 752 36 DIMENSION; ezdxf audit 0/0 |
 | Hatch / pattern | ✅ | HATCH solid-fill; demo 6, 752 27 HATCH |
 | 3D solids / ACIS | ⚠️ sebagian | 3DFACE diekspor; ACIS SAT tidak |
-| Layout / paperspace / plot | ❌ | Hanya model space; Rust 1.7.0/1.8.0 punya PDF plot A4/A3/A2 + multi-page, bukan layout AutoCAD |
+| Layout / paperspace / plot | ❌ | Hanya model space; Rust 1.7.0–1.9.0 punya PDF plot A4/A3/A2 + multi-page + elevasi, bukan layout AutoCAD |
 | AutoLISP / ARX / script | ❌ | Tidak ada runtime LISP di Rust; JS punya subset LISP di recovery AutoCAD |
 | Xref / external reference | ❌ | — |
 | Tabel / MLeader / MTEXT | ⚠️ sebagian | MTEXT ✅; TABLE/MLEADER belum |
@@ -111,7 +111,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 | Scene / halaman | ❌ | Belum ada scene/saved camera di Rust |
 | Ruby API / ekstensi | ❌ (di Rust) | Ruby runtime ada di engine JS recovery SketchUp; tidak di Rust |
 | Layout / LayOut 2D | ❌ | — |
-| Render / ekspor gambar | ✅ | SVG plan/axon + PNG 1600×1000 via resvg; GLB/OBJ/STL/IFC4/DAE; path tracer PBR; env map equirect; sky sunset; turntable 24 frame → MP4; **1.7.0/1.8.0** PDF plot A4/A3/A2 + multi-page |
+| Render / ekspor gambar | ✅ | SVG plan/axon + PNG 1600×1000 via resvg; GLB/OBJ/STL/IFC4/DAE; path tracer PBR; env map equirect; sky sunset; turntable 24 frame → MP4; **1.7.0–1.9.0** PDF plot A4/A3/A2 + multi-page + elevasi ortografis |
 | Shadow / sunlight | ✅ | NOAA diport ke Rust; soft shadow 1°; sky NEE/env-map NEE; sunset; `--hour` + slider GUI |
 | Cross-platform | ✅ | Sama dengan AutoCAD |
 | Satu aplikasi, satu model | ✅ | `selm-gui` 9 tab berbagi satu `Design` graph (2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export) |
@@ -178,15 +178,15 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 
 ## 9. Bukti terukur SELM-3 Rust (`deterministic/`)
 
-- **Versi**: v1.8.0 di `origin/main` (`d5a72a4`), 6 crate (`selm-cli`/binary `selm-rs`, `selm-core`, `selm-formats`, `selm-gui`, `selm-nano`, `selm-render`).
+- **Versi**: v1.9.0 di `origin/main`, 6 crate (`selm-cli`/binary `selm-rs`, `selm-core`, `selm-formats`, `selm-gui`, `selm-nano`, `selm-render`).
 - **GUI**: 9 tab (2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export); menu File/Edit/View/Tools/Help; shortcut `1`–`9`, `Ctrl+S`, `Ctrl+Z/Y`, `Ctrl+D`, `Del`, panah.
-- **Render**: path tracer PBR CPU; env map equirect; sky sunset; soft shadow 1°; turntable 24 frame → MP4; **1.7.0** PDF plot A4/A3/A2 + title block + scale bar; **1.8.0** multi-page PDF (plan + isometric axonometric, `--sheet/--pages`).
+- **Render**: path tracer PBR CPU; env map equirect; sky sunset; soft shadow 1°; turntable 24 frame → MP4; **1.7.0** PDF plot A4/A3/A2 + title block + scale bar; **1.8.0** multi-page PDF (plan + isometric axonometric); **1.9.0** elevasi ortografis (front/right/back/left) dengan garis tanah, dimensi, scale bar.
 - **Walkthrough**: WASD, mouse look, collision, pintu berengsel, auto-tour, minimap, HUD, crosshair; 2 video native.
 - **CAD**: DXF R2000/R12, round-trip exact 38/38, ezdxf audit 0/0; DWG/SKP via bridge; active CAD editing 1.6.0 (multi-select, drag vertex, property edit dialog).
 - **Benchmark**: 752 High St 9 apartments 639.094 m² (-0.001%), 38 window rows, 9 entry doors, frame 153.104 m², glazed 115.93 m², entry door 19.44 m²; independent vector 637.54 m² (-0.243%), max 0.47%, mean abs 0.37%, deck 70.80 m².
 - **Nano**: 109.219 params, bit-identik JS; held-out NLL 0.8694 / ppl 2.386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58; generateDSL 30/30.
 - **Local LLM comparison**: Qwen2.5 0.5B/1.5B ONNX q4 CPU; `deterministic/benchmarks/rust/llm-comparison.{json,md}`.
-- **File bukti**: `deterministic/docs/replacement-matrix.md`, `deterministic/docs/roadmap.md`, `deterministic/docs/rust-app.md`, `deterministic/benchmarks/752-high-st-benchmark.md`, `deterministic/benchmarks/752-high-st-vector-benchmark.md`, `deterministic/benchmarks/rust/rust-validation.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`.
+- **File bukti**: `deterministic/docs/replacement-matrix.md`, `deterministic/docs/roadmap.md`, `deterministic/docs/rust-app.md`, `deterministic/benchmarks/752-high-st-benchmark.md`, `deterministic/benchmarks/752-high-st-vector-benchmark.md`, `deterministic/benchmarks/rust/rust-validation.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf`.
 
 ## 10. Gap jujur & roadmap
 

@@ -18,7 +18,7 @@ BENCH = DET / "benchmarks" / "rust"
 RENDERS = BENCH / "renders"
 JSON_PATH = BENCH / "rust-validation.json"
 MD_PATH = BENCH / "rust-validation.md"
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 AUTOPILOT_STATUS = Path("/data/home/.capy/autoloop/selm/status.json")
 AUTOPILOT_FALLBACK = Path.home() / ".capy" / "work" / "selm-autopilot" / "status.json"
 
@@ -260,9 +260,21 @@ def main():
     if "### Critic loop render (1.5.0)" not in md:
         md = md.replace(marker, extra2 + marker, 1)
     import re as _re2
+    extra3 = "\n\n### Native PDF plot (1.9.0, PyMuPDF)\n\n"
+    if "pdfPlot" in data:
+        for name, p in data["pdfPlot"].items():
+            extra3 += f"- `{name}`: {p.get('pages')} page(s), {p.get('bytes')} bytes\n"
+            for pg in p.get("pageDetails", []):
+                label = f" ({pg['sheetLabel']})" if pg.get("sheetLabel") else ""
+                extra3 += (
+                    f"  - page {pg.get('page')}{label}: MediaBox {pg.get('mediaBox')} pt, {pg.get('vectorPaths')} vector paths, "
+                    f"{pg.get('textChars')} text chars; preview `{pg.get('previewPng')}` {pg.get('previewColors')} colors.\n"
+                )
     if "### Native PDF plot" in md:
-        _re2.sub(r"### Native PDF plot \([^)]*\)", "### Native PDF plot (1.8.0, PyMuPDF)", md)
-    if "### Native PDF plot (1.7.0, PyMuPDF)" not in md:
+        start = md.index("### Native PDF plot")
+        end = md.index(marker, start)
+        md = md[:start] + extra3.lstrip("\n") + md[end:]
+    else:
         md = md.replace(marker, extra3 + marker, 1)
     MD_PATH.write_text(md)
     print(f"updated {JSON_PATH.name} and {MD_PATH.name}: {len(renders)} renders, orbit={'orbit' in data}, autopilot={'autopilot' in data}")

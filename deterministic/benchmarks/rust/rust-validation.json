@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T03:48:21.688873+00:00",
-  "version": "1.8.0",
+  "generatedAt": "2026-12-28T12:20:47.328065+00:00",
+  "version": "1.9.0",
   "cargoTest": {
     "ok": true,
     "passed": 12,
@@ -1060,25 +1060,25 @@
   },
   "autopilot": {
     "script": "scripts/instabox-autoloop.sh (systemd user timer selm-autoloop.timer)",
-    "updatedAt": "2026-12-28T03:36:30.609549Z",
-    "commit": "18b535f",
-    "verifyRc": 0,
-    "benchmarkRc": 0,
+    "updatedAt": "2026-12-28T12:20:17.855048Z",
+    "commit": "8503d77",
+    "verifyRc": 1,
+    "benchmarkRc": null,
     "web": {
-      "edition": "SELM Deterministic 1.7.0"
+      "edition": "SELM Deterministic 1.8.0"
     },
     "npmTest": {
       "pass": 50,
       "fail": 0
     },
-    "diskFreeGb": 13.09,
+    "diskFreeGb": 5.83,
     "bench": {
       "ok": true,
-      "checks": 7,
-      "js_demo_takeoff_ms": 1198.3,
-      "rust_bench752_ms": null,
-      "rust_render_320x180_8spp_ms": null,
-      "rust": "skipped (release binary not built)"
+      "checks": 15,
+      "js_demo_takeoff_ms": 469.9,
+      "rust_bench752_ms": 121.4,
+      "rust_render_320x180_8spp_ms": 508.1,
+      "rust": "ran"
     }
   },
   "critic": {
@@ -1294,6 +1294,114 @@
           "textChars": 601,
           "previewPng": "plot-752-a4.png",
           "previewColors": 453
+        }
+      ]
+    },
+    "plot-demo-a3-set.pdf": {
+      "pages": 4,
+      "bytes": 108056,
+      "pageDetails": [
+        {
+          "page": 0,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 157,
+          "textChars": 402,
+          "previewPng": "plot-demo-a3-set-p0.png",
+          "previewColors": 403,
+          "sheetLabel": "SHEET: PLAN"
+        },
+        {
+          "page": 1,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 280,
+          "textChars": 282,
+          "previewPng": "plot-demo-a3-set-p1.png",
+          "previewColors": 598,
+          "sheetLabel": "SHEET: AXONOMETRIC"
+        },
+        {
+          "page": 2,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 122,
+          "textChars": 336,
+          "previewPng": "plot-demo-a3-set-p2.png",
+          "previewColors": 288,
+          "sheetLabel": "SHEET: ELEVATION FRONT"
+        },
+        {
+          "page": 3,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 122,
+          "textChars": 334,
+          "previewPng": "plot-demo-a3-set-p3.png",
+          "previewColors": 323,
+          "sheetLabel": "SHEET: ELEVATION RIGHT"
+        }
+      ]
+    },
+    "plot-752-a3-set.pdf": {
+      "pages": 4,
+      "bytes": 146599,
+      "pageDetails": [
+        {
+          "page": 0,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 358,
+          "textChars": 575,
+          "previewPng": "plot-752-a3-set-p0.png",
+          "previewColors": 423,
+          "sheetLabel": "SHEET: PLAN"
+        },
+        {
+          "page": 1,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 331,
+          "textChars": 342,
+          "previewPng": "plot-752-a3-set-p1.png",
+          "previewColors": 572,
+          "sheetLabel": "SHEET: AXONOMETRIC"
+        },
+        {
+          "page": 2,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 159,
+          "textChars": 396,
+          "previewPng": "plot-752-a3-set-p2.png",
+          "previewColors": 195,
+          "sheetLabel": "SHEET: ELEVATION FRONT"
+        },
+        {
+          "page": 3,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 159,
+          "textChars": 395,
+          "previewPng": "plot-752-a3-set-p3.png",
+          "previewColors": 232,
+          "sheetLabel": "SHEET: ELEVATION RIGHT"
         }
       ]
     }

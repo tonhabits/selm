@@ -384,7 +384,7 @@ pub fn files(app: &mut SelmApp, ui: &mut egui::Ui) {
         ui.add_space(8.0);
         egui::Frame::new().fill(theme::PANEL2).stroke(Stroke::new(1.0_f32, theme::BORDER)).corner_radius(8).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
             ui.label(RichText::new("ABOUT").size(10.0).color(theme::MUTED));
-            ui.label(RichText::new("SELM Deterministic 1.8.0 · native Rust CAD/BIM engine").strong());
+            ui.label(RichText::new("SELM Deterministic 1.9.0 · native Rust CAD/BIM engine").strong());
             ui.label(RichText::new("Unified AutoCAD + SketchUp workspace: 2D plan, 3D orbit, first-person walkthrough, quantity takeoff, layers, inspector, nano AI and multi-format exchange.").size(11.0).color(theme::MUTED));
             ui.label(RichText::new(format!("Engine dir: {}", app.engine_dir.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| "not found".into()))).monospace().size(10.0).color(theme::MUTED));
             let _ = (param_f64, param_str);

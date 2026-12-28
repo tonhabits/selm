@@ -1,6 +1,8 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.8.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.9.0)
 
-SELM 1.8.0 extends the **native vector PDF plot exporter** (`selm-formats/src/pdf.rs`) to
+SELM 1.9.0 adds **orthographic elevation pages** (`elev-front`, `elev-right`, `elev-back`,
+`elev-left`) to the native vector PDF plot exporter. SELM 1.8.0 extended the **native vector
+PDF plot exporter** (`selm-formats/src/pdf.rs`) to
 multi-page sheets: page 1 is the 2D plan (border, 1 m grid, layered geometry, dimensions,
 5 m scale bar + printed plot scale, title block) and page 2 an **isometric axonometric view**
 of all solids (front-facing faces culled, painter-sorted by depth, shaded by face normal
@@ -209,7 +211,7 @@ the ground tint darkens; at hour 10 the output matches 1.3.0.
 time, total). The evidence MP4 is encoded with the system `ffmpeg` (12 fps, h264, 2.0 s loop);
 the renderer itself writes PNG frames, not video.
 
-## PDF plot exporter (1.7.0 + 1.8.0)
+## PDF plot exporter (1.7.0 + 1.8.0 + 1.9.0)
 
 `selm-formats/src/pdf.rs` writes a PDF 1.4 file from scratch (no PDF crate): catalog, pages,
 page with `MediaBox`, one content stream (path/circle-free operators `m`, `l`, `re`, `f`,
@@ -223,6 +225,8 @@ at a single uniform factor; the computed scale is printed on the scale bar and t
 | `plot-demo-a3.pdf` (demo house) | A3 landscape | 2 (plan + axon) | 157 / 280 | 424 / 295 | 73,825 |
 | `plot-752-a3.pdf` (752 High St) | A3 landscape | 2 (plan + axon) | 358 / 331 | 601 / 355 | 98,733 |
 | `plot-752-a4.pdf` (752 High St) | A4 landscape | 1 (plan) | 358 | 601 | 38,661 |
+| `plot-demo-a3-set.pdf` (demo) | A3 landscape | 4 (plan + axon + elev front + right) | 157 / 280 / 122 / 122 | 402 / 282 / 336 / 334 | 108,056 |
+| `plot-752-a3-set.pdf` (752 High St) | A3 landscape | 4 (plan + axon + elev front + right) | 358 / 331 / 159 / 159 | 575 / 342 / 396 / 395 | 146,599 |
 
 Evidence images rendered from the PDFs with PyMuPDF at 110 dpi: `plot-demo-a3-p0.png`
 (plan), `plot-demo-a3-axon.png` (isometric), `plot-752-a3-p0.png`, `plot-752-a3-axon.png`,
@@ -235,6 +239,16 @@ sorted far-to-near by centroid depth along the view axis and filled with the mat
 shaded by `0.42 + 0.58·|n·l|` against a fixed light, with a 0.25 pt outline. The plan page
 keeps its own layer order and dimensions. `plot_pdf()` returns plan + axon; `plot_pdf_pages()`
 accepts any subset.
+
+**Elevation page (1.9.0)** — `--pages elev-front,elev-right,elev-back,elev-left` projects every
+visible solid face orthographically (front looks along +Y, right along −X, back along −Y,
+left along +X; screen horizontal comes from the perpendicular horizontal axis and screen
+vertical is Z). Back-faces are culled (`n·v ≤ 0`), faces are painter-sorted by centroid
+depth, filled with the material colour shaded by `0.46 + 0.54·|n·l|` with a 0.2 pt outline;
+the ground line and hatch ticks, width/height dimensions in metres, scale bar, and title block
+`SHEET: ELEVATION FRONT|RIGHT|BACK|LEFT` are drawn. `--pages` is case-insensitive and `iso`
+is an alias for `axon`. Unit tests cover page counts/labels and the ground-line sheet span
+(`selm-formats` 3/3, workspace **14/14**).
 
 ## Critic loop render (1.5.0)
 
@@ -440,11 +454,13 @@ See `benchmarks/rust/rust-validation.md` for the full evidence table. Summary:
 - **GUI**: 9 tab screenshots (including Render tab with live path-traced image), 2D OSNAP /
   measure / delete / undo / redo / duplicate / move screenshots, 42 s demo walkthrough video
   and 32 s 752 walkthrough video recorded from the native app.
-- **PDF plot (1.7.0 + 1.8.0)**: native vector PDF 1.4 sheets (A4/A3/A2) with title block,
-  scale bar, dimensions and layered plan; 1.8.0 adds the isometric axial page and CLI
-  `--sheet` / `--pages`. PyMuPDF: demo A3 2 pages (157 + 280 vector paths, 424 + 295 text
-  chars, 73,825 bytes), 752 A3 2 pages (358 + 331 paths, 601 + 355 chars, 98,733 bytes), 752
-  A4 1 page (358 paths, 601 chars, 38,661 bytes); 0 syntax errors; rendered previews non-blank.
+- **PDF plot (1.7.0–1.9.0)**: native vector PDF 1.4 sheets (A4/A3/A2) with title block,
+  scale bar, dimensions and layered plan; 1.8.0 adds the isometric axonometric page; 1.9.0
+  adds orthographic elevation pages (`elev-front/right/back/left`) with ground line,
+  dimensions and shading; CLI `--sheet` / `--pages`. PyMuPDF: demo A3 2 pages (157 + 280
+  vector paths, 73,825 bytes), 752 A3 2 pages (358 + 331 paths, 98,733 bytes), 752 A4 1 page
+  (358 paths, 38,661 bytes), 4-page sets demo (157/280/122/122 paths, 108,056 bytes) and 752
+  (358/331/159/159 paths, 146,599 bytes); 0 syntax errors; rendered previews non-blank.
 - **GUI active editing (1.6.0)**: `--selftest` run — multi-select 2 walls (`gui-2d-multiselect.png`),
   Inspector property edit (`gui-inspector-edit.png`), applied thickness 150→250 / height
   2800→3000 with volume 1.8825→3.4275 m³ and bricks 14882→14983 (`gui-inspector-edit-applied.png`),

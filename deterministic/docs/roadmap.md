@@ -1,4 +1,12 @@
-# Roadmap & Status — SELM Deterministic 1.8.0
+# Roadmap & Status — SELM Deterministic 1.9.0
+
+## Selesai di 1.9.0 (halaman elevasi ortografis PDF)
+
+- [x] **Halaman elevasi** di `pdf.rs`: proyeksi ortografis `elev-front` (+Y), `elev-right` (−X), `elev-back` (−Y), `elev-left` (+X); backface cull, painter sort, shading material, outline 0.2 pt, garis tanah + arsir, dimensi lebar/tinggi (m), scale bar, title block `SHEET: ELEVATION FRONT|RIGHT|BACK|LEFT`.
+- [x] **CLI** `--pages plan,axon,elev-front,elev-right,elev-back,elev-left` (case-insensitive, `iso` alias `axon`), `plot_pdf_pages()` memilih halaman elevasi.
+- [x] Unit test baru: jumlah halaman + label elevasi, rentang garis tanah dalam sheet (`selm-formats` 3/3, workspace **14/14 pass**).
+- [x] Validasi PyMuPDF set 4 halaman A3: `plot-demo-a3-set.pdf` 157/280/122/122 path, 402/282/336/334 karakter, 108.056 B; `plot-752-a3-set.pdf` 358/331/159/159 path, 575/342/396/395 karakter, 146.599 B; 0 error; preview 110 dpi non-blank (`-set-p0..p3.png`).
+- [x] Versi 1.9.0 di Rust workspace, JS engine, MCP, GUI, IFC exporter; `cargo test --workspace` **14/14 pass**, `npm test` **50/50 pass**.
 
 ## Selesai di 1.8.0 (PDF multi-halaman: plan + axon isometrik, --sheet/--pages)
 
@@ -101,12 +109,12 @@
 - [x] Windows wrappers (`bin/selm.cmd`, `bin/selm.ps1`) + PowerShell COM script.
 - [x] 45 test pass, 17/17 recovery checks, screenshot UI terverifikasi.
 
-## Berikutnya (pasca-1.8.0)
+## Berikutnya (pasca-1.9.0)
 
 - [ ] Renderer: displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, dukungan `.hdr`/`.exr`, timeline animasi/keyframe, encoder video internal, critic loop yang juga menilai material/komposisi.
 - [ ] LLM lokal: prompt few-shot lebih kaya / model open lebih besar, plus evaluasi NLL/ppl yang setara tokenizer.
 - [ ] DXF: TABLE, MLEADER, layout/paperspace (multi-sheet), xref, blok/INSERT umum.
-- [ ] PDF: multi-sheet per lantai, kop/legenda info tambahan, pilih jenis proyeksi (axon/elevasi).
+- [ ] PDF: multi-sheet per lantai, kop/legenda info tambahan, proyeksi section/potongan.
 - [ ] DWG pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` decoding.
 - [ ] GUI: scene/halaman, layer manager edit, kontrol env map di tab Render, edit teks/dimensi lanjutan.
 - [ ] Windows: verifikasi build release di mesin Windows nyata.

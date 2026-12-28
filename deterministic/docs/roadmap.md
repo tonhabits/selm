@@ -1,4 +1,13 @@
-# Roadmap & Status — SELM Deterministic 1.5.0
+# Roadmap & Status — SELM Deterministic 1.6.0
+
+## Selesai di 1.6.0 (GUI CAD aktif: multi-select, drag vertex, edit properti)
+
+- [x] **Multi-select**: `selected_set` + `selected` primer; Shift+click toggle, `Ctrl+A` select all visible, `Esc` clear; kotak seleksi + vertex handle digambar untuk semua elemen terpilih; delete/duplicate/move/panah berlaku untuk seluruh set; HUD/top bar menampilkan jumlah terpilih; Inspector menampilkan ringkasan multi-select + aksi batch.
+- [x] **Drag vertex**: handle persegi di 2D Plan untuk wall/beam (start/end), floor/polyline (vertex), column/asset/door/window/stair/label (center); drag memakai OSNAP, rebuild solids live (`rebuild_element_solids` via `make_wall`/`make_floor`/`make_column`/`make_beam`/`make_stair`/`make_roof`/`make_door_frame`/`make_window_frame`/`make_asset`/`make_polyline`/`make_label`/`make_road`), takeoff/verify recompute, satu snapshot undo per drag.
+- [x] **Dialog edit properti** di Inspector: nama, layer (combo), material (combo), field numerik per tipe (wall thickness/height/base, floor thickness/z, column x/y/w/d/height/z, beam width/depth/z, stair x/y/width/run/rise/steps, roof x/y/w/d/pitch/overhang/baseZ, door/window x/y/width/height/sill/angle, asset x/y/z/rot/scale, polyline closed, label text/x/y/z, road width/thickness/curb/curbHeight/markings); Apply → rebuild solids + recompute takeoff/verify (undoable), Reset.
+- [x] **Headless `--selftest <dir>`**: menjalankan multi-select 2 wall, edit properti (thickness 150→250, height 2800→3000; volume 1,8825→3,4275 m³; bricks 14.882→14.983), drag vertex start [0,0]→[1200,600], move multi-select +200 mm; 4 screenshot bukti `gui-2d-multiselect.png`, `gui-inspector-edit.png`, `gui-inspector-edit-applied.png`, `gui-2d-vertex-drag.png`.
+- [x] Versi 1.6.0 di Rust workspace, JS engine, MCP, GUI, IFC exporter; `cargo test --workspace` **11/11 pass**, `npm test` **50/50 pass**.
+- [x] Dokumen: `docs/rust-app.md`, `docs/replacement-matrix.md`, `docs/portfolio.md`, `README.md`, `benchmarks/rust/rust-validation.{md,json}`.
 
 ## Selesai di 1.5.0 (critic loop render + perbandingan LLM lokal nyata)
 
@@ -76,13 +85,13 @@
 - [x] Windows wrappers (`bin/selm.cmd`, `bin/selm.ps1`) + PowerShell COM script.
 - [x] 45 test pass, 17/17 recovery checks, screenshot UI terverifikasi.
 
-## Berikutnya (pasca-1.5.0)
+## Berikutnya (pasca-1.6.0)
 
 - [ ] Renderer: displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, dukungan `.hdr`/`.exr`, timeline animasi/keyframe, encoder video internal, critic loop yang juga menilai material/komposisi.
-- [ ] LLM lokal: prompt few-shot lebih kaya / model open lebih besar (Qwen2.5-1.5B sudah diunduh & diuji), plus evaluasi NLL/ppl yang setara tokenizer.
+- [ ] LLM lokal: prompt few-shot lebih kaya / model open lebih besar, plus evaluasi NLL/ppl yang setara tokenizer.
 - [ ] DXF: TABLE, MLEADER, layout/paperspace/plot, xref, blok/INSERT umum.
 - [ ] DWG pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` decoding.
-- [ ] GUI: multi-select, drag vertex, dialog edit properti, print/plot, scene/halaman, kontrol env map di tab Render.
+- [ ] GUI: print/plot, scene/halaman, layer manager edit, kontrol env map di tab Render, edit teks/dimensi lanjutan.
 - [ ] Windows: verifikasi build release di mesin Windows nyata.
 
 ## Berikutnya (pasca-1.1.0)

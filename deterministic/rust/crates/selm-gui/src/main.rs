@@ -14,6 +14,7 @@ fn parse_args() -> GuiArgs {
     let mut args = GuiArgs {
         file: None, tab: None, screenshot: None, frames: 24, tour: false, exit_after: None, exit_seconds: None, size: [1280.0, 800.0],
         render_out: None, render_camera: None, render_spp: None, render_size: None, render_bounces: None, render_exposure: None, render_hour: None,
+        selftest: None,
     };
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let mut export_all: Option<String> = None;
@@ -35,6 +36,7 @@ fn parse_args() -> GuiArgs {
             "--render-bounces" => { i += 1; if let Some(v) = argv.get(i) { args.render_bounces = v.parse().ok(); } }
             "--render-exposure" => { i += 1; if let Some(v) = argv.get(i) { args.render_exposure = v.parse().ok(); } }
             "--render-hour" => { i += 1; if let Some(v) = argv.get(i) { args.render_hour = v.parse().ok(); } }
+            "--selftest" => { i += 1; if let Some(v) = argv.get(i) { args.selftest = Some(v.clone()); } }
             "--render-size" => { i += 1; if let Some(v) = argv.get(i) { if let Some((w, h)) = v.split_once('x') { if let (Ok(w), Ok(h)) = (w.parse(), h.parse()) { args.render_size = Some([w, h]); } } } }
             "--help" | "-h" => {
                 println!("selm-gui [file] [--tab plan|3d|walk|takeoff|layers|inspector|nano|render|files] [--tour] [--screenshot out.png --frames N] [--seconds S] [--size WxH] [--render-out out.png --render-camera exterior|interior --render-spp N --render-size WxH --render-bounces N --render-exposure X --render-hour H]");
@@ -84,6 +86,7 @@ impl eframe::App for SelmApp {
         self.last_frame = now;
 
         self.poll_render(ctx);
+        self.run_selftest(ctx);
         if let Some((_, t)) = &mut self.toast {
             *t -= dt as f64;
             if *t <= 0.0 { self.toast = None; }
@@ -116,13 +119,14 @@ impl eframe::App for SelmApp {
                 let del = i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace);
                 let dup = i.modifiers.command && i.key_pressed(egui::Key::D);
                 let esc = i.key_pressed(egui::Key::Escape);
+                let sel_all = i.modifiers.command && i.key_pressed(egui::Key::A);
                 let step = if i.modifiers.shift { 1000.0 } else { 100.0 };
                 let mut mv = (0.0, 0.0);
                 if i.key_pressed(egui::Key::ArrowLeft) { mv.0 -= step; }
                 if i.key_pressed(egui::Key::ArrowRight) { mv.0 += step; }
                 if i.key_pressed(egui::Key::ArrowUp) { mv.1 += step; }
                 if i.key_pressed(egui::Key::ArrowDown) { mv.1 -= step; }
-                (pressed, save, undo, redo, del, dup, esc, mv)
+                (pressed, save, undo, redo, del, dup, esc, mv, sel_all)
             });
             if let Some(t) = keys.0.first() { self.tab = *t; }
             if keys.1 { self.save_json(); }
@@ -130,7 +134,8 @@ impl eframe::App for SelmApp {
             if keys.3 { self.redo(); }
             if keys.4 && self.tab == Tab::Plan { self.delete_selected(); }
             if keys.5 && self.tab == Tab::Plan { self.duplicate_selected(); }
-            if keys.6 { self.measure_pts.clear(); }
+            if keys.8 && self.tab == Tab::Plan { self.select_all_visible(); }
+            if keys.6 { self.measure_pts.clear(); self.clear_selection(); }
             if (keys.7.0 != 0.0 || keys.7.1 != 0.0) && self.tab == Tab::Plan { self.move_selected(keys.7.0, keys.7.1); }
         }
 
@@ -178,6 +183,8 @@ impl eframe::App for SelmApp {
                     ui.separator();
                     if ui.button("Duplicate   Ctrl+D").clicked() { self.duplicate_selected(); ui.close_menu(); }
                     if ui.button("Delete   Del").clicked() { self.delete_selected(); ui.close_menu(); }
+                    if ui.button("Select all   Ctrl+A").clicked() { self.tab = Tab::Plan; self.select_all_visible(); ui.close_menu(); }
+                    if ui.button("Edit properties   Ctrl+6").clicked() { self.tab = Tab::Inspector; ui.close_menu(); }
                     ui.separator();
                     if ui.button("Measure tool").clicked() { self.tab = Tab::Plan; self.measure_mode = !self.measure_mode; self.measure_pts.clear(); ui.close_menu(); }
                     ui.checkbox(&mut self.snap_enabled, "Object snap (OSNAP)");
@@ -210,8 +217,8 @@ impl eframe::App for SelmApp {
                     }
                 });
                 ui.menu_button("Help", |ui| {
-                    if ui.button("About SELM Deterministic 1.5.0").clicked() {
-                        self.toast("SELM Deterministic 1.5.0 · native Rust CAD/BIM engine · AutoCAD + SketchUp unified workspace · PBR path tracer");
+                    if ui.button("About SELM Deterministic 1.6.0").clicked() {
+                        self.toast("SELM Deterministic 1.6.0 · native Rust CAD/BIM engine · AutoCAD + SketchUp unified workspace · PBR path tracer");
                         ui.close_menu();
                     }
                 });
@@ -235,7 +242,8 @@ impl eframe::App for SelmApp {
                     if ui.add(btn).clicked() { self.tab = *t; }
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let sel = self.selected.map(|i| format!("selected: {}", self.design.elements.get(i).map(|e| e.name.clone()).unwrap_or_default())).unwrap_or_else(|| "no selection".into());
+                    let n_sel = self.selected_indices().len();
+                    let sel = if n_sel > 1 { format!("selected: {} elements", n_sel) } else { self.selected.map(|i| format!("selected: {}", self.design.elements.get(i).map(|e| e.name.clone()).unwrap_or_default())).unwrap_or_else(|| "no selection".into()) };
                     ui.label(RichText::new(sel).size(11.0).color(theme::MUTED));
                 });
             });
@@ -248,7 +256,7 @@ impl eframe::App for SelmApp {
                 ui.label(RichText::new(dot).color(col).size(10.0));
                 ui.label(RichText::new(&self.status).size(11.0).color(theme::TEXT));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new("v1.5.0 · Rust + eframe").size(10.0).color(theme::MUTED));
+                    ui.label(RichText::new("v1.6.0 · Rust + eframe").size(10.0).color(theme::MUTED));
                     ui.separator();
                     ui.label(RichText::new(format!("{} elements · {} layers · {} solids", self.design.elements.len(), self.design.layers.len(), self.design.elements.iter().map(|e| e.solids.len()).sum::<usize>())).size(11.0).color(theme::MUTED));
                 });
@@ -282,7 +290,7 @@ impl eframe::App for SelmApp {
             }
         });
 
-        if self.screenshot_path.is_some() || self.exit_seconds.is_some() || self.exit_after.is_some() {
+        if self.screenshot_path.is_some() || self.exit_seconds.is_some() || self.exit_after.is_some() || self.selftest_dir.is_some() {
             ctx.request_repaint();
         }
         // screenshot handling
@@ -302,7 +310,9 @@ impl eframe::App for SelmApp {
                     Err(e) => eprintln!("screenshot failed: {}", e),
                 }
                 self.screenshot_path = None;
-                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                if self.selftest_dir.is_none() {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
             }
         }
     }

@@ -1,6 +1,18 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.5.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.6.0)
 
-SELM 1.5.0 adds a **critic loop render** to the original Rust PBR path tracer (`selm-render`):
+SELM 1.6.0 adds **active CAD editing** to the native GUI (`selm-gui`): **multi-select**
+(Shift+click, Ctrl+A, batch delete/duplicate/move), **drag-vertex editing** in 2D Plan
+(endpoint/vertex handles on selected walls, beams, floors, polylines, columns, assets, doors,
+windows, stairs and labels with live solids rebuild and takeoff/verify recompute), and a
+**property edit dialog** in Inspector (name, layer, material, type-specific numeric params,
+Apply rebuilds solids from params, undoable). A headless `--selftest` mode exercises these
+paths and writes screenshots for evidence. The 1.5.0 critic loop render and local open-LLM
+comparison, the 1.4.0 renderer features (equirect PNG environment maps, sunset sky model,
+orbit turntable), the self-hosted instabox autoloop, and the 1.3.0 CAD upgrades remain in
+place. The JavaScript engine remains the reference implementation and the recovery bridge
+for proprietary DWG/SKP bytes.
+
+SELM 1.5.0 added a **critic loop render** to the original Rust PBR path tracer (`selm-render`):
 `selm-rs render --critic` renders a low-spp preview, measures tonemapped luminance, highlight
 clipping and shadow crushing, adjusts exposure iteratively, then renders the final image and
 writes the critic report — the "run 1 → critic → run 2" loop from the reference video,
@@ -292,7 +304,20 @@ need a message or platform event.
 - **Undo / redo** — 64-step design snapshot stack (`Ctrl+Z`, `Ctrl+Y` / `Ctrl+Shift+Z`).
 - **Edit** — delete selected (`Del`), duplicate (`Ctrl+D`, +500/+500 mm), move selected with
   arrow keys (100 mm, Shift = 1000 mm); takeoff and verify recompute after every edit.
-- **Toolbar** — `OSNAP`, `MEASURE`, `UNDO`, `REDO`, `DELETE`, `DUPLICATE` overlay buttons.
+- **Toolbar** — `OSNAP`, `MEASURE`, `UNDO`, `REDO`, `DELETE`, `DUPLICATE`, `SELECT ALL`, `EDIT` overlay buttons.
+- **Multi-select (1.6.0)** — Shift+click toggles elements in the selection set, `Ctrl+A`
+  selects all visible non-label elements, `Esc` clears; selection boxes and vertex handles are
+  drawn for every selected element; delete/duplicate/move/arrow keys apply to the whole set.
+- **Drag vertex (1.6.0)** — selected elements show square handles (wall/beam start/end,
+  floor/polyline vertices, column/asset/door/window/stair/label centre); drag a handle to
+  move it (OSNAP applies), solids rebuild live, takeoff/verify recompute, one undo snapshot
+  per drag.
+- **Property edit dialog (1.6.0)** — Inspector `EDIT PROPERTIES`: name, layer combo, material
+  combo and type-specific numeric fields (wall thickness/height/base, floor thickness/z,
+  column x/y/w/d/height/z, beam width/depth/z, stair x/y/width/run/rise/steps, roof
+  x/y/w/d/pitch/overhang/baseZ, door/window x/y/width/height/sill/angle, asset x/y/z/rot/scale,
+  polyline closed, label text/x/y/z, road width/thickness/curb/curbHeight/markings); Apply
+  rebuilds solids from params and recomputes takeoff + verify (undoable).
 
 ## GUI guide (`selm-gui`)
 
@@ -312,8 +337,9 @@ Tabs (keys `1`–`9`):
 4. **Takeoff** — totals cards (floor/wall/roof area, concrete, bricks, formwork, rebar, paint,
    cost IDR), verify report, per-element table, CSV export.
 5. **Layers** — per-layer visibility, colour swatch, element counts, show/hide all.
-6. **Inspector** — selected element metadata, volume, params JSON, solids list, focus 2D/3D;
-   design metadata and hash.
+6. **Inspector** — selected element metadata, volume, **EDIT PROPERTIES** dialog (name,
+   layer, material, params, Apply/Reset), params JSON, solids list, focus 2D/3D; multi-select
+   summary with per-element list and batch actions; design metadata and hash.
 7. **Nano AI** — model info, lines/seed/command controls, Generate DSL, Apply to Design,
    Eval Held-out, per-line NANO/FALLBACK badges, raw DSL editor.
 8. **Render** — camera (exterior/interior), resolution presets (640×360, 960×540, 1280×720),
@@ -335,6 +361,7 @@ selm-gui --export-all outdir                     # export all 14 formats without
 selm-gui design.json --tab render --render-out render.png \
     --render-camera exterior --render-size 1280x720 --render-spp 32 \
     --screenshot render-tab.png
+selm-gui design.json --selftest outdir            # multi-select, property edit, vertex drag + 4 screenshots
 ```
 
 ## Measured parity and validation
@@ -376,6 +403,10 @@ See `benchmarks/rust/rust-validation.md` for the full evidence table. Summary:
 - **GUI**: 9 tab screenshots (including Render tab with live path-traced image), 2D OSNAP /
   measure / delete / undo / redo / duplicate / move screenshots, 42 s demo walkthrough video
   and 32 s 752 walkthrough video recorded from the native app.
+- **GUI active editing (1.6.0)**: `--selftest` run — multi-select 2 walls (`gui-2d-multiselect.png`),
+  Inspector property edit (`gui-inspector-edit.png`), applied thickness 150→250 / height
+  2800→3000 with volume 1.8825→3.4275 m³ and bricks 14882→14983 (`gui-inspector-edit-applied.png`),
+  vertex drag start [0,0]→[1200,600] (`gui-2d-vertex-drag.png`), multi-select move +200 mm.
 - **Renderer 1.4.0**: equirect env map render (960×540, 32 spp, 9.84 s), sunset sky render
   (960×540, 32 spp, 7.77 s), 24-frame orbit turntable MP4 (640×360, 8 spp, 22.04 s, 12 fps,
   2.0 s) + `demo-orbit-anim.json`; original 1024×512 env map PNG; Pillow non-blank checks on

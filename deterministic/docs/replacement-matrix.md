@@ -67,7 +67,7 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
 | AutoLISP / ARX / script | ❌ belum | Tidak ada runtime LISP di Rust; JS punya subset LISP di recovery AutoCAD |
 | Xref / external reference | ❌ belum | — |
 | Tabel / MLeader / MTEXT | ⚠️ sebagian | MTEXT ✅ (label ruang, AcDbMText, demo 5 / 752 9, terbaca balik saat import); TABLE dan MLEADER belum |
-| Presisi aktif (mm, deterministik) | ✅ tercapai | Semua koordinat mm f64; `float_roundtrip` aktif; hash desain SHA-256; verifier geometri (dimensi positif, bukaan dalam dinding, overlap ruang, material dikenal); OSNAP (END/MID/JAMB/VERT/CEN) + measure tool (mm/m/derajat) + undo/redo 64 langkah di 2D Plan |
+| Presisi aktif (mm, deterministik) | ✅ tercapai | Semua koordinat mm f64; `float_roundtrip` aktif; hash desain SHA-256; verifier geometri (dimensi positif, bukaan dalam dinding, overlap ruang, material dikenal); OSNAP (END/MID/JAMB/VERT/CEN) + measure tool (mm/m/derajat) + undo/redo 64 langkah di 2D Plan; **1.6.0**: multi-select (Shift+click/Ctrl+A), drag vertex dengan rebuild solids live, dialog edit properti (nama/layer/material/param numerik) + Apply undoable |
 | Cross-platform Linux + Windows | ✅ tercapai | Rust workspace tanpa kode platform-spesifik (hanya `cfg!(windows)` untuk nama `selm-gui.exe`); eframe glow X11/Win32 |
 
 ## 4. Matriks penggantian SketchUp
@@ -117,7 +117,7 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
 | Material Elf | material default + custom | ✅ |
 | CleanUp Elf | cleanup | ⚠️ di JS |
 | MakeFace Elf | polyline → slab | ⚠️ di JS |
-| Selection Elf | klik/hover + Inspector + OSNAP + measure + undo/redo | ✅ di GUI Rust |
+| Selection Elf | klik/hover + Inspector + OSNAP + measure + undo/redo + multi-select + drag vertex + edit properti | ✅ di GUI Rust 1.6.0 |
 | AIFlow Elf | Nano generate | ✅ native Rust |
 | HouseLayout Elf | `make_house_layout` + preset | ✅ di core Rust |
 
@@ -136,8 +136,8 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
 3. **DWG/SKP biner**: masih lewat bridge Node (bukan encoder/decoder Rust murni); DWG
    pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` belum terbaca — 31/37 fixture LibreDWG
    berhasil, 6 gagal (lihat `benchmarks/rust/dwg-version-coverage.md`).
-4. **GUI**: multi-select, edit langsung geometri (drag vertex), dialog properti edit,
-   print/plot, layer manager edit, scene/halaman.
+4. **GUI**: print/plot, layer manager edit, scene/halaman, dialog edit material/teks lanjutan;
+   multi-select, drag vertex, dan dialog properti edit sudah ada di 1.6.0.
 5. **Renderer**: CPU-only (belum GPU/realtime), belum ada displacement, caustics,
    volumetrics, light cache, asset library, atau denoiser AI; environment map sudah ada
    (equirect PNG sky-only, importance sampling) dan animasi turntable sudah ada (frame PNG →

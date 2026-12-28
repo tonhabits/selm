@@ -1,11 +1,11 @@
-# SELM Deterministic 1.5.0 — Portfolio
+# SELM Deterministic 1.6.0 — Portfolio
 
 **Satu aplikasi Rust ringan untuk menggantikan alur AutoCAD + SketchUp, plus renderer PBR
 asli:** drafting 2D presisi dengan OSNAP/measure/undo-redo, model 3D, walkthrough
 first-person, quantity takeoff, layer, inspector, nano AI lokal, path tracer CPU orisinal,
 dan pertukaran format CAD/BIM — semuanya dari satu design graph deterministik dalam milimeter.
 
-- **Rilis:** [v1.5.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.5.0-deterministic)
+- **Rilis:** [v1.6.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.6.0-deterministic)
 - **Binary:** `selm-rs` ~5 MB · `selm-gui` ~11 MB (stripped, Linux x86_64; source cross-platform Linux + Windows)
 - **Kode:** `deterministic/rust/` (6 crate) · **Bukti:** `deterministic/benchmarks/rust/`
 
@@ -53,6 +53,16 @@ Tab **Render** di aplikasi native (render di background thread, tampil di panel,
 | 2D Plan — drafting CAD + OSNAP/measure/undo | 3D Model — orbit & shading |
 |---|---|
 | ![2D Plan](../benchmarks/rust/gui-plan.png) | ![3D Model](../benchmarks/rust/gui-3d.png) |
+
+**1.6.0 — editing CAD aktif:** multi-select (Shift+click/Ctrl+A), drag vertex dengan rebuild solids live, dan dialog edit properti di Inspector:
+
+| Multi-select 2 wall + vertex handle | Inspector — EDIT PROPERTIES |
+|---|---|
+| ![Multi-select](../benchmarks/rust/gui-2d-multiselect.png) | ![Inspector edit](../benchmarks/rust/gui-inspector-edit.png) |
+
+| Edit diterapkan (thickness 150→250, height 2800→3000; volume 1,8825→3,4275 m³) | Drag vertex start [0,0]→[1200,600] |
+|---|---|
+| ![Edit applied](../benchmarks/rust/gui-inspector-edit-applied.png) | ![Vertex drag](../benchmarks/rust/gui-2d-vertex-drag.png) |
 
 | Walkthrough — first-person, pintu, minimap, HUD | Takeoff — kuantitas & biaya |
 |---|---|
@@ -105,7 +115,7 @@ Video walkthrough direkam langsung dari window native (`ffmpeg x11grab`, 1280×8
 | OBJ / STL / DAE / SVG / PNG | trimesh load OK · XML well-formed · Pillow non-blank 1600×1000 |
 | Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF) · SKP 57.944 byte · re-import 38 elemen; 752 DWG 54.772 byte · SKP 73.702 byte · re-import 108 elemen |
 | Coverage versi DWG | **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018); pre-R10 & ACIS `Solid3D` jujur gagal |
-| GUI | 9 tab · screenshot 2D OSNAP/measure/delete/duplicate/undo/move · screenshot Render tab · 2 video native · `--export-all` 14 format |
+| GUI | 9 tab · screenshot 2D OSNAP/measure/delete/duplicate/undo/move · screenshot Render tab · 2 video native · `--export-all` 14 format; **1.6.0**: multi-select, drag vertex, edit properti (selftest: volume 1,8825→3,4275 m³, bricks 14.882→14.983, vertex [0,0]→[1200,600]) |
 | Autoloop self-hosted | systemd user timer `selm-autoloop.timer` di instabox (`:05/:20/:35/:50` UTC): flock, git pull --ff-only, verify (`npm test` 50/50, evidence, native checks), benchmark takeoff demo/752, `status.json` + `stream.jsonl` + log di `/data/home/.capy/autoloop/selm/`; run uji `VERIFY_OK` — tanpa Capy automation |
 
 Tabel lengkap: [`../benchmarks/rust/rust-validation.md`](../benchmarks/rust/rust-validation.md) ·

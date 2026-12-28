@@ -1,5 +1,6 @@
 use egui::Rect;
-use selm_core::design::{param_f64, param_v2, Design};
+use selm_core::design::{param_f64, param_str, param_v2, Design, Element};
+use selm_core::geometry::{make_asset, make_beam, make_column, make_door_frame, make_floor, make_label, make_polyline, make_road, make_roof, make_stair, make_wall, make_window_frame, OpeningSpec};
 use selm_core::takeoff::{compute_takeoff, takeoff_csv, Takeoff};
 use selm_core::verify::{verify_design, VerifyReport};
 use selm_formats::{export_design, import_design};
@@ -93,6 +94,7 @@ pub struct GuiArgs {
     pub render_bounces: Option<u32>,
     pub render_exposure: Option<f32>,
     pub render_hour: Option<f64>,
+    pub selftest: Option<String>,
 }
 
 pub struct RenderMsg {
@@ -103,12 +105,22 @@ pub struct RenderMsg {
     pub error: Option<String>,
 }
 
+#[derive(Clone, Debug)]
+pub struct DragVertex { pub element: usize, pub key: String, pub index: usize }
+
 pub struct SelmApp {
     pub design: Design,
     pub design_path: Option<String>,
     pub tab: Tab,
     pub status: String,
     pub selected: Option<usize>,
+    pub selected_set: Vec<usize>,
+    pub drag_vertex: Option<DragVertex>,
+    pub edit_for: Option<usize>,
+    pub edit_name: String,
+    pub edit_layer: String,
+    pub edit_material: String,
+    pub edit_params: Vec<(String, String)>,
     pub hover: Option<usize>,
     pub cam2d: Cam2D,
     pub cam3d: Cam3D,
@@ -164,6 +176,49 @@ pub struct SelmApp {
     pub snap_label: String,
     pub measure_mode: bool,
     pub measure_pts: Vec<[f64; 2]>,
+    pub selftest_dir: Option<String>,
+    pub selftest_step: u32,
+}
+
+fn rebuild_element_solids(el: &mut Element) {
+    let p = el.params.clone();
+    let layer = el.layer.clone();
+    let material = el.material.clone().unwrap_or_else(|| "concrete".into());
+    let name = Some(el.name.clone());
+    let rebuilt: Option<Element> = match el.kind.as_str() {
+        "wall" => {
+            let openings = p.get("openings").and_then(|v| v.as_array()).map(|arr| arr.iter().map(|o| OpeningSpec {
+                kind: param_str(o, "kind", "window").to_string(),
+                offset: param_f64(o, "offset", 0.0),
+                width: param_f64(o, "width", 900.0),
+                height: param_f64(o, "height", 1200.0),
+                sill: param_f64(o, "sill", 0.0),
+                label: param_str(o, "label", "").to_string(),
+            }).collect()).unwrap_or_default();
+            Some(make_wall(param_v2(&p, "start"), param_v2(&p, "end"), param_f64(&p, "thickness", 150.0), param_f64(&p, "height", 2800.0), param_f64(&p, "base", 0.0), openings, &material, &layer, name))
+        }
+        "floor" => Some(make_floor(selm_core::design::param_v2_list(&p, "polygon"), param_f64(&p, "thickness", 150.0), param_f64(&p, "z", 0.0), &material, &layer, &el.name)),
+        "column" => Some(make_column(param_f64(&p, "x", 0.0), param_f64(&p, "y", 0.0), param_f64(&p, "w", 300.0), param_f64(&p, "d", 300.0), param_f64(&p, "height", 2800.0), param_f64(&p, "z", 0.0), &material, &layer, name)),
+        "beam" => Some(make_beam(param_v2(&p, "start"), param_v2(&p, "end"), param_f64(&p, "width", 200.0), param_f64(&p, "depth", 300.0), param_f64(&p, "z", 2600.0), &material, &layer, name)),
+        "stair" => Some(make_stair(param_f64(&p, "x", 0.0), param_f64(&p, "y", 0.0), param_f64(&p, "width", 1000.0), param_f64(&p, "run", 3000.0), param_f64(&p, "rise", 2800.0), param_f64(&p, "steps", 14.0), param_str(&p, "direction", "y"), &material, &layer, name)),
+        "roof" => Some(make_roof(param_str(&p, "type", "gable"), param_f64(&p, "x", 0.0), param_f64(&p, "y", 0.0), param_f64(&p, "w", 5000.0), param_f64(&p, "d", 5000.0), param_f64(&p, "pitch", 30.0), param_f64(&p, "overhang", 400.0), param_f64(&p, "baseZ", 2800.0), &material, &layer, name)),
+        "door" => Some(make_door_frame(param_f64(&p, "x", 0.0), param_f64(&p, "y", 0.0), param_f64(&p, "width", 900.0), param_f64(&p, "height", 2100.0), param_f64(&p, "angle", 0.0), &material, &layer, name)),
+        "window" => Some(make_window_frame(param_f64(&p, "x", 0.0), param_f64(&p, "y", 0.0), param_f64(&p, "width", 1200.0), param_f64(&p, "height", 1200.0), param_f64(&p, "sill", 900.0), param_f64(&p, "angle", 0.0), &material, &layer, name)),
+        "asset" => Some(make_asset(param_str(&p, "type", "table"), param_f64(&p, "x", 0.0), param_f64(&p, "y", 0.0), param_f64(&p, "z", 0.0), param_f64(&p, "rot", 0.0), param_f64(&p, "scale", 1.0), Some(material.clone()), &layer, name)),
+        "polyline" => Some(make_polyline(selm_core::design::param_v2_list(&p, "points"), p.get("closed").and_then(|v| v.as_bool()).unwrap_or(false), &layer, Some(material.clone()), name)),
+        "label" => Some(make_label(param_str(&p, "text", "Label"), param_f64(&p, "x", 0.0), param_f64(&p, "y", 0.0), param_f64(&p, "z", 0.0), &layer, name)),
+        "road" => {
+            let cl = p.get("centerline").and_then(|v| v.as_array()).map(|arr| arr.iter().filter_map(|q| q.as_array().filter(|a| a.len() >= 3).map(|a| [a[0].as_f64().unwrap_or(0.0), a[1].as_f64().unwrap_or(0.0), a[2].as_f64().unwrap_or(0.0)])).collect()).unwrap_or_default();
+            Some(make_road(cl, param_f64(&p, "width", 6000.0), param_f64(&p, "thickness", 200.0), param_f64(&p, "curb", 150.0), param_f64(&p, "curbHeight", 150.0), p.get("markings").and_then(|v| v.as_bool()).unwrap_or(true), &material, &layer, name))
+        }
+        _ => None,
+    };
+    if let Some(new_el) = rebuilt {
+        el.solids = new_el.solids;
+        if let (Some(dst), Some(src)) = (el.params.as_object_mut(), new_el.params.as_object()) {
+            for (k, v) in src { dst.insert(k.clone(), v.clone()); }
+        }
+    }
 }
 
 fn offset_element(el: &mut selm_core::design::Element, dx: f64, dy: f64) {
@@ -241,7 +296,7 @@ impl SelmApp {
         let export_dir = args.file.as_ref().and_then(|f| Path::new(f).parent().map(|p| p.to_string_lossy().to_string())).filter(|s| !s.is_empty()).unwrap_or_else(|| "exports".to_string());
         let mut app = SelmApp {
             design, design_path: args.file.clone(), tab: args.tab.unwrap_or(Tab::Plan), status: "Ready".into(),
-            selected: None, hover: None,
+            selected: None, selected_set: Vec::new(), drag_vertex: None, edit_for: None, edit_name: String::new(), edit_layer: String::new(), edit_material: String::new(), edit_params: Vec::new(), hover: None,
             cam2d: Cam2D { center: [5000.0, 4000.0], scale: 0.05 },
             cam3d: Cam3D { yaw: -0.85, pitch: 0.55, dist: 22000.0, target: [5000.0, 4000.0, 1400.0] },
             walk: WalkState::new(),
@@ -258,6 +313,7 @@ impl SelmApp {
             render_tex: None, render_rgba: None, render_rx: None, render_out: None,
             undo_stack: Vec::new(), redo_stack: Vec::new(), snap_enabled: true, snap_point: None, snap_label: String::new(),
             measure_mode: false, measure_pts: Vec::new(),
+            selftest_dir: args.selftest.clone(), selftest_step: 0,
         };
         app.walk.tour = args.tour;
         app.reset_for_design();
@@ -302,6 +358,73 @@ impl SelmApp {
             };
             let _ = tx.send(msg);
         });
+    }
+
+    pub fn run_selftest(&mut self, ctx: &egui::Context) {
+        let Some(dir) = self.selftest_dir.clone() else { return; };
+        if self.screenshot_path.is_some() { return; }
+        let walls: Vec<usize> = self.design.elements.iter().enumerate().filter(|(_, e)| e.kind == "wall").map(|(i, _)| i).collect();
+        match self.selftest_step {
+            0 => {
+                if self.frame_count < 4 { return; }
+                let _ = std::fs::create_dir_all(&dir);
+                if walls.len() >= 2 { self.select_only(Some(walls[0])); self.toggle_select(walls[1]); }
+                self.tab = Tab::Plan;
+                self.screenshot_path = Some(format!("{}/gui-2d-multiselect.png", dir));
+                self.screenshot_frames = self.frame_count as u32 + 2;
+                self.screenshot_requested = false;
+                self.selftest_step = 1;
+            }
+            1 => {
+                if walls.is_empty() { self.selftest_step = 99; return; }
+                self.select_only(Some(walls[0]));
+                self.tab = Tab::Inspector;
+                self.screenshot_path = Some(format!("{}/gui-inspector-edit.png", dir));
+                self.screenshot_frames = self.frame_count as u32 + 2;
+                self.screenshot_requested = false;
+                self.selftest_step = 2;
+            }
+            2 => {
+                if walls.is_empty() { self.selftest_step = 99; return; }
+                self.select_only(Some(walls[0]));
+                let before = (self.takeoff.totals.concrete_m3, self.takeoff.totals.bricks);
+                for (k, v) in self.edit_params.iter_mut() {
+                    if k == "thickness" { *v = "250".into(); }
+                    if k == "height" { *v = "3000".into(); }
+                }
+                self.apply_edit();
+                let after = (self.takeoff.totals.concrete_m3, self.takeoff.totals.bricks);
+                eprintln!("selftest edit: concrete {:.3} -> {:.3} m3, bricks {} -> {}", before.0, after.0, before.1, after.1);
+                self.tab = Tab::Inspector;
+                self.screenshot_path = Some(format!("{}/gui-inspector-edit-applied.png", dir));
+                self.screenshot_frames = self.frame_count as u32 + 2;
+                self.screenshot_requested = false;
+                self.selftest_step = 3;
+            }
+            3 => {
+                if walls.is_empty() { self.selftest_step = 99; return; }
+                self.select_only(Some(walls[0]));
+                self.tab = Tab::Plan;
+                let handles = self.vertex_handles(walls[0]);
+                if let Some((p, key, vi)) = handles.first().copied() {
+                    self.begin_vertex_drag(walls[0], key, vi);
+                    self.drag_vertex_to([p[0] + 1200.0, p[1] + 600.0]);
+                    self.end_vertex_drag();
+                    eprintln!("selftest vertex drag: {} [{:.0}, {:.0}] -> [{:.0}, {:.0}]", key, p[0], p[1], p[0] + 1200.0, p[1] + 600.0);
+                }
+                self.screenshot_path = Some(format!("{}/gui-2d-vertex-drag.png", dir));
+                self.screenshot_frames = self.frame_count as u32 + 2;
+                self.screenshot_requested = false;
+                self.selftest_step = 4;
+            }
+            4 => {
+                if walls.len() >= 2 { self.select_only(Some(walls[0])); self.toggle_select(walls[1]); self.move_selected(200.0, 0.0); }
+                eprintln!("selftest done: {} elements, {} selected", self.design.elements.len(), self.selected_indices().len());
+                self.selftest_step = 99;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            _ => {}
+        }
     }
 
     pub fn poll_render(&mut self, ctx: &egui::Context) {
@@ -360,8 +483,181 @@ impl SelmApp {
     pub fn after_edit(&mut self) {
         self.takeoff = compute_takeoff(&self.design);
         self.verify = verify_design(&self.design);
+        self.selected_set.retain(|&i| i < self.design.elements.len());
         if let Some(i) = self.selected { if i >= self.design.elements.len() { self.selected = None; } }
+        if self.selected.is_none() { self.selected = self.selected_set.last().copied(); }
         self.hover = None;
+    }
+
+    pub fn is_selected(&self, i: usize) -> bool {
+        self.selected == Some(i) || self.selected_set.contains(&i)
+    }
+
+    pub fn selected_indices(&self) -> Vec<usize> {
+        let mut v: Vec<usize> = if !self.selected_set.is_empty() { self.selected_set.clone() } else { self.selected.into_iter().collect() };
+        v.retain(|&i| i < self.design.elements.len());
+        v.sort_unstable();
+        v.dedup();
+        v
+    }
+
+    pub fn select_only(&mut self, i: Option<usize>) {
+        self.selected = i;
+        self.selected_set = i.into_iter().collect();
+        self.sync_edit_buffers();
+    }
+
+    pub fn toggle_select(&mut self, i: usize) {
+        if let Some(pos) = self.selected_set.iter().position(|&x| x == i) {
+            self.selected_set.remove(pos);
+        } else {
+            self.selected_set.push(i);
+        }
+        self.selected_set.sort_unstable();
+        self.selected = self.selected_set.last().copied();
+        self.sync_edit_buffers();
+    }
+
+    pub fn clear_selection(&mut self) {
+        self.selected = None;
+        self.selected_set.clear();
+        self.drag_vertex = None;
+        self.sync_edit_buffers();
+    }
+
+    pub fn select_all_visible(&mut self) {
+        self.selected_set = self.design.elements.iter().enumerate()
+            .filter(|(_, el)| self.layer_visible(&el.layer) && el.kind != "label" && el.kind != "sunlight")
+            .map(|(i, _)| i).collect();
+        self.selected = self.selected_set.last().copied();
+        self.sync_edit_buffers();
+        self.toast(format!("Selected {} elements", self.selected_set.len()));
+    }
+
+    pub fn sync_edit_buffers(&mut self) {
+        self.edit_params.clear();
+        self.edit_for = None;
+        let idxs = self.selected_indices();
+        if idxs.len() != 1 { self.edit_name.clear(); self.edit_layer.clear(); self.edit_material.clear(); return; }
+        let i = idxs[0];
+        let Some(el) = self.design.elements.get(i) else { return; };
+        self.edit_for = Some(i);
+        self.edit_name = el.name.clone();
+        self.edit_layer = el.layer.clone();
+        self.edit_material = el.material.clone().unwrap_or_else(|| "-".into());
+        let keys: &[&str] = match el.kind.as_str() {
+            "wall" => &["thickness", "height", "base"],
+            "floor" => &["thickness", "z"],
+            "column" => &["x", "y", "w", "d", "height", "z"],
+            "beam" => &["width", "depth", "z"],
+            "stair" => &["x", "y", "width", "run", "rise", "steps"],
+            "roof" => &["x", "y", "w", "d", "pitch", "overhang", "baseZ"],
+            "door" => &["x", "y", "width", "height", "angle"],
+            "window" => &["x", "y", "width", "height", "sill", "angle"],
+            "asset" => &["x", "y", "z", "rot", "scale"],
+            "polyline" => &["closed"],
+            "label" => &["text", "x", "y", "z"],
+            "road" => &["width", "thickness", "curb", "curbHeight", "markings"],
+            _ => &[],
+        };
+        for k in keys {
+            if let Some(v) = el.params.get(*k) {
+                let text = match v {
+                    serde_json::Value::String(s) => s.clone(),
+                    serde_json::Value::Bool(b) => b.to_string(),
+                    serde_json::Value::Number(n) => n.as_f64().map(|f| if f.fract().abs() < 1e-9 { format!("{:.0}", f) } else { format!("{}", f) }).unwrap_or_else(|| n.to_string()),
+                    other => other.to_string(),
+                };
+                self.edit_params.push((k.to_string(), text));
+            }
+        }
+    }
+
+    pub fn apply_edit(&mut self) {
+        let Some(i) = self.edit_for else { self.toast("Select one element to edit"); return; };
+        if i >= self.design.elements.len() { return; }
+        let mut params = self.design.elements[i].params.clone();
+        let Some(obj) = params.as_object_mut() else { return; };
+        for (k, raw) in &self.edit_params {
+            let val = if k == "closed" || k == "markings" {
+                serde_json::Value::Bool(raw.trim().eq_ignore_ascii_case("true"))
+            } else if k == "text" {
+                serde_json::Value::String(raw.clone())
+            } else if let Ok(n) = raw.trim().parse::<f64>() {
+                serde_json::json!(n)
+            } else {
+                serde_json::Value::String(raw.clone())
+            };
+            obj.insert(k.clone(), val);
+        }
+        let name = self.edit_name.trim().to_string();
+        let layer = self.edit_layer.trim().to_string();
+        let material = if self.edit_material.trim() == "-" || self.edit_material.trim().is_empty() { None } else { Some(self.edit_material.trim().to_string()) };
+        self.push_undo();
+        {
+            let el = &mut self.design.elements[i];
+            if !name.is_empty() { el.name = name; }
+            if !layer.is_empty() { el.layer = layer; }
+            el.material = material;
+            el.params = params;
+            rebuild_element_solids(el);
+        }
+        self.after_edit();
+        self.sync_edit_buffers();
+        let nm = self.design.elements.get(i).map(|e| e.name.clone()).unwrap_or_default();
+        self.toast(format!("Applied edits · {} (solids rebuilt, takeoff/verify recomputed)", nm));
+    }
+
+    pub fn vertex_handles(&self, i: usize) -> Vec<([f64; 2], &'static str, usize)> {
+        let Some(el) = self.design.elements.get(i) else { return Vec::new(); };
+        match el.kind.as_str() {
+            "wall" | "beam" => vec![(param_v2(&el.params, "start"), "start", 0), (param_v2(&el.params, "end"), "end", 1)],
+            "floor" => selm_core::design::param_v2_list(&el.params, "polygon").into_iter().enumerate().map(|(k, p)| (p, "polygon", k)).collect(),
+            "polyline" => selm_core::design::param_v2_list(&el.params, "points").into_iter().enumerate().map(|(k, p)| (p, "points", k)).collect(),
+            "column" | "asset" | "door" | "window" | "stair" | "label" => {
+                let p = [param_f64(&el.params, "x", 0.0), param_f64(&el.params, "y", 0.0)];
+                vec![(p, "xy", 0)]
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    pub fn begin_vertex_drag(&mut self, i: usize, key: &str, index: usize) {
+        self.push_undo();
+        self.drag_vertex = Some(DragVertex { element: i, key: key.to_string(), index });
+    }
+
+    pub fn drag_vertex_to(&mut self, world: [f64; 2]) {
+        let Some(d) = self.drag_vertex.clone() else { return; };
+        {
+            let Some(el) = self.design.elements.get_mut(d.element) else { return; };
+            let Some(obj) = el.params.as_object_mut() else { return; };
+            match d.key.as_str() {
+                "start" | "end" => { obj.insert(d.key.clone(), serde_json::json!([world[0], world[1]])); }
+                "polygon" | "points" => {
+                    if let Some(arr) = obj.get_mut(&d.key).and_then(|v| v.as_array_mut()) {
+                        if let Some(p) = arr.get_mut(d.index) { *p = serde_json::json!([world[0], world[1]]); }
+                    }
+                }
+                "xy" => {
+                    obj.insert("x".into(), serde_json::json!(world[0]));
+                    obj.insert("y".into(), serde_json::json!(world[1]));
+                }
+                _ => {}
+            }
+            rebuild_element_solids(el);
+        }
+        self.takeoff = compute_takeoff(&self.design);
+        self.verify = verify_design(&self.design);
+    }
+
+    pub fn end_vertex_drag(&mut self) {
+        if let Some(d) = self.drag_vertex.take() {
+            self.after_edit();
+            self.sync_edit_buffers();
+            let name = self.design.elements.get(d.element).map(|e| e.name.clone()).unwrap_or_default();
+            self.toast(format!("Vertex moved · {} ({} #{})", name, d.key, d.index));
+        }
     }
 
     pub fn undo(&mut self) {
@@ -369,6 +665,7 @@ impl SelmApp {
             self.redo_stack.push(self.design.clone());
             self.design = prev;
             self.after_edit();
+            self.sync_edit_buffers();
             self.toast(format!("Undo · {} elements", self.design.elements.len()));
         } else {
             self.toast("Nothing to undo");
@@ -380,6 +677,7 @@ impl SelmApp {
             self.undo_stack.push(self.design.clone());
             self.design = next;
             self.after_edit();
+            self.sync_edit_buffers();
             self.toast(format!("Redo · {} elements", self.design.elements.len()));
         } else {
             self.toast("Nothing to redo");
@@ -387,38 +685,53 @@ impl SelmApp {
     }
 
     pub fn delete_selected(&mut self) {
-        let Some(i) = self.selected else { self.toast("Select an element first"); return; };
-        if i >= self.design.elements.len() { return; }
+        let idxs = self.selected_indices();
+        if idxs.is_empty() { self.toast("Select an element first"); return; }
         self.push_undo();
-        let el = self.design.elements.remove(i);
+        let mut removed = 0usize;
+        for &i in idxs.iter().rev() {
+            if i < self.design.elements.len() { self.design.elements.remove(i); removed += 1; }
+        }
         self.selected = None;
+        self.selected_set.clear();
         self.after_edit();
-        self.toast(format!("Deleted {} · {}", el.kind, el.name));
+        self.sync_edit_buffers();
+        self.toast(format!("Deleted {} element(s)", removed));
     }
 
     pub fn duplicate_selected(&mut self) {
-        let Some(i) = self.selected else { self.toast("Select an element first"); return; };
-        let Some(el) = self.design.elements.get(i).cloned() else { return; };
+        let idxs = self.selected_indices();
+        if idxs.is_empty() { self.toast("Select an element first"); return; }
         self.push_undo();
-        let mut copy = el.clone();
-        copy.id.clear();
-        copy.name = format!("{} copy", el.name);
-        offset_element(&mut copy, 500.0, 500.0);
-        self.design.add_element(copy);
-        self.selected = Some(self.design.elements.len() - 1);
+        let mut new_sel = Vec::new();
+        for &i in &idxs {
+            let Some(el) = self.design.elements.get(i).cloned() else { continue; };
+            let mut copy = el.clone();
+            copy.id.clear();
+            copy.name = format!("{} copy", el.name);
+            offset_element(&mut copy, 500.0, 500.0);
+            self.design.add_element(copy);
+            new_sel.push(self.design.elements.len() - 1);
+        }
+        self.selected_set = new_sel.clone();
+        self.selected = new_sel.last().copied();
         self.after_edit();
-        self.toast("Duplicated element (+500, +500 mm)");
+        self.sync_edit_buffers();
+        self.toast(format!("Duplicated {} element(s) (+500, +500 mm)", new_sel.len()));
     }
 
     pub fn move_selected(&mut self, dx: f64, dy: f64) {
-        let Some(i) = self.selected else { return; };
-        if i >= self.design.elements.len() { return; }
+        let idxs = self.selected_indices();
+        if idxs.is_empty() { return; }
         self.push_undo();
-        if let Some(el) = self.design.elements.get_mut(i) {
-            offset_element(el, dx, dy);
+        for &i in &idxs {
+            if let Some(el) = self.design.elements.get_mut(i) {
+                offset_element(el, dx, dy);
+            }
         }
         self.after_edit();
-        self.toast(format!("Moved element by ({:+.0}, {:+.0}) mm", dx, dy));
+        self.sync_edit_buffers();
+        self.toast(format!("Moved {} element(s) by ({:+.0}, {:+.0}) mm", idxs.len(), dx, dy));
     }
 
     pub fn reset_for_design(&mut self) {
@@ -427,6 +740,9 @@ impl SelmApp {
             self.layers_visible.insert(name.clone(), layer.visible);
         }
         self.selected = None;
+        self.selected_set.clear();
+        self.drag_vertex = None;
+        self.sync_edit_buffers();
         self.hover = None;
         self.fit_2d_pending = true;
         self.takeoff = compute_takeoff(&self.design);

@@ -121,15 +121,35 @@ pub fn inspector(app: &mut SelmApp, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         ui.heading("Inspector");
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if app.selected.is_some() && ui.button("Deselect").clicked() { app.selected = None; }
+            if !app.selected_indices().is_empty() && ui.button("Deselect").clicked() { app.clear_selection(); }
         });
     });
     ui.add_space(6.0);
     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
         ui.set_min_width(ui.available_width());
-        if let Some(i) = app.selected {
-            if let Some(el) = app.design.elements.get(i) {
-                let color = scene::element_color(&app.design, el);
+        let sel_idxs = app.selected_indices();
+        if sel_idxs.len() > 1 {
+            egui::Frame::new().fill(theme::PANEL2).stroke(Stroke::new(1.0_f32, theme::BORDER)).corner_radius(8).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
+                ui.label(RichText::new(format!("{} elements selected", sel_idxs.len())).heading());
+                ui.label(RichText::new("Shift+click to add/remove · drag vertex handles in 2D Plan · Del / duplicate / move apply to all").color(theme::MUTED).size(11.0));
+                ui.add_space(4.0);
+                let mut make_primary: Option<usize> = None;
+                for &i in sel_idxs.iter().take(40) {
+                    if let Some(el) = app.design.elements.get(i) {
+                        if ui.selectable_label(app.selected == Some(i), format!("{} · {}", el.kind, el.name)).clicked() { make_primary = Some(i); }
+                    }
+                }
+                if let Some(i) = make_primary { app.selected = Some(i); app.sync_edit_buffers(); }
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    if ui.button("Delete all").clicked() { app.delete_selected(); }
+                    if ui.button("Duplicate all").clicked() { app.duplicate_selected(); }
+                    if ui.button("Move +100").clicked() { app.move_selected(100.0, 0.0); }
+                });
+            });
+        } else if let Some(i) = app.selected {
+            if let Some(el) = app.design.elements.get(i).cloned() {
+                let color = scene::element_color(&app.design, &el);
                 egui::Frame::new().fill(theme::PANEL2).stroke(Stroke::new(1.0_f32, theme::BORDER)).corner_radius(8).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
                     ui.horizontal(|ui| {
                         let (rect, _) = ui.allocate_exact_size(egui::vec2(22.0, 22.0), egui::Sense::hover());
@@ -152,16 +172,50 @@ pub fn inspector(app: &mut SelmApp, ui: &mut egui::Ui) {
                     });
                 });
                 ui.add_space(8.0);
+                ui.label(RichText::new("EDIT PROPERTIES").size(10.0).color(theme::MUTED));
+                egui::Frame::new().fill(theme::PANEL2).stroke(Stroke::new(1.0_f32, theme::BORDER)).corner_radius(6).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
+                    ui.set_min_width(ui.available_width());
+                    egui::Grid::new("edit_props").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                        ui.label(RichText::new("Name").color(theme::MUTED).size(11.0));
+                        ui.add(egui::TextEdit::singleline(&mut app.edit_name).desired_width(180.0));
+                        ui.end_row();
+                        ui.label(RichText::new("Layer").color(theme::MUTED).size(11.0));
+                        let layers: Vec<String> = app.design.layers.keys().cloned().collect();
+                        egui::ComboBox::from_id_salt("edit_layer").selected_text(app.edit_layer.clone()).show_ui(ui, |ui| {
+                            for l in &layers { ui.selectable_value(&mut app.edit_layer, l.clone(), l); }
+                        });
+                        ui.end_row();
+                        ui.label(RichText::new("Material").color(theme::MUTED).size(11.0));
+                        let mut mats: Vec<String> = vec!["-".into()];
+                        mats.extend(app.design.materials.keys().cloned());
+                        egui::ComboBox::from_id_salt("edit_material").selected_text(app.edit_material.clone()).show_ui(ui, |ui| {
+                            for m in &mats { ui.selectable_value(&mut app.edit_material, m.clone(), m); }
+                        });
+                        ui.end_row();
+                        for (k, v) in app.edit_params.iter_mut() {
+                            ui.label(RichText::new(k.clone()).color(theme::MUTED).size(11.0));
+                            ui.add(egui::TextEdit::singleline(v).desired_width(180.0));
+                            ui.end_row();
+                        }
+                    });
+                    ui.add_space(4.0);
+                    ui.horizontal(|ui| {
+                        if ui.button("Apply changes").clicked() { app.apply_edit(); }
+                        if ui.button("Reset").clicked() { app.sync_edit_buffers(); }
+                    });
+                    ui.label(RichText::new("Apply rebuilds solids from params and recomputes takeoff + verify (undoable).").color(theme::MUTED).size(10.0));
+                });
+                ui.add_space(8.0);
                 ui.horizontal(|ui| {
                     if ui.button("Focus 2D").clicked() {
-                        if let Some((min, max)) = scene::element_bounds_2d(el) {
+                        if let Some((min, max)) = scene::element_bounds_2d(&el) {
                             app.cam2d.center = [(min[0] + max[0]) / 2.0, (min[1] + max[1]) / 2.0];
                             app.cam2d.scale = (app.cam2d.scale * 1.6).min(2.0);
                             app.tab = Tab::Plan;
                         }
                     }
                     if ui.button("Focus 3D").clicked() {
-                        if let Some((min, max)) = scene::element_bounds_2d(el) {
+                        if let Some((min, max)) = scene::element_bounds_2d(&el) {
                             app.cam3d.target = [(min[0] + max[0]) / 2.0, (min[1] + max[1]) / 2.0, 1200.0];
                             app.cam3d.dist = ((max[0] - min[0]).max(max[1] - min[1]) * 2.2).max(4000.0);
                             app.tab = Tab::Model;
@@ -330,7 +384,7 @@ pub fn files(app: &mut SelmApp, ui: &mut egui::Ui) {
         ui.add_space(8.0);
         egui::Frame::new().fill(theme::PANEL2).stroke(Stroke::new(1.0_f32, theme::BORDER)).corner_radius(8).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
             ui.label(RichText::new("ABOUT").size(10.0).color(theme::MUTED));
-            ui.label(RichText::new("SELM Deterministic 1.5.0 · native Rust CAD/BIM engine").strong());
+            ui.label(RichText::new("SELM Deterministic 1.6.0 · native Rust CAD/BIM engine").strong());
             ui.label(RichText::new("Unified AutoCAD + SketchUp workspace: 2D plan, 3D orbit, first-person walkthrough, quantity takeoff, layers, inspector, nano AI and multi-format exchange.").size(11.0).color(theme::MUTED));
             ui.label(RichText::new(format!("Engine dir: {}", app.engine_dir.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| "not found".into()))).monospace().size(10.0).color(theme::MUTED));
             let _ = (param_f64, param_str);

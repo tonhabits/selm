@@ -1,10 +1,10 @@
-# SELM Deterministic 1.5.0
+# SELM Deterministic 1.6.0
 
 **Spatial Engineering & Layout Machine — Deterministic Edition.** Edisi terpisah di folder `deterministic/` yang berjalan **cross-platform (Linux + Windows)** tanpa perlu AutoCAD atau SketchUp terpasang. Seluruh geometri dihitung deterministik dalam milimeter; tidak ada generative geometry, tidak ada API key, tidak ada GPU.
 
-Rilis `1.5.0` menambahkan **critic loop render** (`selm-rs render --critic`: preview → ukur luminance/clipping → sesuaikan exposure → render final + laporan critic) dan **perbandingan LLM lokal nyata** (Qwen2.5-0.5B/1.5B-Instruct ONNX q4 berjalan di CPU instabox vs SELM-Nano pada task DSL yang sama) di aplikasi native Rust (`deterministic/rust/`): `selm-gui` (eframe/egui, 9 tab) dan `selm-rs` (CLI). Fitur 1.4.0 tetap ada: environment map equirect PNG, sky model sunset, turntable orbit, autoloop self-hosted systemd timer di instabox; fitur 1.3.0: DXF `DIMENSION` + `HATCH` + `MTEXT` + ACI, OSNAP + measure + undo/redo + delete/duplicate/move, tab Render, coverage versi DWG.
+Rilis `1.6.0` menambahkan **editing CAD aktif** di GUI native (`selm-gui`): **multi-select** (Shift+click, Ctrl+A, delete/duplicate/move batch), **drag vertex** di 2D Plan (handle endpoint/vertex dengan rebuild solids live + takeoff/verify recompute, undoable), dan **dialog edit properti** di Inspector (nama, layer, material, param numerik per tipe; Apply rebuild solids + recompute). Mode headless `--selftest` menghasilkan 4 screenshot bukti. Fitur 1.5.0 tetap ada: critic loop render (`--critic`) dan perbandingan LLM lokal nyata (Qwen2.5-0.5B/1.5B ONNX q4 vs SELM-Nano); fitur 1.4.0: environment map equirect PNG, sky model sunset, turntable orbit, autoloop systemd timer di instabox; fitur 1.3.0: DXF `DIMENSION` + `HATCH` + `MTEXT` + ACI, OSNAP + measure + undo/redo, tab Render, coverage versi DWG.
 
-| Bukti Rust 1.5.0 | Hasil |
+| Bukti Rust 1.6.0 | Hasil |
 | --- | --- |
 | `cargo test --workspace` | **11/11 pass** (selm-core 3/3, selm-nano 3/3, selm-render 5/5) |
 | Render PBR asli | 4 render final 1.3.0 (demo & 752, exterior & interior) + JSON statistik; deterministik per seed; 33,8–134,8 s di 4 core; **1.4.0**: env map 960×540 9,84 s, sunset 7,77 s, turntable 24 frame 640×360 22,04 s → MP4 2,0 s; **1.5.0**: critic loop exterior 1,000→0,852 (mean 0,466, 3 iterasi), interior 1,000→0,705 (mean 0,499, 4 iterasi); tab Render di GUI |
@@ -17,7 +17,7 @@ Rilis `1.5.0` menambahkan **critic loop render** (`selm-rs render --critic`: pre
 | OBJ/STL/DAE/SVG/PNG | trimesh load OK, XML well-formed, Pillow non-blank 1600×1000 |
 | Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF), SKP 57.944 byte; 752 DWG 54.772 byte, SKP 73.702 byte; re-import 38/108 elemen |
 | Coverage versi DWG | **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018); pre-R10 & ACIS `Solid3D` jujur gagal |
-| GUI native | 9 tab + 3 tampilan 752; screenshot 2D OSNAP/measure/delete/duplicate/undo/move + tab Render; video walkthrough native 42 s (demo) + 32 s (752); `--export-all` 14 format |
+| GUI native | 9 tab + 3 tampilan 752; screenshot 2D OSNAP/measure/delete/duplicate/undo/move + tab Render; video walkthrough native 42 s (demo) + 32 s (752); `--export-all` 14 format; **1.6.0**: `--selftest` multi-select, edit properti (volume 1,8825→3,4275 m³, bricks 14.882→14.983), drag vertex [0,0]→[1200,600] + 4 screenshot |
 | Autoloop self-hosted | `scripts/instabox-autoloop.sh` + installer systemd user timer `selm-autoloop.timer` (`:05/:20/:35/:50` UTC): flock, git pull --ff-only, verify (`npm test` 50/50, evidence, native checks), benchmark takeoff demo/752, `status.json` + `stream.jsonl` + log di `/data/home/.capy/autoloop/selm/`; run uji `VERIFY_OK` — tanpa Capy automation |
 | Binary release | `selm-rs` ~5 MB, `selm-gui` ~11 MB (stripped) |
 

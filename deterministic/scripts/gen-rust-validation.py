@@ -18,7 +18,7 @@ BENCH = DET / "benchmarks" / "rust"
 RENDERS = BENCH / "renders"
 JSON_PATH = BENCH / "rust-validation.json"
 MD_PATH = BENCH / "rust-validation.md"
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 AUTOPILOT_STATUS = Path("/data/home/.capy/autoloop/selm/status.json")
 AUTOPILOT_FALLBACK = Path.home() / ".capy" / "work" / "selm-autopilot" / "status.json"
 
@@ -175,6 +175,7 @@ def main():
     md = MD_PATH.read_text()
     md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.3.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
     md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.4.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
+    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.5.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
     md = md.replace("solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render.", "solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render, post::stats black/white/mid luminance statistics.")
     header = "| Render | Resolution | SPP | Bounces | Triangles | Materials | Threads | Time | ms/spp | Mean lum | Std lum | Unique colors | Non-blank |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|\n"
     rows = []

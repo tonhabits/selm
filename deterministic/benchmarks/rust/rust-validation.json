@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T02:28:06.261616+00:00",
-  "version": "1.5.0",
+  "generatedAt": "2026-12-28T02:47:08.462322+00:00",
+  "version": "1.6.0",
   "cargoTest": {
     "ok": true,
     "passed": 11,
@@ -973,12 +973,31 @@
       "gui-2d-delete.png",
       "gui-2d-duplicate.png",
       "gui-2d-undo.png",
-      "gui-2d-move.png"
+      "gui-2d-move.png",
+      "gui-2d-multiselect.png",
+      "gui-inspector-edit.png",
+      "gui-inspector-edit-applied.png",
+      "gui-2d-vertex-drag.png"
     ],
     "videos": [
       "rust-walkthrough-demo.mp4",
       "rust-walkthrough-752.mp4"
-    ]
+    ],
+    "selftest": {
+      "command": "selm-gui demo.json --selftest dir",
+      "checks": [
+        "multi-select 2 walls",
+        "inspector property edit thickness 150->250 height 2800->3000 (volume 1.8825->3.4275 m3, bricks 14882->14983)",
+        "vertex drag start [0,0]->[1200,600]",
+        "multi-select move +200 mm"
+      ],
+      "screenshots": [
+        "gui-2d-multiselect.png",
+        "gui-inspector-edit.png",
+        "gui-inspector-edit-applied.png",
+        "gui-2d-vertex-drag.png"
+      ]
+    }
   },
   "envMap": {
     "file": "env-sunset-1024x512.png",
@@ -1041,8 +1060,8 @@
   },
   "autopilot": {
     "script": "scripts/instabox-autoloop.sh (systemd user timer selm-autoloop.timer)",
-    "updatedAt": "2026-12-28T02:28:02.935222Z",
-    "commit": "f69233c",
+    "updatedAt": "2026-12-28T02:35:13.463586Z",
+    "commit": "1067de1",
     "verifyRc": 0,
     "benchmarkRc": 0,
     "web": {
@@ -1052,14 +1071,14 @@
       "pass": 50,
       "fail": 0
     },
-    "diskFreeGb": 8.55,
+    "diskFreeGb": 13.54,
     "bench": {
       "ok": true,
-      "checks": 15,
-      "js_demo_takeoff_ms": 248.5,
-      "rust_bench752_ms": 60.7,
-      "rust_render_320x180_8spp_ms": 283.0,
-      "rust": "ran"
+      "checks": 7,
+      "js_demo_takeoff_ms": 291.1,
+      "rust_bench752_ms": null,
+      "rust_render_320x180_8spp_ms": null,
+      "rust": "skipped (release binary not built)"
     }
   },
   "critic": {

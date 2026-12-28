@@ -1,7 +1,7 @@
 use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Shape, Stroke, StrokeKind};
 use selm_core::design::{param_f64, param_str, param_v2};
 use crate::scene;
-use crate::state::{dist_point_segment, SelmApp};
+use crate::state::{dist_point_segment, SelmApp, Tab};
 use crate::theme;
 
 fn nice_step(scale: f64) -> f64 {
@@ -34,10 +34,29 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
             }
         }
     }
-    let drag = response.drag_delta();
-    if drag != egui::Vec2::ZERO {
-        app.cam2d.center[0] -= drag.x as f64 / app.cam2d.scale;
-        app.cam2d.center[1] += drag.y as f64 / app.cam2d.scale;
+    if response.drag_started_by(egui::PointerButton::Primary) {
+        if let Some(pos) = response.interact_pointer_pos() {
+            if let Some((ei, key, vi)) = hit_vertex_handle(app, rect, pos) {
+                app.begin_vertex_drag(ei, key, vi);
+            }
+        }
+    }
+    if app.drag_vertex.is_some() {
+        if response.dragged_by(egui::PointerButton::Primary) {
+            if let Some(pos) = response.interact_pointer_pos() {
+                let w = snap_at(app, rect, pos).map(|(p, _)| p).unwrap_or_else(|| screen_to_world(app, rect, pos));
+                app.drag_vertex_to(w);
+            }
+        }
+        if response.drag_stopped_by(egui::PointerButton::Primary) {
+            app.end_vertex_drag();
+        }
+    } else {
+        let drag = response.drag_delta();
+        if drag != egui::Vec2::ZERO {
+            app.cam2d.center[0] -= drag.x as f64 / app.cam2d.scale;
+            app.cam2d.center[1] += drag.y as f64 / app.cam2d.scale;
+        }
     }
     if response.clicked() {
         if let Some(pos) = response.interact_pointer_pos() {
@@ -48,7 +67,13 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
                 app.measure_pts.push(snapped);
             } else {
                 let tol = 6.0 / app.cam2d.scale;
-                app.selected = app.hit_test(w, tol);
+                let hit = app.hit_test(w, tol);
+                let shift = ui.input(|i| i.modifiers.shift);
+                if shift {
+                    if let Some(i) = hit { app.toggle_select(i); }
+                } else {
+                    app.select_only(hit);
+                }
             }
         }
     }
@@ -92,7 +117,7 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
         let el = &app.design.elements[i];
         if !app.layer_visible(&el.layer) { continue; }
         if el.kind == "sunlight" { continue; }
-        let selected = app.selected == Some(i);
+        let selected = app.is_selected(i);
         let hovered = app.hover == Some(i);
         let color = scene::element_color(&app.design, el);
         match el.kind.as_str() {
@@ -225,18 +250,30 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
         }
     }
 
-    if let Some(i) = app.selected {
+    let sel_idxs = app.selected_indices();
+    for &i in &sel_idxs {
         if let Some(el) = app.design.elements.get(i) {
             if let Some((min, max)) = scene::element_bounds_2d(el) {
                 let r = Rect::from_two_pos(to_screen(min), to_screen(max)).expand(6.0);
                 painter.rect_stroke(r, 2.0, Stroke::new(1.6_f32, theme::SELECT), StrokeKind::Outside);
-                let tag = format!("{} · {}", el.kind, el.name);
-                let tp = Pos2::new(r.left(), r.top() - 8.0);
-                let galley = painter.layout_no_wrap(tag, FontId::proportional(11.0), theme::SELECT);
-                let bg = Rect::from_min_size(tp - egui::vec2(4.0, galley.size().y + 2.0), galley.size() + egui::vec2(8.0, 4.0));
-                painter.rect_filled(bg, 3.0, theme::with_alpha(theme::PANEL, 235));
-                painter.galley(tp, galley, theme::SELECT);
+                if app.selected == Some(i) {
+                    let tag = format!("{} · {}", el.kind, el.name);
+                    let tp = Pos2::new(r.left(), r.top() - 8.0);
+                    let galley = painter.layout_no_wrap(tag, FontId::proportional(11.0), theme::SELECT);
+                    let bg = Rect::from_min_size(tp - egui::vec2(4.0, galley.size().y + 2.0), galley.size() + egui::vec2(8.0, 4.0));
+                    painter.rect_filled(bg, 3.0, theme::with_alpha(theme::PANEL, 235));
+                    painter.galley(tp, galley, theme::SELECT);
+                }
             }
+        }
+    }
+    for &i in &sel_idxs {
+        for (w, key, vi) in app.vertex_handles(i) {
+            let sp = to_screen(w);
+            let active = app.drag_vertex.as_ref().map(|d| d.element == i && d.key == key && d.index == vi).unwrap_or(false);
+            let r = Rect::from_center_size(sp, egui::vec2(9.0, 9.0));
+            painter.rect_filled(r, 1.5, if active { theme::ACCENT } else { theme::BG });
+            painter.rect_stroke(r, 1.5, Stroke::new(1.8_f32, if active { theme::ACCENT } else { theme::SELECT }), StrokeKind::Outside);
         }
     }
 
@@ -244,7 +281,7 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
     draw_snap(app, &painter, rect, to_screen);
     draw_hud(app, &painter, rect);
 
-    let bar = Rect::from_min_size(Pos2::new(rect.left() + 12.0, rect.top() + 30.0), egui::vec2(600.0, 30.0));
+    let bar = Rect::from_min_size(Pos2::new(rect.left() + 12.0, rect.top() + 30.0), egui::vec2(820.0, 30.0));
     ui.scope_builder(egui::UiBuilder::new().max_rect(bar), |ui| {
         ui.horizontal(|ui| {
             let btn = |ui: &mut egui::Ui, label: &str, active: bool| -> bool {
@@ -259,8 +296,24 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
             if btn(ui, "REDO", false) { app.redo(); }
             if btn(ui, "DELETE", false) { app.delete_selected(); }
             if btn(ui, "DUPLICATE", false) { app.duplicate_selected(); }
+            if btn(ui, "SELECT ALL", false) { app.select_all_visible(); }
+            if btn(ui, "EDIT", false) { app.tab = Tab::Inspector; }
         });
     });
+}
+
+fn hit_vertex_handle(app: &SelmApp, rect: Rect, pos: Pos2) -> Option<(usize, &'static str, usize)> {
+    let mut best: Option<(usize, &'static str, usize, f32)> = None;
+    for i in app.selected_indices() {
+        for (w, key, vi) in app.vertex_handles(i) {
+            let sp = world_to_screen(app, rect, w);
+            let d = (sp - pos).length();
+            if d <= 11.0 && best.map(|b| d < b.3).unwrap_or(true) {
+                best = Some((i, key, vi, d));
+            }
+        }
+    }
+    best.map(|(i, k, v, _)| (i, k, v))
 }
 
 fn world_to_screen(app: &SelmApp, rect: Rect, w: [f64; 2]) -> Pos2 {
@@ -512,8 +565,8 @@ fn draw_hud(app: &SelmApp, painter: &egui::Painter, rect: Rect) {
     let info = format!("X {:.0}  Y {:.0} mm   ·   {:.1}%", app.cursor_world[0], app.cursor_world[1], s * 100.0);
     painter.text(Pos2::new(rect.left() + 18.0, rect.top() + 16.0), Align2::LEFT_CENTER, info, FontId::monospace(11.0), theme::MUTED);
 
-    let title = format!("2D PLAN  ·  {} elements  ·  {} layers  ·  {} selected", app.design.elements.len(), app.design.layers.len(), if app.selected.is_some() { 1 } else { 0 });
+    let title = format!("2D PLAN  ·  {} elements  ·  {} layers  ·  {} selected", app.design.elements.len(), app.design.layers.len(), app.selected_indices().len());
     painter.text(Pos2::new(rect.right() - 18.0, rect.top() + 16.0), Align2::RIGHT_CENTER, title, FontId::proportional(11.0), theme::MUTED);
-    painter.text(Pos2::new(rect.right() - 18.0, rect.bottom() - 18.0), Align2::RIGHT_CENTER, "LMB select · drag pan · wheel zoom · double-click fit · Del delete · Ctrl+Z undo · arrows move", FontId::proportional(11.0), theme::with_alpha(theme::MUTED, 180));
+    painter.text(Pos2::new(rect.right() - 18.0, rect.bottom() - 18.0), Align2::RIGHT_CENTER, "LMB select · Shift+click multi-select · drag vertex handle to edit · drag pan · wheel zoom · Del delete · Ctrl+Z undo · arrows move", FontId::proportional(11.0), theme::with_alpha(theme::MUTED, 180));
     let _ = dist_point_segment;
 }

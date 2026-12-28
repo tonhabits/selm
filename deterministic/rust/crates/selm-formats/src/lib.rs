@@ -71,3 +71,15 @@ pub fn import_design(data: &[u8], format: &str) -> Result<Design, String> {
         other => Err(format!("Unsupported import format: {} (use bridge for dwg/skp)", other)),
     }
 }
+
+
+/// Export a PDF plot with explicit sheet size and page list ("plan", "axon").
+pub fn export_design_pdf(design: &Design, base: &str, sheet: &str, pages: &[&str]) -> Result<ExportOutput, String> {
+    let slug = if base.is_empty() {
+        design.name.to_lowercase().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect::<String>().trim_matches('-').to_string()
+    } else { base.to_string() };
+    let slug = if slug.is_empty() { "selm".to_string() } else { slug };
+    let sheet_name = if sheet.is_empty() { "a3" } else { sheet };
+    let data = pdf::plot_pdf_pages(design, sheet_name, pages)?;
+    Ok(ExportOutput { format: "pdf".into(), filename: format!("{}-plot-{}.pdf", slug, sheet_name.to_lowercase()), mime: "application/pdf".into(), data })
+}

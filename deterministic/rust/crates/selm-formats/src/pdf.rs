@@ -130,7 +130,7 @@ fn sheet_size(sheet: &str) -> (f64, f64, &'static str) {
     }
 }
 
-pub fn plot_pdf(design: &Design, sheet: &str) -> Result<Vec<u8>, String> {
+fn build_plan_page(design: &Design, sheet: &str) -> (f64, f64, &'static str, String) {
     let (page_w, page_h, sheet_name) = sheet_size(sheet);
     let margin = 28.0;
     let tb_w = 330.0;
@@ -333,12 +333,113 @@ pub fn plot_pdf(design: &Design, sheet: &str) -> Result<Vec<u8>, String> {
     c.text(rx, tb_y + tb_h - 78.0, 7.5, muted, "F2", &format!("wall {:.1} m2", tk.totals.wall_area_m2), 0);
     c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &format!("sheet {} · plan", sheet_name), 0);
 
-    let content = c.ops;
-    let gs_ops = "<< /Type /ExtGState /ca 0.22 /CA 0.22 >>";
-    let gs_full = "<< /Type /ExtGState /ca 1 /CA 1 >>";
-    let gs_ops88 = "<< /Type /ExtGState /ca 0.88 /CA 0.88 >>";
-    let gs_ops75 = "<< /Type /ExtGState /ca 0.75 /CA 0.75 >>";
+    (page_w, page_h, sheet_name, c.ops)
+}
 
+fn build_axon_page(design: &Design, sheet: &str) -> (f64, f64, &'static str, String) {
+    let (page_w, page_h, sheet_name) = sheet_size(sheet);
+    let margin = 28.0;
+    let tb_w = 330.0;
+    let tb_h = 104.0;
+    let ink = [0.12, 0.13, 0.15];
+    let muted = [0.42, 0.45, 0.50];
+    let paper = [1.0, 0.99, 0.97];
+    let mut c = Canvas::new();
+    c.rect_fill(0.0, 0.0, page_w, page_h, paper);
+    c.rect_stroke(margin, margin, page_w - 2.0 * margin, page_h - 2.0 * margin, ink, 1.2);
+    c.rect_stroke(margin + 4.0, margin + 4.0, page_w - 2.0 * margin - 8.0, page_h - 2.0 * margin - 8.0, muted, 0.4);
+
+    let cos30 = 30.0f64.to_radians().cos();
+    let sin30 = 30.0f64.to_radians().sin();
+    let iso = |v: [f64; 3]| -> (f64, f64, f64) {
+        let sx = (v[0] - v[1]) * cos30;
+        let sy = (v[0] + v[1]) * sin30 - v[2];
+        let depth = (v[0] + v[1] + v[2]) / 3.0_f64.sqrt();
+        (sx, sy, depth)
+    };
+    let light = {
+        let l = [0.45f64, 0.35, 0.82];
+        let n = (l[0] * l[0] + l[1] * l[1] + l[2] * l[2]).sqrt();
+        [l[0] / n, l[1] / n, l[2] / n]
+    };
+    struct Face { pts: Vec<(f64, f64)>, depth: f64, rgb: [f32; 3] }
+    let mut faces: Vec<Face> = Vec::new();
+    let mut min_x = f64::INFINITY; let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY; let mut max_y = f64::NEG_INFINITY;
+    for el in &design.elements {
+        if el.kind == "label" || el.kind == "sunlight" { continue; }
+        if !design.layers.get(&el.layer).map(|l| l.visible).unwrap_or(true) { continue; }
+        let mat = design.resolve_material(&el.material);
+        let base = hex_to_rgb(&mat.color);
+        for s in &el.solids {
+            for f in &s.faces {
+                if f.len() < 3 { continue; }
+                let mut pts: Vec<(f64, f64)> = Vec::new();
+                let mut depth = 0.0;
+                for &vi in f {
+                    let v = s.vertices[vi];
+                    let (sx, sy, d) = iso(v);
+                    pts.push((sx, sy));
+                    depth += d;
+                    if sx < min_x { min_x = sx; } if sy < min_y { min_y = sy; }
+                    if sx > max_x { max_x = sx; } if sy > max_y { max_y = sy; }
+                }
+                depth /= f.len() as f64;
+                let a = s.vertices[f[0]]; let b = s.vertices[f[1]]; let cc = s.vertices[f[2]];
+                let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+                let v = [cc[0] - a[0], cc[1] - a[1], cc[2] - a[2]];
+                let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+                let nl = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt().max(1e-9);
+                let ndl = ((n[0] * light[0] + n[1] * light[1] + n[2] * light[2]) / nl).abs();
+                let view_dot = (n[0] + n[1] + n[2]) / (nl * 3.0_f64.sqrt());
+                if view_dot <= 0.0 { continue; }
+                let k = 0.42 + 0.58 * ndl;
+                let rgb = [(base[0] as f64 * k).min(1.0) as f32, (base[1] as f64 * k).min(1.0) as f32, (base[2] as f64 * k).min(1.0) as f32];
+                faces.push(Face { pts, depth, rgb });
+            }
+        }
+    }
+    if !min_x.is_finite() { return (page_w, page_h, sheet_name, c.ops); }
+    let draw_x0 = margin + 30.0;
+    let draw_y0 = margin + tb_h + 18.0 + 26.0;
+    let draw_w = page_w - draw_x0 - margin - 14.0;
+    let draw_h = page_h - draw_y0 - margin - 30.0;
+    let scale = (draw_w / (max_x - min_x).max(1.0)).min(draw_h / (max_y - min_y).max(1.0));
+    let ox = draw_x0 + (draw_w - (max_x - min_x) * scale) / 2.0;
+    let oy = draw_y0 + (draw_h - (max_y - min_y) * scale) / 2.0;
+    faces.sort_by(|a, b| a.depth.partial_cmp(&b.depth).unwrap_or(std::cmp::Ordering::Equal));
+    for f in &faces {
+        let scr: Vec<(f64, f64)> = f.pts.iter().map(|p| (ox + (p.0 - min_x) * scale, page_h - oy - (p.1 - min_y) * scale)).collect();
+        c.fill(&scr, f.rgb);
+        c.stroke(&scr, [0.10, 0.10, 0.10], 0.25, true, None);
+    }
+    c.text(draw_x0, page_h - margin - 26.0, 15.0, ink, "F1", &design.name, 0);
+    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · isometric axon (30°) · {} faces · 1 unit = 1 mm", sheet_name, faces.len()), 0);
+    let tb_x = page_w - margin - tb_w;
+    let tb_y = margin;
+    c.rect_fill(tb_x, tb_y, tb_w, tb_h, [1.0, 1.0, 1.0]);
+    c.rect_stroke(tb_x, tb_y, tb_w, tb_h, ink, 1.0);
+    c.line(tb_x, tb_y + tb_h - 26.0, tb_x + tb_w, tb_y + tb_h - 26.0, ink, 0.6, None);
+    c.line(tb_x + tb_w * 0.62, tb_y, tb_x + tb_w * 0.62, tb_y + tb_h - 26.0, ink, 0.6, None);
+    c.line(tb_x, tb_y + 24.0, tb_x + tb_w * 0.62, tb_y + 24.0, ink, 0.4, None);
+    let tb_title: String = if design.name.chars().count() > 30 { format!("{}…", design.name.chars().take(29).collect::<String>()) } else { design.name.clone() };
+    c.text(tb_x + 8.0, tb_y + tb_h - 18.0, 10.0, ink, "F1", &tb_title, 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 38.0, 8.0, ink, "F1", "SHEET: AXONOMETRIC", 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 52.0, 8.0, muted, "F2", &format!("paper {}  ·  isometric", sheet_name), 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 66.0, 8.0, muted, "F2", &format!("faces {}  ·  solids {}", faces.len(), design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
+    c.text(tb_x + 8.0, tb_y + 8.0, 7.5, muted, "F2", &format!("hash {}  ·  v{}", design.hash().chars().take(10).collect::<String>(), design.version), 0);
+    let rx = tb_x + tb_w * 0.62 + 8.0;
+    c.text(rx, tb_y + tb_h - 17.0, 9.0, ink, "F1", "SELM Rust PDF plot", 0);
+    c.text(rx, tb_y + tb_h - 30.0, 7.5, muted, "F2", &format!("elements {}", design.elements.len()), 0);
+    c.text(rx, tb_y + tb_h - 42.0, 7.5, muted, "F2", &format!("layers {}", design.layers.len()), 0);
+    c.text(rx, tb_y + tb_h - 54.0, 7.5, muted, "F2", &format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
+    c.text(rx, tb_y + tb_h - 66.0, 7.5, muted, "F2", &format!("floor {:.2} m2", compute_takeoff(design).totals.floor_area_m2), 0);
+    c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &format!("sheet {} · axon", sheet_name), 0);
+    let _ = ink;
+    (page_w, page_h, sheet_name, c.ops)
+}
+
+fn write_pdf_pages(pages: &[(f64, f64, String)]) -> Vec<u8> {
     let mut out: Vec<u8> = Vec::new();
     let mut offsets: Vec<usize> = Vec::new();
     out.extend_from_slice(b"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
@@ -348,32 +449,59 @@ pub fn plot_pdf(design: &Design, sheet: &str) -> Result<Vec<u8>, String> {
         out.extend_from_slice(body);
         out.extend_from_slice(b"\nendobj\n");
     };
+    let n_pages = pages.len();
+    let page_ids: Vec<usize> = (0..n_pages).map(|i| 10 + i * 2).collect();
+    let kids: Vec<String> = page_ids.iter().map(|id| format!("{} 0 R", id)).collect();
     push_obj(&mut out, &mut offsets, b"<< /Type /Catalog /Pages 2 0 R >>");
-    push_obj(&mut out, &mut offsets, b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
-    let page_body = format!(
-        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /ExtGState << /G0 11 0 R /GA22 8 0 R /GA88 9 0 R /GA75 10 0 R >> >> >>",
-        fmt(page_w), fmt(page_h)
-    );
-    push_obj(&mut out, &mut offsets, page_body.as_bytes());
-    let stream_body = format!("<< /Length {} >>\nstream\n{}\nendstream", content.len(), content);
-    push_obj(&mut out, &mut offsets, stream_body.as_bytes());
+    push_obj(&mut out, &mut offsets, format!("<< /Type /Pages /Kids [{}] /Count {} >>", kids.join(" "), n_pages).as_bytes());
     push_obj(&mut out, &mut offsets, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
     push_obj(&mut out, &mut offsets, b"<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
-    let title = pdf_str(&design.name);
-    let info = format!("<< /Title ({}) /Producer (SELM Deterministic Rust PDF plot) /Creator (selm-rs) >>", title);
-    push_obj(&mut out, &mut offsets, info.as_bytes());
-    push_obj(&mut out, &mut offsets, gs_ops.as_bytes());
-    push_obj(&mut out, &mut offsets, gs_ops88.as_bytes());
-    push_obj(&mut out, &mut offsets, gs_ops75.as_bytes());
-    push_obj(&mut out, &mut offsets, gs_full.as_bytes());
+    push_obj(&mut out, &mut offsets, b"<< /Type /ExtGState /ca 0.22 /CA 0.22 >>");
+    push_obj(&mut out, &mut offsets, b"<< /Type /ExtGState /ca 0.88 /CA 0.88 >>");
+    push_obj(&mut out, &mut offsets, b"<< /Type /ExtGState /ca 0.75 /CA 0.75 >>");
+    push_obj(&mut out, &mut offsets, b"<< /Type /ExtGState /ca 1 /CA 1 >>");
+    push_obj(&mut out, &mut offsets, b"<< /Producer (SELM Deterministic Rust PDF plot) /Creator (selm-rs) >>");
+    for (i, (w, h, content)) in pages.iter().enumerate() {
+        let pid = page_ids[i];
+        let cid = pid + 1;
+        let body = format!(
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Contents {} 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /G0 8 0 R /GA22 5 0 R /GA88 6 0 R /GA75 7 0 R >> >> >>",
+            fmt(*w), fmt(*h), cid
+        );
+        push_obj(&mut out, &mut offsets, body.as_bytes());
+        let sb = format!("<< /Length {} >>\nstream\n{}\nendstream", content.len(), content);
+        push_obj(&mut out, &mut offsets, sb.as_bytes());
+    }
     let xref_pos = out.len();
     let n = offsets.len() + 1;
     out.extend_from_slice(format!("xref\n0 {}\n", n).as_bytes());
     out.extend_from_slice(b"0000000000 65535 f \n");
     for off in &offsets { out.extend_from_slice(format!("{:010} 00000 n \n", off).as_bytes()); }
-    out.extend_from_slice(format!("trailer\n<< /Size {} /Root 1 0 R /Info 7 0 R >>\nstartxref\n{}\n%%EOF\n", n, xref_pos).as_bytes());
-    Ok(out)
+    out.extend_from_slice(format!("trailer\n<< /Size {} /Root 1 0 R /Info 9 0 R >>\nstartxref\n{}\n%%EOF\n", n, xref_pos).as_bytes());
+    out
 }
+
+pub fn plot_pdf_pages(design: &Design, sheet: &str, pages: &[&str]) -> Result<Vec<u8>, String> {
+    let mut out_pages: Vec<(f64, f64, String)> = Vec::new();
+    for p in pages {
+        let (w, h, _, content) = if *p == "axon" || *p == "iso" {
+            build_axon_page(design, sheet)
+        } else {
+            build_plan_page(design, sheet)
+        };
+        out_pages.push((w, h, content));
+    }
+    if out_pages.is_empty() {
+        let (w, h, _, content) = build_plan_page(design, sheet);
+        out_pages.push((w, h, content));
+    }
+    Ok(write_pdf_pages(&out_pages))
+}
+
+pub fn plot_pdf(design: &Design, sheet: &str) -> Result<Vec<u8>, String> {
+    plot_pdf_pages(design, sheet, &["plan", "axon"])
+}
+
 
 #[cfg(test)]
 mod tests {

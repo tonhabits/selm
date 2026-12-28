@@ -1,4 +1,12 @@
-# Roadmap & Status — SELM Deterministic 1.7.0
+# Roadmap & Status — SELM Deterministic 1.8.0
+
+## Selesai di 1.8.0 (PDF multi-halaman: plan + axon isometrik, --sheet/--pages)
+
+- [x] **Halaman axon isometrik** di `pdf.rs`: proyeksi isometrik semua face solid (`sx=(x−y)cos30°, sy=(x+y)sin30°−z`), backface cull (`n·v ≤ 0`), painter sort jauh→dekat, fill warna material × `0.42+0.58|n·l|`, outline 0.25 pt, title block `SHEET: AXONOMETRIC` + jumlah face/solid.
+- [x] **Multi-halaman**: `plot_pdf_pages(design, sheet, pages)` + `write_pdf_pages` (Kids/Count, content per halaman, font & ExtGState bersama); `plot_pdf()` = plan + axon.
+- [x] **CLI** `selm-rs export --format pdf --sheet a4|a3|a2 --pages plan,axon` + `export_design_pdf()`; GUI Export menu tetap `PDF Plot (A3)` (2 halaman).
+- [x] Validasi PyMuPDF: `plot-demo-a3.pdf` 2 halaman (157 + 280 path, 424 + 295 karakter, 73.825 B), `plot-752-a3.pdf` 2 halaman (358 + 331 path, 601 + 355 karakter, 98.733 B), `plot-752-a4.pdf` 1 halaman (358 path, 38.661 B); preview non-blank 403/598/423/572/453 warna; perbaikan bug sort depth + backface cull di axon.
+- [x] Versi 1.8.0 di Rust workspace, JS engine, MCP, GUI, IFC exporter; `cargo test --workspace` **12/12 pass**, `npm test` **50/50 pass**.
 
 ## Selesai di 1.7.0 (plot PDF vektor native)
 
@@ -93,12 +101,12 @@
 - [x] Windows wrappers (`bin/selm.cmd`, `bin/selm.ps1`) + PowerShell COM script.
 - [x] 45 test pass, 17/17 recovery checks, screenshot UI terverifikasi.
 
-## Berikutnya (pasca-1.7.0)
+## Berikutnya (pasca-1.8.0)
 
 - [ ] Renderer: displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, dukungan `.hdr`/`.exr`, timeline animasi/keyframe, encoder video internal, critic loop yang juga menilai material/komposisi.
 - [ ] LLM lokal: prompt few-shot lebih kaya / model open lebih besar, plus evaluasi NLL/ppl yang setara tokenizer.
 - [ ] DXF: TABLE, MLEADER, layout/paperspace (multi-sheet), xref, blok/INSERT umum.
-- [ ] PDF: sheet isometrik/axon kedua, multi-sheet per lantai, ukuran kertas dari CLI (`--sheet`).
+- [ ] PDF: multi-sheet per lantai, kop/legenda info tambahan, pilih jenis proyeksi (axon/elevasi).
 - [ ] DWG pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` decoding.
 - [ ] GUI: scene/halaman, layer manager edit, kontrol env map di tab Render, edit teks/dimensi lanjutan.
 - [ ] Windows: verifikasi build release di mesin Windows nyata.

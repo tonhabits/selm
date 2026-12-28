@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-28T00:33:30.199708+00:00",
-  "version": "1.3.0",
+  "generatedAt": "2026-12-28T01:00:26.519715+00:00",
+  "version": "1.4.0",
   "cargoTest": {
     "ok": true,
     "passed": 10,
@@ -484,64 +484,6 @@
     }
   },
   "renders": {
-    "752-exterior-1280x720.png": {
-      "bytes": 735380,
-      "size": [
-        1280,
-        720
-      ],
-      "unique_colors": 26941,
-      "mean_luminance": 132.53,
-      "std_luminance": 46.75,
-      "non_blank": true,
-      "spp": 48,
-      "bounces": 4,
-      "triangles": 4046,
-      "materials": 6,
-      "threads": 4,
-      "time_ms": 73586,
-      "ms_per_spp": 1533.0,
-      "camera": "exterior",
-      "cameraEye": [
-        -13817.30859375,
-        90015.4140625,
-        22909.705078125
-      ],
-      "sunDir": [
-        0.4381311535835266,
-        0.48269301652908325,
-        0.7583195567131042
-      ]
-    },
-    "752-interior-960x540.png": {
-      "bytes": 679329,
-      "size": [
-        960,
-        540
-      ],
-      "unique_colors": 26218,
-      "mean_luminance": 182.39,
-      "std_luminance": 52.64,
-      "non_blank": true,
-      "spp": 32,
-      "bounces": 3,
-      "triangles": 4046,
-      "materials": 6,
-      "threads": 4,
-      "time_ms": 100279,
-      "ms_per_spp": 3133.7,
-      "camera": "interior",
-      "cameraEye": [
-        42769.6171875,
-        1808.5869140625,
-        1550.0
-      ],
-      "sunDir": [
-        0.4381311535835266,
-        0.48269301652908325,
-        0.7583195567131042
-      ]
-    },
     "demo-exterior-1280x720.png": {
       "bytes": 714918,
       "size": [
@@ -558,7 +500,7 @@
       "materials": 8,
       "threads": 4,
       "time_ms": 108189,
-      "ms_per_spp": 2253.9,
+      "ms_per_spp": 2253.9375,
       "camera": "exterior",
       "cameraEye": [
         -4256.8447265625,
@@ -569,7 +511,10 @@
         0.4381311535835266,
         0.48269301652908325,
         0.7583195567131042
-      ]
+      ],
+      "hour": 10.0,
+      "exposure": 1.0,
+      "envMap": false
     },
     "demo-interior-1280x720.png": {
       "bytes": 1168889,
@@ -598,7 +543,138 @@
         0.4381311535835266,
         0.48269301652908325,
         0.7583195567131042
-      ]
+      ],
+      "hour": 10.0,
+      "exposure": 1.5,
+      "envMap": false
+    },
+    "752-exterior-1280x720.png": {
+      "bytes": 735380,
+      "size": [
+        1280,
+        720
+      ],
+      "unique_colors": 26941,
+      "mean_luminance": 132.53,
+      "std_luminance": 46.75,
+      "non_blank": true,
+      "spp": 48,
+      "bounces": 4,
+      "triangles": 4046,
+      "materials": 6,
+      "threads": 4,
+      "time_ms": 73586,
+      "ms_per_spp": 1533.0416666666667,
+      "camera": "exterior",
+      "cameraEye": [
+        -13817.30859375,
+        90015.4140625,
+        22909.705078125
+      ],
+      "sunDir": [
+        0.4381311535835266,
+        0.48269301652908325,
+        0.7583195567131042
+      ],
+      "hour": 10.0,
+      "exposure": 1.0,
+      "envMap": false
+    },
+    "752-interior-960x540.png": {
+      "bytes": 679329,
+      "size": [
+        960,
+        540
+      ],
+      "unique_colors": 26218,
+      "mean_luminance": 182.39,
+      "std_luminance": 52.64,
+      "non_blank": true,
+      "spp": 32,
+      "bounces": 3,
+      "triangles": 4046,
+      "materials": 6,
+      "threads": 4,
+      "time_ms": 100279,
+      "ms_per_spp": 3133.71875,
+      "camera": "interior",
+      "cameraEye": [
+        42769.6171875,
+        1808.5869140625,
+        1550.0
+      ],
+      "sunDir": [
+        0.4381311535835266,
+        0.48269301652908325,
+        0.7583195567131042
+      ],
+      "hour": 10.0,
+      "exposure": 1.399999976158142,
+      "envMap": false
+    },
+    "demo-exterior-sunset-960x540.png": {
+      "bytes": 390761,
+      "size": [
+        960,
+        540
+      ],
+      "unique_colors": 12557,
+      "mean_luminance": 100.0,
+      "std_luminance": 64.66,
+      "non_blank": true,
+      "spp": 32,
+      "bounces": 3,
+      "triangles": 1238,
+      "materials": 8,
+      "threads": 4,
+      "time_ms": 7772,
+      "ms_per_spp": 242.875,
+      "camera": "exterior",
+      "cameraEye": [
+        -4256.8447265625,
+        18814.046875,
+        6762.1796875
+      ],
+      "sunDir": [
+        -0.9085651636123657,
+        0.40445414185523987,
+        0.10452846437692642
+      ],
+      "hour": 17.5,
+      "exposure": 1.2000000476837158,
+      "envMap": false
+    },
+    "demo-exterior-env-sunset-960x540.png": {
+      "bytes": 627524,
+      "size": [
+        960,
+        540
+      ],
+      "unique_colors": 27554,
+      "mean_luminance": 144.42,
+      "std_luminance": 41.98,
+      "non_blank": true,
+      "spp": 32,
+      "bounces": 3,
+      "triangles": 1238,
+      "materials": 8,
+      "threads": 4,
+      "time_ms": 9843,
+      "ms_per_spp": 307.59375,
+      "camera": "exterior",
+      "cameraEye": [
+        -4256.8447265625,
+        18814.046875,
+        6762.1796875
+      ],
+      "sunDir": [
+        -0.9085651636123657,
+        0.40445414185523987,
+        0.10452846437692642
+      ],
+      "hour": 17.5,
+      "exposure": 1.100000023841858,
+      "envMap": true
     }
   },
   "roundTrip": {
@@ -775,5 +851,82 @@
       "rust-walkthrough-demo.mp4",
       "rust-walkthrough-752.mp4"
     ]
+  },
+  "envMap": {
+    "file": "env-sunset-1024x512.png",
+    "bytes": 65650,
+    "size": [
+      1024,
+      512
+    ],
+    "unique_colors": 6741,
+    "mean_luminance": 138.55,
+    "std_luminance": 36.79,
+    "non_blank": true,
+    "generator": "scripts/make-env-map.py",
+    "layout": "equirectangular +Z up, sky-only"
+  },
+  "orbit": {
+    "frames": 24,
+    "fps": 24,
+    "orbitDeg": 360.0,
+    "width": 640,
+    "height": 360,
+    "spp": 8,
+    "bounces": 2,
+    "totalTimeMs": 22035,
+    "frameTimesMs": [
+      739,
+      754,
+      793,
+      816,
+      814,
+      882,
+      949,
+      1048,
+      1071,
+      965,
+      1046,
+      1068,
+      1028,
+      976,
+      923,
+      895,
+      853,
+      821,
+      827,
+      813,
+      767,
+      814,
+      758,
+      783
+    ],
+    "mp4": "demo-orbit-turntable.mp4",
+    "mp4Bytes": 169090,
+    "mp4Probe": {
+      "width": 640,
+      "height": 360,
+      "r_frame_rate": "12/1",
+      "duration": "2.000000",
+      "nb_frames": "24"
+    }
+  },
+  "autopilot": {
+    "script": "scripts/selm-autopilot.mjs",
+    "cycle": 3,
+    "updatedAt": "2026-12-28T01:00:18.599Z",
+    "web": {
+      "restarted": false,
+      "edition": "SELM Deterministic 1.4.0",
+      "elements": 38
+    },
+    "npmTest": {
+      "ok": true,
+      "pass": 50,
+      "fail": 0,
+      "ms": 7406
+    },
+    "diskFreeGb": 11.56,
+    "jobsRun": 0
   }
 }

@@ -1,8 +1,10 @@
 use selm_core::design::{param_f64, param_str, Design, Element};
 use selm_core::geometry::{wall_opening_parts, wall_pieces};
 use selm_core::solids::Solid;
+use std::sync::Arc;
 
 use crate::bvh::Bvh;
+use crate::env::EnvMap;
 use crate::vec3::*;
 
 #[derive(Clone, Copy)]
@@ -49,6 +51,7 @@ pub struct Scene {
     pub fill_pos: V3,
     pub fill_color: V3,
     pub fill_radius: f32,
+    pub env: Option<Arc<EnvMap>>,
 }
 
 pub fn hex_to_linear(hex: &str) -> V3 {
@@ -156,11 +159,12 @@ pub struct SceneOptions {
     pub hour: f64,
     pub sun_intensity: f32,
     pub sky_intensity: f32,
+    pub env: Option<Arc<EnvMap>>,
 }
 
 impl Default for SceneOptions {
     fn default() -> Self {
-        SceneOptions { interior: false, door_open: 0.0, hour: 10.0, sun_intensity: 1.0, sky_intensity: 1.0 }
+        SceneOptions { interior: false, door_open: 0.0, hour: 10.0, sun_intensity: 1.0, sky_intensity: 1.0, env: None }
     }
 }
 
@@ -262,13 +266,14 @@ pub fn build_scene(design: &Design, opts: &SceneOptions) -> Scene {
             tz = param_f64(&el.params, "tz", 7.0);
         }
     }
-    let (alt, az) = solar_position(&date, lat, lon, opts.hour, tz);
-    let alt = alt.max(6.0);
+    let (alt_raw, az) = solar_position(&date, lat, lon, opts.hour, tz);
+    let alt = alt_raw.max(6.0);
     let sun_dir = norm(sun_vector(alt, az));
-    let sun_color = mul([1.0, 0.92, 0.80], 3.0 * opts.sun_intensity);
-    let sky_zenith = mul([0.07, 0.22, 0.55], opts.sky_intensity);
-    let sky_horizon = mul([0.55, 0.70, 0.88], opts.sky_intensity);
-    let ground = mul([0.10, 0.22, 0.10], opts.sky_intensity);
+    let day_t = ((alt_raw - 4.0) / 40.0).clamp(0.0, 1.0) as f32;
+    let sun_color = mul(mix([1.0, 0.55, 0.28], [1.0, 0.92, 0.80], day_t), (2.2 + 0.8 * day_t) * opts.sun_intensity);
+    let sky_zenith = mul(mix([0.10, 0.14, 0.30], [0.07, 0.22, 0.55], day_t), opts.sky_intensity);
+    let sky_horizon = mul(mix([0.95, 0.55, 0.30], [0.55, 0.70, 0.88], day_t), opts.sky_intensity);
+    let ground = mul(mix([0.06, 0.08, 0.06], [0.10, 0.22, 0.10], day_t), opts.sky_intensity);
     let mut wall_top = 0.0f64;
     for el in &design.elements {
         if el.kind == "wall" {
@@ -321,6 +326,7 @@ pub fn build_scene(design: &Design, opts: &SceneOptions) -> Scene {
         fill_pos,
         fill_color,
         fill_radius,
+        env: opts.env.clone(),
     }
 }
 

@@ -288,7 +288,7 @@ impl SelmApp {
         let settings = selm_render::RenderSettings {
             width: self.render_width, height: self.render_height, spp: self.render_spp, max_bounces: self.render_bounces,
             seed: 1, exposure: self.render_exposure, denoise: true, interior, door_open: 0.0, hour: self.render_hour,
-            sun_intensity: 1.0, sky_intensity: 1.0,
+            sun_intensity: 1.0, sky_intensity: 1.0, env: None,
             camera: if interior { selm_render::CameraSpec::Interior } else { selm_render::CameraSpec::Exterior },
         };
         let (tx, rx) = std::sync::mpsc::channel();

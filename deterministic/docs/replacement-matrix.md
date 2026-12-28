@@ -83,8 +83,8 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
 | Scene / halaman | ❌ belum | Belum ada scene/saved camera di Rust (kamera tersimpan di state) |
 | Ruby API / ekstensi | ❌ belum (di Rust) | Ruby runtime ada di engine JS recovery SketchUp; tidak di Rust |
 | Layout / LayOut 2D | ❌ belum | — |
-| Render / ekspor gambar | ✅ tercapai | SVG plan/axon + PNG 1600×1000 via resvg; GLB/OBJ/STL/IFC4/DAE; **path tracer PBR asli** (`selm-render`) untuk exterior/interior 1280×720 dengan bukti PNG + statistik waktu |
-| Shadow / sunlight | ✅ tercapai | Posisi matahari NOAA diport ke Rust dari elemen SUNLIGHT (date/lat/lon/tz/hour); bayangan lembut (soft shadow 1°) + sky NEE dirender di path tracer; jam matahari bisa diatur di CLI (`--hour`) dan slider GUI |
+| Render / ekspor gambar | ✅ tercapai | SVG plan/axon + PNG 1600×1000 via resvg; GLB/OBJ/STL/IFC4/DAE; **path tracer PBR asli** (`selm-render`) untuk exterior/interior 1280×720 dengan bukti PNG + statistik waktu; **environment map equirect PNG** (importance sampling), **sky model sunset**, dan **turntable orbit** (24 frame → MP4 via ffmpeg) |
+| Shadow / sunlight | ✅ tercapai | Posisi matahari NOAA diport ke Rust dari elemen SUNLIGHT (date/lat/lon/tz/hour); bayangan lembut (soft shadow 1°) + sky NEE / env-map NEE dirender di path tracer; warna langit & matahari berubah menurut altitude (sunset); jam matahari bisa diatur di CLI (`--hour`) dan slider GUI |
 | Cross-platform | ✅ tercapai | sama dengan AutoCAD |
 
 ## 5. Aplikasi terpadu (AutoCAD + SketchUp dalam satu app)
@@ -138,9 +138,10 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
    berhasil, 6 gagal (lihat `benchmarks/rust/dwg-version-coverage.md`).
 4. **GUI**: multi-select, edit langsung geometri (drag vertex), dialog properti edit,
    print/plot, layer manager edit, scene/halaman.
-5. **Renderer**: CPU-only (belum GPU/realtime), belum ada HDRI environment, displacement,
-   caustics, volumetrics, light cache, asset library, denoiser AI, atau ekspor animasi
-   langsung dari renderer; interior 1280×720 butuh ~2 menit di 4 core.
+5. **Renderer**: CPU-only (belum GPU/realtime), belum ada displacement, caustics,
+   volumetrics, light cache, asset library, atau denoiser AI; environment map sudah ada
+   (equirect PNG sky-only, importance sampling) dan animasi turntable sudah ada (frame PNG →
+   MP4 via ffmpeg, bukan encoder internal); interior 1280×720 butuh ~2 menit di 4 core.
 6. **Windows**: build release belum dijalankan di mesin Windows nyata (hanya kode
    cross-platform + `cfg!(windows)`).
 7. **Model AI proprietary**: tidak ada recovery; hanya SELM-Nano milik sendiri yang terukur.
@@ -153,10 +154,10 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
 Tidak ada decompile, kloning, atau ekstraksi aset proprietary. Perbandingan hanya memakai
 fitur yang dipublikasikan dan hasil render sendiri.
 
-| Kemampuan | SELM `selm-render` 1.3.0 | Enscape | V-Ray | Twinmotion |
+| Kemampuan | SELM `selm-render` 1.4.0 | Enscape | V-Ray | Twinmotion |
 |---|---|---|---|---|
 | Sifat | Path tracer CPU asli, Rust, tanpa dependensi render eksternal | Real-time raster/RT GPU, plugin CAD/BIM | Production ray tracer CPU/GPU, plugin CAD/BIM | Real-time GPU, sinkron CAD/BIM |
-| Sun + sky | ✅ posisi NOAA + sky gradient + sun glow | ✅ | ✅ | ✅ |
+| Sun + sky | ✅ posisi NOAA + sky gradient + sun glow + sky model sunset | ✅ | ✅ | ✅ |
 | Soft shadow | ✅ 1° cone jitter | ✅ | ✅ | ✅ |
 | PBR material | ✅ albedo/roughness/metallic/transmission/IOR | ✅ | ✅ | ✅ |
 | Glass Fresnel/refraksi | ✅ | ✅ | ✅ | ✅ |
@@ -164,17 +165,18 @@ fitur yang dipublikasikan dan hasil render sendiri.
 | Denoise | ✅ bilateral (CPU) | ✅ | ✅ denoiser AI | ✅ |
 | Tonemap | ✅ ACES + gamma 2.2 | ✅ | ✅ | ✅ |
 | Tekstur prosedural | ✅ bata, genteng, rumput, beton, kayu | ✅ | ✅ | ✅ |
-| HDRI environment | ❌ | ✅ | ✅ | ✅ |
+| HDRI environment | ✅ equirect PNG sky-only + importance-sampled NEE (belum .hdr/.exr, belum baked sun) | ✅ | ✅ | ✅ |
 | Displacement / caustics / volumetrics | ❌ | sebagian | ✅ | sebagian |
 | GPU / realtime viewport | ❌ (CPU, ~1–4 s/spp 1280×720) | ✅ | ✅ | ✅ |
 | Asset library / vegetasi | ❌ (hanya 8 aset parametrik) | ✅ | ✅ | ✅ |
-| Animasi / video render | ❌ (video walkthrough direkam dari GUI) | ✅ | ✅ | ✅ |
+| Animasi / video render | ✅ turntable orbit PNG frame → MP4 via ffmpeg (24 frame 640×360 8 spp = 22 s; belum ada keyframe/timeline editor) | ✅ | ✅ | ✅ |
 | Integrasi CAD/BIM | ✅ satu model graph dengan 2D/3D/walkthrough/takeoff | ✅ plugin | ✅ plugin | ✅ sinkron |
 | Harga / lisensi | ✅ kode sendiri, tanpa lisensi pihak ketiga | komersial | komersial | komersial |
 
 Kesimpulan jujur: `selm-render` adalah path tracer asli yang menghasilkan gambar PBR
-terukur dan deterministik, tetapi belum setara fitur dengan Enscape/V-Ray/Twinmotion —
-terutama GPU realtime, HDRI, displacement, volumetrics, asset library, dan animasi.
+terukur dan deterministik, dengan environment map equirect, sky model sunset, dan turntable
+orbit; tetapi belum setara fitur dengan Enscape/V-Ray/Twinmotion — terutama GPU realtime,
+displacement, volumetrics, asset library, denoiser AI, dan timeline animasi.
 
 Semua angka di dokumen ini dapat direproduksi dengan:
 

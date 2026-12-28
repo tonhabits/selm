@@ -1,4 +1,14 @@
-# Roadmap & Status — SELM Deterministic 1.3.0
+# Roadmap & Status — SELM Deterministic 1.4.0
+
+## Selesai di 1.4.0 (env map, sunset sky, turntable, autopilot lokal)
+
+- [x] `selm-render`: **environment map equirect PNG** (`env.rs`): decode PNG 8-bit, sRGB→linear, CDF luminance×sinθ, importance-sampled diffuse NEE (`pdf = L/(total·2π²)`), lookup bilinear untuk sinar escape/specular; CLI `--env`, `--sun-intensity`, `--sky-intensity`; map asli 1024×512 (`scripts/make-env-map.py` → `benchmarks/rust/renders/env-sunset-1024x512.png`).
+- [x] **Sky model menurut altitude matahari**: zenith/horizon/sun/ground berinterpolasi `day_t = clamp((alt−4)/40)`; jam 10 identik dengan 1.3.0, jam 17.5 hangat (sunset).
+- [x] **Turntable orbit**: `CameraSpec::Orbit`, CLI `--anim <dir> --frames 24 --orbit 360 --fps 24`; 24 frame 640×360 8 spp 2 bounces = 22,04 s → `demo-orbit-turntable.mp4` (12 fps, 2,0 s) + `demo-orbit-anim.json` + frame 000/012 PNG.
+- [x] Bukti render 1.4.0: `demo-exterior-env-sunset-960x540.{png,json}` (9,84 s), `demo-exterior-sunset-960x540.{png,json}` (7,77 s), `demo-orbit-turntable.mp4`, `env-sunset-1024x512.png`; Pillow non-blank check.
+- [x] **Autopilot lokal instabox** (`scripts/selm-autopilot.mjs`): daemon Node tanpa Capy automation — health web server 4581, `npm test`, `node --check`, queue job (`render`/`cargo-test`/`cargo-build`/`script`), commit/push bukti, `status.json` + `autopilot.log` di `~/.capy/work/selm-autopilot/`; berjalan detached (PID 295248, cycle 2 OK: web 1.4.0, npm 50/50).
+- [x] Versi 1.4.0 di Rust workspace, JS engine, MCP, GUI, IFC exporter; `cargo test --workspace` **10/10 pass**, `npm test` **50/50 pass**.
+- [x] Dokumen: `docs/rust-app.md`, `docs/replacement-matrix.md` (§9 diperbarui: HDRI env ✅, animasi ✅), `docs/portfolio.md`, `README.md`, `benchmarks/rust/rust-validation.{md,json}`.
 
 ## Selesai di 1.3.0 (renderer PBR asli + CAD presisi)
 
@@ -57,12 +67,12 @@
 - [x] Windows wrappers (`bin/selm.cmd`, `bin/selm.ps1`) + PowerShell COM script.
 - [x] 45 test pass, 17/17 recovery checks, screenshot UI terverifikasi.
 
-## Berikutnya (pasca-1.3.0)
+## Berikutnya (pasca-1.4.0)
 
-- [ ] Renderer: HDRI environment, displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, ekspor animasi langsung.
+- [ ] Renderer: displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, dukungan `.hdr`/`.exr`, timeline animasi/keyframe, encoder video internal.
 - [ ] DXF: TABLE, MLEADER, layout/paperspace/plot, xref, blok/INSERT umum.
 - [ ] DWG pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` decoding.
-- [ ] GUI: multi-select, drag vertex, dialog edit properti, print/plot, scene/halaman.
+- [ ] GUI: multi-select, drag vertex, dialog edit properti, print/plot, scene/halaman, kontrol env map di tab Render.
 - [ ] Windows: verifikasi build release di mesin Windows nyata.
 
 ## Berikutnya (pasca-1.1.0)

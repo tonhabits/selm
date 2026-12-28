@@ -1,11 +1,15 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.3.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.4.0)
 
-SELM 1.3.0 adds an **original Rust PBR path tracer** (`selm-render`) and a second round of
-CAD upgrades to the native Rust workspace under `deterministic/rust/`: DXF `DIMENSION`,
-`HATCH` and `MTEXT` entities, ACI layer colours, 2D object snap (OSNAP), a measure tool,
-undo/redo with delete/duplicate/move, and a DWG/SKP version-coverage test against real
-LibreDWG fixtures. The JavaScript engine remains the reference implementation and the
-recovery bridge for proprietary DWG/SKP bytes.
+SELM 1.4.0 extends the **original Rust PBR path tracer** (`selm-render`) with equirectangular
+PNG environment maps (importance-sampled diffuse NEE + specular/camera lookup), a
+sun-altitude-dependent sky model (warm sunset horizon and sun colour at low sun), and orbit
+turntable animation (`--anim` renders a frame sequence that ffmpeg encodes to MP4). It also
+ships a **local self-managed autopilot daemon** (`scripts/selm-autopilot.mjs`) that runs on
+instabox without Capy automation: web-server health, `npm test`, queued render/build/test
+jobs, status and evidence commits. The 1.3.0 CAD upgrades (DXF `DIMENSION`/`HATCH`/`MTEXT`,
+ACI colours, OSNAP, measure, undo/redo, DWG/SKP version coverage) remain in place. The
+JavaScript engine remains the reference implementation and the recovery bridge for
+proprietary DWG/SKP bytes.
 
 ## Workspace layout
 
@@ -15,7 +19,7 @@ flowchart LR
     CORE[selm-core<br/>design graph, solids, geometry,<br/>parametric, schedule, takeoff,<br/>verify, DSL, 752 benchmark]
     FMT[selm-formats<br/>DXF R2000 + DIMENSION/HATCH/MTEXT,<br/>GLB, OBJ, STL, IFC4, DAE,<br/>SVG/PNG, walkthrough HTML]
     NANO[selm-nano<br/>nano model inference,<br/>grammar mask, generateDSL,<br/>held-out eval]
-    RENDER[selm-render<br/>original CPU path tracer:<br/>BVH, sun/sky NEE, GGX,<br/>Fresnel glass, procedural<br/>patterns, denoise, ACES]
+    RENDER[selm-render<br/>original CPU path tracer:<br/>BVH, sun/sky/env NEE, GGX,<br/>Fresnel glass, patterns,<br/>denoise, ACES, orbit anim]
     CLI[selm-rs<br/>CLI]
     GUI[selm-gui<br/>eframe/egui desktop app]
   end
@@ -77,7 +81,10 @@ selm-rs demo --out dir
 selm-rs render <file> --out out.png [--camera exterior|interior|custom]
     [--width 1280] [--height 720] [--spp 48] [--bounces 4] [--seed 1]
     [--exposure 1.0] [--hour 10] [--door-open 0] [--eye x,y,z --target x,y,z --fov 55]
-    [--no-denoise] [--json stats.json]
+    [--no-denoise] [--json stats.json] [--env sky.png]
+    [--sun-intensity 1.0] [--sky-intensity 1.0]
+selm-rs render <file> --anim frames-dir [--frames 24] [--orbit 360] [--fps 24]
+    [--width 640] [--height 360] [--spp 8] [--bounces 2] [--hour 10] [--env sky.png]
 selm-rs bridge import|export <file> [--format dwg|skp] [-o out]
 selm-rs gui [file]
 ```
@@ -99,15 +106,21 @@ It is not a wrapper around Blender, Cycles, Embree, or any proprietary engine.
    Materials come from the design material table with renderer overrides (glass transmission
    0.92 / IOR 1.5, water 0.85 / 1.33, steel metallic 0.9, interior plaster/light-concrete
    mixing for walls/floors/ceilings).
-2. **Sun** — solar position is ported from the JS NOAA formulas (`date`, `lat`, `lon`, `tz`,
-   `hour` from the sunlight element or defaults `2026-06-21`, `-6.2`, `106.8`, `7`, `10:00`).
+2. **Sun and sky** — solar position is ported from the JS NOAA formulas (`date`, `lat`, `lon`,
+   `tz`, `hour` from the sunlight element or defaults `2026-06-21`, `-6.2`, `106.8`, `7`,
+   `10:00`). Sky zenith/horizon colours, sun colour and ground tint interpolate with sun
+   altitude (`day_t = clamp((alt-4)/40)`): at 10:00 the values are identical to 1.3.0, at
+   sunset the horizon turns warm orange and the sun dims/warms. `--sun-intensity` and
+   `--sky-intensity` scale sun and sky/fill energy independently.
 3. **BVH** — median-split AABB tree, leaf size ≤ 4, Möller–Trumbore two-sided intersection,
    separate shadow traversal that skips glass (`shadow_transparent`).
 4. **Path tracing** — per sample: direct sun NEE with a 1° soft-shadow cone; sky NEE with 4
-   stratified cosine samples (1 in interior mode); interior fill-light disk NEE (2 samples);
-   GGX specular sampling for metals/glossy surfaces; Fresnel glass with refraction and
-   upward-biased sky reflection; cosine-weighted diffuse bounce; Russian roulette from depth 2;
-   sky gradient + sun glow on escape rays.
+   stratified cosine samples (1 in interior mode) or, when an environment map is loaded, one
+   luminance-weighted importance sample of the equirect map (`pdf = L / (total · 2π²)`);
+   interior fill-light disk NEE (2 samples); GGX specular sampling for metals/glossy surfaces;
+   Fresnel glass with refraction and upward-biased sky reflection; cosine-weighted diffuse
+   bounce; Russian roulette from depth 2; sky gradient + sun glow (or the environment map
+   lookup) on escape rays.
 5. **Post** — firefly clamp, edge-aware bilateral denoise (adaptive colour sigma), exposure,
    ACES fitted tonemap, gamma 2.2, RGBA8 PNG.
 6. **Determinism** — per-pixel xorshift RNG seeded from `(seed, y, x)`; the same seed and
@@ -120,7 +133,9 @@ wood plank stripes. These are evaluated in world space at hit time; no textures 
 **Camera presets** — `exterior` frames the building focus bounds (walls/roof/floor/columns/
 beams/stairs/doors/windows, excluding road/landscape) at 36° vertical FOV, azimuth 122°,
 elevation 13°; `interior` picks the largest floor polygon, aims at its largest window opening
-and places the eye on the opposite side at 1550 mm; `custom` takes eye/target/FOV.
+and places the eye on the opposite side at 1550 mm; `custom` takes eye/target/FOV; `Orbit`
+(used by `--anim`) keeps the exterior framing distance and sweeps azimuth around the focus
+centre (`--orbit` degrees over `--frames` frames, 13° elevation, 1.45× distance).
 
 **Measured output** (release build, 4 threads, this machine):
 
@@ -130,14 +145,58 @@ and places the eye on the opposite side at 1550 mm; `custom` takes eye/target/FO
 | Demo interior | 1280×720 | 32 | 3 | 1238 | 304.99 s | `benchmarks/rust/renders/demo-interior-1280x720.png` |
 | 752 exterior | 1280×720 | 48 | 4 | 4046 | 73.59 s | `benchmarks/rust/renders/752-exterior-1280x720.png` |
 | 752 interior | 960×540 | 32 | 3 | 4046 | 100.28 s | `benchmarks/rust/renders/752-interior-960x540.png` |
+| Demo exterior + env map (hour 17.5) | 960×540 | 32 | 3 | 1238 | 9.84 s | `benchmarks/rust/renders/demo-exterior-env-sunset-960x540.png` |
+| Demo exterior sunset sky (hour 17.5) | 960×540 | 32 | 3 | 1238 | 7.77 s | `benchmarks/rust/renders/demo-exterior-sunset-960x540.png` |
+| Demo orbit turntable (24 frames, 12 fps MP4) | 640×360 | 8 | 2 | 1238 | 22.04 s total | `benchmarks/rust/renders/demo-orbit-turntable.mp4` |
 
-The final run was measured while the shared machine was under heavy external load (load
+The 1.3.0 final run was measured while the shared machine was under heavy external load (load
 average ~6–7 on 4 cores); an earlier isolated run of the same settings took 43.98 s, 134.82 s,
 33.76 s and 44.82 s respectively. Both sets are honest; the JSON files record the final run.
+The 1.4.0 sunset/env/orbit runs were measured on the same 4-core machine (load ~5–6).
 
 Each render has a sibling `.json` with camera eye/target, sun direction, triangle/material
-counts, thread count, time and ms/spp. The GUI Render tab runs the same renderer on a
-background thread, displays the image, reports the same stats and saves PNG.
+counts, thread count, time, ms/spp and `envMap` flag. The GUI Render tab runs the same
+renderer on a background thread, displays the image, reports the same stats and saves PNG.
+
+## Environment maps, sunset sky and turntable (1.4.0)
+
+**Equirectangular environment map** (`selm-render/src/env.rs`) — `--env sky.png` loads an
+8-bit PNG in latitude-longitude layout (+Z up, `u = 0.5` at +X, `v = 0` at zenith), converts
+sRGB to linear, and builds a luminance × sin(θ) CDF over all pixels. Diffuse sky NEE then
+draws one importance-sampled direction per diffuse hit (`pdf = L / (total · 2π²)`), shadow
+rays test occlusion, and camera/specular escape rays return bilinearly sampled map radiance.
+The map is intended as a **sky-only** environment: the sun stays a separate NEE light, so a
+map with a baked sun disk would double-count it (use `--sun-intensity 0` if the map includes
+the sun). `scripts/make-env-map.py` synthesizes the original 1024×512 sunset map
+(`benchmarks/rust/renders/env-sunset-1024x512.png`) from analytic gradients, a soft sun glow
+and value-noise clouds — no third-party HDRI is used.
+
+**Sunset sky model** — without an env map, sky and sun colours now depend on solar altitude.
+At hour 17.5 (altitude ≈ 10°) the horizon is warm orange, the sun is dimmer and warmer, and
+the ground tint darkens; at hour 10 the output matches 1.3.0.
+
+**Orbit turntable** — `selm-rs render <file> --anim <dir> --frames 24 --width 640 --height 360
+--spp 8 --bounces 2` writes `frame_000.png … frame_023.png` plus `anim.json` (per-frame eye,
+time, total). The evidence MP4 is encoded with the system `ffmpeg` (12 fps, h264, 2.0 s loop);
+the renderer itself writes PNG frames, not video.
+
+## Local autopilot (instabox)
+
+`scripts/selm-autopilot.mjs` is a self-managed Node daemon that runs directly on the device
+(no Capy automation, no cloud scheduler). Every cycle (default 1200 s, `SELM_AUTOPILOT_INTERVAL`)
+it: checks/restarts the local web server on port 4581; fetches `origin/main` and fast-forwards
+when clean; runs `npm test` and `node --check` on the scripts; executes queued jobs from
+`~/.capy/work/selm-autopilot/queue.json` (`render`, `cargo-test`, `cargo-build`, `script`);
+commits and pushes evidence produced by queued jobs; and writes `status.json` + `autopilot.log`
+in `~/.capy/work/selm-autopilot/`. It performs deterministic work only — it cannot start an
+LLM agent turn by itself; agent turns still need a message or platform event. Usage:
+
+```bash
+node scripts/selm-autopilot.mjs --once
+node scripts/selm-autopilot.mjs --status
+node scripts/selm-autopilot.mjs --enqueue '{"type":"render","args":["design.json","--out","out.png"]}'
+node scripts/selm-autopilot.mjs            # daemon loop
+```
 
 ## CAD upgrades in 1.3.0
 
@@ -242,6 +301,12 @@ See `benchmarks/rust/rust-validation.md` for the full evidence table. Summary:
 - **GUI**: 9 tab screenshots (including Render tab with live path-traced image), 2D OSNAP /
   measure / delete / undo / redo / duplicate / move screenshots, 42 s demo walkthrough video
   and 32 s 752 walkthrough video recorded from the native app.
+- **Renderer 1.4.0**: equirect env map render (960×540, 32 spp, 9.84 s), sunset sky render
+  (960×540, 32 spp, 7.77 s), 24-frame orbit turntable MP4 (640×360, 8 spp, 22.04 s, 12 fps,
+  2.0 s) + `demo-orbit-anim.json`; original 1024×512 env map PNG; Pillow non-blank checks on
+  all new images.
+- **Local autopilot**: `scripts/selm-autopilot.mjs` running on instabox; status JSON records
+  web edition, `npm test` 50/50, script syntax, disk free and queued-job results.
 
 ## Honest scope
 
@@ -250,7 +315,8 @@ CPU path tracer. It is **not** a complete clone of AutoCAD, SketchUp, Enscape, V
 Twinmotion: it does not implement every AutoCAD command, ARX/LISP runtime, dynamic blocks,
 xrefs, layouts/paperspace plotting, ACIS solids, or every SketchUp extension and Ruby API;
 the renderer is a CPU path tracer without GPU denoising, displacement, caustics, volumetrics,
-HDRI environment maps or light caches, and its interior renders take minutes rather than
-seconds. DWG/SKP binary encoding/decoding is delegated to the existing JS recovery engines
+light caches or a built-in video encoder (environment maps are equirect PNGs, sky-only;
+turntables are PNG frames encoded with ffmpeg), and its interior renders take minutes rather
+than seconds. DWG/SKP binary encoding/decoding is delegated to the existing JS recovery engines
 through `scripts/rs-bridge.mjs`. The nano model is SELM's own 109,219-parameter character
 model; it is not a recovery or clone of any proprietary model.

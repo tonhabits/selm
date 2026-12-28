@@ -1,0 +1,36 @@
+{
+  "camera": "exterior",
+  "cameraEye": [
+    -4256.8447265625,
+    18814.046875,
+    6762.1796875
+  ],
+  "cameraTarget": [
+    -4256.33056640625,
+    18813.224609375,
+    6761.9375
+  ],
+  "envMap": false,
+  "exposure": 1.2000000476837158,
+  "file": "/data/tmp/selm-demo/demo-rumah-2br.json",
+  "height": 540,
+  "hour": 17.5,
+  "interior": false,
+  "materials": 8,
+  "maxBounces": 3,
+  "msPerSpp": 242.875,
+  "out": "../benchmarks/rust/renders/demo-exterior-sunset-960x540.png",
+  "seed": 1,
+  "skyIntensity": 1.0,
+  "spp": 32,
+  "sunDir": [
+    -0.9085651636123657,
+    0.40445414185523987,
+    0.10452846437692642
+  ],
+  "sunIntensity": 1.0,
+  "threads": 4,
+  "timeMs": 7772,
+  "triangles": 1238,
+  "width": 960
+}

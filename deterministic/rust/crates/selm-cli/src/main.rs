@@ -58,7 +58,7 @@ enum Commands {
     /// Path-trace a design to PNG with the original SELM PBR renderer
     Render {
         file: String,
-        #[arg(long, short)] out: String,
+        #[arg(long, short)] out: Option<String>,
         #[arg(long, default_value = "exterior")] camera: String,
         #[arg(long, default_value_t = 1280)] width: u32,
         #[arg(long, default_value_t = 720)] height: u32,
@@ -73,6 +73,15 @@ enum Commands {
         #[arg(long, default_value_t = 55.0)] fov: f32,
         #[arg(long)] no_denoise: bool,
         #[arg(long)] json: Option<String>,
+        /// Equirectangular PNG environment map (sky-only; sun is still handled by NEE)
+        #[arg(long)] env: Option<String>,
+        #[arg(long, default_value_t = 1.0)] sun_intensity: f32,
+        #[arg(long, default_value_t = 1.0)] sky_intensity: f32,
+        /// Render an orbit turntable into this directory (frame_000.png, ...)
+        #[arg(long)] anim: Option<String>,
+        #[arg(long, default_value_t = 24)] frames: u32,
+        #[arg(long, default_value_t = 360.0)] orbit: f32,
+        #[arg(long, default_value_t = 24)] fps: u32,
     },
     /// DWG/SKP bridge through the JS recovery engines (AutoCAD <-> SketchUp interop)
     Bridge {
@@ -570,38 +579,73 @@ fn parse_vec3(s: &str) -> Result<[f32; 3], String> {
     Ok(out)
 }
 
-fn cmd_render(
-    file: &str, out: &str, camera: &str, width: u32, height: u32, spp: u32, bounces: u32, seed: u32,
+struct RenderArgs {
+    file: String, out: Option<String>, camera: String, width: u32, height: u32, spp: u32, bounces: u32, seed: u32,
     exposure: f32, hour: f64, door_open: f64, eye: Option<String>, target: Option<String>, fov: f32,
-    no_denoise: bool, json_out: Option<String>,
-) -> Result<(), String> {
-    let design = load_design(file)?;
-    let cam = match camera {
+    no_denoise: bool, json: Option<String>, env: Option<String>, sun_intensity: f32, sky_intensity: f32,
+    anim: Option<String>, frames: u32, orbit: f32, fps: u32,
+}
+
+fn cmd_render(a: RenderArgs) -> Result<(), String> {
+    let design = load_design(&a.file)?;
+    let env = match &a.env {
+        Some(p) => Some(std::sync::Arc::new(selm_render::EnvMap::from_png(Path::new(p))?)),
+        None => None,
+    };
+    let cam = match a.camera.as_str() {
         "exterior" => selm_render::CameraSpec::Exterior,
         "interior" => selm_render::CameraSpec::Interior,
         "custom" => {
-            let e = parse_vec3(eye.as_deref().ok_or("--camera custom needs --eye x,y,z")?)?;
-            let t = parse_vec3(target.as_deref().ok_or("--camera custom needs --target x,y,z")?)?;
-            selm_render::CameraSpec::Custom { eye: e, target: t, fov }
+            let e = parse_vec3(a.eye.as_deref().ok_or("--camera custom needs --eye x,y,z")?)?;
+            let t = parse_vec3(a.target.as_deref().ok_or("--camera custom needs --target x,y,z")?)?;
+            selm_render::CameraSpec::Custom { eye: e, target: t, fov: a.fov }
         }
         other => return Err(format!("unknown camera '{}' (use exterior|interior|custom)", other)),
     };
-    let settings = selm_render::RenderSettings {
-        width, height, spp, max_bounces: bounces, seed, exposure, denoise: !no_denoise,
-        interior: camera == "interior", door_open, hour, sun_intensity: 1.0, sky_intensity: 1.0, camera: cam,
+    let mut settings = selm_render::RenderSettings {
+        width: a.width, height: a.height, spp: a.spp, max_bounces: a.bounces, seed: a.seed, exposure: a.exposure,
+        denoise: !a.no_denoise, interior: a.camera == "interior", door_open: a.door_open, hour: a.hour,
+        sun_intensity: a.sun_intensity, sky_intensity: a.sky_intensity, env: env.clone(), camera: cam,
     };
+    if let Some(dir) = &a.anim {
+        let dirp = Path::new(dir);
+        fs::create_dir_all(dirp).map_err(|e| format!("mkdir {}: {}", dir, e))?;
+        let n = a.frames.max(1);
+        let mut frames_meta = Vec::new();
+        let t_all = std::time::Instant::now();
+        for i in 0..n {
+            let az = 122.0 + i as f32 * a.orbit / n as f32;
+            settings.camera = selm_render::CameraSpec::Orbit { az, el: 13.0, dist: 1.45 };
+            let name = format!("frame_{:03}.png", i);
+            let path = dirp.join(&name);
+            let stats = selm_render::render_png(&design, &settings, &path)?;
+            println!("frame {}/{}: {} ms · eye [{:.0}, {:.0}, {:.0}] -> {}", i + 1, n, stats.time_ms, stats.camera_eye[0], stats.camera_eye[1], stats.camera_eye[2], path.display());
+            frames_meta.push(json!({ "file": name, "az": az, "timeMs": stats.time_ms, "cameraEye": stats.camera_eye }));
+        }
+        let meta = json!({
+            "file": a.file, "anim": dir, "frames": n, "fps": a.fps, "orbitDeg": a.orbit, "width": a.width, "height": a.height,
+            "spp": a.spp, "maxBounces": a.bounces, "seed": a.seed, "hour": a.hour, "exposure": a.exposure,
+            "envMap": env.is_some(), "totalTimeMs": t_all.elapsed().as_millis(), "frameList": frames_meta,
+        });
+        let jpath = a.json.clone().unwrap_or_else(|| dirp.join("anim.json").to_string_lossy().to_string());
+        write_out(&jpath, serde_json::to_string_pretty(&meta).unwrap().as_bytes())?;
+        println!("anim: {} frames {}x{} {} spp · {:.2} s total -> {} (ffmpeg -framerate {} -i {}/frame_%03d.png ...)", n, a.width, a.height, a.spp, t_all.elapsed().as_secs_f64(), dir, a.fps, dir);
+        return Ok(());
+    }
+    let out = a.out.as_deref().ok_or("--out is required unless --anim is used")?;
     let path = Path::new(out);
     if let Some(parent) = path.parent() { if !parent.as_os_str().is_empty() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; } }
     let stats = selm_render::render_png(&design, &settings, path)?;
     let meta = json!({
-        "file": file, "out": out, "camera": camera, "width": stats.width, "height": stats.height,
+        "file": a.file, "out": out, "camera": a.camera, "width": stats.width, "height": stats.height,
         "spp": stats.spp, "maxBounces": stats.max_bounces, "triangles": stats.triangles, "materials": stats.materials,
         "threads": stats.threads, "timeMs": stats.time_ms, "msPerSpp": stats.ms_per_spp,
         "cameraEye": stats.camera_eye, "cameraTarget": stats.camera_target, "sunDir": stats.sun_dir,
-        "interior": stats.interior, "seed": seed, "hour": hour, "exposure": exposure,
+        "interior": stats.interior, "seed": a.seed, "hour": a.hour, "exposure": a.exposure,
+        "envMap": stats.env_map, "sunIntensity": a.sun_intensity, "skyIntensity": a.sky_intensity,
     });
-    if let Some(j) = json_out { write_out(&j, serde_json::to_string_pretty(&meta).unwrap().as_bytes())?; }
-    println!("render: {}x{} {} spp {} bounces · {} tris · {} mats · {} threads · {} ms ({:.1} ms/spp) -> {}", stats.width, stats.height, stats.spp, stats.max_bounces, stats.triangles, stats.materials, stats.threads, stats.time_ms, stats.ms_per_spp, out);
+    if let Some(j) = &a.json { write_out(j, serde_json::to_string_pretty(&meta).unwrap().as_bytes())?; }
+    println!("render: {}x{} {} spp {} bounces · {} tris · {} mats · {} threads · {} ms ({:.1} ms/spp) · env {} -> {}", stats.width, stats.height, stats.spp, stats.max_bounces, stats.triangles, stats.materials, stats.threads, stats.time_ms, stats.ms_per_spp, if stats.env_map { "yes" } else { "no" }, out);
     Ok(())
 }
 
@@ -632,8 +676,8 @@ fn main() {
         Commands::Demo { out } => cmd_demo(&out),
         Commands::Formats => { println!("{}", EXPORT_FORMATS.join("\n")); Ok(()) }
         Commands::Gui { file } => cmd_gui(file),
-        Commands::Render { file, out, camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json } =>
-            cmd_render(&file, &out, &camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json),
+        Commands::Render { file, out, camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json, env, sun_intensity, sky_intensity, anim, frames, orbit, fps } =>
+            cmd_render(RenderArgs { file, out, camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json, env, sun_intensity, sky_intensity, anim, frames, orbit, fps }),
         Commands::Bridge { action, file, format, out } => cmd_bridge(&action, &file, format, out),
     };
     if let Err(e) = result {

@@ -1,4 +1,5 @@
 pub mod bvh;
+pub mod env;
 pub mod post;
 pub mod scene;
 pub mod tracer;
@@ -8,6 +9,7 @@ use std::path::Path;
 
 use selm_core::design::Design;
 
+pub use env::EnvMap;
 pub use scene::{build_scene, solar_position, sun_vector, Material, Scene, SceneOptions};
 pub use tracer::{CameraSpec, RenderSettings, RenderStats};
 

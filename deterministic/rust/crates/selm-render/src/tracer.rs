@@ -2,6 +2,9 @@ use selm_core::design::Design;
 use selm_core::design::param_v2_list;
 use selm_core::math::polygon_signed_area;
 
+use std::sync::Arc;
+
+use crate::env::EnvMap;
 use crate::scene::{build_scene, Scene, SceneOptions};
 use crate::vec3::*;
 
@@ -10,6 +13,7 @@ pub enum CameraSpec {
     Exterior,
     Interior,
     Custom { eye: V3, target: V3, fov: f32 },
+    Orbit { az: f32, el: f32, dist: f32 },
 }
 
 #[derive(Clone, Debug)]
@@ -26,6 +30,7 @@ pub struct RenderSettings {
     pub hour: f64,
     pub sun_intensity: f32,
     pub sky_intensity: f32,
+    pub env: Option<Arc<EnvMap>>,
     pub camera: CameraSpec,
 }
 
@@ -44,6 +49,7 @@ impl Default for RenderSettings {
             hour: 10.0,
             sun_intensity: 1.0,
             sky_intensity: 1.0,
+            env: None,
             camera: CameraSpec::Exterior,
         }
     }
@@ -64,6 +70,7 @@ pub struct RenderStats {
     pub camera_target: V3,
     pub sun_dir: V3,
     pub interior: bool,
+    pub env_map: bool,
 }
 
 pub struct Camera {
@@ -161,16 +168,7 @@ fn build_camera(design: &Design, scene: &Scene, spec: &CameraSpec, aspect: f32) 
             make_camera(eye, target, 74.0, aspect)
         }
         CameraSpec::Exterior => {
-            let cx = (scene.focus_min[0] + scene.focus_max[0]) * 0.5;
-            let cy = (scene.focus_min[1] + scene.focus_max[1]) * 0.5;
-            let cz = (scene.focus_min[2] + scene.focus_max[2]) * 0.5;
-            let w = (scene.focus_max[0] - scene.focus_min[0]).max(4000.0);
-            let d = (scene.focus_max[1] - scene.focus_min[1]).max(4000.0);
-            let h = (scene.focus_max[2] - scene.focus_min[2]).max(2000.0);
-            let radius = 0.5 * (w * w + d * d + h * h * 0.6).sqrt();
-            let vfov = 36.0f32;
-            let tan_v = (vfov.to_radians() * 0.5).tan();
-            let tan_h = tan_v * aspect;
+            let (cx, cy, cz, _w, _d, h, radius, vfov, tan_v, tan_h) = exterior_frame(scene, aspect);
             let dist = (radius / tan_h * 1.45).max(0.5 * h * 1.6 / tan_v);
             let az = 122.0f32.to_radians();
             let el = 13.0f32.to_radians();
@@ -178,7 +176,31 @@ fn build_camera(design: &Design, scene: &Scene, spec: &CameraSpec, aspect: f32) 
             let target = [cx, cy, cz - h * 0.03];
             make_camera(eye, target, vfov, aspect)
         }
+        CameraSpec::Orbit { az, el, dist } => {
+            let (cx, cy, cz, _w, _d, h, radius, vfov, tan_v, tan_h) = exterior_frame(scene, aspect);
+            let base = (radius / tan_h * 1.45).max(0.5 * h * 1.6 / tan_v);
+            let dist = base * *dist;
+            let az = az.to_radians();
+            let el = el.to_radians();
+            let eye = [cx + dist * el.cos() * az.cos(), cy + dist * el.cos() * az.sin(), cz + dist * el.sin() + h * 0.03];
+            let target = [cx, cy, cz - h * 0.03];
+            make_camera(eye, target, vfov, aspect)
+        }
     }
+}
+
+fn exterior_frame(scene: &Scene, aspect: f32) -> (f32, f32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    let cx = (scene.focus_min[0] + scene.focus_max[0]) * 0.5;
+    let cy = (scene.focus_min[1] + scene.focus_max[1]) * 0.5;
+    let cz = (scene.focus_min[2] + scene.focus_max[2]) * 0.5;
+    let w = (scene.focus_max[0] - scene.focus_min[0]).max(4000.0);
+    let d = (scene.focus_max[1] - scene.focus_min[1]).max(4000.0);
+    let h = (scene.focus_max[2] - scene.focus_min[2]).max(2000.0);
+    let radius = 0.5 * (w * w + d * d + h * h * 0.6).sqrt();
+    let vfov = 36.0f32;
+    let tan_v = (vfov.to_radians() * 0.5).tan();
+    let tan_h = tan_v * aspect;
+    (cx, cy, cz, w, d, h, radius, vfov, tan_v, tan_h)
 }
 
 #[inline]
@@ -194,6 +216,9 @@ fn sky_gradient(scene: &Scene, rd: V3) -> V3 {
 
 #[inline]
 fn sky(scene: &Scene, rd: V3, settings: &RenderSettings) -> V3 {
+    if let Some(env) = &scene.env {
+        return env.sample(rd);
+    }
     let c = sky_gradient(scene, rd);
     let s = dot(rd, scene.sun_dir).max(0.0);
     let glow = s.powf(1024.0) * 60.0 + s.powf(48.0) * 0.45 + s.powf(6.0) * 0.08;
@@ -352,19 +377,31 @@ fn trace(scene: &Scene, ro: V3, rd: V3, depth: u32, settings: &RenderSettings, r
         }
     }
     if max_comp(diff) > 0.0 {
-        let k = if scene.interior { 1u32 } else { 4u32 };
-        let rot = rng.f32();
-        let (t, b) = ortho_basis(n);
-        for i in 0..k {
-            let u1 = (i as f32 + rng.f32()) / k as f32;
-            let u2 = (rng.f32() + rot).fract();
-            let r = u1.sqrt();
-            let phi = std::f32::consts::TAU * u2;
-            let z = (1.0 - u1).max(0.0).sqrt();
-            let dir = norm(add(add(mul(t, r * phi.cos()), mul(b, r * phi.sin())), mul(n, z)));
-            if dir[2] > 0.0 && !scene.bvh.occluded_shadow(&scene.tris, origin, dir, 1e30) {
-                let l = sky_gradient(scene, dir);
-                rad = add(rad, mul(mulv(l, diff), 1.0 / k as f32));
+        if let Some(envmap) = &scene.env {
+            let (dir, radiance, pdf) = envmap.sample_importance(rng);
+            let lum = 0.2126 * radiance[0] + 0.7152 * radiance[1] + 0.0722 * radiance[2];
+            if lum > 1e-6 && pdf > 1e-9 {
+                let ndl = dot(n, dir).max(0.0);
+                if ndl > 0.0 && !scene.bvh.occluded_shadow(&scene.tris, origin, dir, 1e30) {
+                    let w = ndl / pdf;
+                    rad = add(rad, mul(mulv(diff, radiance), w));
+                }
+            }
+        } else {
+            let k = if scene.interior { 1u32 } else { 4u32 };
+            let rot = rng.f32();
+            let (t, b) = ortho_basis(n);
+            for i in 0..k {
+                let u1 = (i as f32 + rng.f32()) / k as f32;
+                let u2 = (rng.f32() + rot).fract();
+                let r = u1.sqrt();
+                let phi = std::f32::consts::TAU * u2;
+                let z = (1.0 - u1).max(0.0).sqrt();
+                let dir = norm(add(add(mul(t, r * phi.cos()), mul(b, r * phi.sin())), mul(n, z)));
+                if dir[2] > 0.0 && !scene.bvh.occluded_shadow(&scene.tris, origin, dir, 1e30) {
+                    let l = sky_gradient(scene, dir);
+                    rad = add(rad, mul(mulv(l, diff), 1.0 / k as f32));
+                }
             }
         }
     }
@@ -410,6 +447,7 @@ pub fn render_linear(design: &Design, settings: &RenderSettings) -> Result<(Vec<
         hour: settings.hour,
         sun_intensity: settings.sun_intensity,
         sky_intensity: settings.sky_intensity,
+        env: settings.env.clone(),
     });
     let aspect = settings.width as f32 / settings.height as f32;
     let camera = build_camera(design, &scene, &settings.camera, aspect);
@@ -476,6 +514,7 @@ pub fn render_linear(design: &Design, settings: &RenderSettings) -> Result<(Vec<
         camera_target: add(camera.eye, camera.forward),
         sun_dir: scene.sun_dir,
         interior: settings.interior,
+        env_map: scene.env.is_some(),
     };
     Ok((linear, scene, camera, stats))
 }

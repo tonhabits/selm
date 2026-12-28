@@ -1,13 +1,13 @@
-# SELM Deterministic 1.3.0
+# SELM Deterministic 1.4.0
 
 **Spatial Engineering & Layout Machine — Deterministic Edition.** Edisi terpisah di folder `deterministic/` yang berjalan **cross-platform (Linux + Windows)** tanpa perlu AutoCAD atau SketchUp terpasang. Seluruh geometri dihitung deterministik dalam milimeter; tidak ada generative geometry, tidak ada API key, tidak ada GPU.
 
-Rilis `1.3.0` menambahkan **renderer PBR path tracing asli** (`selm-render`, Rust murni) dan **CAD presisi lanjutan** di aplikasi native Rust (`deterministic/rust/`): `selm-gui` (eframe/egui, 9 tab: 2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export) dan `selm-rs` (CLI). Baru: DXF `DIMENSION` + `HATCH` + `MTEXT` + warna layer ACI, OSNAP + measure tool + undo/redo + delete/duplicate/move di 2D Plan, tab Render dengan background thread, dan uji coverage versi DWG terhadap fixture nyata LibreDWG.
+Rilis `1.4.0` memperluas **renderer PBR path tracing asli** (`selm-render`, Rust murni) di aplikasi native Rust (`deterministic/rust/`): `selm-gui` (eframe/egui, 9 tab: 2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export) dan `selm-rs` (CLI). Baru: **environment map equirect PNG** (importance-sampled NEE + lookup), **sky model sunset** menurut altitude matahari, **turntable orbit** (`--anim` → frame PNG → MP4 via ffmpeg), dan **autopilot lokal** (`scripts/selm-autopilot.mjs`) yang berjalan langsung di instabox tanpa Capy automation. Fitur 1.3.0 tetap ada: DXF `DIMENSION` + `HATCH` + `MTEXT` + ACI, OSNAP + measure + undo/redo + delete/duplicate/move, tab Render, coverage versi DWG.
 
-| Bukti Rust 1.3.0 | Hasil |
+| Bukti Rust 1.4.0 | Hasil |
 | --- | --- |
 | `cargo test --workspace` | **10/10 pass** (selm-core 3/3, selm-nano 3/3, selm-render 4/4) |
-| Render PBR asli | 4 render final 1280×720 / 960×540 (demo & 752, exterior & interior) + JSON statistik; deterministik per seed; 33,8–134,8 s di 4 core; tab Render di GUI |
+| Render PBR asli | 4 render final 1.3.0 (demo & 752, exterior & interior) + JSON statistik; deterministik per seed; 33,8–134,8 s di 4 core; **1.4.0**: env map 960×540 9,84 s, sunset 7,77 s, turntable 24 frame 640×360 22,04 s → MP4 2,0 s; tab Render di GUI |
 | Paritas core vs JS | demo 38 elemen / 84 solids / 80 m² / 66,2 m dinding; takeoff beton 17,488 m³, bata 14.882, bekisting 201,705 m², rebar 1.748,8 kg, cat 423,48 m², biaya Rp 569.399.811; 752: 108 elemen / 99 solids / 639,094 m² / 70,7 m² deck / 38 jendela / 153,104 m² frame / 9 pintu; beton 104,612 m³, bata 62.044, bekisting 1.189,555 m², rebar 10.461,2 kg, cat 2.142,619 m², biaya Rp 678.898.347 |
 | Paritas SELM-Nano vs JS | held-out NLL 0.8694 / ppl 2.386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58 valid, 49 unik; `generateDSL` 30 baris validRate 1.0, nanoRate 1.0, fallback 0, 27 unik, 12 command, compile+verify 0 error; **SHA-256 baris hasil identik dengan JS** |
 | DXF native | AC1015 R2000 dengan handle + subclass marker + tabel + blok + `DIMENSION`/`HATCH`/`MTEXT` + ACI; ezdxf strict `readfile` + audit **0 error / 0 fix** (demo 827 entitas: 10 DIMENSION, 6 HATCH, 5 MTEXT; 752 1188 entitas: 36 DIMENSION, 27 HATCH, 9 MTEXT); round-trip DXF→JSON **exact** |
@@ -17,11 +17,12 @@ Rilis `1.3.0` menambahkan **renderer PBR path tracing asli** (`selm-render`, Rus
 | Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF), SKP 57.944 byte; 752 DWG 54.772 byte, SKP 73.702 byte; re-import 38/108 elemen |
 | Coverage versi DWG | **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018); pre-R10 & ACIS `Solid3D` jujur gagal |
 | GUI native | 9 tab + 3 tampilan 752; screenshot 2D OSNAP/measure/delete/duplicate/undo/move + tab Render; video walkthrough native 42 s (demo) + 32 s (752); `--export-all` 14 format |
+| Autopilot lokal | `scripts/selm-autopilot.mjs` daemon di instabox: health web 4581, `npm test` 50/50, queue job render/build/test, status + log, commit bukti — tanpa Capy automation |
 | Binary release | `selm-rs` ~5 MB, `selm-gui` ~11 MB (stripped) |
 
 Detail: [`docs/rust-app.md`](docs/rust-app.md) · [`docs/replacement-matrix.md`](docs/replacement-matrix.md) · [`benchmarks/rust/rust-validation.md`](benchmarks/rust/rust-validation.md) · [`benchmarks/rust/dwg-version-coverage.md`](benchmarks/rust/dwg-version-coverage.md) · screenshot, render & video di [`benchmarks/rust/`](benchmarks/rust/).
 
-> Catatan jujur: aplikasi Rust ini adalah fondasi CAD/BIM terpadu yang terukur dengan path tracer asli, **bukan** klon penuh AutoCAD/SketchUp/Enscape/V-Ray/Twinmotion. TABLE/MLEADER/layout/xref/blok umum/ACIS/LISP dan Ruby API belum di Rust; renderer masih CPU-only tanpa HDRI/displacement/caustics/volumetrics/GPU; DWG/SKP biner masih lewat bridge Node; DWG pre-R10 dan ACIS `Solid3D` belum terbaca. Model proprietary (GPT-Ada, GPT Astra 6.3, Opus 5.6) **tidak** direcovery dan tidak diklaim setara — hanya SELM-Nano milik sendiri yang diukur.
+> Catatan jujur: aplikasi Rust ini adalah fondasi CAD/BIM terpadu yang terukur dengan path tracer asli, **bukan** klon penuh AutoCAD/SketchUp/Enscape/V-Ray/Twinmotion. TABLE/MLEADER/layout/xref/blok umum/ACIS/LISP dan Ruby API belum di Rust; renderer masih CPU-only tanpa displacement/caustics/volumetrics/GPU (env map equirect PNG & turntable sudah ada); DWG/SKP biner masih lewat bridge Node; DWG pre-R10 dan ACIS `Solid3D` belum terbaca. Model proprietary (GPT-Ada, GPT Astra 6.3, Opus 5.6) **tidak** direcovery dan tidak diklaim setara — hanya SELM-Nano milik sendiri yang diukur.
 
 Rilis `1.1.0` (tag `v1.1.0-deterministic`) berisi bukti sebelumnya: **walkthrough first-person WebGL yang direkam menjadi video MP4**, **benchmark vektor PDF independen untuk 9 apartemen 752 High St**, **validasi eksternal dengan tool nyata (ezdxf, IfcOpenShell, trimesh, Pillow, Khronos glTF-Validator, GNU LibreDWG CLI)**, dan **evaluasi held-out SELM-Nano**.
 

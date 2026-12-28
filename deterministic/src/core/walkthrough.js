@@ -796,6 +796,17 @@ for(var di=0; di<SCENE.doors.length; di++){
 }
 resetPose();
 setAutoTour(true);
+(function(){
+  try {
+    var params = new URLSearchParams(location.search || "");
+    var want = params.get("room") || params.get("start");
+    if (!want || !SCENE.rooms) return;
+    for (var i = 0; i < SCENE.rooms.length; i++) {
+      var r = SCENE.rooms[i];
+      if (r && r.name === want) { if (autoTour) setAutoTour(false); player.x = r.x; player.y = r.y; break; }
+    }
+  } catch (e) {}
+})();
 setTimeout(function(){ hintEl.classList.add("hide"); }, 3500);
 requestAnimationFrame(function(t){ lastT = t; frame(t); });
 

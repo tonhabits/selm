@@ -53,6 +53,7 @@ test("walkthrough HTML: WebGL first-person engine, HUD, minimap, auto-tour API",
   assert.ok(html.includes("first-person walkthrough"));
   assert.ok(html.includes('id="room-jump"'), "room jump bar present");
   assert.ok(html.includes("SCENE.rooms"), "room teleport uses scene rooms");
+  assert.ok(html.includes("URLSearchParams"), "room deep link parsed from query");
   const m = html.match(/var SCENE = (\{.*?\});\n/s);
   assert.ok(m, "embedded scene JSON");
   const scene = JSON.parse(m[1]);

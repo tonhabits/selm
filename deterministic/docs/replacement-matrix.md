@@ -83,7 +83,7 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
 | Scene / halaman | ❌ belum | Belum ada scene/saved camera di Rust (kamera tersimpan di state) |
 | Ruby API / ekstensi | ❌ belum (di Rust) | Ruby runtime ada di engine JS recovery SketchUp; tidak di Rust |
 | Layout / LayOut 2D | ❌ belum | — |
-| Print / plot (PDF) | ✅ tercapai | **1.7.0 + 1.8.0**: `selm-formats/src/pdf.rs` — PDF 1.4 vektor asli dari design graph, sheet A4/A3/A2 landscape dengan border, grid 1 m, layer plan (floor/road/roof/wall+opening/column/beam/stair/asset/door/window/polyline/label), dimensi keseluruhan, scale bar 5 m + skala tercetak (1:8 demo, 1:22 752), title block; **1.8.0** halaman kedua **isometrik axon** (backface cull + painter sort + shading) dan opsi CLI `--sheet a4\|a3\|a2 --pages plan,axon`; tervalidasi PyMuPDF: demo A3 2 halaman 157+280 path, 424+295 karakter, 73.825 B; 752 A3 2 halaman 358+331 path, 98.733 B; 752 A4 1 halaman 358 path, 38.661 B; 0 error |
+| Print / plot (PDF) | ✅ tercapai | **1.7.0 + 1.8.0**: `selm-formats/src/pdf.rs` — PDF 1.4 vektor asli dari design graph, sheet A4/A3/A2 landscape dengan border, grid 1 m, layer plan (floor/road/roof/wall+opening/column/beam/stair/asset/door/window/polyline/label), dimensi keseluruhan, scale bar 5 m + skala tercetak (1:8 demo, 1:22 752), title block; **1.8.0** halaman kedua **isometrik axon** (backface cull + painter sort + shading); **1.9.0** halaman **elevasi ortografis** front/right/back/left dengan garis tanah + arsir, dimensi, scale bar, title block; opsi CLI `--sheet a4\|a3\|a2 --pages plan,axon,elev-front,elev-right,elev-back,elev-left`; tervalidasi PyMuPDF: set 4 halaman A3 demo 157/280/122/122 path 108.056 B, 752 358/331/159/159 path 146.599 B, 0 error |
 | Render / ekspor gambar | ✅ tercapai | SVG plan/axon + PNG 1600×1000 via resvg; GLB/OBJ/STL/IFC4/DAE; **path tracer PBR asli** (`selm-render`) untuk exterior/interior 1280×720 dengan bukti PNG + statistik waktu; **environment map equirect PNG** (importance sampling), **sky model sunset**, dan **turntable orbit** (24 frame → MP4 via ffmpeg) |
 | Shadow / sunlight | ✅ tercapai | Posisi matahari NOAA diport ke Rust dari elemen SUNLIGHT (date/lat/lon/tz/hour); bayangan lembut (soft shadow 1°) + sky NEE / env-map NEE dirender di path tracer; warna langit & matahari berubah menurut altitude (sunset); jam matahari bisa diatur di CLI (`--hour`) dan slider GUI |
 | Cross-platform | ✅ tercapai | sama dengan AutoCAD |
@@ -139,7 +139,7 @@ Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog d
    berhasil, 6 gagal (lihat `benchmarks/rust/dwg-version-coverage.md`).
 4. **GUI**: layer manager edit, scene/halaman, dialog edit material/teks lanjutan;
    multi-select, drag vertex, dialog properti edit (1.6.0) dan **plot PDF + halaman axon**
-   (1.7.0/1.8.0) sudah ada.
+   (1.7.0/1.8.0/1.9.0) sudah ada.
 5. **Renderer**: CPU-only (belum GPU/realtime), belum ada displacement, caustics,
    volumetrics, light cache, asset library, atau denoiser AI; environment map sudah ada
    (equirect PNG sky-only, importance sampling) dan animasi turntable sudah ada (frame PNG →

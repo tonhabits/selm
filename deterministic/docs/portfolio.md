@@ -1,11 +1,11 @@
-# SELM Deterministic 1.8.0 — Portfolio
+# SELM Deterministic 1.9.0 — Portfolio
 
 **Satu aplikasi Rust ringan untuk menggantikan alur AutoCAD + SketchUp, plus renderer PBR
 asli:** drafting 2D presisi dengan OSNAP/measure/undo-redo, model 3D, walkthrough
 first-person, quantity takeoff, layer, inspector, nano AI lokal, path tracer CPU orisinal,
 dan pertukaran format CAD/BIM — semuanya dari satu design graph deterministik dalam milimeter.
 
-- **Rilis:** [v1.8.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.8.0-deterministic)
+- **Rilis:** [v1.9.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.9.0-deterministic)
 - **Binary:** `selm-rs` ~5 MB · `selm-gui` ~11 MB (stripped, Linux x86_64; source cross-platform Linux + Windows)
 - **Kode:** `deterministic/rust/` (6 crate) · **Bukti:** `deterministic/benchmarks/rust/`
 
@@ -54,7 +54,7 @@ Tab **Render** di aplikasi native (render di background thread, tampil di panel,
 |---|---|
 | ![2D Plan](../benchmarks/rust/gui-plan.png) | ![3D Model](../benchmarks/rust/gui-3d.png) |
 
-**1.7.0 + 1.8.0 — plot PDF vektor native, 2 halaman (plan + axon isometrik)** dengan skala tercetak 1:8 demo / 1:22 752:
+**1.7.0 + 1.8.0 + 1.9.0 — plot PDF vektor native, 2–4 halaman (plan + axon isometrik + elevasi ortografis front/right/back/left)** dengan skala tercetak 1:8 demo / 1:22 752:
 
 | Plot PDF — demo plan (A3, 157 path) | Plot PDF — demo axon isometrik (A3, 280 path) |
 |---|---|
@@ -125,7 +125,7 @@ Video walkthrough direkam langsung dari window native (`ffmpeg x11grab`, 1280×8
 | OBJ / STL / DAE / SVG / PNG | trimesh load OK · XML well-formed · Pillow non-blank 1600×1000 |
 | Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF) · SKP 57.944 byte · re-import 38 elemen; 752 DWG 54.772 byte · SKP 73.702 byte · re-import 108 elemen |
 | Coverage versi DWG | **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018); pre-R10 & ACIS `Solid3D` jujur gagal |
-| GUI | 9 tab · screenshot 2D OSNAP/measure/delete/duplicate/undo/move · screenshot Render tab · 2 video native · `--export-all` 15 format; **1.6.0**: multi-select, drag vertex, edit properti (selftest: volume 1,8825→3,4275 m³, bricks 14.882→14.983, vertex [0,0]→[1200,600]); **1.7.0/1.8.0**: plot PDF vektor A3 2 halaman plan+axon (PyMuPDF: 157+280 dan 358+331 path, 424+295 dan 601+355 karakter teks, 0 error; A4 1 halaman 358 path) |
+| GUI | 9 tab · screenshot 2D OSNAP/measure/delete/duplicate/undo/move · screenshot Render tab · 2 video native · `--export-all` 15 format; **1.6.0**: multi-select, drag vertex, edit properti (selftest: volume 1,8825→3,4275 m³, bricks 14.882→14.983, vertex [0,0]→[1200,600]); **1.7.0–1.9.0**: plot PDF vektor A3 multi-halaman plan+axon+elevasi (set 4 halaman: demo 157/280/122/122 path 108.056 B, 752 358/331/159/159 path 146.599 B, 0 error; A4 1 halaman 358 path) |
 | Autoloop self-hosted | systemd user timer `selm-autoloop.timer` di instabox (`:05/:20/:35/:50` UTC): flock, git pull --ff-only, verify (`npm test` 50/50, evidence, native checks), benchmark takeoff demo/752, `status.json` + `stream.jsonl` + log di `/data/home/.capy/autoloop/selm/`; run uji `VERIFY_OK` — tanpa Capy automation |
 
 Tabel lengkap: [`../benchmarks/rust/rust-validation.md`](../benchmarks/rust/rust-validation.md) ·

@@ -39,7 +39,7 @@ enum Commands {
         #[arg(long, default_value_t = 1000)] height: u32,
         /// PDF sheet size: a4 | a3 | a2
         #[arg(long, default_value = "a3")] sheet: String,
-        /// PDF pages: plan,axon (comma separated)
+        /// PDF pages: plan,axon,elev-front,elev-right,elev-back,elev-left (comma separated)
         #[arg(long, default_value = "plan,axon")] pages: String,
     },
     /// Import DXF / JSON / DSL into a design JSON

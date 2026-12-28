@@ -79,7 +79,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const cf = cashflow(schedule);
         return sendJson(res, 200, {
           project: runtime.project.name,
-          edition: "SELM Deterministic 1.8.0",
+          edition: "SELM Deterministic 1.9.0",
           summary: designSummary(runtime.project.design),
           report: verifyDesign(runtime.project.design),
           artifacts: runtime.project.artifacts,
@@ -93,7 +93,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           rates: runtime.project.rates,
           presets: Object.keys(PARAM_PRESETS),
           bridges: bridgeCache.value,
-          recovery: { edition: "SELM Deterministic 1.8.0", autocad: autocadRecoveryInfo(), sketchup: sketchupRecoveryInfo(), ruby: rubyAvailable() },
+          recovery: { edition: "SELM Deterministic 1.9.0", autocad: autocadRecoveryInfo(), sketchup: sketchupRecoveryInfo(), ruby: rubyAvailable() },
           nano: nano ? { trained: true, ...nano.info } : { trained: false },
           tools: runtime.listTools().map((t) => t.name),
         });

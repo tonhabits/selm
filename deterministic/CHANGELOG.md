@@ -1,0 +1,48 @@
+# Changelog — SELM Deterministic
+
+Format: newest first. Each entry is backed by tests or measured evidence recorded in
+`benchmarks/rust/rust-validation.*` and `docs/`.
+
+## 1.10.0 — community feedback, performance, interaction
+
+- **Community feedback inbox**: `src/core/feedback.js` (validation, atomic store at
+  `data/feedback/inbox.json`, stats, status notes, Markdown + CSV export).
+  API `POST /api/feedback`, `GET /api/feedback` (`?status=&kind=&limit=&format=md|csv`),
+  `POST /api/feedback/status`; **Feedback** tab in the web UI with status/kind filters
+  and a Resolve button; CLI `node src/cli.js feedback add|list|inbox|status`.
+- **Performance**: `SelmRuntime.derived()` cache for summary/report/takeoff/gantt/cashflow
+  keyed by design fingerprint + rates, plus a 30 s recovery-info cache; measured
+  `/api/state` p50 13,931 → 1,343 ms (`scripts/bench-state.mjs`).
+- **Interaction**: `?` shortcut sheet, tab fast-keys `1`–`9`, URL-hash tab deep links,
+  walkthrough room-jump buttons and `?room=` start deep link.
+- Tests: `npm test` 55/55, `cargo test --workspace` 14/14, autoloop `VERIFY_OK`.
+
+## 1.9.0 — orthographic elevation sheets
+
+- PDF plot page names `elev-front`, `elev-right`, `elev-back`, `elev-left` via
+  `--pages plan,axon,elev-front,elev-right,elev-back,elev-left`: orthographic projection,
+  backface cull, painter sort, shading, ground line with hatch, width/height dimensions,
+  scale bar, `SHEET: ELEVATION <SIDE>` title block.
+- PyMuPDF measured 4-page A3 sets: demo 157/280/122/122 paths (108,056 B), 752
+  358/331/159/159 paths (146,599 B).
+
+## 1.8.0 — multi-page PDF plot
+
+- `build_plan_page` / `build_axon_page` / `write_pdf_pages`; `plot_pdf_pages(design,
+  sheet, pages)`; axon page with isometric projection, backface culling, painter sort,
+  shading and 0.25 pt outlines; CLI `--sheet a4|a3|a2 --pages plan,axon`.
+
+## 1.7.0 — native vector PDF plot
+
+- `selm-formats/src/pdf.rs` emits PDF 1.4 directly (no PDF crate): A4/A3/A2 landscape
+  sheets, border, 1 m grid, plan layers, overall dimensions, 5 m scale bar, title block
+  with hash/version; PyMuPDF validated (0 syntax errors, non-blank previews).
+
+## Earlier
+
+- `1.6.0`: active CAD editing in `selm-gui` (multi-select, vertex drag, property editor).
+- `1.5.0`: render critic loop and real local LLM comparison (Qwen2.5 ONNX vs SELM-Nano).
+- `1.4.0`: environment map equirect PNG, sunset sky model, turntable orbit, autoloop timer.
+- `1.3.0`: DXF `DIMENSION`/`HATCH`/`MTEXT`/ACI, OSNAP, measure, undo/redo.
+- `1.1.0`: WebGL first-person walkthrough recorded to MP4, 752 High St vector benchmark,
+  external validation (ezdxf, IfcOpenShell, trimesh, Pillow, glTF-Validator, LibreDWG).

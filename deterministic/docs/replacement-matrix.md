@@ -181,6 +181,13 @@ terukur dan deterministik, dengan environment map equirect, sky model sunset, da
 orbit; tetapi belum setara fitur dengan Enscape/V-Ray/Twinmotion — terutama GPU realtime,
 displacement, volumetrics, asset library, denoiser AI, dan timeline animasi.
 
+## Lintas-dokumen
+
+- Matriks replace-all terukur (11 video, 5D Model, benchmark 752 High St, AutoCAD/SketchUp, SUAPP, model AI; 23 gap jujur) ada di [`../../docs/replace-all-matrix.md`](../../docs/replace-all-matrix.md).
+- Panduan community feedback (form UI, CLI, API, inbox owner) ada di [`feedback.md`](feedback.md).
+
+| Community feedback | ✅ tercapai (1.10.0) | **1.10.0**: form tab Feedback di web UI, CLI `feedback add|list|inbox|status`, API `POST /api/feedback` + `GET /api/feedback?format=md` + `POST /api/feedback/status`; inbox owner `data/feedback/inbox.json`; `tests/feedback.test.js` 4/4; panduan `docs/feedback.md` |
+
 Semua angka di dokumen ini dapat direproduksi dengan:
 
 ```bash

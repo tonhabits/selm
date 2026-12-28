@@ -23,7 +23,9 @@ import { autocadRecoveryInfo } from "../recovery/autocad/index.js";
 import { sketchupRecoveryInfo } from "../recovery/sketchup/index.js";
 import { Model } from "../recovery/sketchup/model.js";
 import { PARAM_PRESETS, DEFAULT_PARAMS, buildParametricDesign } from "../core/parametric.js";
+import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown } from "../core/feedback.js";
 
+const EDITION = "SELM Deterministic 1.10.0";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
 const MIME = {
@@ -79,7 +81,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const cf = cashflow(schedule);
         return sendJson(res, 200, {
           project: runtime.project.name,
-          edition: "SELM Deterministic 1.9.0",
+          edition: EDITION,
           summary: designSummary(runtime.project.design),
           report: verifyDesign(runtime.project.design),
           artifacts: runtime.project.artifacts,
@@ -93,10 +95,44 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           rates: runtime.project.rates,
           presets: Object.keys(PARAM_PRESETS),
           bridges: bridgeCache.value,
-          recovery: { edition: "SELM Deterministic 1.9.0", autocad: autocadRecoveryInfo(), sketchup: sketchupRecoveryInfo(), ruby: rubyAvailable() },
+          recovery: { edition: EDITION, autocad: autocadRecoveryInfo(), sketchup: sketchupRecoveryInfo(), ruby: rubyAvailable() },
           nano: nano ? { trained: true, ...nano.info } : { trained: false },
           tools: runtime.listTools().map((t) => t.name),
         });
+      }
+
+      if (req.method === "POST" && path === "/api/feedback") {
+        let body = {};
+        try { body = JSON.parse((await readBody(req)) || "{}"); } catch { return sendJson(res, 400, { ok: false, errors: ["invalid JSON body"] }); }
+        const made = await addFeedback(runtime.dataDir, body, {
+          edition: EDITION,
+          project: runtime.project.name,
+          userAgent: req.headers["user-agent"] || "",
+        });
+        if (!made.ok) return sendJson(res, 400, { ok: false, errors: made.errors });
+        runtime.emit({ type: "feedback:new", id: made.entry.id, kind: made.entry.kind });
+        return sendJson(res, 200, { ok: true, entry: made.entry });
+      }
+
+      if (req.method === "GET" && path === "/api/feedback") {
+        const status = url.searchParams.get("status") || "";
+        const kind = url.searchParams.get("kind") || "";
+        const limit = Number(url.searchParams.get("limit") || 0) || 0;
+        const items = await listFeedback(runtime.dataDir, { status, kind, limit });
+        const stats = feedbackStats(await listFeedback(runtime.dataDir));
+        if ((url.searchParams.get("format") || "") === "md") {
+          res.writeHead(200, { "content-type": "text/markdown; charset=utf-8", "cache-control": "no-store" });
+          return res.end(feedbackToMarkdown(items));
+        }
+        return sendJson(res, 200, { ok: true, items, stats });
+      }
+
+      if (req.method === "POST" && path === "/api/feedback/status") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        const upd = await updateFeedbackStatus(runtime.dataDir, body.id, body.status, body.note || "");
+        if (!upd.ok) return sendJson(res, upd.error.includes("not found") ? 404 : 400, upd);
+        runtime.emit({ type: "feedback:status", id: upd.item.id, status: upd.item.status });
+        return sendJson(res, 200, upd);
       }
 
       if (req.method === "GET" && path === "/api/design") {

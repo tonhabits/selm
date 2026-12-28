@@ -17,6 +17,7 @@ import { computeTakeoff, takeoffCSV } from "./core/takeoff.js";
 import { buildGantt, renderGanttSVG, cashflow, renderCashflowSVG } from "./core/gantt.js";
 import { designSummary } from "./core/design-graph.js";
 import { verifyDesign } from "./core/verify.js";
+import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown } from "./core/feedback.js";
 
 const argv = process.argv.slice(2);
 const cmd = argv[0] || "help";
@@ -38,6 +39,10 @@ Usage:
   node src/cli.js demo                       Full deterministic demo (house, roof, road, sunlight, render, DXF)
   node src/cli.js agent "perintah"           Run the parallel agent on a natural-language request
   node src/cli.js web [--port 4580]          Start local web UI (AIF canvas)
+  node src/cli.js feedback add "pesan" [--kind bug|idea|question|praise] [--contact x]
+  node src/cli.js feedback list [--status new] [--json]
+  node src/cli.js feedback inbox [--out inbox.md]
+  node src/cli.js feedback status <id> <new|triaged|resolved|closed> [--note "x"]
   node src/cli.js mcp [--http]               Start MCP server (stdio default, HTTP on 4570)
   node src/cli.js nano train [--steps 400]   Train SELM-Nano from scratch on CPU
   node src/cli.js nano generate [--command ROOM] [--lines 8]
@@ -343,10 +348,58 @@ async function cmdSketchup() {
   }
 }
 
+async function cmdFeedback() {
+  const { join } = await import("node:path");
+  const dataDir = flags.data || join(process.cwd(), "data");
+  const sub = positional[0] || "list";
+  if (sub === "add") {
+    const message = positional.slice(1).join(" ") || flags.message || "";
+    const made = await addFeedback(dataDir, {
+      message,
+      kind: flags.kind || "idea",
+      severity: flags.severity || "medium",
+      contact: flags.contact || "",
+      route: flags.route || "",
+      source: "cli",
+    }, { edition: "SELM Deterministic 1.10.0", project: flags.project || "SELM CLI" });
+    if (!made.ok) { console.error("feedback rejected: " + made.errors.join("; ")); process.exit(1); }
+    console.log(JSON.stringify(made.entry, null, 2));
+    return;
+  }
+  if (sub === "list") {
+    const items = await listFeedback(dataDir, { status: flags.status || "", kind: flags.kind || "" });
+    if (flags.json) return console.log(JSON.stringify({ items, stats: feedbackStats(items) }, null, 2));
+    if (!items.length) return console.log("inbox is empty");
+    for (const it of items) {
+      console.log(`${it.id}  ${it.createdAt}  ${it.kind}/${it.severity}  [${it.status}]  ${it.message.slice(0, 90)}`);
+    }
+    const st = feedbackStats(items);
+    console.log(`— ${st.total} item(s): new ${st.byStatus.new}, triaged ${st.byStatus.triaged}, resolved ${st.byStatus.resolved}, closed ${st.byStatus.closed}`);
+    return;
+  }
+  if (sub === "inbox" || sub === "export") {
+    const items = await listFeedback(dataDir, { status: flags.status || "" });
+    const md = feedbackToMarkdown(items);
+    if (flags.out) { await writeFile(flags.out, md); console.log("wrote " + flags.out); } else console.log(md);
+    return;
+  }
+  if (sub === "status") {
+    const id = positional[1], status = positional[2];
+    if (!id || !status) { console.error("usage: feedback status <id> <new|triaged|resolved|closed> [--note x]"); process.exit(1); }
+    const upd = await updateFeedbackStatus(dataDir, id, status, flags.note || "");
+    if (!upd.ok) { console.error(upd.error); process.exit(1); }
+    console.log(JSON.stringify(upd.item, null, 2));
+    return;
+  }
+  console.error("Usage: feedback add|list|inbox|status");
+  process.exit(1);
+}
+
 try {
   if (cmd === "demo") await cmdDemo();
   else if (cmd === "agent") await cmdAgent();
   else if (cmd === "web") await cmdWeb();
+  else if (cmd === "feedback") await cmdFeedback();
   else if (cmd === "mcp") await cmdMcp();
   else if (cmd === "nano") await cmdNano();
   else if (cmd === "install-sketchup") await cmdInstallSketchup();

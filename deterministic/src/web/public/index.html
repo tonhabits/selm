@@ -90,6 +90,7 @@
           <button data-tab="agent">Agent</button>
           <button data-tab="nano">SELM-Nano</button>
           <button data-tab="files">Files</button>
+          <button data-tab="feedback">Feedback</button>
         </nav>
         <section class="tab-panel active" id="tab-canvas">
           <div class="panel-toolbar">
@@ -265,6 +266,38 @@
           <div class="files-section">
             <div class="panel-title">Artifacts</div>
             <div id="files-list" class="files-list"></div>
+          </div>
+        </section>
+        <section class="tab-panel" id="tab-feedback">
+          <div class="panel-toolbar">
+            <div class="panel-title">Community feedback</div>
+            <div class="spacer"></div>
+            <a class="btn ghost small" href="/api/feedback?format=md" target="_blank" rel="noopener">Inbox (Markdown)</a>
+            <button class="btn ghost small" id="btn-feedback-refresh">Refresh</button>
+          </div>
+          <div class="files-section">
+            <div class="panel-title">Kirim laporan / ide — masuk ke inbox owner</div>
+            <form id="feedback-form" class="chat-form" style="flex-wrap:wrap;gap:8px">
+              <select id="feedback-kind" class="mini-select" title="Jenis laporan">
+                <option value="bug">bug</option>
+                <option value="idea" selected>idea</option>
+                <option value="question">question</option>
+                <option value="praise">praise</option>
+              </select>
+              <select id="feedback-severity" class="mini-select" title="Tingkat kepentingan">
+                <option value="low">low</option>
+                <option value="medium" selected>medium</option>
+                <option value="high">high</option>
+              </select>
+              <input id="feedback-contact" placeholder="Kontak (opsional)" autocomplete="off" style="max-width:180px">
+              <input id="feedback-message" placeholder="Tulis masalah, ide, atau pertanyaan…" autocomplete="off" style="flex:1;min-width:220px" required minlength="3" maxlength="4000">
+              <button class="btn primary" type="submit">Kirim</button>
+            </form>
+            <div id="feedback-note" class="hint"></div>
+          </div>
+          <div class="files-section">
+            <div class="panel-title">Inbox <span id="feedback-meta"></span></div>
+            <div id="feedback-list" class="files-list"></div>
           </div>
         </section>
       </main>

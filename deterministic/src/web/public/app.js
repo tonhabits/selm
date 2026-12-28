@@ -1701,6 +1701,7 @@ async function boot() {
   initLayers();
   initPlanInteraction();
   initRangeFills();
+  initFeedback();
   try {
     await refreshState();
     setStatus("Ready");
@@ -1710,3 +1711,64 @@ async function boot() {
 }
 
 boot();
+
+
+function initFeedback() {
+  const form = $("feedback-form");
+  const list = $("feedback-list");
+  const note = $("feedback-note");
+  const meta = $("feedback-meta");
+  if (!form || !list) return;
+  const render = (payload) => {
+    const items = payload.items || [];
+    const st = payload.stats || { total: items.length, byStatus: {} };
+    if (meta) meta.textContent = `· ${st.total || items.length} total · new ${st.byStatus?.new ?? 0}`;
+    list.innerHTML = items.length
+      ? items.map((it) => `<div class="file-row" data-id="${esc(it.id)}">
+          <span class="chip">${esc(it.kind)}/${esc(it.severity)}</span>
+          <b>${esc(it.status)}</b>
+          <span class="file-name">${esc(it.message)}</span>
+          <span class="hint">${esc(it.createdAt)}</span>
+        </div>`).join("")
+      : '<div class="hint">Belum ada feedback.</div>';
+  };
+  const load = async () => {
+    try {
+      const r = await fetch("/api/feedback");
+      const data = await r.json();
+      render(data);
+    } catch (e) {
+      if (note) note.textContent = `Gagal memuat: ${e.message}`;
+    }
+  };
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const message = $("feedback-message").value.trim();
+    if (message.length < 3) return;
+    try {
+      const r = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          message,
+          kind: $("feedback-kind").value,
+          severity: $("feedback-severity").value,
+          contact: $("feedback-contact").value.trim(),
+          route: location.pathname + location.hash,
+          source: "app",
+        }),
+      });
+      const data = await r.json();
+      if (!data.ok) { if (note) note.textContent = `Ditolak: ${(data.errors || []).join(", ")}`; return; }
+      $("feedback-message").value = "";
+      if (note) note.textContent = `Terkirim: ${data.entry.id}`;
+      if (typeof toast === "function") toast("Feedback terkirim", "ok");
+      await load();
+    } catch (e) {
+      if (note) note.textContent = `Gagal mengirim: ${e.message}`;
+    }
+  });
+  const refresh = $("btn-feedback-refresh");
+  if (refresh) refresh.addEventListener("click", load);
+  load();
+}

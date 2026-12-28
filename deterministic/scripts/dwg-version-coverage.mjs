@@ -7,8 +7,14 @@ import { join, basename } from "node:path";
 import { importDesign, exportDesign } from "../src/core/formats.js";
 import { buildParametricDesign } from "../src/core/parametric.js";
 
+// Fixtures are NOT bundled (LibreDWG test-data is GPL-3.0 and large). Point LIBREDWG_TEST_DATA at a
+// checkout of https://github.com/LibreDWG/libredwg `test/test-data` (or a read-only mount) before running.
 const testData = process.env.LIBREDWG_TEST_DATA || "/data/tmp/libredwg/test/test-data";
 const outDir = process.argv[2] || "benchmarks/rust";
+if (!existsSync(testData)) {
+  console.error(`LibreDWG test-data not found at ${testData}. Set LIBREDWG_TEST_DATA to a checkout/mount of libredwg/test/test-data.`);
+  process.exit(2);
+}
 const versions = ["r2.6", "r2.10", "r9", "r10", "r11", "r12", "r13", "r14", "2000", "2004", "2007", "2010", "2013", "2018"];
 const perVersion = Number(process.env.PER_VERSION || 4);
 const rows = [];

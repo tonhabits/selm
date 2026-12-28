@@ -174,3 +174,13 @@ export function feedbackToMarkdown(items = [], title = "SELM community feedback 
   }
   return lines.join("\n");
 }
+
+export function feedbackToCSV(items = []) {
+  const cell = (v) => {
+    const t = String(v ?? "");
+    return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  };
+  const head = ["id", "createdAt", "status", "kind", "severity", "contact", "route", "project", "edition", "message"];
+  const rows = items.map((it) => [it.id, it.createdAt, it.status, it.kind, it.severity, it.contact || "", it.route || "", it.project || "", it.edition || "", it.message].map(cell).join(","));
+  return [head.join(","), ...rows].join("\n") + "\n";
+}

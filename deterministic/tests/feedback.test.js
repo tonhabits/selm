@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown,
-  createFeedbackEntry, feedbackFile,
+  createFeedbackEntry, feedbackFile, feedbackToCSV,
 } from "../src/core/feedback.js";
 import { SelmRuntime } from "../src/agent/runtime.js";
 import { startWebServer } from "../src/web/server.js";
@@ -91,6 +91,12 @@ test("feedback: web API accepts, lists, filters and exports", async () => {
     const md = await fetch(base + "/api/feedback?format=md").then((r) => r.text());
     assert.ok(md.includes("Tombol render kadang tidak merespons"));
 
+    const csvText = await fetch(base + "/api/feedback?format=csv").then((r) => r.text());
+    const lines = csvText.trim().split("\n");
+    assert.equal(lines[0], "id,createdAt,status,kind,severity,contact,route,project,edition,message");
+    assert.equal(lines.length, 2);
+    assert.ok(lines[1].includes("Tombol render kadang tidak merespons"));
+
     const upd = await fetch(base + "/api/feedback/status", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -113,4 +119,12 @@ test("feedback: web API accepts, lists, filters and exports", async () => {
   } finally {
     server.close();
   }
+});
+
+test("feedback: CSV escapes commas and quotes", () => {
+  const csv = feedbackToCSV([
+    { id: "fb_1", createdAt: "t", status: "new", kind: "idea", severity: "low", contact: "", route: "/", project: "P", edition: "E", message: 'hello, "world"' },
+  ]);
+  assert.ok(csv.includes('"hello, ""world"""'));
+  assert.equal(csv.trim().split("\n").length, 2);
 });

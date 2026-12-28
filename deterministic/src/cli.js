@@ -17,7 +17,7 @@ import { computeTakeoff, takeoffCSV } from "./core/takeoff.js";
 import { buildGantt, renderGanttSVG, cashflow, renderCashflowSVG } from "./core/gantt.js";
 import { designSummary } from "./core/design-graph.js";
 import { verifyDesign } from "./core/verify.js";
-import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown } from "./core/feedback.js";
+import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown, feedbackToCSV } from "./core/feedback.js";
 
 const argv = process.argv.slice(2);
 const cmd = argv[0] || "help";
@@ -379,7 +379,7 @@ async function cmdFeedback() {
   }
   if (sub === "inbox" || sub === "export") {
     const items = await listFeedback(dataDir, { status: flags.status || "" });
-    const md = feedbackToMarkdown(items);
+    const md = flags.csv ? feedbackToCSV(items) : feedbackToMarkdown(items);
     if (flags.out) { await writeFile(flags.out, md); console.log("wrote " + flags.out); } else console.log(md);
     return;
   }

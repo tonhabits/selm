@@ -23,7 +23,7 @@ import { autocadRecoveryInfo } from "../recovery/autocad/index.js";
 import { sketchupRecoveryInfo } from "../recovery/sketchup/index.js";
 import { Model } from "../recovery/sketchup/model.js";
 import { PARAM_PRESETS, DEFAULT_PARAMS, buildParametricDesign } from "../core/parametric.js";
-import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown } from "../core/feedback.js";
+import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown, feedbackToCSV } from "../core/feedback.js";
 
 const EDITION = "SELM Deterministic 1.10.0";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
@@ -125,9 +125,14 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const limit = Number(url.searchParams.get("limit") || 0) || 0;
         const items = await listFeedback(runtime.dataDir, { status, kind, limit });
         const stats = feedbackStats(await listFeedback(runtime.dataDir));
-        if ((url.searchParams.get("format") || "") === "md") {
+        const fmt = url.searchParams.get("format") || "";
+        if (fmt === "md") {
           res.writeHead(200, { "content-type": "text/markdown; charset=utf-8", "cache-control": "no-store" });
           return res.end(feedbackToMarkdown(items));
+        }
+        if (fmt === "csv") {
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "cache-control": "no-store" });
+          return res.end(feedbackToCSV(items));
         }
         return sendJson(res, 200, { ok: true, items, stats });
       }

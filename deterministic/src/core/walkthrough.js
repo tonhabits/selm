@@ -224,6 +224,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0f14;color:#e6edf3;
 .bar .stat{color:#8b949e;min-width:120px;text-align:right}
 #hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 16px;background:rgba(13,17,23,.85);border:1px solid rgba(230,237,243,.2);border-radius:10px;font-size:13px;pointer-events:none;transition:opacity .3s}
 #hint.hide{opacity:0}
+.room-jump{position:fixed;left:14px;bottom:64px;display:flex;flex-wrap:wrap;gap:6px;max-width:52vw;z-index:5}
+.room-jump button{padding:5px 10px;border-radius:8px;border:1px solid rgba(230,237,243,.25);background:rgba(13,17,23,.72);color:#e6edf3;font-size:12px;cursor:pointer}
+.room-jump button:hover{border-color:#4cc2ff;color:#4cc2ff}
 </style></head>
 <body>
 <canvas id="gl"></canvas>
@@ -242,6 +245,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0f14;color:#e6edf3;
   <span id="speed-val">1.00×</span>
   <span class="stat" id="stat">—</span>
 </div>
+<div class="room-jump" id="room-jump" title="Jump to room"></div>
 <div id="hint">Click the view to capture the mouse · WASD to walk · T for the auto tour</div>
 <script>
 (function(){
@@ -756,6 +760,25 @@ btnTour.addEventListener("click", function(){ setAutoTour(!autoTour); });
 btnDoors.addEventListener("click", function(){ setDoors(!doorsOpen); });
 btnReset.addEventListener("click", function(){ resetPose(); });
 speedEl.addEventListener("input", function(){ speedVal.textContent = (Number(speedEl.value)||1).toFixed(2) + "×"; });
+(function(){
+  var host = document.getElementById("room-jump");
+  if (!host || !SCENE.rooms || !SCENE.rooms.length) return;
+  var seen = {};
+  for (var ri = 0; ri < SCENE.rooms.length; ri++) {
+    var rr = SCENE.rooms[ri];
+    if (!rr || !rr.name || seen[rr.name]) continue;
+    seen[rr.name] = true;
+    (function(room){
+      var b = document.createElement("button");
+      b.textContent = room.name;
+      b.addEventListener("click", function(){
+        if (autoTour) setAutoTour(false);
+        player.x = room.x; player.y = room.y; player.pitch = -0.04;
+      });
+      host.appendChild(b);
+    })(rr);
+  }
+})();
 
 buildTour();
 for(var di=0; di<SCENE.doors.length; di++){

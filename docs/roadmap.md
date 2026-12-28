@@ -20,7 +20,7 @@
 - [ ] Batch DWG → DXF/JSON takeoff otomatis via accoreconsole
 - [ ] SketchUp → SELM reverse sync (baca group/face/material kembali ke design graph)
 - [ ] DWG/DXF import → wall/room recognition (polyline → wall centerline)
-- [ ] Export OBJ/STL/glTF/IFC-lite
+- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.8.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page); JS: DXF/SVG/JSON/CSV/HTML
 - [ ] Versioning & diff design graph antar revisi
 
 ## Fase 3 — 4D/5D & Takeoff
@@ -30,13 +30,18 @@
 - [x] Schedule 38 aktivitas + fase + Gantt + cash flow S-curve
 - [x] 4D/5D viewer di web (timeline slider + phased build + ghost future + explode fase + phase color)
 - [x] BOM / cut list (kit of parts) + CSV/JSON export
-- [x] Construction sheet pack 6 lembar (cover, floor plan, roof plan, elevations, takeoff, BOM) SVG/HTML
+- [x] Construction sheet pack 10 lembar (A-001, A-101, A-102, A-103, A-201, A-202, A-301, A-302, A-401, A-402) SVG/HTML
 - [x] 3D lighting time-of-day (siang/dusk/malam) + layer package presets
-- [ ] Benchmark akurasi takeoff vs drawing pack
+- [x] Benchmark akurasi takeoff vs drawing pack — 752 High St: 9 apartments 639,1 m², 38 schedule rows, 9 entry doors, frame 153,104 m², glazed 115,93 m², entry door 19,44 m²; SELM 639,094 m² (-0,001%); vector 637,54 m² (-0,243%)
+- [x] 5D Model workspace — KPI strip, 18 packages + on-costs, 3D toolbar, Drawings 10 sheet + progress overlay, Programme 38 aktivitas (critical/baseline/float/drag + undo), Cash flow bulanan + tabel + CSV, Cost plan editable rates, Basis & risks, timeline, Save copy/Undo/Reset all
+- [x] Schedule override endpoint/tool (`selm.schedule.update`, `/api/schedule/update`) + undo
+- [ ] Baseline/current toggle, earned value PV/EV/AC, drawing ref/cost plan ref di panel elemen
+- [ ] MEP/services geometry, temporary works (scaffolding, crane, site cabins, hoarding)
+- [ ] NRM1 elemental cost plan mapping, Excel/ProjectLibre import, share link/multi-user
 
 ## Fase 4 — Agentic & Neural
 
-- [ ] LLM lokal (Qwen3-0.6B/1.7B, Gemma 3 1B, LFM2.5-350M) via Ollama/llama.cpp
+- [x] LLM lokal — Qwen2.5 0.5B/1.5B ONNX q4 CPU (SELM-3 Rust 1.5.0, `deterministic/benchmarks/rust/llm-comparison.{json,md}`)
 - [ ] Multi-agent: planner, drafter, checker, estimator
 - [ ] RAG dokumen lokal (SNI, standar, katalog material)
 - [ ] SELM-Nano v2: attention / context lebih panjang / multi-bahasa command
@@ -48,3 +53,30 @@
 - [ ] SketchUp Extension Warehouse / RBZ
 - [ ] AutoCAD plugin (.NET/COM) + ribbon
 - [ ] Kolaborasi tim lokal (LAN) + review canvas
+
+## Fase 6 — Gap replace-all (dari matriks terukur)
+
+Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukti dan status tiap gap.
+
+- [ ] MEP/services geometry (`type: mep`, layer `M-*`) + takeoff + cost
+- [ ] Temporary works (scaffolding, crane, site cabins, hoarding)
+- [ ] Stress test (load, deflection, safety factor, buckling)
+- [ ] Flood/drainage simulation
+- [ ] Driver briefing video (40 s, map, voiceover, gate pass)
+- [ ] Interactive bid proposal + pitch deck
+- [ ] Landing page + upgrades pricing/choices carry into tour
+- [ ] Render critic per-room (verdict/problems/rounds)
+- [ ] First-person walkthrough di JS (Rust sudah)
+- [ ] Share link / multi-user
+- [ ] NRM1 elemental cost plan mapping
+- [ ] Excel/ProjectLibre import
+- [ ] glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE)
+- [ ] Blender bridge
+- [ ] Poly Haven texture library
+- [ ] Generator great rhombicosidodecahedron (Archimedean polyhedron)
+- [ ] Remotion-style data viz video
+- [ ] Brick-by-brick 18k piece model
+- [ ] Earned value PV/EV/AC
+- [ ] Baseline/current toggle
+- [ ] Drawing ref / cost plan ref di panel elemen
+- [ ] Agree/Clear sheet review

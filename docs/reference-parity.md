@@ -1,47 +1,32 @@
 # Peta Replace Referensi → SELM
 
-Dokumen ini memetakan setiap fitur dari **8 video referensi** dan **SUAPP AI + SUAPP ELF** ke implementasi SELM yang menggantikannya — deterministik, lokal, dan terverifikasi.
+Dokumen ini adalah ringkasan paritas terkini. Matriks lengkap per fitur, per video, benchmark, dan gap ada di [`docs/replace-all-matrix.md`](replace-all-matrix.md); temuan frame-by-frame 11 video ada di [`docs/research/videos.md`](research/videos.md).
 
-## 8 Video Referensi
+## Cakupan referensi
 
-| # | Referensi | Fitur referensi | Replace SELM | Status |
-| --- | --- | --- | --- | --- |
-| 1 | 5D Model di browser | Toggle paket/MEP, explode, level, cut roof, Gantt, cash flow, ubah rate live | **Control Deck 4D/5D** + tab **4D/5D**: timeline scrubber, play/pause, phase ribbon, ghost future, phase color, explode fase, cut roof, layer preset Structure/Envelope/Fit-out, Gantt 38 aktivitas (klik bar → lompat hari + pilih elemen), cash flow S-curve, slider rate live | ✅ terverifikasi via CDP |
-| 2 | Takeoff drawing pack | Benchmark takeoff, confidence, flag human review | **Takeoff deterministik** dari solid eksak: luas lantai, dinding bruto/netto, bata 60/m², beton, baja, kayu, kaca, genteng, aspal, atap, jalan, pintu/jendela, tangga, furnitur + **confidence** + **review flags** + asumsi eksplisit | ✅ (benchmark vs drawing pack masih roadmap) |
-| 3 | Image editing per objek | Edit per objek, layer, hex color, konsistensi tahap, ekstraksi objek | **Inspector** per elemen (material, fase, parameter), **Isolate** elemen, layer toggle + preset paket, material palette deterministik, konsep palet AIC | ✅ |
-| 4 | Walkable 3D building | Walkthrough, material nyata, critic loop, dusk mode | **3D viewport** orbit + picking + eye preset + **lighting jam 0–24** (siang/dusk/malam), material nyata dari design graph, **critic loop** (`selm.design.critic`: verify → repair → verify + flags), AIA animation | ✅ (first-person walk masih roadmap) |
-| 5 | Bongkar objek 3D | Kit of parts, cut list, stress test, prefab | **BOM / cut list** (18 part), explode fase, isolate, parametric assets, construction sheets | ✅ (stress test masih roadmap) |
-| 6 | Foto → bata, 10 sheet, video, flood | Dekomposisi, gambar konstruksi, video briefing, simulasi banjir | **Element graph** deterministik, **6 construction sheets** (A-001 Cover, A-101 Floor Plan, A-102 Roof Plan, A-201 Elevations, A-301 Takeoff & Cost, A-302 BOM/Cut List) SVG + HTML print→PDF, AIA animation HTML, sunlight NOAA | ✅ (flood simulation masih roadmap) |
-| 7 | Great Rhombicosidodecahedron | Geometri sejati non-generative | **Kernel solid eksak** (box, orientedBox, prism, cylinder, cone) + generator parametrik; tidak ada bentuk hasil tebakan model | ✅ |
-| 8 | Data viz tanpa video AI | Remotion-style timeline, data publik, narasi | **AIA animation** murni kode + **Gantt/cash flow SVG** + data deterministik dari design graph | ✅ (Remotion-style timeline masih roadmap) |
+- **11 video** ditonton ulang frame-by-frame: 1.354 frame, 90 contact sheet (1 frame / 4 detik, 4×4 berlabel timestamp).
+- **AutoCAD 2021** dan **SketchUp 2026** (bridge + format).
+- **SUAPP AI** (6 modul) dan **SUAPP ELF** (8 plugin).
+- **Model AI**: GPT-6.3 Astra, GPT-6.2 Astra, Claude Opus 5.6, Claude Fable 5.2, GPT-Ada (proprietary — tidak direcovery, tidak diklaim setara) + SELM-Nano 109.219 params + Qwen2.5 lokal (diukur).
+- **Benchmark 752 High St**: drawing pack 9 apartemen, 639,1 m², 38 jendela, 9 pintu masuk.
 
-## SUAPP AI (6 modul)
+## Status ringkas
 
-| SUAPP | Replace SELM | Lebih dari referensi |
+| Area | Status | Bukti terukur |
 | --- | --- | --- |
-| AIR | `selm.render.svg` — plan/axon SVG deterministik, tema material, dimensi | Plan SVG punya `data-id/data-phase/data-start/data-end` sehingga ikut 4D; bisa di-klik untuk inspector |
-| AIC | `selm.concept.generate` — 5 palet material + axon | Palet diterapkan ke design graph yang sama, bukan gambar terpisah |
-| AIA | `selm.animate.generate` — camera orbit HTML5 canvas | Self-contained, tanpa dependensi |
-| AIM | `selm.asset.add` + generator parametrik | 8 aset + dinding/atap/tangga/kolom/balok; semua punya volume & biaya 5D |
-| AIT | `selm.agent.run` — planner ID/EN, 35+ tool, DAG paralel, critic loop | Semua lokal, tanpa API key; SSE timeline di UI |
-| AIF | Web UI `npm run web` | Control Deck 4D/5D, tab 4D/5D, command palette, inspector, isolate, lighting |
+| 5D Model workspace (KPI, 18 packages, 3D, Drawings, Programme, Cash flow, Cost plan, Basis, timeline, Save copy/Undo/Reset) | ✅ | CDP 0 console error; 5 KPI, 18 packages, 944×427 canvas, 38 Gantt rows, 4 critical, 38 baseline, drag 0→13 + undo, 10 sheet tabs, overlay 76% di hari 60, 7 baris cash flow, 19 baris cost plan, 10 assumptions, 4 risks |
+| 10 construction sheets | ✅ | A-001, A-101, A-102, A-103, A-201, A-202, A-301, A-302, A-401, A-402 |
+| Benchmark 752 High St | ✅ | 9 apartments 639,1 m²; 38 schedule rows; 9 entry doors; frame 153,104 m²; glazed 115,93 m²; entry door 19,44 m²; SELM 639,094 m² (-0,001%); vector 637,54 m² (-0,243%) |
+| Takeoff deterministik + confidence + flags | ✅ | `benchmarks/takeoff-752high.mjs`, `benchmarks/report-752high.md` |
+| Kernel solid eksak + DSL + verifier + critic loop | ✅ | `tests/core.test.js`, `tests/dsl.test.js` |
+| DXF R12/R2000, SVG/PNG, PDF/GLB/IFC4/OBJ/STL/DAE (Rust) | ✅ | `deterministic/benchmarks/rust/rust-validation.md` |
+| SketchUp 2026 + AutoCAD 2021 bridge | ✅ | sync 84 solids → 84 groups, 8 layer, 7 material; DXF R12 dibuka `accoreconsole` exit 0 |
+| SELM-Nano 109.219 params | ✅ | held-out NLL 0,8694 / ppl 2,386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58; generateDSL 30/30 |
+| SELM-3 Rust v1.8.0 (GUI 9 tab, path tracer, walkthrough, active CAD editing, PDF plot A4/A3/A2 + multi-page) | ✅ | `deterministic/docs/replacement-matrix.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf` |
+| Test root | ✅ | `npm test` 40/40 lulus |
 
-## SUAPP ELF (8 plugin)
+## Gap yang belum digantikan
 
-| ELF | Replace SELM | Lebih dari referensi |
-| --- | --- | --- |
-| Road Elf | `selm.road.add` | Centerline, lebar, elevasi, curb, marka; masuk takeoff aspal & 4D |
-| Sunlight Elf | `selm.sunlight.analyze` | NOAA + ray-cast AABB; terhubung ke lighting 3D (jam 0–24) |
-| Material Elf | `selm.material.apply/list` | 11 material + custom; rate 5D per material |
-| CleanUp Elf | `selm.cleanup.run` + critic loop | Dedupe, hapus invalid, purge; critic loop verify→repair→verify |
-| MakeFace Elf | `selm.makefaces.run` + Ruby `make_faces` | Polyline tertutup → slab |
-| Selection Elf | `selm.select.query` + Ruby `select` | Filter type/layer/material/name/area + isolate di UI |
-| AIFlow Elf | `selm.nano.generate`, `selm.aiflow.generate` | SELM-Nano 109K params grammar-constrained; LLM lokal opsional |
-| HouseLayout Elf | `selm.house.layout` + `selm.parametric.update` | Rooms → walls + bukaan + kolom/balok + atap + jalan + tangga + furnitur; parametrik live |
+MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, NRM1 elemental cost plan mapping, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k model, earned value PV/EV/AC, baseline/current toggle, drawing ref/cost plan ref di panel elemen, Agree/Clear sheet review.
 
-## Bukti Verifikasi
-
-- `npm test`: **35/35 lulus** (kernel, DSL, DXF R12, sunlight, Nano, agent, web, control, takeoff/cashflow/sheets).
-- **SketchUp 2026** (26.0.429, Ruby 3.2.2): sync 84 solids → 84 groups, 8 layer, 7 material; `set_shadow` timezone `10:00 +0700`; `zoom_extents`; screenshot 1600×900.
-- **AutoCAD 2021** `accoreconsole.exe`: DXF R12 (AC1009) dibuka, `Regenerating model`, `_ZOOM _E`, `_QUIT` bersih, exit 0.
-- **Web UI** via CDP (Edge headless): 4D slider drag, play/pause, 5D rate live + reset, parametric live rebuild, plan click, 3D picking, inspector apply, layer toggle/preset, isolate, cut roof, Gantt click, cash flow, takeoff, BOM, command palette, dusk/night lighting — 0 console error setelah reload bersih.
+Detail dan rencana ada di [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10.

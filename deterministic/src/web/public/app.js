@@ -133,6 +133,7 @@ function switchTab(name) {
   if (name === "walkthrough") { const f = $("walkthrough-frame"); if (f) f.src = "/api/export/walkthrough.html?t=" + Date.now(); }
   if (name === "4d" && state.data) renderGantt(state.data);
   if (name === "recovery") refreshRecoveryStatus();
+  if (location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
 }
 
 function updatePills(data) {
@@ -1709,6 +1710,8 @@ async function boot() {
   initFeedback();
   try {
     await refreshState();
+    const initial = location.hash.replace(/^#/, "");
+    if (initial && document.querySelector(`#tabs button[data-tab="${initial}"]`)) switchTab(initial);
     setStatus("Ready");
   } catch (e) {
     toast(`Gagal memuat state: ${e.message}`, "err");

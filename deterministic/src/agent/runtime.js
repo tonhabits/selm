@@ -127,6 +127,26 @@ export class SelmRuntime {
     return computeTakeoff(this.project.design, { rates: this.project.rates });
   }
 
+  /** Cache of design-derived results (summary, report, takeoff, gantt, cashflow).
+   *  Keyed by design fingerprint + rates so repeated polls of /api/state do no recompute. */
+  derived() {
+    const fp = this.designFingerprint();
+    const key = `${fp}::${JSON.stringify(this.project.rates)}`;
+    const c = this._derived;
+    if (c && c.key === key) return c.value;
+    const schedule = this.ensureSchedule();
+    const value = {
+      summary: designSummary(this.project.design),
+      report: verifyDesign(this.project.design),
+      takeoff: computeTakeoff(this.project.design, { rates: this.project.rates }),
+      gantt: buildGantt(schedule),
+      cashflow: cashflow(schedule),
+      schedule,
+    };
+    this._derived = { key, value };
+    return value;
+  }
+
   gantt() {
     return buildGantt(this.ensureSchedule());
   }

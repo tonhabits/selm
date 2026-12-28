@@ -59,6 +59,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
     }
   });
   let bridgeCache = { ts: 0, value: null };
+  let recoveryCache = { ts: 0, value: null };
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -75,15 +76,19 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           bridgeCache = { ts: now, value: { sketchup: su, autocad: acad } };
         }
         const nano = await runtime.getNano();
-        const schedule = runtime.ensureSchedule();
-        const takeoff = computeTakeoff(runtime.project.design, { rates: runtime.project.rates });
-        const gantt = buildGantt(schedule);
-        const cf = cashflow(schedule);
+        if (!recoveryCache.value || now - recoveryCache.ts > 30000) {
+          recoveryCache = { ts: now, value: { edition: EDITION, autocad: autocadRecoveryInfo(), sketchup: sketchupRecoveryInfo(), ruby: rubyAvailable() } };
+        }
+        const derived = runtime.derived();
+        const schedule = derived.schedule;
+        const takeoff = derived.takeoff;
+        const gantt = derived.gantt;
+        const cf = derived.cashflow;
         return sendJson(res, 200, {
           project: runtime.project.name,
           edition: EDITION,
-          summary: designSummary(runtime.project.design),
-          report: verifyDesign(runtime.project.design),
+          summary: derived.summary,
+          report: derived.report,
           artifacts: runtime.project.artifacts,
           schedule,
           takeoff,
@@ -95,7 +100,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           rates: runtime.project.rates,
           presets: Object.keys(PARAM_PRESETS),
           bridges: bridgeCache.value,
-          recovery: { edition: EDITION, autocad: autocadRecoveryInfo(), sketchup: sketchupRecoveryInfo(), ruby: rubyAvailable() },
+          recovery: recoveryCache.value,
           nano: nano ? { trained: true, ...nano.info } : { trained: false },
           tools: runtime.listTools().map((t) => t.name),
         });
@@ -256,7 +261,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
       }
 
       if (req.method === "GET" && path === "/api/takeoff") {
-        return sendJson(res, 200, { ok: true, takeoff: computeTakeoff(runtime.project.design, { rates: runtime.project.rates }) });
+        return sendJson(res, 200, { ok: true, takeoff: runtime.derived().takeoff });
       }
 
       if (req.method === "GET" && path === "/api/takeoff.csv") {
@@ -266,8 +271,8 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
       }
 
       if (req.method === "GET" && path === "/api/gantt") {
-        const schedule = runtime.ensureSchedule();
-        const gantt = buildGantt(schedule);
+        const schedule = runtime.derived().schedule;
+        const gantt = runtime.derived().gantt;
         const svg = url.searchParams.has("svg") ? renderGanttSVG(schedule, { day: url.searchParams.has("day") ? Number(url.searchParams.get("day")) : null, gantt }) : undefined;
         return sendJson(res, 200, { ok: true, gantt, svg });
       }

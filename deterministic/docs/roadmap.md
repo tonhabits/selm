@@ -1,4 +1,16 @@
-# Roadmap & Status — SELM Deterministic 1.2.0
+# Roadmap & Status — SELM Deterministic 1.3.0
+
+## Selesai di 1.3.0 (renderer PBR asli + CAD presisi)
+
+- [x] Crate baru `selm-render` (Rust murni, dependensi hanya `selm-core` + `png`): BVH median-split, sun NEE + soft shadow 1°, sky NEE (4 sampel eksterior / 1 interior), fill-light disk NEE interior, GGX specular, Fresnel glass + refraksi, tekstur prosedural bata/genteng/rumput/beton/kayu, bilateral denoise adaptif, ACES tonemap, PNG, seed deterministik, multithread row chunks — **4/4 unit test**.
+- [x] Kamera preset `exterior` (frame focus bounds bangunan), `interior` (ruang terbesar → jendela terbesar), `custom` (eye/target/fov); posisi matahari NOAA diport dari JS (date/lat/lon/tz/hour).
+- [x] CLI `selm-rs render` (semua parameter + `--json` statistik) dan tab **Render** ke-9 di `selm-gui` (background thread, preview, Save PNG, slider spp/bounces/exposure/hour, preset resolusi).
+- [x] Bukti render final: `benchmarks/rust/renders/{demo-exterior-1280x720,demo-interior-1280x720,752-exterior-1280x720,752-interior-960x540}.{png,json}` — 33,8–134,8 s di 4 core; screenshot tab Render `benchmarks/rust/gui-render.png`.
+- [x] DXF writer: `DIMENSION` (2 per floor, blok geometri `*D<n>` lengkap dengan extension line, dimension line, arrow SOLID, MTEXT, Defpoints), `HATCH` solid-fill layer `A-HATCH` (floor + roof), `MTEXT` label ruang, warna layer ACI (hex → ACI terdekat); ezdxf strict audit **0 error / 0 fix** (demo 827 entitas: 10 DIMENSION / 6 HATCH / 5 MTEXT; 752 1188 entitas: 36 DIMENSION / 27 HATCH / 9 MTEXT); round-trip DXF→JSON **exact**.
+- [x] GUI 2D Plan: **OSNAP** (END/MID/JAMB/VERT/CEN, marker + label), **measure tool** (mm/m/derajat), **undo/redo** 64 langkah, delete (`Del`), duplicate (`Ctrl+D`), move (panah 100 mm / Shift 1000 mm), toolbar overlay, menu Edit, shortcut `Ctrl+Z/Y`, `Ctrl+D`, `Del`, panah; takeoff + verify recompute otomatis; screenshot bukti `gui-2d-{osnap,measure,delete,duplicate,undo,move}.png`.
+- [x] DWG/SKP version coverage (`scripts/dwg-version-coverage.mjs`): **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018) + round-trip DWG/SKP demo & 752 OK; pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` jujur gagal; XLINE/RAY dipetakan ke polyline di bridge JS.
+- [x] Versi 1.3.0 di Rust workspace, JS engine, MCP, GUI, IFC exporter; `cargo test --workspace` **10/10 pass**, `npm test` **50/50 pass**.
+- [x] Dokumen: `docs/rust-app.md` (renderer + CAD 1.3.0), `docs/replacement-matrix.md` (§9 perbandingan renderer vs Enscape/V-Ray/Twinmotion), `docs/portfolio.md`, `benchmarks/rust/rust-validation.{md,json}`, `benchmarks/rust/dwg-version-coverage.{md,json}`.
 
 ## Selesai di 1.2.0 (aplikasi native Rust)
 
@@ -44,6 +56,14 @@
 - [x] Benchmark 752 High St 9 apartemen vs drawing pack (A.103/A.501/A.502/A.503).
 - [x] Windows wrappers (`bin/selm.cmd`, `bin/selm.ps1`) + PowerShell COM script.
 - [x] 45 test pass, 17/17 recovery checks, screenshot UI terverifikasi.
+
+## Berikutnya (pasca-1.3.0)
+
+- [ ] Renderer: HDRI environment, displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, ekspor animasi langsung.
+- [ ] DXF: TABLE, MLEADER, layout/paperspace/plot, xref, blok/INSERT umum.
+- [ ] DWG pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` decoding.
+- [ ] GUI: multi-select, drag vertex, dialog edit properti, print/plot, scene/halaman.
+- [ ] Windows: verifikasi build release di mesin Windows nyata.
 
 ## Berikutnya (pasca-1.1.0)
 

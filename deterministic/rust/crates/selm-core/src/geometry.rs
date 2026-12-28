@@ -545,3 +545,97 @@ pub fn make_label(text: &str, x: f64, y: f64, z: f64, layer: &str, name: Option<
         solids: Vec::new(),
     }
 }
+
+pub fn wall_pieces(el: &Element) -> Vec<Solid> {
+    let p = &el.params;
+    let start = param_v2(p, "start");
+    let end = param_v2(p, "end");
+    let l = p.get("length").and_then(|v| v.as_f64()).unwrap_or_else(|| dist2(start, end));
+    if l <= 1.0 { return Vec::new(); }
+    let dx = (end[0] - start[0]) / l;
+    let dy = (end[1] - start[1]) / l;
+    let t = param_f64(p, "thickness", 150.0);
+    let h = param_f64(p, "height", 2800.0);
+    let base = param_f64(p, "base", 0.0);
+    let mut ops: Vec<(f64, f64, String, f64)> = Vec::new();
+    if let Some(arr) = p.get("openings").and_then(|v| v.as_array()) {
+        for o in arr {
+            let off = param_f64(o, "offset", 0.0).clamp(0.0, l);
+            let w = param_f64(o, "width", 0.0).clamp(0.0, l - off);
+            let kind = param_str(o, "kind", "window").to_string();
+            let sill = param_f64(o, "sill", if kind == "door" { 0.0 } else { 900.0 });
+            ops.push((off, w, kind, sill));
+        }
+    }
+    ops.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    let mut pieces: Vec<Solid> = Vec::new();
+    let mut cursor = 0.0f64;
+    let seg = |a: f64, b: f64| -> ([f64; 2], [f64; 2]) {
+        ([start[0] + dx * a, start[1] + dy * a], [start[0] + dx * b, start[1] + dy * b])
+    };
+    for (off, w, kind, sill) in &ops {
+        if *off > cursor + 0.5 {
+            let (a, b) = seg(cursor, *off);
+            pieces.push(oriented_box(a[0], a[1], b[0], b[1], base, t, h));
+        }
+        let (a, b) = seg(*off, *off + *w);
+        let opening_h = if *kind == "door" { 2100.0f64.min(h) } else { 1500.0f64.min(h - sill) };
+        if *kind == "door" {
+            if opening_h < h - 1.0 {
+                pieces.push(oriented_box(a[0], a[1], b[0], b[1], base + opening_h, t, h - opening_h));
+            }
+        } else {
+            if *sill > 1.0 {
+                pieces.push(oriented_box(a[0], a[1], b[0], b[1], base, t, sill.min(h)));
+            }
+            let top = (sill + opening_h).min(h);
+            if top < h - 1.0 {
+                pieces.push(oriented_box(a[0], a[1], b[0], b[1], base + top, t, h - top));
+            }
+        }
+        cursor = (*off + *w).max(cursor);
+    }
+    if cursor < l - 0.5 {
+        let (a, b) = seg(cursor, l);
+        pieces.push(oriented_box(a[0], a[1], b[0], b[1], base, t, h));
+    }
+    pieces
+}
+
+pub fn wall_opening_parts(el: &Element, door_open: f64) -> Vec<(Solid, &'static str)> {
+    let p = &el.params;
+    let start = param_v2(p, "start");
+    let end = param_v2(p, "end");
+    let l = p.get("length").and_then(|v| v.as_f64()).unwrap_or_else(|| dist2(start, end));
+    if l <= 1.0 { return Vec::new(); }
+    let dir = [(end[0] - start[0]) / l, (end[1] - start[1]) / l];
+    let t = param_f64(p, "thickness", 150.0);
+    let base = param_f64(p, "base", 0.0);
+    let mut out: Vec<(Solid, &'static str)> = Vec::new();
+    if let Some(arr) = p.get("openings").and_then(|v| v.as_array()) {
+        for o in arr {
+            let kind = param_str(o, "kind", "window");
+            let off = param_f64(o, "offset", 0.0);
+            let w = param_f64(o, "width", 900.0);
+            let h = param_f64(o, "height", 2100.0);
+            let sill = param_f64(o, "sill", if kind == "door" { 0.0 } else { 900.0 });
+            if kind == "door" {
+                let open = door_open.clamp(0.0, 1.0);
+                let hinge = [start[0] + dir[0] * off, start[1] + dir[1] * off];
+                let ang = open * std::f64::consts::FRAC_PI_2 * 0.95;
+                let (s, c) = ang.sin_cos();
+                let rx = dir[0] * c - dir[1] * s;
+                let ry = dir[0] * s + dir[1] * c;
+                let tip = [hinge[0] + rx * w, hinge[1] + ry * w];
+                out.push((oriented_box(hinge[0], hinge[1], tip[0], tip[1], base + 20.0, 42.0, h - 20.0), "wood"));
+            } else {
+                let a = [start[0] + dir[0] * off, start[1] + dir[1] * off];
+                let b = [start[0] + dir[0] * (off + w), start[1] + dir[1] * (off + w)];
+                out.push((oriented_box(a[0], a[1], b[0], b[1], base + sill, 24.0, h), "glass"));
+                out.push((oriented_box(a[0], a[1], b[0], b[1], base + sill, t + 20.0, 50.0), "wood"));
+                out.push((oriented_box(a[0], a[1], b[0], b[1], base + sill + h - 50.0, t + 20.0, 50.0), "wood"));
+            }
+        }
+    }
+    out
+}

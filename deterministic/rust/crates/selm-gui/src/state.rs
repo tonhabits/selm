@@ -10,7 +10,7 @@ use std::time::Instant;
 use crate::scene;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Tab { Plan, Model, Walk, Takeoff, Layers, Inspector, Nano, Files }
+pub enum Tab { Plan, Model, Walk, Takeoff, Layers, Inspector, Nano, Render, Files }
 
 impl Tab {
     pub fn label(&self) -> &'static str {
@@ -22,11 +22,12 @@ impl Tab {
             Tab::Layers => "Layers",
             Tab::Inspector => "Inspector",
             Tab::Nano => "Nano AI",
+            Tab::Render => "Render",
             Tab::Files => "Files & Export",
         }
     }
-    pub fn all() -> [Tab; 8] {
-        [Tab::Plan, Tab::Model, Tab::Walk, Tab::Takeoff, Tab::Layers, Tab::Inspector, Tab::Nano, Tab::Files]
+    pub fn all() -> [Tab; 9] {
+        [Tab::Plan, Tab::Model, Tab::Walk, Tab::Takeoff, Tab::Layers, Tab::Inspector, Tab::Nano, Tab::Render, Tab::Files]
     }
     pub fn from_str(s: &str) -> Option<Tab> {
         match s.to_lowercase().as_str() {
@@ -37,6 +38,7 @@ impl Tab {
             "layers" => Some(Tab::Layers),
             "inspector" => Some(Tab::Inspector),
             "nano" => Some(Tab::Nano),
+            "render" | "pbr" => Some(Tab::Render),
             "files" | "export" => Some(Tab::Files),
             _ => None,
         }
@@ -84,6 +86,21 @@ pub struct GuiArgs {
     pub exit_after: Option<u32>,
     pub exit_seconds: Option<f32>,
     pub size: [f32; 2],
+    pub render_out: Option<String>,
+    pub render_camera: Option<String>,
+    pub render_spp: Option<u32>,
+    pub render_size: Option<[u32; 2]>,
+    pub render_bounces: Option<u32>,
+    pub render_exposure: Option<f32>,
+    pub render_hour: Option<f64>,
+}
+
+pub struct RenderMsg {
+    pub rgba: Vec<u8>,
+    pub w: u32,
+    pub h: u32,
+    pub stats: selm_render::RenderStats,
+    pub error: Option<String>,
 }
 
 pub struct SelmApp {
@@ -127,6 +144,56 @@ pub struct SelmApp {
     pub eval_summary: String,
     pub fit_2d_pending: bool,
     pub exit_seconds: Option<f32>,
+    pub render_camera: String,
+    pub render_width: u32,
+    pub render_height: u32,
+    pub render_spp: u32,
+    pub render_bounces: u32,
+    pub render_exposure: f32,
+    pub render_hour: f64,
+    pub render_status: String,
+    pub render_stats: String,
+    pub render_tex: Option<egui::TextureHandle>,
+    pub render_rgba: Option<(u32, u32, Vec<u8>)>,
+    pub render_rx: Option<std::sync::mpsc::Receiver<RenderMsg>>,
+    pub render_out: Option<String>,
+    pub undo_stack: Vec<Design>,
+    pub redo_stack: Vec<Design>,
+    pub snap_enabled: bool,
+    pub snap_point: Option<[f64; 2]>,
+    pub snap_label: String,
+    pub measure_mode: bool,
+    pub measure_pts: Vec<[f64; 2]>,
+}
+
+fn offset_element(el: &mut selm_core::design::Element, dx: f64, dy: f64) {
+    if let Some(obj) = el.params.as_object_mut() {
+        if let Some(x) = obj.get("x").and_then(|v| v.as_f64()) { obj.insert("x".into(), serde_json::json!(x + dx)); }
+        if let Some(y) = obj.get("y").and_then(|v| v.as_f64()) { obj.insert("y".into(), serde_json::json!(y + dy)); }
+        for key in ["start", "end"] {
+            if let Some(arr) = obj.get_mut(key).and_then(|v| v.as_array_mut()) {
+                if arr.len() >= 2 {
+                    if let Some(x) = arr[0].as_f64() { arr[0] = serde_json::json!(x + dx); }
+                    if let Some(y) = arr[1].as_f64() { arr[1] = serde_json::json!(y + dy); }
+                }
+            }
+        }
+        for key in ["polygon", "points", "centerline"] {
+            if let Some(arr) = obj.get_mut(key).and_then(|v| v.as_array_mut()) {
+                for q in arr.iter_mut() {
+                    if let Some(a) = q.as_array_mut() {
+                        if a.len() >= 2 {
+                            if let Some(x) = a[0].as_f64() { a[0] = serde_json::json!(x + dx); }
+                            if let Some(y) = a[1].as_f64() { a[1] = serde_json::json!(y + dy); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for s in &mut el.solids {
+        for v in &mut s.vertices { v[0] += dx; v[1] += dy; }
+    }
 }
 
 pub fn find_engine_dir() -> Option<PathBuf> {
@@ -186,14 +253,172 @@ impl SelmApp {
             start: Instant::now(), frame_count: 0, fps: 0.0, last_frame: Instant::now(),
             screenshot_path: args.screenshot.clone(), screenshot_frames: args.frames, screenshot_requested: false,
             exit_after: args.exit_after, cursor_world: [0.0, 0.0], toast: None, engine_dir, eval_summary: String::new(), fit_2d_pending: true, exit_seconds: args.exit_seconds,
+            render_camera: "exterior".into(), render_width: 640, render_height: 360, render_spp: 32, render_bounces: 4,
+            render_exposure: 1.0, render_hour: 10.0, render_status: "Ready".into(), render_stats: String::new(),
+            render_tex: None, render_rgba: None, render_rx: None, render_out: None,
+            undo_stack: Vec::new(), redo_stack: Vec::new(), snap_enabled: true, snap_point: None, snap_label: String::new(),
+            measure_mode: false, measure_pts: Vec::new(),
         };
         app.walk.tour = args.tour;
         app.reset_for_design();
+        if let Some(c) = &args.render_camera { app.render_camera = c.clone(); }
+        if let Some([w, h]) = args.render_size { app.render_width = w; app.render_height = h; }
+        if let Some(s) = args.render_spp { app.render_spp = s; }
+        if let Some(b) = args.render_bounces { app.render_bounces = b; }
+        if let Some(e) = args.render_exposure { app.render_exposure = e; }
+        if let Some(h) = args.render_hour { app.render_hour = h; }
+        if app.render_camera == "interior" && args.render_exposure.is_none() { app.render_exposure = 1.4; }
         if app.tab == Tab::Nano { app.run_nano(); }
         if app.tab == Tab::Inspector {
             app.selected = app.design.elements.iter().position(|e| e.kind == "wall").or(Some(0));
         }
+        if let Some(out) = args.render_out.clone() {
+            app.tab = Tab::Render;
+            app.render_out = Some(out);
+            if app.screenshot_path.is_some() { app.screenshot_frames = u32::MAX; }
+            app.start_render();
+        }
         app
+    }
+
+    pub fn start_render(&mut self) {
+        if self.render_rx.is_some() { return; }
+        let design = self.design.clone();
+        let interior = self.render_camera == "interior";
+        let settings = selm_render::RenderSettings {
+            width: self.render_width, height: self.render_height, spp: self.render_spp, max_bounces: self.render_bounces,
+            seed: 1, exposure: self.render_exposure, denoise: true, interior, door_open: 0.0, hour: self.render_hour,
+            sun_intensity: 1.0, sky_intensity: 1.0,
+            camera: if interior { selm_render::CameraSpec::Interior } else { selm_render::CameraSpec::Exterior },
+        };
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.render_rx = Some(rx);
+        self.render_status = format!("Rendering {}×{} · {} spp · {} bounces…", self.render_width, self.render_height, self.render_spp, self.render_bounces);
+        self.render_stats.clear();
+        std::thread::spawn(move || {
+            let msg = match selm_render::render_rgba(&design, &settings) {
+                Ok((rgba, stats)) => RenderMsg { rgba, w: settings.width, h: settings.height, stats, error: None },
+                Err(e) => RenderMsg { rgba: Vec::new(), w: 0, h: 0, stats: Default::default(), error: Some(e) },
+            };
+            let _ = tx.send(msg);
+        });
+    }
+
+    pub fn poll_render(&mut self, ctx: &egui::Context) {
+        let Some(rx) = &self.render_rx else { return; };
+        match rx.try_recv() {
+            Ok(msg) => {
+                self.render_rx = None;
+                if let Some(e) = msg.error { self.render_status = format!("Render failed: {}", e); return; }
+                let image = egui::ColorImage::from_rgba_unmultiplied([msg.w as usize, msg.h as usize], &msg.rgba);
+                self.render_tex = Some(ctx.load_texture("selm-render", image, egui::TextureOptions::LINEAR));
+                self.render_rgba = Some((msg.w, msg.h, msg.rgba));
+                let s = &msg.stats;
+                self.render_stats = format!("{}×{} · {} spp · {} bounces · {} tris · {} mats · {} threads · {:.2} s ({:.1} ms/spp) · eye [{:.0}, {:.0}, {:.0}] · sun [{:.2}, {:.2}, {:.2}]", s.width, s.height, s.spp, s.max_bounces, s.triangles, s.materials, s.threads, s.time_ms as f64 / 1000.0, s.ms_per_spp, s.camera_eye[0], s.camera_eye[1], s.camera_eye[2], s.sun_dir[0], s.sun_dir[1], s.sun_dir[2]);
+                self.render_status = format!("Render complete · {:.2} s", s.time_ms as f64 / 1000.0);
+                if let Some(out) = self.render_out.clone() {
+                    if let Some(parent) = Path::new(&out).parent() { if !parent.as_os_str().is_empty() { let _ = std::fs::create_dir_all(parent); } }
+                    match self.save_render_to(&out) {
+                        Ok(_) => self.render_status = format!("Saved {} · {:.2} s", out, s.time_ms as f64 / 1000.0),
+                        Err(e) => self.render_status = format!("Save failed: {}", e),
+                    }
+                    self.render_out = None;
+                    if self.screenshot_path.is_some() {
+                        self.screenshot_frames = self.frame_count as u32 + 4;
+                        self.screenshot_requested = false;
+                    } else {
+                        self.exit_after = Some(self.frame_count as u32 + 3);
+                    }
+                }
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => { ctx.request_repaint_after(std::time::Duration::from_millis(80)); }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => { self.render_rx = None; self.render_status = "Render thread stopped".into(); }
+        }
+    }
+
+    pub fn save_render_to(&self, path: &str) -> Result<(), String> {
+        let Some((w, h, rgba)) = &self.render_rgba else { return Err("no render to save".into()); };
+        selm_render::post::write_png(Path::new(path), rgba, *w, *h)
+    }
+
+    pub fn save_render(&mut self) {
+        let name = format!("selm-render-{}.png", self.render_camera);
+        let path = Path::new(&self.export_dir).join(name);
+        if let Some(parent) = path.parent() { let _ = std::fs::create_dir_all(parent); }
+        match self.save_render_to(&path.to_string_lossy()) {
+            Ok(_) => self.toast(format!("Saved {}", path.display())),
+            Err(e) => self.toast(format!("Save failed: {}", e)),
+        }
+    }
+
+    pub fn push_undo(&mut self) {
+        self.undo_stack.push(self.design.clone());
+        if self.undo_stack.len() > 64 { self.undo_stack.remove(0); }
+        self.redo_stack.clear();
+    }
+
+    pub fn after_edit(&mut self) {
+        self.takeoff = compute_takeoff(&self.design);
+        self.verify = verify_design(&self.design);
+        if let Some(i) = self.selected { if i >= self.design.elements.len() { self.selected = None; } }
+        self.hover = None;
+    }
+
+    pub fn undo(&mut self) {
+        if let Some(prev) = self.undo_stack.pop() {
+            self.redo_stack.push(self.design.clone());
+            self.design = prev;
+            self.after_edit();
+            self.toast(format!("Undo · {} elements", self.design.elements.len()));
+        } else {
+            self.toast("Nothing to undo");
+        }
+    }
+
+    pub fn redo(&mut self) {
+        if let Some(next) = self.redo_stack.pop() {
+            self.undo_stack.push(self.design.clone());
+            self.design = next;
+            self.after_edit();
+            self.toast(format!("Redo · {} elements", self.design.elements.len()));
+        } else {
+            self.toast("Nothing to redo");
+        }
+    }
+
+    pub fn delete_selected(&mut self) {
+        let Some(i) = self.selected else { self.toast("Select an element first"); return; };
+        if i >= self.design.elements.len() { return; }
+        self.push_undo();
+        let el = self.design.elements.remove(i);
+        self.selected = None;
+        self.after_edit();
+        self.toast(format!("Deleted {} · {}", el.kind, el.name));
+    }
+
+    pub fn duplicate_selected(&mut self) {
+        let Some(i) = self.selected else { self.toast("Select an element first"); return; };
+        let Some(el) = self.design.elements.get(i).cloned() else { return; };
+        self.push_undo();
+        let mut copy = el.clone();
+        copy.id.clear();
+        copy.name = format!("{} copy", el.name);
+        offset_element(&mut copy, 500.0, 500.0);
+        self.design.add_element(copy);
+        self.selected = Some(self.design.elements.len() - 1);
+        self.after_edit();
+        self.toast("Duplicated element (+500, +500 mm)");
+    }
+
+    pub fn move_selected(&mut self, dx: f64, dy: f64) {
+        let Some(i) = self.selected else { return; };
+        if i >= self.design.elements.len() { return; }
+        self.push_undo();
+        if let Some(el) = self.design.elements.get_mut(i) {
+            offset_element(el, dx, dy);
+        }
+        self.after_edit();
+        self.toast(format!("Moved element by ({:+.0}, {:+.0}) mm", dx, dy));
     }
 
     pub fn reset_for_design(&mut self) {

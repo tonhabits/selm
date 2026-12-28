@@ -55,6 +55,25 @@ enum Commands {
     Formats,
     /// Launch the native GUI (selm-gui)
     Gui { file: Option<String> },
+    /// Path-trace a design to PNG with the original SELM PBR renderer
+    Render {
+        file: String,
+        #[arg(long, short)] out: String,
+        #[arg(long, default_value = "exterior")] camera: String,
+        #[arg(long, default_value_t = 1280)] width: u32,
+        #[arg(long, default_value_t = 720)] height: u32,
+        #[arg(long, default_value_t = 48)] spp: u32,
+        #[arg(long, default_value_t = 4)] bounces: u32,
+        #[arg(long, default_value_t = 1)] seed: u32,
+        #[arg(long, default_value_t = 1.0)] exposure: f32,
+        #[arg(long, default_value_t = 10.0)] hour: f64,
+        #[arg(long, default_value_t = 0.0)] door_open: f64,
+        #[arg(long)] eye: Option<String>,
+        #[arg(long)] target: Option<String>,
+        #[arg(long, default_value_t = 55.0)] fov: f32,
+        #[arg(long)] no_denoise: bool,
+        #[arg(long)] json: Option<String>,
+    },
     /// DWG/SKP bridge through the JS recovery engines (AutoCAD <-> SketchUp interop)
     Bridge {
         /// import or export
@@ -543,6 +562,49 @@ fn cmd_bridge(action: &str, file: &str, format: Option<String>, out: Option<Stri
     }
 }
 
+fn parse_vec3(s: &str) -> Result<[f32; 3], String> {
+    let parts: Vec<&str> = s.split(',').collect();
+    if parts.len() != 3 { return Err(format!("expected x,y,z, got '{}'", s)); }
+    let mut out = [0.0f32; 3];
+    for i in 0..3 { out[i] = parts[i].trim().parse::<f32>().map_err(|e| format!("bad number '{}': {}", parts[i], e))?; }
+    Ok(out)
+}
+
+fn cmd_render(
+    file: &str, out: &str, camera: &str, width: u32, height: u32, spp: u32, bounces: u32, seed: u32,
+    exposure: f32, hour: f64, door_open: f64, eye: Option<String>, target: Option<String>, fov: f32,
+    no_denoise: bool, json_out: Option<String>,
+) -> Result<(), String> {
+    let design = load_design(file)?;
+    let cam = match camera {
+        "exterior" => selm_render::CameraSpec::Exterior,
+        "interior" => selm_render::CameraSpec::Interior,
+        "custom" => {
+            let e = parse_vec3(eye.as_deref().ok_or("--camera custom needs --eye x,y,z")?)?;
+            let t = parse_vec3(target.as_deref().ok_or("--camera custom needs --target x,y,z")?)?;
+            selm_render::CameraSpec::Custom { eye: e, target: t, fov }
+        }
+        other => return Err(format!("unknown camera '{}' (use exterior|interior|custom)", other)),
+    };
+    let settings = selm_render::RenderSettings {
+        width, height, spp, max_bounces: bounces, seed, exposure, denoise: !no_denoise,
+        interior: camera == "interior", door_open, hour, sun_intensity: 1.0, sky_intensity: 1.0, camera: cam,
+    };
+    let path = Path::new(out);
+    if let Some(parent) = path.parent() { if !parent.as_os_str().is_empty() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; } }
+    let stats = selm_render::render_png(&design, &settings, path)?;
+    let meta = json!({
+        "file": file, "out": out, "camera": camera, "width": stats.width, "height": stats.height,
+        "spp": stats.spp, "maxBounces": stats.max_bounces, "triangles": stats.triangles, "materials": stats.materials,
+        "threads": stats.threads, "timeMs": stats.time_ms, "msPerSpp": stats.ms_per_spp,
+        "cameraEye": stats.camera_eye, "cameraTarget": stats.camera_target, "sunDir": stats.sun_dir,
+        "interior": stats.interior, "seed": seed, "hour": hour, "exposure": exposure,
+    });
+    if let Some(j) = json_out { write_out(&j, serde_json::to_string_pretty(&meta).unwrap().as_bytes())?; }
+    println!("render: {}x{} {} spp {} bounces · {} tris · {} mats · {} threads · {} ms ({:.1} ms/spp) -> {}", stats.width, stats.height, stats.spp, stats.max_bounces, stats.triangles, stats.materials, stats.threads, stats.time_ms, stats.ms_per_spp, out);
+    Ok(())
+}
+
 fn cmd_gui(file: Option<String>) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let dir = exe.parent().ok_or("no exe dir")?;
@@ -570,6 +632,8 @@ fn main() {
         Commands::Demo { out } => cmd_demo(&out),
         Commands::Formats => { println!("{}", EXPORT_FORMATS.join("\n")); Ok(()) }
         Commands::Gui { file } => cmd_gui(file),
+        Commands::Render { file, out, camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json } =>
+            cmd_render(&file, &out, &camera, width, height, spp, bounces, seed, exposure, hour, door_open, eye, target, fov, no_denoise, json),
         Commands::Bridge { action, file, format, out } => cmd_bridge(&action, &file, format, out),
     };
     if let Err(e) = result {

@@ -1,18 +1,40 @@
-# SELM Deterministic 1.2.0 — Portfolio
+# SELM Deterministic 1.3.0 — Portfolio
 
-**Satu aplikasi Rust ringan untuk menggantikan alur AutoCAD + SketchUp:** drafting 2D presisi,
-model 3D, walkthrough first-person, quantity takeoff, layer, inspector, nano AI lokal, dan
-pertukaran format CAD/BIM — semuanya dari satu design graph deterministik dalam milimeter.
+**Satu aplikasi Rust ringan untuk menggantikan alur AutoCAD + SketchUp, plus renderer PBR
+asli:** drafting 2D presisi dengan OSNAP/measure/undo-redo, model 3D, walkthrough
+first-person, quantity takeoff, layer, inspector, nano AI lokal, path tracer CPU orisinal,
+dan pertukaran format CAD/BIM — semuanya dari satu design graph deterministik dalam milimeter.
 
-- **Rilis:** [v1.2.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.2.0-deterministic) · commit `6721b46`
-- **Binary:** `selm-rs` 5,1 MB · `selm-gui` 10,2 MB (stripped, Linux x86_64; source cross-platform Linux + Windows)
-- **Kode:** `deterministic/rust/` (5 crate) · **Bukti:** `deterministic/benchmarks/rust/`
+- **Rilis:** [v1.3.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.3.0-deterministic)
+- **Binary:** `selm-rs` ~5 MB · `selm-gui` ~11 MB (stripped, Linux x86_64; source cross-platform Linux + Windows)
+- **Kode:** `deterministic/rust/` (6 crate) · **Bukti:** `deterministic/benchmarks/rust/`
 
 ---
 
-## 1. Aplikasi dalam satu layar
+## 1. Render PBR asli (baru di 1.3.0)
 
-| 2D Plan — drafting CAD | 3D Model — orbit & shading |
+Path tracer CPU yang ditulis dari nol di Rust (`selm-render`, hanya dependensi `selm-core` +
+`png`): BVH median-split, sun NEE + soft shadow, sky NEE, GGX specular, Fresnel glass dengan
+refraksi, fill-light interior, tekstur prosedural bata/genteng/rumput/beton/kayu, bilateral
+denoise, ACES tonemap, deterministik per seed.
+
+| Demo house — exterior 1280×720, 48 spp, 4 bounces | Demo house — interior 1280×720, 32 spp, 3 bounces |
+|---|---|
+| ![Demo exterior](../benchmarks/rust/renders/demo-exterior-1280x720.png) | ![Demo interior](../benchmarks/rust/renders/demo-interior-1280x720.png) |
+
+| 752 High St — exterior 1280×720, 48 spp | 752 High St — interior 960×540, 32 spp |
+|---|---|
+| ![752 exterior](../benchmarks/rust/renders/752-exterior-1280x720.png) | ![752 interior](../benchmarks/rust/renders/752-interior-960x540.png) |
+
+Tab **Render** di aplikasi native (render di background thread, tampil di panel, simpan PNG):
+
+![Render tab](../benchmarks/rust/gui-render.png)
+
+---
+
+## 2. Aplikasi dalam satu layar
+
+| 2D Plan — drafting CAD + OSNAP/measure/undo | 3D Model — orbit & shading |
 |---|---|
 | ![2D Plan](../benchmarks/rust/gui-plan.png) | ![3D Model](../benchmarks/rust/gui-3d.png) |
 
@@ -30,6 +52,16 @@ Model benchmark **752 High St — 9 Apartments** di aplikasi yang sama:
 |---|---|---|
 | ![752 Plan](../benchmarks/rust/gui-752-plan.png) | ![752 3D](../benchmarks/rust/gui-752-3d.png) | ![752 Walk](../benchmarks/rust/gui-752-walk.png) |
 
+### 2D CAD aktif (baru di 1.3.0)
+
+| OSNAP (`MID`/`END`/`JAMB`/`VERT`/`CEN`) | Measure tool (mm · m · derajat) |
+|---|---|
+| ![OSNAP](../benchmarks/rust/gui-2d-osnap.png) | ![Measure](../benchmarks/rust/gui-2d-measure.png) |
+
+| Delete + undo/redo | Duplicate (+500, +500 mm) |
+|---|---|
+| ![Delete](../benchmarks/rust/gui-2d-delete.png) | ![Duplicate](../benchmarks/rust/gui-2d-duplicate.png) |
+
 Video walkthrough direkam langsung dari window native (`ffmpeg x11grab`, 1280×800, 30 fps):
 
 - `../benchmarks/rust/rust-walkthrough-demo.mp4` — 42 s, auto-tour rumah demo melalui 5 ruang dan pintu berengsel.
@@ -38,41 +70,47 @@ Video walkthrough direkam langsung dari window native (`ffmpeg x11grab`, 1280×8
 
 ---
 
-## 2. Bukti terukur (release build, bukan klaim)
+## 3. Bukti terukur (release build, bukan klaim)
 
 | Verifikasi | Hasil |
 |---|---|
-| `cargo test --workspace` | **6/6 pass** (selm-core 3/3, selm-nano 3/3) |
+| `cargo test --workspace` | **10/10 pass** (selm-core 3/3, selm-nano 3/3, selm-render 4/4) |
 | `npm test` (engine JS) | **50/50 pass** |
 | Paritas core vs JS | demo 38 elemen / 84 solids / 80 m² / 66,2 m dinding; 752 108 elemen / 99 solids / 639,094 m² / 70,7 m² deck / 38 jendela / 153,104 m² frame / 9 pintu |
 | Takeoff demo | beton 17,488 m³ · bata 14.882 · bekisting 201,705 m² · rebar 1.748,8 kg · cat 423,48 m² · biaya **Rp 569.399.811** |
 | Takeoff 752 | beton 104,612 m³ · bata 62.044 · bekisting 1.189,555 m² · rebar 10.461,2 kg · cat 2.142,619 m² · biaya **Rp 678.898.347** |
 | SELM-Nano held-out | NLL **0.8694** · ppl **2.386** (bigram 5.132, unigram 30.927) · top-1 **82,27%** · top-5 **94,17%** |
 | SELM-Nano generasi | grammar-masked 58/58 valid, 49 unik; `generateDSL` 30 baris validRate 1.0, nanoRate 1.0, fallback 0, 27 unik, 12 command, 0 compile/verify error; **SHA-256 baris identik dengan JS** |
-| DXF native | AC1015 R2000; ezdxf strict `readfile` + audit **0 error / 0 fix** (demo 811, 752 1125 entitas); round-trip DXF→JSON **exact** |
+| Render PBR | 4 render final (demo & 752, exterior & interior) + JSON statistik; determinisme per seed diuji; waktu 33,8–134,8 s di 4 core |
+| DXF native | AC1015 R2000; ezdxf strict `readfile` + audit **0 error / 0 fix** (demo 827 entitas: 10 DIMENSION, 6 HATCH, 5 MTEXT, 11 blok `*D`; 752 1188 entitas: 36 DIMENSION, 27 HATCH, 9 MTEXT); round-trip DXF→JSON **exact** |
 | IFC4 native | IfcOpenShell **0 validation issue** (demo 601, 752 1228 entitas; 36/33 dan 102/99 produk/bergeometri) |
 | GLB native | Khronos glTF-Validator **0 error / 0 warning / 0 info / 0 hint** (demo & 752) |
 | OBJ / STL / DAE / SVG / PNG | trimesh load OK · XML well-formed · Pillow non-blank 1600×1000 |
-| Bridge DWG/SKP | DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF) · SKP 57.950 byte · re-import 38 elemen keduanya |
-| GUI | 11 screenshot 1280×800 · 2 video native · `--export-all` 14 format |
+| Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF) · SKP 57.944 byte · re-import 38 elemen; 752 DWG 54.772 byte · SKP 73.702 byte · re-import 108 elemen |
+| Coverage versi DWG | **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018); pre-R10 & ACIS `Solid3D` jujur gagal |
+| GUI | 9 tab · screenshot 2D OSNAP/measure/delete/duplicate/undo/move · screenshot Render tab · 2 video native · `--export-all` 14 format |
 
 Tabel lengkap: [`../benchmarks/rust/rust-validation.md`](../benchmarks/rust/rust-validation.md) ·
-JSON: [`../benchmarks/rust/rust-validation.json`](../benchmarks/rust/rust-validation.json).
+JSON: [`../benchmarks/rust/rust-validation.json`](../benchmarks/rust/rust-validation.json) ·
+Coverage: [`../benchmarks/rust/dwg-version-coverage.md`](../benchmarks/rust/dwg-version-coverage.md).
 
 ---
 
-## 3. Arsitektur
+## 4. Arsitektur
 
 ```mermaid
 flowchart LR
-  CORE[selm-core<br/>design graph · solids · geometry<br/>takeoff · verify · DSL · 752] --> FMT[selm-formats<br/>DXF R2000 · GLB · OBJ · STL<br/>IFC4 · DAE · SVG/PNG · walkthrough]
+  CORE[selm-core<br/>design graph · solids · geometry<br/>takeoff · verify · DSL · 752] --> FMT[selm-formats<br/>DXF R2000 + DIMENSION/HATCH/MTEXT<br/>GLB · OBJ · STL · IFC4 · DAE<br/>SVG/PNG · walkthrough]
   CORE --> NANO[selm-nano<br/>inference · grammar mask<br/>generateDSL · eval]
+  CORE --> RENDER[selm-render<br/>BVH · sun/sky NEE · GGX<br/>Fresnel glass · patterns<br/>denoise · ACES]
   CORE --> CLI[selm-rs]
   FMT --> CLI
   NANO --> CLI
-  CORE --> GUI[selm-gui<br/>eframe/egui 8 tab]
+  RENDER --> CLI
+  CORE --> GUI[selm-gui<br/>eframe/egui 9 tab]
   FMT --> GUI
   NANO --> GUI
+  RENDER --> GUI
   BRIDGE[scripts/rs-bridge.mjs<br/>DWG/SKP recovery] -.-> CLI
   BRIDGE -.-> GUI
 ```
@@ -80,14 +118,15 @@ flowchart LR
 | Crate | Isi | Test |
 |---|---|---|
 | `selm-core` | design graph, solids, geometry, parametric, schedule, takeoff, verify, DSL, benchmark 752 | 3/3 paritas |
-| `selm-formats` | DXF R2000, GLB, OBJ, STL, IFC4, DAE, SVG, PNG, walkthrough HTML; import JSON/DSL/DXF | validasi eksternal |
+| `selm-formats` | DXF R2000 + DIMENSION/HATCH/MTEXT/ACI, GLB, OBJ, STL, IFC4, DAE, SVG, PNG, walkthrough HTML; import JSON/DSL/DXF | validasi eksternal |
 | `selm-nano` | model `selm-nano-1`, grammar mask, generateDSL, eval held-out | 3/3 paritas |
-| `selm-cli` (`selm-rs`) | info, verify, takeoff, export, import, walkthrough, nano, bench752, demo, bridge, gui | end-to-end |
-| `selm-gui` (`selm-gui`) | 2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Files & Export | screenshot + video |
+| `selm-render` | path tracer CPU asli: BVH, NEE, GGX, glass, patterns, denoise, ACES, PNG | 4/4 unit |
+| `selm-cli` (`selm-rs`) | info, verify, takeoff, export, import, walkthrough, nano, bench752, demo, render, bridge, gui | end-to-end |
+| `selm-gui` (`selm-gui`) | 2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export | screenshot + video |
 
 ---
 
-## 4. Jalankan sendiri
+## 5. Jalankan sendiri
 
 ```bash
 cd deterministic/rust
@@ -95,21 +134,26 @@ cargo test --workspace
 cargo build --release -p selm-cli -p selm-gui
 ./target/release/selm-rs demo --out /tmp/selm-demo
 ./target/release/selm-rs bench752 --out /tmp/selm-752
+./target/release/selm-rs render /tmp/selm-demo/demo-rumah-2br.json --out render.png \
+    --camera exterior --width 1280 --height 720 --spp 48 --bounces 4
 ./target/release/selm-rs nano eval --model ../models/selm-nano.json
 ./target/release/selm-gui                       # aplikasi desktop
-./target/release/selm-gui --tab walk --tour     # auto-tour walkthrough
+./target/release/selm-gui --tab render --render-out render.png --render-camera interior
 ```
 
-Panduan lengkap: [`docs/rust-app.md`](docs/rust-app.md) · matriks penggantian:
-[`docs/replacement-matrix.md`](docs/replacement-matrix.md).
+Panduan lengkap: [`docs/rust-app.md`](rust-app.md) · matriks penggantian:
+[`docs/replacement-matrix.md`](replacement-matrix.md).
 
 ---
 
-## 5. Batas jujur
+## 6. Batas jujur
 
-Ini adalah fondasi CAD/BIM terpadu yang serius dan terukur — **bukan** klon penuh AutoCAD atau
-SketchUp. DIMENSION, HATCH, MTEXT/MLEADER, layout/paperspace/plot, xref, blok/INSERT, ACIS 3D
-solid, AutoLISP/ARX, komponen/scene/LayOut SketchUp, dan Ruby API belum diimplementasikan di
-Rust. Encoding/decoding biner DWG/SKP masih melalui bridge Node ke engine recovery JS. Model
+Ini adalah fondasi CAD/BIM terpadu yang serius dan terukur dengan path tracer asli — **bukan**
+klon penuh AutoCAD, SketchUp, Enscape, V-Ray, atau Twinmotion. TABLE, MLEADER,
+layout/paperspace/plot, xref, blok/INSERT umum, ACIS 3D solid, AutoLISP/ARX,
+komponen/scene/LayOut SketchUp, dan Ruby API belum diimplementasikan di Rust. Renderer masih
+CPU-only: belum ada GPU realtime, HDRI, displacement, caustics, volumetrics, light cache,
+asset library, denoiser AI, atau ekspor animasi. Encoding/decoding biner DWG/SKP masih melalui
+bridge Node ke engine recovery JS; DWG pre-R10 dan ACIS `Solid3D` belum terbaca. Model
 proprietary (GPT-Ada, GPT Astra 6.3, Opus 5.6) **tidak** direcovery, tidak dikloning, dan tidak
 diklaim setara; hanya SELM-Nano (109.219 parameter) milik sendiri yang diukur.

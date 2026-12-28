@@ -1,4 +1,4 @@
-# Matriks Penggantian Referensi — SELM Deterministic 1.2.0
+# Matriks Penggantian Referensi — SELM Deterministic 1.3.0
 
 Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh aplikasi Rust
 (`selm-gui` + `selm-rs`) dan engine JS (`deterministic/`), terhadap referensi nyata:
@@ -18,6 +18,7 @@ model AI proprietary. Setiap status "tercapai" harus punya bukti terukur di
 | Video walkthrough JS (demo 43.5 s, 752 38.6 s) | `benchmarks/walkthrough.mp4`, `benchmarks/752-high-st-9-apartments-walkthrough.mp4` | perbandingan visual multimodal |
 | Video walkthrough Rust (demo 42 s, 752 32 s) | `benchmarks/rust/rust-walkthrough-demo.mp4`, `benchmarks/rust/rust-walkthrough-752.mp4` | bukti aplikasi Rust |
 | Model proprietary (GPT-Ada, GPT Astra 6.3, Opus 5.6) | — | **tidak** direcovery; lihat §7 |
+| Render engine proprietary (Enscape, V-Ray, Twinmotion) | fitur publik yang dipublikasikan (bukan kode/aset proprietary) | perbandingan renderer §9 |
 
 ## 2. Analisis video multimodal (frame-by-frame)
 
@@ -47,31 +48,31 @@ transkrip, bukan review frame-by-frame. Jangan dikutip sebagai bukti visual samp
 | `i3BVK_LaWJc` — Claude Fable 5.2 Turned Construction Drawings Into a Walkable 3D Apartment | Walkthrough fotoreal dari drawing pack; critic loop (run 1 → critic → run 2); "how close it is to the drawings"; landing page marketing + kustomisasi apartemen | Melengkapi video 4 (walkable 3D building). SELM Rust sudah punya walkthrough native + verifier; belum ada critic loop render, landing page, atau kustomisasi unit |
 | `IWrF7GBWXhI` — GPT Astra 6.2 vs Claude Fable 5.2 on Construction Use Cases, 11:41 | 4 tes: 5D cost model dari 2D drawing, video briefing driver 40 detik, proposal bid interaktif HTML, pitch deck PowerPoint; Fable lebih detail (brick-by-brick), Astra lebih murah/cepat | Menambah use case non-5D (briefing video, bid proposal, deck) yang belum ada di matriks SELM |
 
-Status di SELM Rust 1.2.0: belum diimplementasikan — dicatat sebagai backlog di §8.
+Status di SELM Rust 1.3.0: belum diimplementasikan — dicatat sebagai backlog di §8.
 
 ## 3. Matriks penggantian AutoCAD
 
-| Kemampuan AutoCAD | Status di SELM Rust 1.2.0 | Bukti / catatan |
+| Kemampuan AutoCAD | Status di SELM Rust 1.3.0 | Bukti / catatan |
 |---|---|---|
-| DXF R2000 (AC1015) tulis | ✅ tercapai | Writer R2000 lengkap: HEADER, CLASSES, TABLES (VPORT/LTYPE/LAYER/STYLE/VIEW/UCS/APPID/DIMSTYLE/BLOCK_RECORD), BLOCKS, ENTITIES (LINE/LWPOLYLINE/TEXT/3DFACE dengan handle + subclass marker), OBJECTS; ezdxf strict `readfile` + audit **0 error / 0 fix** (demo 811 entitas, 752 1125 entitas) |
+| DXF R2000 (AC1015) tulis | ✅ tercapai | Writer R2000 lengkap: HEADER, CLASSES, TABLES (VPORT/LTYPE/LAYER/STYLE/VIEW/UCS/APPID/DIMSTYLE/BLOCK_RECORD), BLOCKS (termasuk blok geometri `*D<n>`), ENTITIES (LINE/LWPOLYLINE/TEXT/MTEXT/DIMENSION/HATCH/3DFACE dengan handle + subclass marker), OBJECTS; ezdxf strict `readfile` + audit **0 error / 0 fix** (demo 827 entitas, 752 1188 entitas) |
 | DXF baca | ✅ tercapai | Parser section-aware (ENTITIES vs TABLES vs BLOCKS); round-trip DXF→JSON **exact** (38/38 elemen); import DXF nyata LibreDWG `example_2000.dxf` → 21 entitas modelspace (11 LWPOLYLINE, 8 LINE, 2 TEXT) |
 | DWG baca/tulis | ⚠️ via bridge | `selm-rs export --format dwg` / `import file.dwg` memanggil `scripts/rs-bridge.mjs` (engine recovery JS); demo DWG 38.467 byte, LibreDWG `dwgread` SUCCESS → 223.416 byte DXF, re-import 38 elemen |
-| Layer, warna, visibility | ✅ tercapai | Panel Layers (toggle, swatch, jumlah elemen), filter render 2D/3D/walkthrough, tabel LAYER di DXF |
+| Layer, warna, visibility | ✅ tercapai | Panel Layers (toggle, swatch, jumlah elemen), filter render 2D/3D/walkthrough, tabel LAYER di DXF dengan warna ACI hasil pemetaan hex → ACI terdekat |
 | Blok / INSERT | ⚠️ sebagian | DXF menulis BLOCK_RECORD + *Model_Space/*Paper_Space; definisi blok dan INSERT belum diekspor/diimpor sebagai blok (entitas di-flatten) |
 | Teks / label | ✅ tercapai | TEXT DXF + label 2D/3D + panel Inspector |
-| Dimensi (DIMENSION) | ❌ belum | Belum ada entity DIMENSION di writer Rust (JS punya 2 DIMENSION); skala bar + koordinat mm ada di HUD |
-| Hatch / pattern | ❌ belum | Belum ada HATCH |
+| Dimensi (DIMENSION) | ✅ tercapai | 2 dimensi linear per floor (lebar + dalam): entity DIMENSION + blok geometri `*D<n>` (extension line, dimension line, arrow SOLID, MTEXT, Defpoints); demo 10 DIMENSION, 752 36 DIMENSION; ezdxf audit 0/0 |
+| Hatch / pattern | ✅ tercapai | HATCH solid-fill (SOLID) pada layer `A-HATCH` untuk setiap floor polygon dan footprint atap, digambar sebelum outline; demo 6 HATCH, 752 27 HATCH; ezdxf audit 0/0 |
 | 3D solids / ACIS | ⚠️ sebagian | Solid mesh (3DFACE) diekspor; ACIS SAT tidak |
 | Layout / paperspace / plot | ❌ belum | Hanya model space; belum ada layout, viewport, plot scale |
 | AutoLISP / ARX / script | ❌ belum | Tidak ada runtime LISP di Rust; JS punya subset LISP di recovery AutoCAD |
 | Xref / external reference | ❌ belum | — |
-| Tabel / MLeader / MTEXT | ❌ belum | — |
-| Presisi aktif (mm, deterministik) | ✅ tercapai | Semua koordinat mm f64; `float_roundtrip` aktif; hash desain SHA-256; verifier geometri (dimensi positif, bukaan dalam dinding, overlap ruang, material dikenal) |
+| Tabel / MLeader / MTEXT | ⚠️ sebagian | MTEXT ✅ (label ruang, AcDbMText, demo 5 / 752 9, terbaca balik saat import); TABLE dan MLEADER belum |
+| Presisi aktif (mm, deterministik) | ✅ tercapai | Semua koordinat mm f64; `float_roundtrip` aktif; hash desain SHA-256; verifier geometri (dimensi positif, bukaan dalam dinding, overlap ruang, material dikenal); OSNAP (END/MID/JAMB/VERT/CEN) + measure tool (mm/m/derajat) + undo/redo 64 langkah di 2D Plan |
 | Cross-platform Linux + Windows | ✅ tercapai | Rust workspace tanpa kode platform-spesifik (hanya `cfg!(windows)` untuk nama `selm-gui.exe`); eframe glow X11/Win32 |
 
 ## 4. Matriks penggantian SketchUp
 
-| Kemampuan SketchUp | Status di SELM Rust 1.2.0 | Bukti / catatan |
+| Kemampuan SketchUp | Status di SELM Rust 1.3.0 | Bukti / catatan |
 |---|---|---|
 | SKP baca/tulis | ⚠️ via bridge | `selm-rs export --format skp` / `import file.skp` via `rs-bridge.mjs`; demo SKP 57.950 byte, re-import 38 elemen |
 | 3D orbit / viewport | ✅ tercapai | Tab 3D Model: orbit drag, pan, zoom, fit, painter's algorithm, shading, ground plane, grid, compass, label 3D |
@@ -82,41 +83,41 @@ Status di SELM Rust 1.2.0: belum diimplementasikan — dicatat sebagai backlog d
 | Scene / halaman | ❌ belum | Belum ada scene/saved camera di Rust (kamera tersimpan di state) |
 | Ruby API / ekstensi | ❌ belum (di Rust) | Ruby runtime ada di engine JS recovery SketchUp; tidak di Rust |
 | Layout / LayOut 2D | ❌ belum | — |
-| Render / ekspor gambar | ✅ tercapai | SVG plan/axon + PNG 1600×1000 via resvg; GLB/OBJ/STL/IFC4/DAE |
-| Shadow / sunlight | ⚠️ sebagian | Data SUNLIGHT ada di design graph & DSL; analisis bayangan ada di engine JS; belum dirender di GUI Rust |
+| Render / ekspor gambar | ✅ tercapai | SVG plan/axon + PNG 1600×1000 via resvg; GLB/OBJ/STL/IFC4/DAE; **path tracer PBR asli** (`selm-render`) untuk exterior/interior 1280×720 dengan bukti PNG + statistik waktu |
+| Shadow / sunlight | ✅ tercapai | Posisi matahari NOAA diport ke Rust dari elemen SUNLIGHT (date/lat/lon/tz/hour); bayangan lembut (soft shadow 1°) + sky NEE dirender di path tracer; jam matahari bisa diatur di CLI (`--hour`) dan slider GUI |
 | Cross-platform | ✅ tercapai | sama dengan AutoCAD |
 
 ## 5. Aplikasi terpadu (AutoCAD + SketchUp dalam satu app)
 
 | Aspek | Status | Bukti |
 |---|---|---|
-| Satu aplikasi, satu model | ✅ | `selm-gui` 8 tab berbagi satu `Design` graph (2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Files & Export) |
-| Menu terpadu | ✅ | Menu bar File / View / Tools / Help + tab bar + status bar + shortcut `1`–`8`, `Ctrl+S` |
+| Satu aplikasi, satu model | ✅ | `selm-gui` 9 tab berbagi satu `Design` graph (2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export) |
+| Menu terpadu | ✅ | Menu bar File / Edit / View / Tools / Help + tab bar + status bar + shortcut `1`–`9`, `Ctrl+S`, `Ctrl+Z/Y`, `Ctrl+D`, `Del`, panah gerak |
 | Layout / model terpadu | ⚠️ | Satu model space; layout/paperspace belum |
 | Interop AutoCAD ↔ SketchUp | ✅ | DWG/SKP export/import via bridge; DXF round-trip exact; GLB/IFC4/DAE/OBJ/STL/DAE/SVG/PNG |
 | Presisi CAD aktif | ✅ | mm f64, `float_roundtrip`, verifier, hash, audit DXF 0 error |
-| Modularitas | ✅ | 5 crate Rust terpisah (core/formats/nano/cli/gui) + bridge Node terpisah; modul GUI: `theme`, `state`, `scene`, `view2d`, `view3d`, `walkthrough`, `panels` |
+| Modularitas | ✅ | 6 crate Rust terpisah (core/formats/nano/render/cli/gui) + bridge Node terpisah; modul GUI: `theme`, `state`, `scene`, `view2d`, `view3d`, `walkthrough`, `panels` |
 | Cross-platform Linux + Windows | ✅ | Rust + eframe; build release Linux teruji; Windows memakai toolchain MSVC tanpa perubahan kode |
-| Ringan | ✅ | Binary release stripped: `selm-rs` 5,1 MB, `selm-gui` 10,2 MB; tanpa GPU/cloud/API key; walkthrough 30 fps di Xvfb software |
+| Ringan | ✅ | Binary release stripped: `selm-rs` ~5 MB, `selm-gui` ~11 MB; tanpa GPU/cloud/API key; walkthrough 30 fps di Xvfb software; render CPU 4 thread |
 | Takeoff & biaya | ✅ | Panel Takeoff + CSV; 752: beton 104.612 m³, bata 62.044, bekisting 1.189,555 m², rebar 10.461,2 kg, cat 2.142,619 m², biaya Rp 678.898.347 |
 | Nano AI lokal | ✅ | Panel Nano AI: model 109.219 params, generate DSL, apply, eval held-out; paritas bit-identik dengan JS |
 
 ## 6. Matriks SUAPP AI + SUAPP ELF
 
-| Modul SUAPP | Padanan SELM | Status di Rust 1.2.0 |
+| Modul SUAPP | Padanan SELM | Status di Rust 1.3.0 |
 |---|---|---|
-| AIR (AI render) | SVG plan/axon + PNG | ✅ native Rust (resvg) |
+| AIR (AI render) | SVG plan/axon + PNG + PBR path tracer | ✅ native Rust (resvg + `selm-render` CPU path tracer) |
 | AIC (concept) | 5 palet material + axon | ⚠️ ada di engine JS; belum di GUI Rust |
 | AIA (animasi kamera) | Walkthrough HTML + video native | ✅ HTML walkthrough native Rust; video direkam dari GUI |
 | AIM (text→3D, part) | 8 aset parametrik + builder | ✅ di core Rust |
 | AIT (asisten desain) | Agent/planner | ⚠️ ada di engine JS (Node); belum di Rust |
-| AIF (canvas gabungan) | GUI 8 tab | ✅ native Rust |
+| AIF (canvas gabungan) | GUI 9 tab | ✅ native Rust |
 | Road Elf | `make_road` | ✅ |
-| Sunlight Elf | data + analisis | ⚠️ data di Rust; analisis di JS |
+| Sunlight Elf | data + analisis + render bayangan | ✅ data & posisi matahari di Rust; analisis grid di JS; bayangan + sky dirender di `selm-render` |
 | Material Elf | material default + custom | ✅ |
 | CleanUp Elf | cleanup | ⚠️ di JS |
 | MakeFace Elf | polyline → slab | ⚠️ di JS |
-| Selection Elf | klik/hover + Inspector | ✅ di GUI Rust |
+| Selection Elf | klik/hover + Inspector + OSNAP + measure + undo/redo | ✅ di GUI Rust |
 | AIFlow Elf | Nano generate | ✅ native Rust |
 | HouseLayout Elf | `make_house_layout` + preset | ✅ di core Rust |
 
@@ -129,19 +130,51 @@ Status di SELM Rust 1.2.0: belum diimplementasikan — dicatat sebagai backlog d
 
 ## 8. Celah yang tersisa (jujur)
 
-1. **AutoCAD**: DIMENSION, HATCH, MTEXT/MLEADER, layout/paperspace/plot, xref, blok/INSERT,
-   ACIS 3D solid, AutoLISP/ARX — belum di Rust.
-2. **SketchUp**: komponen reusable/instance, scene/halaman, LayOut, Ruby API di Rust,
-   shadow render di GUI.
-3. **DWG/SKP biner**: masih lewat bridge Node (bukan encoder/decoder Rust murni).
-4. **GUI**: undo/redo, multi-select, edit langsung geometri (drag vertex), dialog properti
-   edit, pengukuran jarak/sudut, snapping/OSNAP, print/plot.
-5. **Windows**: build release belum dijalankan di mesin Windows nyata (hanya kode
+1. **AutoCAD**: TABLE, MLEADER, layout/paperspace/plot, xref, blok/INSERT umum (blok `*D`
+   dimensi sudah ada), ACIS 3D solid, AutoLISP/ARX — belum di Rust.
+2. **SketchUp**: komponen reusable/instance, scene/halaman, LayOut, Ruby API di Rust.
+3. **DWG/SKP biner**: masih lewat bridge Node (bukan encoder/decoder Rust murni); DWG
+   pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` belum terbaca — 31/37 fixture LibreDWG
+   berhasil, 6 gagal (lihat `benchmarks/rust/dwg-version-coverage.md`).
+4. **GUI**: multi-select, edit langsung geometri (drag vertex), dialog properti edit,
+   print/plot, layer manager edit, scene/halaman.
+5. **Renderer**: CPU-only (belum GPU/realtime), belum ada HDRI environment, displacement,
+   caustics, volumetrics, light cache, asset library, denoiser AI, atau ekspor animasi
+   langsung dari renderer; interior 1280×720 butuh ~2 menit di 4 core.
+6. **Windows**: build release belum dijalankan di mesin Windows nyata (hanya kode
    cross-platform + `cfg!(windows)`).
-6. **Model AI proprietary**: tidak ada recovery; hanya SELM-Nano milik sendiri yang terukur.
-7. **Use case dari 3 video tambahan (transkrip SELM-2)**: baseline/change-order tracking 5D,
+7. **Model AI proprietary**: tidak ada recovery; hanya SELM-Nano milik sendiri yang terukur.
+8. **Use case dari 3 video tambahan (transkrip SELM-2)**: baseline/change-order tracking 5D,
    shareable 5D view, critic loop render, landing page/kustomisasi unit, video briefing,
-   proposal bid HTML, dan pitch deck — belum ada di SELM Rust 1.2.0.
+   proposal bid HTML, dan pitch deck — belum ada di SELM Rust 1.3.0.
+
+## 9. Perbandingan renderer vs Enscape / V-Ray / Twinmotion (jujur)
+
+Tidak ada decompile, kloning, atau ekstraksi aset proprietary. Perbandingan hanya memakai
+fitur yang dipublikasikan dan hasil render sendiri.
+
+| Kemampuan | SELM `selm-render` 1.3.0 | Enscape | V-Ray | Twinmotion |
+|---|---|---|---|---|
+| Sifat | Path tracer CPU asli, Rust, tanpa dependensi render eksternal | Real-time raster/RT GPU, plugin CAD/BIM | Production ray tracer CPU/GPU, plugin CAD/BIM | Real-time GPU, sinkron CAD/BIM |
+| Sun + sky | ✅ posisi NOAA + sky gradient + sun glow | ✅ | ✅ | ✅ |
+| Soft shadow | ✅ 1° cone jitter | ✅ | ✅ | ✅ |
+| PBR material | ✅ albedo/roughness/metallic/transmission/IOR | ✅ | ✅ | ✅ |
+| Glass Fresnel/refraksi | ✅ | ✅ | ✅ | ✅ |
+| Interior lighting | ✅ fill-light disk NEE + sky NEE lewat bukaan | ✅ | ✅ | ✅ |
+| Denoise | ✅ bilateral (CPU) | ✅ | ✅ denoiser AI | ✅ |
+| Tonemap | ✅ ACES + gamma 2.2 | ✅ | ✅ | ✅ |
+| Tekstur prosedural | ✅ bata, genteng, rumput, beton, kayu | ✅ | ✅ | ✅ |
+| HDRI environment | ❌ | ✅ | ✅ | ✅ |
+| Displacement / caustics / volumetrics | ❌ | sebagian | ✅ | sebagian |
+| GPU / realtime viewport | ❌ (CPU, ~1–4 s/spp 1280×720) | ✅ | ✅ | ✅ |
+| Asset library / vegetasi | ❌ (hanya 8 aset parametrik) | ✅ | ✅ | ✅ |
+| Animasi / video render | ❌ (video walkthrough direkam dari GUI) | ✅ | ✅ | ✅ |
+| Integrasi CAD/BIM | ✅ satu model graph dengan 2D/3D/walkthrough/takeoff | ✅ plugin | ✅ plugin | ✅ sinkron |
+| Harga / lisensi | ✅ kode sendiri, tanpa lisensi pihak ketiga | komersial | komersial | komersial |
+
+Kesimpulan jujur: `selm-render` adalah path tracer asli yang menghasilkan gambar PBR
+terukur dan deterministik, tetapi belum setara fitur dengan Enscape/V-Ray/Twinmotion —
+terutama GPU realtime, HDRI, displacement, volumetrics, asset library, dan animasi.
 
 Semua angka di dokumen ini dapat direproduksi dengan:
 

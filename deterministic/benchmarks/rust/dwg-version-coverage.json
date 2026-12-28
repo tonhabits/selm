@@ -1,0 +1,508 @@
+{
+  "generatedAt": "2026-12-28T00:06:35.106Z",
+  "source": "LibreDWG test-data (GPL-3.0 test samples, used only as import fixtures)",
+  "versions": [
+    "r2.6",
+    "r2.10",
+    "r9",
+    "r10",
+    "r11",
+    "r14",
+    "2000",
+    "2004",
+    "2007",
+    "2010",
+    "2013",
+    "2018"
+  ],
+  "total": 37,
+  "passed": 31,
+  "byVersion": {
+    "2000": {
+      "files": 4,
+      "ok": 3,
+      "elements": 4,
+      "solids": 0
+    },
+    "2004": {
+      "files": 4,
+      "ok": 4,
+      "elements": 5,
+      "solids": 0
+    },
+    "2007": {
+      "files": 4,
+      "ok": 4,
+      "elements": 5,
+      "solids": 0
+    },
+    "2010": {
+      "files": 4,
+      "ok": 4,
+      "elements": 5,
+      "solids": 0
+    },
+    "2013": {
+      "files": 4,
+      "ok": 4,
+      "elements": 5,
+      "solids": 0
+    },
+    "2018": {
+      "files": 4,
+      "ok": 4,
+      "elements": 5,
+      "solids": 0
+    },
+    "r2.6": {
+      "files": 2,
+      "ok": 0,
+      "elements": 0,
+      "solids": 0
+    },
+    "r2.10": {
+      "files": 2,
+      "ok": 0,
+      "elements": 0,
+      "solids": 0
+    },
+    "r9": {
+      "files": 1,
+      "ok": 0,
+      "elements": 0,
+      "solids": 0
+    },
+    "r10": {
+      "files": 2,
+      "ok": 2,
+      "elements": 10,
+      "solids": 0
+    },
+    "r11": {
+      "files": 3,
+      "ok": 3,
+      "elements": 1081,
+      "solids": 0
+    },
+    "r14": {
+      "files": 3,
+      "ok": 3,
+      "elements": 22,
+      "solids": 0
+    }
+  },
+  "rows": [
+    {
+      "version": "r2.6",
+      "file": "dim.dwg",
+      "header": "AC1003",
+      "bytes": 4253,
+      "ok": false,
+      "elements": 0,
+      "solids": 0,
+      "error": "File version not supported: 6"
+    },
+    {
+      "version": "r2.6",
+      "file": "entities.dwg",
+      "header": "AC1003",
+      "bytes": 3347,
+      "ok": false,
+      "elements": 0,
+      "solids": 0,
+      "error": "File version not supported: 6"
+    },
+    {
+      "version": "r2.10",
+      "file": "block.dwg",
+      "header": "AC2.10",
+      "bytes": 1313,
+      "ok": false,
+      "elements": 0,
+      "solids": 0,
+      "error": "File version not supported: 4"
+    },
+    {
+      "version": "r2.10",
+      "file": "entities.dwg",
+      "header": "AC2.10",
+      "bytes": 2236,
+      "ok": false,
+      "elements": 0,
+      "solids": 0,
+      "error": "File version not supported: 4"
+    },
+    {
+      "version": "r9",
+      "file": "entities.dwg",
+      "header": "AC1004",
+      "bytes": 3476,
+      "ok": false,
+      "elements": 0,
+      "solids": 0,
+      "error": "File version not supported: 7"
+    },
+    {
+      "version": "r10",
+      "file": "entities.dwg",
+      "header": "AC1006",
+      "bytes": 4305,
+      "ok": true,
+      "elements": 9,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "r10",
+      "file": "tmp_line.dwg",
+      "header": "AC1006",
+      "bytes": 2421,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "r11",
+      "file": "ACEB10.dwg",
+      "header": "AC1009",
+      "bytes": 93538,
+      "ok": true,
+      "elements": 1067,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "r11",
+      "file": "entities-2d.dwg",
+      "header": "AC1009",
+      "bytes": 5416,
+      "ok": true,
+      "elements": 7,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "r11",
+      "file": "entities-3d.dwg",
+      "header": "AC1009",
+      "bytes": 5522,
+      "ok": true,
+      "elements": 7,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "r14",
+      "file": "Constraints.dwg",
+      "header": "AC1014",
+      "bytes": 152763,
+      "ok": true,
+      "elements": 2,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "r14",
+      "file": "Leader.dwg",
+      "header": "AC1014",
+      "bytes": 156898,
+      "ok": true,
+      "elements": 3,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "r14",
+      "file": "v.dwg",
+      "header": "AC1014",
+      "bytes": 26840,
+      "ok": true,
+      "elements": 17,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2000",
+      "file": "Arc.dwg",
+      "header": "AC1015",
+      "bytes": 173717,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2000",
+      "file": "Cone.dwg",
+      "header": "AC1015",
+      "bytes": 177037,
+      "ok": false,
+      "elements": 0,
+      "solids": 0,
+      "error": "no elements recovered"
+    },
+    {
+      "version": "2000",
+      "file": "Constraints.dwg",
+      "header": "AC1015",
+      "bytes": 146857,
+      "ok": true,
+      "elements": 2,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2000",
+      "file": "ConstructionLine.dwg",
+      "header": "AC1015",
+      "bytes": 173829,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2004",
+      "file": "Arc.dwg",
+      "header": "AC1018",
+      "bytes": 62825,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2004",
+      "file": "Constraints.dwg",
+      "header": "AC1018",
+      "bytes": 63816,
+      "ok": true,
+      "elements": 2,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2004",
+      "file": "ConstructionLine.dwg",
+      "header": "AC1018",
+      "bytes": 62280,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2004",
+      "file": "Donut.dwg",
+      "header": "AC1018",
+      "bytes": 61638,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2007",
+      "file": "ATMOS-DC22S.dwg",
+      "header": "AC1021",
+      "bytes": 398400,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2007",
+      "file": "Arc.dwg",
+      "header": "AC1021",
+      "bytes": 75392,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2007",
+      "file": "Constraints.dwg",
+      "header": "AC1021",
+      "bytes": 320256,
+      "ok": true,
+      "elements": 2,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2007",
+      "file": "ConstructionLine.dwg",
+      "header": "AC1021",
+      "bytes": 75136,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2010",
+      "file": "Arc.dwg",
+      "header": "AC1024",
+      "bytes": 63276,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2010",
+      "file": "Constraints.dwg",
+      "header": "AC1024",
+      "bytes": 303057,
+      "ok": true,
+      "elements": 2,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2010",
+      "file": "ConstructionLine.dwg",
+      "header": "AC1024",
+      "bytes": 63178,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2010",
+      "file": "Donut.dwg",
+      "header": "AC1024",
+      "bytes": 62060,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2013",
+      "file": "Arc.dwg",
+      "header": "AC1027",
+      "bytes": 36305,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2013",
+      "file": "Constraints.dwg",
+      "header": "AC1027",
+      "bytes": 33206,
+      "ok": true,
+      "elements": 2,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2013",
+      "file": "ConstructionLine.dwg",
+      "header": "AC1027",
+      "bytes": 31899,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2013",
+      "file": "Donut.dwg",
+      "header": "AC1027",
+      "bytes": 31833,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2018",
+      "file": "Arc.dwg",
+      "header": "AC1032",
+      "bytes": 27822,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2018",
+      "file": "Constraints.dwg",
+      "header": "AC1032",
+      "bytes": 28932,
+      "ok": true,
+      "elements": 2,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2018",
+      "file": "ConstructionLine.dwg",
+      "header": "AC1032",
+      "bytes": 27595,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    },
+    {
+      "version": "2018",
+      "file": "Donut.dwg",
+      "header": "AC1032",
+      "bytes": 27691,
+      "ok": true,
+      "elements": 1,
+      "solids": 0,
+      "error": null
+    }
+  ],
+  "roundTrip": [
+    {
+      "design": "demo-rumah-2br",
+      "format": "dwg",
+      "bytes": 38468,
+      "header": "AC1032\u0000\u0000",
+      "elements": 38,
+      "expected": 38,
+      "ok": true,
+      "error": null
+    },
+    {
+      "design": "demo-rumah-2br",
+      "format": "skp",
+      "bytes": 57979,
+      "header": "ÿþÿ\u000eS\u0000k\u0000",
+      "elements": 38,
+      "expected": 38,
+      "ok": true,
+      "error": null
+    },
+    {
+      "design": "752-high-st",
+      "format": "dwg",
+      "bytes": 54772,
+      "header": "AC1032\u0000\u0000",
+      "elements": 108,
+      "expected": 108,
+      "ok": true,
+      "error": null
+    },
+    {
+      "design": "752-high-st",
+      "format": "skp",
+      "bytes": 73730,
+      "header": "ÿþÿ\u000eS\u0000k\u0000",
+      "elements": 108,
+      "expected": 108,
+      "ok": true,
+      "error": null
+    }
+  ]
+}

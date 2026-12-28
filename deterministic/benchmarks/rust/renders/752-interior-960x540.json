@@ -1,0 +1,33 @@
+{
+  "camera": "interior",
+  "cameraEye": [
+    42769.6171875,
+    1808.5869140625,
+    1550.0
+  ],
+  "cameraTarget": [
+    42770.51171875,
+    1809.0313720703125,
+    1549.9744873046875
+  ],
+  "exposure": 1.399999976158142,
+  "file": "/data/tmp/rs-rel-bench/752-high-st.json",
+  "height": 540,
+  "hour": 10.0,
+  "interior": true,
+  "materials": 6,
+  "maxBounces": 3,
+  "msPerSpp": 3133.71875,
+  "out": "../benchmarks/rust/renders/752-interior-960x540.png",
+  "seed": 1,
+  "spp": 32,
+  "sunDir": [
+    0.4381311535835266,
+    0.48269301652908325,
+    0.7583195567131042
+  ],
+  "threads": 4,
+  "timeMs": 100279,
+  "triangles": 4046,
+  "width": 960
+}

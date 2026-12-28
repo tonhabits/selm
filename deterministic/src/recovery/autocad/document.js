@@ -227,6 +227,14 @@ function entityToElement(e, design, prefix = "") {
     const pts = (e.vertices || []).map((v) => [v.location.x, v.location.y]);
     return { ...base, type: "polyline", name: `${prefix}DXF Polyline`, params: { points: pts, closed: Boolean(e.isClosed) } };
   }
+  if (n === "XLine" || n === "Ray") {
+    const p = e.firstPoint || { x: 0, y: 0 };
+    const d = e.direction || { x: 1, y: 0 };
+    const len = 50000;
+    const a = n === "Ray" ? [p.x, p.y] : [p.x - d.x * len, p.y - d.y * len];
+    const b = [p.x + d.x * len, p.y + d.y * len];
+    return { ...base, type: "polyline", name: `${prefix}DXF ${n}`, params: { points: [a, b], closed: false } };
+  }
   if (n === "Circle") {
     return { ...base, type: "circle", name: `${prefix}DXF Circle`, params: { x: e.center.x, y: e.center.y, z: e.center.z || 0, r: e.radius } };
   }

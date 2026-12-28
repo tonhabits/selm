@@ -12,6 +12,7 @@ path = "src/main.rs"
 selm-core = { path = "../selm-core" }
 selm-formats = { path = "../selm-formats" }
 selm-nano = { path = "../selm-nano" }
+selm-render = { path = "../selm-render" }
 eframe = { version = "0.31", default-features = false, features = ["glow", "default_fonts", "x11"] }
 egui = "0.31"
 serde_json = { version = "1", features = ["float_roundtrip"] }

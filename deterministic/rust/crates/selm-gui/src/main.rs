@@ -13,6 +13,7 @@ use std::time::Instant;
 fn parse_args() -> GuiArgs {
     let mut args = GuiArgs {
         file: None, tab: None, screenshot: None, frames: 24, tour: false, exit_after: None, exit_seconds: None, size: [1280.0, 800.0],
+        render_out: None, render_camera: None, render_spp: None, render_size: None, render_bounces: None, render_exposure: None, render_hour: None,
     };
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let mut export_all: Option<String> = None;
@@ -28,8 +29,15 @@ fn parse_args() -> GuiArgs {
             "--seconds" => { i += 1; if let Some(v) = argv.get(i) { args.exit_seconds = v.parse().ok(); } }
             "--size" => { i += 1; if let Some(v) = argv.get(i) { if let Some((w, h)) = v.split_once('x') { args.size = [w.parse().unwrap_or(1280.0), h.parse().unwrap_or(800.0)]; } } }
             "--export-all" => { i += 1; if let Some(v) = argv.get(i) { export_all = Some(v.clone()); } }
+            "--render-out" => { i += 1; if let Some(v) = argv.get(i) { args.render_out = Some(v.clone()); } }
+            "--render-camera" => { i += 1; if let Some(v) = argv.get(i) { args.render_camera = Some(v.clone()); } }
+            "--render-spp" => { i += 1; if let Some(v) = argv.get(i) { args.render_spp = v.parse().ok(); } }
+            "--render-bounces" => { i += 1; if let Some(v) = argv.get(i) { args.render_bounces = v.parse().ok(); } }
+            "--render-exposure" => { i += 1; if let Some(v) = argv.get(i) { args.render_exposure = v.parse().ok(); } }
+            "--render-hour" => { i += 1; if let Some(v) = argv.get(i) { args.render_hour = v.parse().ok(); } }
+            "--render-size" => { i += 1; if let Some(v) = argv.get(i) { if let Some((w, h)) = v.split_once('x') { if let (Ok(w), Ok(h)) = (w.parse(), h.parse()) { args.render_size = Some([w, h]); } } } }
             "--help" | "-h" => {
-                println!("selm-gui [file] [--tab plan|3d|walk|takeoff|layers|inspector|nano|files] [--tour] [--screenshot out.png --frames N] [--seconds S] [--size WxH]");
+                println!("selm-gui [file] [--tab plan|3d|walk|takeoff|layers|inspector|nano|render|files] [--tour] [--screenshot out.png --frames N] [--seconds S] [--size WxH] [--render-out out.png --render-camera exterior|interior --render-spp N --render-size WxH --render-bounces N --render-exposure X --render-hour H]");
                 std::process::exit(0);
             }
             other => { if !other.starts_with("--") { args.file = Some(other.to_string()); } }
@@ -75,6 +83,7 @@ impl eframe::App for SelmApp {
         }
         self.last_frame = now;
 
+        self.poll_render(ctx);
         if let Some((_, t)) = &mut self.toast {
             *t -= dt as f64;
             if *t <= 0.0 { self.toast = None; }
@@ -97,15 +106,32 @@ impl eframe::App for SelmApp {
                 let mut pressed = Vec::new();
                 for (k, t) in [
                     (egui::Key::Num1, Tab::Plan), (egui::Key::Num2, Tab::Model), (egui::Key::Num3, Tab::Walk), (egui::Key::Num4, Tab::Takeoff),
-                    (egui::Key::Num5, Tab::Layers), (egui::Key::Num6, Tab::Inspector), (egui::Key::Num7, Tab::Nano), (egui::Key::Num8, Tab::Files),
+                    (egui::Key::Num5, Tab::Layers), (egui::Key::Num6, Tab::Inspector), (egui::Key::Num7, Tab::Nano), (egui::Key::Num8, Tab::Render), (egui::Key::Num9, Tab::Files),
                 ] {
                     if i.key_pressed(k) { pressed.push(t); }
                 }
                 let save = i.modifiers.command && i.key_pressed(egui::Key::S);
-                (pressed, save)
+                let undo = i.modifiers.command && !i.modifiers.shift && i.key_pressed(egui::Key::Z);
+                let redo = (i.modifiers.command && i.key_pressed(egui::Key::Y)) || (i.modifiers.command && i.modifiers.shift && i.key_pressed(egui::Key::Z));
+                let del = i.key_pressed(egui::Key::Delete) || i.key_pressed(egui::Key::Backspace);
+                let dup = i.modifiers.command && i.key_pressed(egui::Key::D);
+                let esc = i.key_pressed(egui::Key::Escape);
+                let step = if i.modifiers.shift { 1000.0 } else { 100.0 };
+                let mut mv = (0.0, 0.0);
+                if i.key_pressed(egui::Key::ArrowLeft) { mv.0 -= step; }
+                if i.key_pressed(egui::Key::ArrowRight) { mv.0 += step; }
+                if i.key_pressed(egui::Key::ArrowUp) { mv.1 += step; }
+                if i.key_pressed(egui::Key::ArrowDown) { mv.1 -= step; }
+                (pressed, save, undo, redo, del, dup, esc, mv)
             });
             if let Some(t) = keys.0.first() { self.tab = *t; }
             if keys.1 { self.save_json(); }
+            if keys.2 { self.undo(); }
+            if keys.3 { self.redo(); }
+            if keys.4 && self.tab == Tab::Plan { self.delete_selected(); }
+            if keys.5 && self.tab == Tab::Plan { self.duplicate_selected(); }
+            if keys.6 { self.measure_pts.clear(); }
+            if (keys.7.0 != 0.0 || keys.7.1 != 0.0) && self.tab == Tab::Plan { self.move_selected(keys.7.0, keys.7.1); }
         }
 
         // menu bar
@@ -146,6 +172,16 @@ impl eframe::App for SelmApp {
                     ui.separator();
                     if ui.button("Quit").clicked() { ctx.send_viewport_cmd(egui::ViewportCommand::Close); }
                 });
+                ui.menu_button("Edit", |ui| {
+                    if ui.button("Undo   Ctrl+Z").clicked() { self.undo(); ui.close_menu(); }
+                    if ui.button("Redo   Ctrl+Y").clicked() { self.redo(); ui.close_menu(); }
+                    ui.separator();
+                    if ui.button("Duplicate   Ctrl+D").clicked() { self.duplicate_selected(); ui.close_menu(); }
+                    if ui.button("Delete   Del").clicked() { self.delete_selected(); ui.close_menu(); }
+                    ui.separator();
+                    if ui.button("Measure tool").clicked() { self.tab = Tab::Plan; self.measure_mode = !self.measure_mode; self.measure_pts.clear(); ui.close_menu(); }
+                    ui.checkbox(&mut self.snap_enabled, "Object snap (OSNAP)");
+                });
                 ui.menu_button("View", |ui| {
                     for t in Tab::all() {
                         if ui.selectable_label(self.tab == t, t.label()).clicked() { self.tab = t; ui.close_menu(); }
@@ -164,6 +200,7 @@ impl eframe::App for SelmApp {
                     if ui.button("Quantity takeoff").clicked() { self.tab = Tab::Takeoff; ui.close_menu(); }
                     if ui.button("Nano generate DSL").clicked() { self.tab = Tab::Nano; self.run_nano(); ui.close_menu(); }
                     if ui.button("Nano held-out eval").clicked() { self.tab = Tab::Nano; self.eval_nano(); ui.close_menu(); }
+                    if ui.button("PBR Render").clicked() { self.tab = Tab::Render; ui.close_menu(); }
                     ui.separator();
                     if ui.button("Screenshot").clicked() {
                         self.screenshot_path = Some(format!("selm-screenshot-{}.png", self.frame_count));
@@ -173,8 +210,8 @@ impl eframe::App for SelmApp {
                     }
                 });
                 ui.menu_button("Help", |ui| {
-                    if ui.button("About SELM Deterministic 1.2.0").clicked() {
-                        self.toast("SELM Deterministic 1.2.0 · native Rust CAD/BIM engine · AutoCAD + SketchUp unified workspace");
+                    if ui.button("About SELM Deterministic 1.3.0").clicked() {
+                        self.toast("SELM Deterministic 1.3.0 · native Rust CAD/BIM engine · AutoCAD + SketchUp unified workspace · PBR path tracer");
                         ui.close_menu();
                     }
                 });
@@ -211,7 +248,7 @@ impl eframe::App for SelmApp {
                 ui.label(RichText::new(dot).color(col).size(10.0));
                 ui.label(RichText::new(&self.status).size(11.0).color(theme::TEXT));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new("v1.2.0 · Rust + eframe").size(10.0).color(theme::MUTED));
+                    ui.label(RichText::new("v1.3.0 · Rust + eframe").size(10.0).color(theme::MUTED));
                     ui.separator();
                     ui.label(RichText::new(format!("{} elements · {} layers · {} solids", self.design.elements.len(), self.design.layers.len(), self.design.elements.iter().map(|e| e.solids.len()).sum::<usize>())).size(11.0).color(theme::MUTED));
                 });
@@ -235,6 +272,9 @@ impl eframe::App for SelmApp {
                 }
                 Tab::Nano => {
                     egui::Frame::new().inner_margin(egui::Margin::same(14)).show(ui, |ui| panels::nano(self, ui));
+                }
+                Tab::Render => {
+                    egui::Frame::new().inner_margin(egui::Margin::same(14)).show(ui, |ui| panels::render(self, ui));
                 }
                 Tab::Files => {
                     egui::Frame::new().inner_margin(egui::Margin::same(14)).show(ui, |ui| panels::files(self, ui));

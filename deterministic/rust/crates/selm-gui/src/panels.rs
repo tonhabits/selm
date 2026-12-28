@@ -330,10 +330,84 @@ pub fn files(app: &mut SelmApp, ui: &mut egui::Ui) {
         ui.add_space(8.0);
         egui::Frame::new().fill(theme::PANEL2).stroke(Stroke::new(1.0_f32, theme::BORDER)).corner_radius(8).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
             ui.label(RichText::new("ABOUT").size(10.0).color(theme::MUTED));
-            ui.label(RichText::new("SELM Deterministic 1.2.0 · native Rust CAD/BIM engine").strong());
+            ui.label(RichText::new("SELM Deterministic 1.3.0 · native Rust CAD/BIM engine").strong());
             ui.label(RichText::new("Unified AutoCAD + SketchUp workspace: 2D plan, 3D orbit, first-person walkthrough, quantity takeoff, layers, inspector, nano AI and multi-format exchange.").size(11.0).color(theme::MUTED));
             ui.label(RichText::new(format!("Engine dir: {}", app.engine_dir.as_ref().map(|p| p.display().to_string()).unwrap_or_else(|| "not found".into()))).monospace().size(10.0).color(theme::MUTED));
             let _ = (param_f64, param_str);
+        });
+    });
+}
+
+pub fn render(app: &mut SelmApp, ui: &mut egui::Ui) {
+    let busy = app.render_rx.is_some();
+    ui.horizontal(|ui| {
+        ui.vertical(|ui| {
+            ui.set_width(310.0);
+            ui.heading("PBR Render");
+            ui.label(RichText::new("Original SELM path tracer · Rust · CPU").size(11.0).color(theme::MUTED));
+            ui.add_space(8.0);
+            ui.label(RichText::new("CAMERA").size(10.0).color(theme::MUTED));
+            ui.horizontal(|ui| {
+                ui.selectable_value(&mut app.render_camera, "exterior".into(), "Exterior");
+                ui.selectable_value(&mut app.render_camera, "interior".into(), "Interior");
+            });
+            ui.add_space(6.0);
+            ui.label(RichText::new("RESOLUTION").size(10.0).color(theme::MUTED));
+            ui.horizontal(|ui| {
+                for (w, h) in [(640u32, 360u32), (960, 540), (1280, 720)] {
+                    let sel = app.render_width == w && app.render_height == h;
+                    if ui.selectable_label(sel, format!("{}×{}", w, h)).clicked() { app.render_width = w; app.render_height = h; }
+                }
+            });
+            ui.add_space(6.0);
+            egui::Grid::new("render_params").num_columns(2).spacing([8.0, 5.0]).show(ui, |ui| {
+                ui.label(RichText::new("Samples").size(11.0).color(theme::MUTED));
+                ui.add(egui::Slider::new(&mut app.render_spp, 4..=128).logarithmic(true));
+                ui.end_row();
+                ui.label(RichText::new("Bounces").size(11.0).color(theme::MUTED));
+                ui.add(egui::Slider::new(&mut app.render_bounces, 1..=6));
+                ui.end_row();
+                ui.label(RichText::new("Exposure").size(11.0).color(theme::MUTED));
+                ui.add(egui::Slider::new(&mut app.render_exposure, 0.4..=3.0));
+                ui.end_row();
+                ui.label(RichText::new("Sun hour").size(11.0).color(theme::MUTED));
+                ui.add(egui::Slider::new(&mut app.render_hour, 6.0..=18.0));
+                ui.end_row();
+            });
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.add_enabled(!busy, egui::Button::new(RichText::new("Render").strong())).clicked() { app.start_render(); }
+                if ui.add_enabled(!busy && app.render_rgba.is_some(), egui::Button::new("Save PNG")).clicked() { app.save_render(); }
+            });
+            ui.add_space(6.0);
+            if busy { ui.spinner(); }
+            ui.label(RichText::new(&app.render_status).size(11.0).color(if busy { theme::WARN } else { theme::ACCENT2 }));
+            if !app.render_stats.is_empty() {
+                ui.add_space(4.0);
+                egui::Frame::new().fill(theme::PANEL2).stroke(Stroke::new(1.0_f32, theme::BORDER)).corner_radius(8).inner_margin(egui::Margin::symmetric(10, 8)).show(ui, |ui| {
+                    ui.set_width(290.0);
+                    ui.label(RichText::new("LAST RENDER").size(10.0).color(theme::MUTED));
+                    ui.label(RichText::new(&app.render_stats).size(11.0).color(theme::TEXT));
+                });
+            }
+            ui.add_space(8.0);
+            ui.label(RichText::new("Sun NEE + sky NEE + GGX specular + Fresnel glass + procedural brick/tile/grass + bilateral denoise + ACES tonemap. Deterministic seed.").size(10.0).color(theme::MUTED));
+        });
+        ui.separator();
+        ui.vertical(|ui| {
+            let avail = ui.available_size();
+            if let Some(tex) = &app.render_tex {
+                let size = tex.size_vec2();
+                let scale = (avail.x / size.x).min(avail.y / size.y).min(1.0);
+                let sz = size * scale;
+                ui.centered_and_justified(|ui| {
+                    ui.add(egui::Image::new(egui::load::SizedTexture::new(tex.id(), sz)));
+                });
+            } else {
+                ui.centered_and_justified(|ui| {
+                    ui.label(RichText::new(if busy { "Rendering…" } else { "Press Render to path-trace this design" }).size(14.0).color(theme::MUTED));
+                });
+            }
         });
     });
 }

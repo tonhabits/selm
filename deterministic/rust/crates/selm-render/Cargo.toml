@@ -1,0 +1,9 @@
+[package]
+name = "selm-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+selm-core = { path = "../selm-core" }
+png = "0.17"

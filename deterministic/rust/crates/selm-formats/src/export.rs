@@ -248,7 +248,7 @@ pub fn export_ifc(design: &Design) -> String {
     let person = add(&mut lines, "IFCPERSON($,$,'SELM User',$,$,$,$,$)".into());
     let org = add(&mut lines, "IFCORGANIZATION($,'SELM',$,$,$)".into());
     let porg = add(&mut lines, format!("IFCPERSONANDORGANIZATION(#{},#{},$)", person, org));
-    let app = add(&mut lines, format!("IFCAPPLICATION(#{},'1.2.0','SELM Rust Exporter','SELM')", org));
+    let app = add(&mut lines, format!("IFCAPPLICATION(#{},'1.3.0','SELM Rust Exporter','SELM')", org));
     let owner = add(&mut lines, format!("IFCOWNERHISTORY(#{},#{},$,.NOCHANGE.,$,$,$,1798396246)", porg, app));
     let u_len = add(&mut lines, "IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.)".into());
     let u_ang = add(&mut lines, "IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.)".into());

@@ -1,4 +1,4 @@
-use egui::{Align2, Color32, FontId, Pos2, Rect, Shape, Stroke, StrokeKind};
+use egui::{Align2, Color32, FontId, Pos2, Rect, RichText, Shape, Stroke, StrokeKind};
 use selm_core::design::{param_f64, param_str, param_v2};
 use crate::scene;
 use crate::state::{dist_point_segment, SelmApp};
@@ -42,8 +42,14 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
     if response.clicked() {
         if let Some(pos) = response.interact_pointer_pos() {
             let w = screen_to_world(app, rect, pos);
-            let tol = 6.0 / app.cam2d.scale;
-            app.selected = app.hit_test(w, tol);
+            let snapped = snap_at(app, rect, pos).map(|(p, _)| p).unwrap_or(w);
+            if app.measure_mode {
+                if app.measure_pts.len() >= 2 { app.measure_pts.clear(); }
+                app.measure_pts.push(snapped);
+            } else {
+                let tol = 6.0 / app.cam2d.scale;
+                app.selected = app.hit_test(w, tol);
+            }
         }
     }
     if response.double_clicked() {
@@ -51,9 +57,19 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
     }
     if let Some(pos) = response.hover_pos() {
         let w = screen_to_world(app, rect, pos);
-        app.cursor_world = w;
+        if let Some((sp, label)) = snap_at(app, rect, pos) {
+            app.snap_point = Some(sp);
+            app.snap_label = label.to_string();
+            app.cursor_world = sp;
+        } else {
+            app.snap_point = None;
+            app.snap_label.clear();
+            app.cursor_world = w;
+        }
         let tol = 6.0 / app.cam2d.scale;
         app.hover = app.hit_test(w, tol);
+    } else {
+        app.snap_point = None;
     }
 
     painter.rect_filled(rect, 0.0, theme::BG);
@@ -224,7 +240,136 @@ pub fn show(app: &mut SelmApp, ui: &mut egui::Ui) {
         }
     }
 
+    draw_measure(app, &painter, rect, to_screen);
+    draw_snap(app, &painter, rect, to_screen);
     draw_hud(app, &painter, rect);
+
+    let bar = Rect::from_min_size(Pos2::new(rect.left() + 12.0, rect.top() + 30.0), egui::vec2(600.0, 30.0));
+    ui.scope_builder(egui::UiBuilder::new().max_rect(bar), |ui| {
+        ui.horizontal(|ui| {
+            let btn = |ui: &mut egui::Ui, label: &str, active: bool| -> bool {
+                let b = egui::Button::new(RichText::new(label).size(11.0).color(if active { theme::BG } else { theme::TEXT }))
+                    .fill(if active { theme::ACCENT } else { theme::with_alpha(theme::PANEL2, 235) })
+                    .stroke(Stroke::new(1.0_f32, if active { theme::ACCENT } else { theme::BORDER }));
+                ui.add(b).clicked()
+            };
+            if btn(ui, "OSNAP", app.snap_enabled) { app.snap_enabled = !app.snap_enabled; }
+            if btn(ui, "MEASURE", app.measure_mode) { app.measure_mode = !app.measure_mode; app.measure_pts.clear(); }
+            if btn(ui, "UNDO", false) { app.undo(); }
+            if btn(ui, "REDO", false) { app.redo(); }
+            if btn(ui, "DELETE", false) { app.delete_selected(); }
+            if btn(ui, "DUPLICATE", false) { app.duplicate_selected(); }
+        });
+    });
+}
+
+fn world_to_screen(app: &SelmApp, rect: Rect, w: [f64; 2]) -> Pos2 {
+    let c = app.cam2d.center;
+    let s = app.cam2d.scale;
+    Pos2::new(rect.center().x + ((w[0] - c[0]) * s) as f32, rect.center().y - ((w[1] - c[1]) * s) as f32)
+}
+
+fn snap_at(app: &SelmApp, rect: Rect, pos: Pos2) -> Option<([f64; 2], &'static str)> {
+    if !app.snap_enabled { return None; }
+    let tol_px = 12.0f32;
+    let mut best: Option<([f64; 2], &'static str, f32)> = None;
+    let consider = |w: [f64; 2], label: &'static str, best: &mut Option<([f64; 2], &'static str, f32)>| {
+        let sp = world_to_screen(app, rect, w);
+        let d = (sp - pos).length();
+        if d <= tol_px && best.map(|b| d < b.2).unwrap_or(true) { *best = Some((w, label, d)); }
+    };
+    for el in &app.design.elements {
+        if !app.layer_visible(&el.layer) { continue; }
+        match el.kind.as_str() {
+            "wall" => {
+                let p = &el.params;
+                let a = param_v2(p, "start");
+                let b = param_v2(p, "end");
+                consider(a, "END", &mut best);
+                consider(b, "END", &mut best);
+                consider([(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5], "MID", &mut best);
+                let l = p.get("length").and_then(|v| v.as_f64()).unwrap_or_else(|| ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2)).sqrt());
+                if l > 1.0 {
+                    let dx = (b[0] - a[0]) / l;
+                    let dy = (b[1] - a[1]) / l;
+                    if let Some(ops) = p.get("openings").and_then(|v| v.as_array()) {
+                        for o in ops {
+                            let off = param_f64(o, "offset", 0.0);
+                            let w = param_f64(o, "width", 0.0);
+                            consider([a[0] + dx * off, a[1] + dy * off], "JAMB", &mut best);
+                            consider([a[0] + dx * (off + w), a[1] + dy * (off + w)], "JAMB", &mut best);
+                        }
+                    }
+                }
+            }
+            "floor" | "polyline" => {
+                let key = if el.kind == "floor" { "polygon" } else { "points" };
+                if let Some(arr) = el.params.get(key).and_then(|v| v.as_array()) {
+                    for q in arr {
+                        if let Some(a) = q.as_array() {
+                            if let (Some(x), Some(y)) = (a.first().and_then(|v| v.as_f64()), a.get(1).and_then(|v| v.as_f64())) {
+                                consider([x, y], "VERT", &mut best);
+                            }
+                        }
+                    }
+                }
+            }
+            "column" | "asset" => {
+                let x = param_f64(&el.params, "x", 0.0);
+                let y = param_f64(&el.params, "y", 0.0);
+                consider([x, y], "CEN", &mut best);
+            }
+            _ => {}
+        }
+    }
+    best.map(|b| (b.0, b.1))
+}
+
+fn draw_snap(app: &SelmApp, painter: &egui::Painter, rect: Rect, to_screen: impl Fn([f64; 2]) -> Pos2) {
+    let _ = rect;
+    let Some(sp) = app.snap_point else { return; };
+    let p = to_screen(sp);
+    let col = theme::ACCENT2;
+    let r = Rect::from_center_size(p, egui::vec2(11.0, 11.0));
+    painter.rect_stroke(r, 0.0, Stroke::new(1.6_f32, col), StrokeKind::Middle);
+    painter.line_segment([Pos2::new(p.x - 8.0, p.y), Pos2::new(p.x + 8.0, p.y)], Stroke::new(1.0_f32, theme::with_alpha(col, 160)));
+    painter.line_segment([Pos2::new(p.x, p.y - 8.0), Pos2::new(p.x, p.y + 8.0)], Stroke::new(1.0_f32, theme::with_alpha(col, 160)));
+    if !app.snap_label.is_empty() {
+        let tp = Pos2::new(p.x + 10.0, p.y - 14.0);
+        let galley = painter.layout_no_wrap(app.snap_label.clone(), FontId::proportional(10.0), col);
+        let bg = Rect::from_min_size(tp - egui::vec2(3.0, 1.0), galley.size() + egui::vec2(6.0, 2.0));
+        painter.rect_filled(bg, 3.0, theme::with_alpha(theme::PANEL, 230));
+        painter.galley(tp, galley, col);
+    }
+}
+
+fn draw_measure(app: &SelmApp, painter: &egui::Painter, rect: Rect, to_screen: impl Fn([f64; 2]) -> Pos2) {
+    let _ = rect;
+    if app.measure_pts.is_empty() { return; }
+    let col = theme::WARN;
+    let p0 = app.measure_pts[0];
+    let p1 = if app.measure_pts.len() >= 2 { app.measure_pts[1] } else { app.cursor_world };
+    let a = to_screen(p0);
+    let b = to_screen(p1);
+    painter.line_segment([a, b], Stroke::new(1.6_f32, col));
+    let dir = (b - a).normalized();
+    let n = egui::vec2(-dir.y, dir.x) * 6.0;
+    painter.line_segment([a - n, a + n], Stroke::new(1.6_f32, col));
+    painter.line_segment([b - n, b + n], Stroke::new(1.6_f32, col));
+    let dx = p1[0] - p0[0];
+    let dy = p1[1] - p0[1];
+    let dist = (dx * dx + dy * dy).sqrt();
+    let ang = dy.atan2(dx).to_degrees();
+    let mid = a + (b - a) * 0.5;
+    let label = format!("{:.0} mm · {:.3} m · {:.1}°", dist, dist / 1000.0, ang);
+    let galley = painter.layout_no_wrap(label, FontId::monospace(12.0), col);
+    let bg = Rect::from_center_size(mid - egui::vec2(0.0, 16.0), galley.size() + egui::vec2(12.0, 6.0));
+    painter.rect_filled(bg, 4.0, theme::with_alpha(theme::PANEL, 240));
+    painter.galley(bg.min + egui::vec2(6.0, 3.0), galley, col);
+    for p in &app.measure_pts {
+        let sp = to_screen(*p);
+        painter.circle_stroke(sp, 4.0, Stroke::new(1.5_f32, col));
+    }
 }
 
 fn screen_to_world(app: &SelmApp, rect: Rect, pos: Pos2) -> [f64; 2] {
@@ -369,6 +514,6 @@ fn draw_hud(app: &SelmApp, painter: &egui::Painter, rect: Rect) {
 
     let title = format!("2D PLAN  ·  {} elements  ·  {} layers  ·  {} selected", app.design.elements.len(), app.design.layers.len(), if app.selected.is_some() { 1 } else { 0 });
     painter.text(Pos2::new(rect.right() - 18.0, rect.top() + 16.0), Align2::RIGHT_CENTER, title, FontId::proportional(11.0), theme::MUTED);
-    painter.text(Pos2::new(rect.right() - 18.0, rect.bottom() - 18.0), Align2::RIGHT_CENTER, "LMB select · drag pan · wheel zoom · double-click fit", FontId::proportional(11.0), theme::with_alpha(theme::MUTED, 180));
+    painter.text(Pos2::new(rect.right() - 18.0, rect.bottom() - 18.0), Align2::RIGHT_CENTER, "LMB select · drag pan · wheel zoom · double-click fit · Del delete · Ctrl+Z undo · arrows move", FontId::proportional(11.0), theme::with_alpha(theme::MUTED, 180));
     let _ = dist_point_segment;
 }

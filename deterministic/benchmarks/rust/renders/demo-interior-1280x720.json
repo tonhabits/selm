@@ -1,0 +1,33 @@
+{
+  "camera": "interior",
+  "cameraEye": [
+    2028.4700927734375,
+    4063.059814453125,
+    1550.0
+  ],
+  "cameraTarget": [
+    2028.917236328125,
+    4062.16552734375,
+    1550.02197265625
+  ],
+  "exposure": 1.5,
+  "file": "/data/tmp/rs-rel-demo/demo-rumah-2br.json",
+  "height": 720,
+  "hour": 10.0,
+  "interior": true,
+  "materials": 8,
+  "maxBounces": 3,
+  "msPerSpp": 9531.0,
+  "out": "../benchmarks/rust/renders/demo-interior-1280x720.png",
+  "seed": 1,
+  "spp": 32,
+  "sunDir": [
+    0.4381311535835266,
+    0.48269301652908325,
+    0.7583195567131042
+  ],
+  "threads": 4,
+  "timeMs": 304992,
+  "triangles": 1238,
+  "width": 1280
+}

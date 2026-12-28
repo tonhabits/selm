@@ -157,63 +157,7 @@ pub fn push_solid(tris: &mut Vec<Tri>, s: &Solid, color: Color32, element: usize
     }
 }
 
-pub fn wall_pieces(el: &Element) -> Vec<Solid> {
-    let p = &el.params;
-    let start = param_v2(p, "start");
-    let end = param_v2(p, "end");
-    let l = p.get("length").and_then(|v| v.as_f64()).unwrap_or_else(|| dist2(start, end));
-    if l <= 1.0 { return Vec::new(); }
-    let dx = (end[0] - start[0]) / l;
-    let dy = (end[1] - start[1]) / l;
-    let t = param_f64(p, "thickness", 150.0);
-    let h = param_f64(p, "height", 2800.0);
-    let base = param_f64(p, "base", 0.0);
-    let mut ops: Vec<(f64, f64, String, f64)> = Vec::new();
-    if let Some(arr) = p.get("openings").and_then(|v| v.as_array()) {
-        for o in arr {
-            let off = param_f64(o, "offset", 0.0).clamp(0.0, l);
-            let w = param_f64(o, "width", 0.0).clamp(0.0, l - off);
-            let kind = param_str(o, "kind", "window").to_string();
-            let sill = param_f64(o, "sill", if kind == "door" { 0.0 } else { 900.0 });
-            ops.push((off, w, kind, sill));
-        }
-    }
-    ops.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
-    let mut pieces: Vec<Solid> = Vec::new();
-    let mut cursor = 0.0f64;
-    let seg = |a: f64, b: f64| -> ([f64; 2], [f64; 2]) {
-        ([start[0] + dx * a, start[1] + dy * a], [start[0] + dx * b, start[1] + dy * b])
-    };
-    for (off, w, kind, sill) in &ops {
-        if *off > cursor + 0.5 {
-            let (a, b) = seg(cursor, *off);
-            pieces.push(oriented_box(a[0], a[1], b[0], b[1], base, t, h));
-        }
-        let (a, b) = seg(*off, *off + *w);
-        let oh = param_f64(&el.params, "height", 2800.0);
-        let opening_h = if *kind == "door" { 2100.0f64.min(h) } else { 1500.0f64.min(h - sill) };
-        if *kind == "door" {
-            if opening_h < h - 1.0 {
-                pieces.push(oriented_box(a[0], a[1], b[0], b[1], base + opening_h, t, h - opening_h));
-            }
-        } else {
-            if *sill > 1.0 {
-                pieces.push(oriented_box(a[0], a[1], b[0], b[1], base, t, sill.min(h)));
-            }
-            let top = (sill + opening_h).min(h);
-            if top < h - 1.0 {
-                pieces.push(oriented_box(a[0], a[1], b[0], b[1], base + top, t, h - top));
-            }
-        }
-        let _ = oh;
-        cursor = (*off + *w).max(cursor);
-    }
-    if cursor < l - 0.5 {
-        let (a, b) = seg(cursor, l);
-        pieces.push(oriented_box(a[0], a[1], b[0], b[1], base, t, h));
-    }
-    pieces
-}
+pub use selm_core::geometry::wall_pieces;
 
 pub fn door_infos(design: &Design) -> Vec<DoorInfo> {
     let mut out = Vec::new();

@@ -97,7 +97,7 @@ Ekspor:
 5. API: `GET /api/critic` 200 + `?room=` tak dikenal 404 + `?rounds=abc` 400; `GET /api/export/critic.csv` attachment `selm-critic.csv`.
 6. Desain tanpa `floor` → `critiqueDesign` → `{ok:false, error:"No rooms in design"}`.
 
-Target root `npm test`: **100 → 105/105** (angka sasaran saat spec disusun, disinkronkan reviewer 2026-12-29 setelah PR #24 — root kini 100/100; sinkronkan dengan jumlah tes nyata saat PR dibuka).
+Target root `npm test`: **105 → 110/110** (angka sasaran saat spec disusun, disinkronkan reviewer 2026-12-29 setelah PR #25 — root kini 105/105; sinkronkan dengan jumlah tes nyata saat PR dibuka).
 
 ## 5. Kriteria penerimaan
 

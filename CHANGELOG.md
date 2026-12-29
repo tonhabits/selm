@@ -20,8 +20,21 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   rilis `v1.16.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
 - Tests: root `npm test` 105/105; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
-## Unreleased — review run (pasca PR #24)
+## Unreleased — review run (pasca PR #25)
 
+- **Review PR #25 (bid proposal + pitch deck, gap #6, v1.16.0)**: PASS — root `npm test` 105/105,
+  deterministic 56/56, `cargo test --workspace --offline` 17/17, `verify.sh` VERIFY_OK
+  (`EVIDENCE_OK version=1.16.0 renders=10 gui=22 dwg=31/37`); angka acuan spec cocok persis
+  (base 48.913.200, project 58.206.708, margin 6.984.805, bidPrice 65.191.513, perM2 814.894,
+  EVM hari 60 pv=ev=ac 48.403.440 / etc 509.760, cash flow 12 bucket / 13 titik / peak 48.913.200,
+  10 slide, hash 12 hex deterministik); live API `GET /api/bid`, `/api/export/bid.html`
+  (attachment `selm-bid-proposal.html`, 10 slide), `POST /api/bid/option` 400 untuk nama kosong /
+  `costIdr` negatif, opsi included menambah `optionsTotal` tanpa mengubah `headline.bidPrice`;
+  rilis `v1.16.0-deterministic` 55 aset, arsip Linux/Windows terverifikasi (glibc max 2.35,
+  `bin/selm` delegasi ke `selm-rs`, zip 9 entri separator `/`).
+- **Sinkron target test root di 3 spec antrean**: `docs/landing-upgrades.md`,
+  `docs/driver-briefing-video.md`, `docs/render-critic.md` + `docs/replace-all-matrix.md` baris #5/#8 →
+  root **105 → 110/110** (root kini 105/105 setelah PR #25; docs-only).
 - **Review PR #24 (Excel/ProjectLibre import, gap #12, v1.15.0)**: PASS — root `npm test` 100/100,
   deterministic 56/56, `cargo test --workspace --offline` 17/17, `verify.sh` VERIFY_OK; angka contoh §6
   cocok (Site clearance 0–5, Foundations 5–20, Steel frame 20–40, total 90 jt; `costDelta` 83.084.040

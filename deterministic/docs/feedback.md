@@ -1,6 +1,6 @@
 # Community feedback — pengiriman & inbox owner
 
-Fitur **1.12.0**: siapa pun bisa mengirim laporan (bug / ide / pertanyaan / pujian) dari
+Fitur **1.13.0**: siapa pun bisa mengirim laporan (bug / ide / pertanyaan / pujian) dari
 aplikasi web, CLI, atau API; semua laporan masuk ke satu inbox JSON yang bisa dibaca,
 difilter, diberi status, dan diekspor jadi Markdown oleh owner.
 
@@ -50,7 +50,7 @@ Data disimpan di `data/feedback/inbox.json` (ubah dengan `--data <dir>`).
       "contact": "saya@contoh.id",
       "route": "/",
       "source": "app",
-      "edition": "SELM Deterministic 1.12.0",
+      "edition": "SELM Deterministic 1.13.0",
       "project": "SELM Project",
       "userAgent": "Mozilla/5.0 …",
       "notes": []

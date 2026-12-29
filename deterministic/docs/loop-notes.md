@@ -8,6 +8,13 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.13.0 — gap #3 stress test + rilis
+
+- `src/core/stress.js` (balok point/UDL + kolom Euler, validasi, fallback material + warnings, `stressReport`, `stressToCSV`), tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + `/api/export/stress.csv`, tombol Stress test di inspector + selected 5D; `tests/stress.test.js` 5/5 (root 90/90).
+- Bump 1.13.0 di package.json/Cargo.toml/Cargo.lock/MCP/CLI/web/recovery/GUI + manifest latest 1.13.0; root + deterministic CHANGELOG, `docs/release-notes/v1.13.0.md`, docs + `docs/stress-test.md` checklist + bukti, rust-validation 1.13.0.
+- Rilis v1.13.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (ubuntu-22.04 + windows-latest).
+- Berikutnya: gap #4 flood/drainage (kandidat spec).
+
 ## SELM Deterministic 1.12.0 — perbaikan artefak rilis issue #17
 
 - Workflow `release-archives.yml`: runner Linux `ubuntu-22.04` (glibc ≤ 2.35) + smoke test `selm-rs --version` di kedua OS; wrapper arsip delegasi ke `selm-rs`; skrip Node-only dihapus dari arsip (didokumentasikan di `README-RELEASE.md`); zip Windows via Python `zipfile` (separator `/`); upload ulang binary utama `selm-rs`/`selm-gui` dari build `ubuntu-22.04`.

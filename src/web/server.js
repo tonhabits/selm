@@ -23,6 +23,7 @@ import { buildEarnedValue, earnedValueToCSV } from "../core/earned-value.js";
 import { elementRefs } from "../core/element-refs.js";
 import { normalizeReview, setSheetReview, reviewSummary, sheetReviewToCSV } from "../core/sheet-review.js";
 import { SHARE_ID_RE, buildShareSnapshot, shareIdFor, shareSummary, renderShareHTML } from "../core/share.js";
+import { analyzeElement, stressReport, stressToCSV } from "../core/stress.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -441,6 +442,11 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-temp-works.csv"' });
           return res.end(csv);
         }
+        if (kind === "stress.csv") {
+          const report = stressReport(runtime.project.design, { loadN: 5000 });
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-stress.csv"' });
+          return res.end(stressToCSV(report.results));
+        }
         if (kind === "sheets-review.csv") {
           const csv = sheetReviewToCSV(runtime.project.sheetReview);
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-sheets-review.csv"' });
@@ -475,6 +481,45 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           return res.end(svg);
         }
         return sendJson(res, 404, { ok: false, error: "Unknown export" });
+      }
+
+      if (req.method === "GET" && path === "/api/stress") {
+        const id = url.searchParams.get("id") || "";
+        const el = runtime.project.design.elements.find((e) => e.id === id);
+        if (!el) return sendJson(res, 404, { ok: false, error: `Element not found: ${id}` });
+        const parseOpt = (key, fallback) => {
+          if (!url.searchParams.has(key)) return fallback;
+          const raw = url.searchParams.get(key);
+          return raw === "" || raw === null ? fallback : Number(raw);
+        };
+        const result = analyzeElement(el, {
+          loadN: parseOpt("loadN", 5000),
+          loadType: url.searchParams.get("loadType") || "point",
+          kFactor: parseOpt("kFactor", 1),
+          sfMin: parseOpt("sfMin", 1.5),
+          bfMin: parseOpt("bfMin", 2),
+        });
+        return sendJson(res, 200, { ...result, element: { id: el.id, name: el.name, type: el.type } });
+      }
+
+      if (req.method === "POST" && path === "/api/stress") {
+        let body;
+        try {
+          body = JSON.parse((await readBody(req)) || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        const el = runtime.project.design.elements.find((e) => e.id === body.id);
+        if (!el) return sendJson(res, 404, { ok: false, error: `Element not found: ${body.id ?? ""}` });
+        const parseOpt = (key, fallback) => (body[key] === undefined || body[key] === null || body[key] === "" ? fallback : Number(body[key]));
+        const result = analyzeElement(el, {
+          loadN: parseOpt("loadN", 5000),
+          loadType: body.loadType || "point",
+          kFactor: parseOpt("kFactor", 1),
+          sfMin: parseOpt("sfMin", 1.5),
+          bfMin: parseOpt("bfMin", 2),
+        });
+        return sendJson(res, 200, { ...result, element: { id: el.id, name: el.name, type: el.type } });
       }
 
       if (req.method === "POST" && path === "/api/share") {

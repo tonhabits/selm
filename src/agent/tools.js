@@ -24,6 +24,7 @@ import { solidsBounds } from "../core/solids.js";
 import { greatRhombicosidodecahedron, verifyArchimedeanSolid } from "../core/polyhedron.js";
 import { ductRun, pipeRun, conduitRun, autoMepLayout, ensureMepLayers } from "../core/mep.js";
 import { scaffoldRun, crane, siteCabin, hoardingRun, autoTempLayout, ensureTempLayers } from "../core/temporary-works.js";
+import { analyzeElement, stressReport } from "../core/stress.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -651,6 +652,40 @@ export function buildTools(runtime) {
       report,
     };
   });
+
+  add("selm.stress.analyze", "Analyze a beam (bending stress, safety factor, deflection) or column (axial stress, Euler buckling, safety factor) element with deterministic 1D formulas.", {
+    type: "object",
+    properties: {
+      id: { type: "string" }, loadN: { type: "number" }, loadType: { type: "string", enum: ["point", "udl"] },
+      kFactor: { type: "number" }, sfMin: { type: "number" }, bfMin: { type: "number" },
+    },
+    required: ["id"],
+  }, async (args = {}) => {
+    const el = runtime.project.design.elements.find((e) => e.id === args.id);
+    if (!el) return { ok: false, errors: [`Element not found: ${args.id}`] };
+    const result = analyzeElement(el, {
+      loadN: num(args.loadN, 5000),
+      loadType: args.loadType || "point",
+      kFactor: num(args.kFactor, 1),
+      sfMin: num(args.sfMin, 1.5),
+      bfMin: num(args.bfMin, 2),
+    });
+    return { ...result, element: { id: el.id, name: el.name, type: el.type } };
+  });
+
+  add("selm.stress.report", "Analyze all beam and column elements in the design with a deterministic default load (5000 N unless loadN given).", {
+    type: "object",
+    properties: {
+      loadN: { type: "number" }, loadType: { type: "string", enum: ["point", "udl"] },
+      kFactor: { type: "number" }, sfMin: { type: "number" }, bfMin: { type: "number" },
+    },
+  }, async (args = {}) => stressReport(runtime.project.design, {
+    loadN: num(args.loadN, 5000),
+    loadType: args.loadType || "point",
+    kFactor: num(args.kFactor, 1),
+    sfMin: num(args.sfMin, 1.5),
+    bfMin: num(args.bfMin, 2),
+  }));
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {
     const schedule = runtime.ensureSchedule();

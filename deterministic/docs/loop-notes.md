@@ -8,6 +8,13 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.14.0 — gap #4 flood/drainage + rilis
+
+- `src/core/flood.js` (metode rasional statis: SURFACE_RUNOFF, RAINFALL_EVENTS, DEFAULT_FLOOD_INPUTS, surfaceClass, catchments, floodAnalysis, floodSummary, floodToCSV), tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu Flood / drainage di tab Basis; `tests/flood.test.js` 5/5 (root 95/95).
+- Bump 1.14.0 di package.json/Cargo.toml/Cargo.lock/MCP/CLI/web/recovery/GUI + manifest latest 1.14.0; root + deterministic CHANGELOG, `docs/release-notes/v1.14.0.md`, docs + `docs/flood-drainage.md` checklist + bukti, rust-validation 1.14.0; workflow rilis ditambah `concurrency` per tag (hindari balapan release event vs dispatch).
+- Rilis v1.14.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml`.
+- Berikutnya: gap #12 Excel/ProjectLibre import (`docs/excel-projectlibre-import.md`).
+
 ## SELM Deterministic 1.13.0 — gap #3 stress test + rilis
 
 - `src/core/stress.js` (balok point/UDL + kolom Euler, validasi, fallback material + warnings, `stressReport`, `stressToCSV`), tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + `/api/export/stress.csv`, tombol Stress test di inspector + selected 5D; `tests/stress.test.js` 5/5 (root 90/90).

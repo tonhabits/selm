@@ -283,6 +283,19 @@
                     <div id="m5-basis-assumptions"></div>
                     <div class="panel-title" style="margin-top:12px">Site logistics <span id="m5-basis-temp-meta"></span></div>
                     <div id="m5-basis-temp"></div>
+                    <div class="panel-title" style="margin-top:12px">Flood / drainage <span id="flood-status-badge"></span></div>
+                    <div id="m5-flood">
+                      <div class="m5-basis-list">
+                        <div class="field"><label>Hujan (mm/jam)</label><input id="flood-rainfall" type="number" value="100" step="10" min="1"></div>
+                        <div class="field"><label>Kapasitas drainase (L/s)</label><input id="flood-drain" type="number" value="10" step="1" min="0.1"></div>
+                        <div class="insp-actions">
+                          <button class="btn primary small" id="btn-flood-analyze">Analyze</button>
+                          <a class="btn ghost small" id="flood-csv-link" href="/api/export/flood.csv" download>selm-flood.csv</a>
+                        </div>
+                        <div id="m5-flood-result" class="hint">—</div>
+                        <div class="hint">Metode rasional statis — bukan simulasi hidrodinamika/banjir 2D.</div>
+                      </div>
+                    </div>
                   </div>
                   <div class="m5-basis-card">
                     <div class="panel-title">Risks &amp; flags <span id="m5-basis-flags-meta"></span></div>

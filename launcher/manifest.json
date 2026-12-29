@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.13.0",
+  "latest": "1.14.0",
   "versions": [
+    {
+      "version": "1.14.0",
+      "tag": "v1.14.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-29T20:15:00Z",
+      "notes": "## SELM 1.14.0\n\n- **Gap #4 flood/drainage**: `src/core/flood.js` (metode rasional statis: koefisien runoff per permukaan, catchments, runoff m³, peak flow L/s, infiltrasi, storage, ponding), tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu Flood / drainage di tab Basis.\n- **Workflow rilis**: concurrency group per tag agar event release + dispatch tidak balapan upload.\n- Verifikasi: root `npm test` 95/95; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.14.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.14.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.13.0",
       "tag": "v1.13.0-deterministic",

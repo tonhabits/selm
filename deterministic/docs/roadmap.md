@@ -1,4 +1,11 @@
-# Roadmap & Status — SELM Deterministic 1.13.0
+# Roadmap & Status — SELM Deterministic 1.14.0
+
+## Selesai di 1.14.0 (flood / drainage gap #4)
+
+- [x] **Gap #4 flood/drainage** (root JS): `src/core/flood.js` (metode rasional statis: koefisien runoff, catchments, rainfall/runoff m³, peak flow L/s, infiltrasi, drain required, storage, ponding), tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu Flood / drainage di tab Basis; `tests/flood.test.js` 5/5.
+- [x] **Concurrency workflow rilis**: `concurrency.group` per tag agar event `release: published` + `workflow_dispatch` tidak balapan upload aset.
+- [x] **Version bump 1.14.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.14.0.
+- [x] **Verifikasi**: root `npm test` 95/95; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.13.0 (stress test gap #3 + fix artefak rilis)
 

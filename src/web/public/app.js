@@ -1514,6 +1514,7 @@ function initInspector() {
     else if (e.target.closest?.("#btn-insp-clear")) selectElement(null);
   });
   document.addEventListener("click", (e) => {
+    if (e.target.closest?.("#btn-flood-analyze")) { runFloodAnalysis(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2223,6 +2224,7 @@ function renderBasis() {
   const flagHtml = flags.length ? flags.slice(0, 8).map((f) => `<div class="m5-flag ${f.severity === "error" ? "error" : "warn"}">[${esc(String(f.severity).toUpperCase())}] ${esc(f.message)}</div>`).join("") : `<div class="m5-flag ok">Tidak ada flag takeoff — semua angka punya sumber geometri &amp; rate.</div>`;
   $("m5-basis-risks").innerHTML = `<div class="m5-risk-row head"><span>Risk</span><span class="num">Prob</span><span class="num">Impact</span><span class="num">Expected</span></div>${riskRows}<div class="panel-title" style="margin-top:12px">Takeoff flags <span>${flags.length}</span></div>${flagHtml}`;
   $("m5-basis-flags-meta").textContent = `${flags.length} flags · ${RISKS.length} risks`;
+  renderFloodCard();
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2240,6 +2242,34 @@ function renderBasis() {
       if (meta) meta.textContent = `${tw.count} elemen · ${Number(tw.volumeM3).toFixed(2)} m³`;
     }).catch(() => {});
   }
+}
+
+async function runFloodAnalysis() {
+  const host = $("m5-flood-result");
+  const badge = $("flood-status-badge");
+  const rainfall = $("flood-rainfall")?.value ?? 100;
+  const drain = $("flood-drain")?.value ?? 10;
+  if (host) host.innerHTML = '<div class="hint">Menghitung flood / drainage…</div>';
+  try {
+    const url = `/api/flood?rainfallMmPerHour=${encodeURIComponent(rainfall)}&drainCapacityLps=${encodeURIComponent(drain)}`;
+    const r = await fetch(url);
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error((j.errors || []).join("; ") || j.error || `HTTP ${r.status}`);
+    if (!host) return;
+    const badgeHtml = j.pass ? '<span class="badge ok">PASS</span>' : '<span class="badge err">UNDER-CAPACITY</span>';
+    if (badge) badge.innerHTML = j.pass ? "PASS" : "UNDER-CAPACITY";
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">Peak flow ${j.peakFlowLps} L/s · kapasitas ${j.drainCapacityLps} L/s ${badgeHtml}</div>
+      <div class="b-item">Runoff ${j.runoffM3} m³ · hujan ${j.rainfallM3} m³ · area ${j.catchments.totalAreaM2} m² · C ${j.weightedC}</div>
+      <div class="b-item">Storage ${j.storageM3} m³ · ponding ${j.pondingDepthMm} mm · drain required ${j.drainRequiredLps} L/s</div>
+    </div>`;
+  } catch (e) {
+    if (badge) badge.textContent = "ERROR";
+    if (host) host.innerHTML = `<div class="hint stress-fail">Flood: ${esc(e.message)}</div>`;
+  }
+}
+function renderFloodCard() {
+  if ($("m5-flood")) runFloodAnalysis();
 }
 
 function updateModel5DDayUI() {

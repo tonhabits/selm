@@ -1447,5 +1447,133 @@
       "sheetLabel": "SHEET: SECTION A-A",
       "cut": "cut 20.16 m     40 faces     page 1/1"
     }
+  },
+  "indexPlot": {
+    "plot-demo-a3-index.pdf": {
+      "pages": 5,
+      "bytes": 146487,
+      "pageDetails": [
+        {
+          "page": 0,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 42,
+          "textChars": 595,
+          "previewPng": "plot-demo-a3-index-p0.png",
+          "previewColors": 1184,
+          "sheetLabel": "SHEET: DRAWING INDEX",
+          "hasIndexTable": true
+        },
+        {
+          "page": 1,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 172,
+          "textChars": 609,
+          "previewPng": "plot-demo-a3-index-p1.png",
+          "previewColors": 2662
+        },
+        {
+          "page": 2,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 294,
+          "textChars": 465,
+          "previewPng": "plot-demo-a3-index-p2.png",
+          "previewColors": 6276
+        },
+        {
+          "page": 3,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 136,
+          "textChars": 535,
+          "previewPng": "plot-demo-a3-index-p3.png",
+          "previewColors": 1289
+        },
+        {
+          "page": 4,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 929,
+          "textChars": 527,
+          "previewPng": "plot-demo-a3-index-p4.png",
+          "previewColors": 2259
+        }
+      ]
+    },
+    "plot-752-a3-index.pdf": {
+      "pages": 5,
+      "bytes": 172534,
+      "pageDetails": [
+        {
+          "page": 0,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 43,
+          "textChars": 629,
+          "previewPng": "plot-752-a3-index-p0.png",
+          "previewColors": 1197,
+          "sheetLabel": "SHEET: DRAWING INDEX",
+          "hasIndexTable": true
+        },
+        {
+          "page": 1,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 374,
+          "textChars": 796,
+          "previewPng": "plot-752-a3-index-p1.png",
+          "previewColors": 3242
+        },
+        {
+          "page": 2,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 346,
+          "textChars": 535,
+          "previewPng": "plot-752-a3-index-p2.png",
+          "previewColors": 8585
+        },
+        {
+          "page": 3,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 174,
+          "textChars": 605,
+          "previewPng": "plot-752-a3-index-p3.png",
+          "previewColors": 1559
+        },
+        {
+          "page": 4,
+          "mediaBox": [
+            1190.55,
+            841.89
+          ],
+          "vectorPaths": 704,
+          "textChars": 599,
+          "previewPng": "plot-752-a3-index-p4.png",
+          "previewColors": 2118
+        }
+      ]
+    }
   }
 }

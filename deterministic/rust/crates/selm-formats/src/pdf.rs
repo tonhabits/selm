@@ -935,6 +935,92 @@ fn build_section_page_meta(design: &Design, sheet: &str, axis: &str, meta: Sheet
     (page_w, page_h, sheet_name, c.ops)
 }
 
+fn sheet_entry(key: &str) -> (&'static str, &'static str) {
+    match key {
+        "plan" => ("A-101", "FLOOR PLAN"),
+        "axon" | "iso" => ("A-102", "AXONOMETRIC"),
+        "elev-front" | "front" => ("A-201", "ELEVATION FRONT"),
+        "elev-right" | "right" => ("A-202", "ELEVATION RIGHT"),
+        "elev-back" | "back" => ("A-203", "ELEVATION BACK"),
+        "elev-left" | "left" => ("A-204", "ELEVATION LEFT"),
+        "section-a" => ("A-301", "SECTION A-A"),
+        "section-b" => ("A-302", "SECTION B-B"),
+        _ if key.starts_with("elev") => ("A-201", "ELEVATION"),
+        _ if key.starts_with("section") || key.starts_with("potongan") => ("A-301", "SECTION A-A"),
+        _ => ("A-101", "FLOOR PLAN"),
+    }
+}
+
+fn is_index_key(key: &str) -> bool {
+    matches!(key, "index" | "daftar" | "sheets" | "sheet-index")
+}
+
+fn build_index_page_meta(design: &Design, sheet: &str, meta: SheetMeta, entries: &[(String, String, usize)]) -> (f64, f64, &'static str, String) {
+    let (page_w, page_h, sheet_name) = sheet_size(sheet);
+    let margin = 28.0;
+    let tb_h = 104.0;
+    let ink = [0.12, 0.13, 0.15];
+    let muted = [0.42, 0.45, 0.50];
+    let paper = [1.0, 0.99, 0.97];
+    let mut c = Canvas::new();
+    c.rect_fill(0.0, 0.0, page_w, page_h, paper);
+    c.rect_stroke(margin, margin, page_w - 2.0 * margin, page_h - 2.0 * margin, ink, 1.2);
+    c.rect_stroke(margin + 4.0, margin + 4.0, page_w - 2.0 * margin - 8.0, page_h - 2.0 * margin - 8.0, muted, 0.4);
+
+    c.text(margin + 34.0, page_h - margin - 30.0, 18.0, ink, "F1", "DRAWING INDEX", 0);
+    c.text(margin + 34.0, page_h - margin - 46.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · {} · {} sheets · 1 unit = 1 mm", sheet_name, meta.label(), entries.len()), 0);
+
+    let tx = margin + 34.0;
+    let tw = page_w - 2.0 * margin - 68.0;
+    let row_h = 17.0;
+    let cols = [0.14, 0.50, 0.20, 0.16];
+    let col_x = |i: usize| -> f64 {
+        let mut acc = 0.0;
+        for k in 0..i { acc += cols[k]; }
+        tx + tw * acc
+    };
+    let mut y = page_h - margin - 78.0;
+    c.rect_fill(tx, y - row_h, tw, row_h, [0.94, 0.93, 0.90]);
+    c.rect_stroke(tx, y - row_h, tw, row_h, ink, 0.5);
+    c.text(col_x(0) + 6.0, y - 12.0, 8.0, ink, "F1", "SHEET", 0);
+    c.text(col_x(1) + 6.0, y - 12.0, 8.0, ink, "F1", "TITLE", 0);
+    c.text(col_x(2) + 6.0, y - 12.0, 8.0, ink, "F1", "PAPER", 0);
+    c.text(col_x(3) + 6.0, y - 12.0, 8.0, ink, "F1", "PAGE", 0);
+    y -= row_h;
+    for (code, title, page_no) in entries {
+        if y - row_h < margin + tb_h + 14.0 { break; }
+        c.rect_stroke(tx, y - row_h, tw, row_h, muted, 0.35);
+        for i in 1..cols.len() {
+            let x = col_x(i);
+            c.line(x, y, x, y - row_h, muted, 0.35, None);
+        }
+        c.text(col_x(0) + 6.0, y - 12.0, 8.0, ink, "F2", code, 0);
+        c.text(col_x(1) + 6.0, y - 12.0, 8.0, ink, "F1", title, 0);
+        c.text(col_x(2) + 6.0, y - 12.0, 8.0, muted, "F2", sheet_name, 0);
+        c.text(col_x(3) + 6.0, y - 12.0, 8.0, muted, "F2", &format!("{}/{}", page_no, meta.total), 0);
+        y -= row_h;
+    }
+
+    draw_legend(&mut c, design, margin + 10.0, margin + 8.0, 300.0, tb_h - 16.0, ink, muted);
+    let tk = compute_takeoff(design);
+    draw_title_block(&mut c, page_w, margin, design, ink, muted, &TitleBlock {
+        sheet_title: "SHEET: DRAWING INDEX",
+        paper: sheet_name,
+        scale_line: format!("index  ·  rev v{}", design.version),
+        info_line: format!("{} sheets  ·  {}", entries.len(), meta.label()),
+        hash_line: format!("hash {}  ·  units mm", design.hash().chars().take(10).collect::<String>()),
+        right_lines: vec![
+            format!("elements {}", design.elements.len()),
+            format!("layers {}", design.layers.len()),
+            format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()),
+            format!("floor {:.2} m2", tk.totals.floor_area_m2),
+            format!("wall {:.1} m2", tk.totals.wall_area_m2),
+        ],
+        footer_right: format!("sheet {} · index", sheet_name),
+    });
+    (page_w, page_h, sheet_name, c.ops)
+}
+
 fn write_pdf_pages(pages: &[(f64, f64, String)]) -> Vec<u8> {
     let mut out: Vec<u8> = Vec::new();
     let mut offsets: Vec<usize> = Vec::new();
@@ -980,15 +1066,21 @@ fn write_pdf_pages(pages: &[(f64, f64, String)]) -> Vec<u8> {
 pub fn plot_pdf_pages(design: &Design, sheet: &str, pages: &[&str]) -> Result<Vec<u8>, String> {
     let mut out_pages: Vec<(f64, f64, String)> = Vec::new();
     let total = pages.len().max(1);
-    for (i, p) in pages.iter().enumerate() {
-        let key = p.to_lowercase();
+    let keys: Vec<String> = pages.iter().map(|p| p.to_lowercase()).collect();
+    let entries: Vec<(String, String, usize)> = keys.iter().enumerate().map(|(i, k)| {
+        let (code, title) = if is_index_key(k) { ("A-001", "DRAWING INDEX") } else { sheet_entry(k) };
+        (code.to_string(), title.to_string(), i + 1)
+    }).collect();
+    for (i, key) in keys.iter().enumerate() {
         let meta = SheetMeta { page: i + 1, total };
-        let (w, h, _, content) = if key == "axon" || key == "iso" {
+        let (w, h, _, content) = if is_index_key(key) {
+            build_index_page_meta(design, sheet, meta, &entries)
+        } else if key == "axon" || key == "iso" {
             build_axon_page_meta(design, sheet, meta)
         } else if key.starts_with("elev") {
-            build_elev_page_meta(design, sheet, &key, meta)
+            build_elev_page_meta(design, sheet, key, meta)
         } else if key.starts_with("section") || key.starts_with("potongan") {
-            build_section_page_meta(design, sheet, &key, meta)
+            build_section_page_meta(design, sheet, key, meta)
         } else {
             build_plan_page_meta(design, sheet, meta)
         };
@@ -1077,6 +1169,26 @@ mod tests {
         let (_, _, _, ops) = build_elev_page_meta(&design, "A3", "elev-front", SheetMeta::single());
         assert!(ops.contains("LEGEND"));
         assert!(ops.contains("SHEET: ELEVATION FRONT"));
+    }
+
+    #[test]
+    fn index_page_lists_sheet_set() {
+        let design = selm_core::parametric::demo_design();
+        let pdf = plot_pdf_pages(&design, "A3", &["index", "plan", "axon", "elev-front", "section-a"]).expect("set");
+        let text = String::from_utf8_lossy(&pdf).to_string();
+        assert!(text.contains("/Count 5"));
+        assert!(text.contains("SHEET: DRAWING INDEX"));
+        assert!(text.contains("A-001"));
+        assert!(text.contains("FLOOR PLAN"));
+        assert!(text.contains("ELEVATION FRONT"));
+        assert!(text.contains("SECTION A-A"));
+        assert!(text.contains("page 1/5"));
+        assert!(text.contains("page 5/5"));
+        assert!(text.contains("LEGEND"));
+        let single = plot_pdf_pages(&design, "A3", &["index"]).expect("index");
+        let s = String::from_utf8_lossy(&single).to_string();
+        assert!(s.contains("DRAWING INDEX"));
+        assert!(s.contains("page 1/1"));
     }
 
     #[test]

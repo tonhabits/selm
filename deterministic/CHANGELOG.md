@@ -5,6 +5,11 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 
 ## 1.10.0 — community feedback, performance, interaction
 
+- **PDF drawing index sheet**: `--pages index,plan,axon,elev-front,section-a` prepends an
+  A-001 `DRAWING INDEX` page with a sheet table (code, title, paper, page i/n), legend and
+  title block; `index`/`daftar`/`sheets`/`sheet-index` aliases. Test
+  `index_page_lists_sheet_set`.
+
 - **PDF legend + complete title block (kop)**: every plot page (plan, axon, elevation,
   section) now carries a bottom-left **legend** box with 3-column layer swatches (color,
   name, element count, hidden layers struck through) and a unified title block with
@@ -28,7 +33,7 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
   `/api/state` p50 13,931 → 1,343 ms (`scripts/bench-state.mjs`).
 - **Interaction**: `?` shortcut sheet, tab fast-keys `1`–`9`, URL-hash tab deep links,
   walkthrough room-jump buttons and `?room=` start deep link.
-- Tests: `npm test` 56/56, `cargo test --workspace` 16/16, autoloop `VERIFY_OK`.
+- Tests: `npm test` 56/56, `cargo test --workspace` 17/17, autoloop `VERIFY_OK`.
 
 ## 1.9.0 — orthographic elevation sheets
 

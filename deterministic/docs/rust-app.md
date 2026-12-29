@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.18.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.19.0)
+
+Versi 1.19.0 menambahkan **gap #8 render critic per-room** (root JS: `src/core/render-critic.js`, tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` + `/api/export/critic.csv` + `/api/export/critic.html`, kartu Render critic di tab Basis) dan bump versi 1.19.0 di seluruh crate/binary (`selm-rs --version` → `1.19.0`). Verifikasi: root `npm test` 120/120; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.18.0 menambahkan **gap #7 landing page + upgrade pricing** (root JS: `src/core/landing.js`, tool `selm.landing.build`/`selm.landing.apply`, API `GET /api/landing` + `/api/export/landing.html` + `POST /api/landing/upgrade`, kartu Landing page di tab Basis) dan bump versi 1.18.0 di seluruh crate/binary (`selm-rs --version` → `1.18.0`). Verifikasi: root `npm test` 115/115; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

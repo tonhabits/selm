@@ -1226,7 +1226,7 @@
   "pdfPlot": {
     "plot-demo-a3.pdf": {
       "pages": 2,
-      "bytes": 73825,
+      "bytes": 77862,
       "pageDetails": [
         {
           "page": 0,
@@ -1234,10 +1234,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 157,
-          "textChars": 424,
+          "vectorPaths": 172,
+          "textChars": 609,
           "previewPng": "plot-demo-a3-p0.png",
-          "previewColors": 403
+          "previewColors": 2662
         },
         {
           "page": 1,
@@ -1245,16 +1245,16 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 280,
-          "textChars": 295,
+          "vectorPaths": 294,
+          "textChars": 465,
           "previewPng": "plot-demo-a3-axon.png",
-          "previewColors": 598
+          "previewColors": 6276
         }
       ]
     },
     "plot-752-a3.pdf": {
       "pages": 2,
-      "bytes": 98733,
+      "bytes": 103223,
       "pageDetails": [
         {
           "page": 0,
@@ -1262,10 +1262,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 358,
-          "textChars": 601,
+          "vectorPaths": 374,
+          "textChars": 796,
           "previewPng": "plot-752-a3-p0.png",
-          "previewColors": 423
+          "previewColors": 3242
         },
         {
           "page": 1,
@@ -1273,33 +1273,29 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 331,
-          "textChars": 355,
+          "vectorPaths": 346,
+          "textChars": 535,
           "previewPng": "plot-752-a3-axon.png",
-          "previewColors": 572
+          "previewColors": 8585
         }
       ]
     },
     "plot-752-a4.pdf": {
       "pages": 1,
-      "bytes": 38661,
-      "pageDetails": [
-        {
-          "page": 0,
-          "mediaBox": [
-            841.89,
-            595.28
-          ],
-          "vectorPaths": 358,
-          "textChars": 601,
-          "previewPng": "plot-752-a4.png",
-          "previewColors": 453
-        }
-      ]
+      "bytes": 40913,
+      "page": 0,
+      "mediaBox": [
+        841.89,
+        595.28
+      ],
+      "vectorPaths": 374,
+      "textChars": 796,
+      "previewPng": "plot-752-a4.png",
+      "previewColors": 3166
     },
     "plot-demo-a3-set.pdf": {
       "pages": 4,
-      "bytes": 108076,
+      "bytes": 115907,
       "pageDetails": [
         {
           "page": 0,
@@ -1307,11 +1303,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 158,
-          "textChars": 425,
+          "vectorPaths": 172,
+          "textChars": 609,
           "previewPng": "plot-demo-a3-set-p0.png",
-          "previewColors": 228,
-          "sheetLabel": "SHEET: PLAN"
+          "previewColors": 2662
         },
         {
           "page": 1,
@@ -1319,11 +1314,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 280,
-          "textChars": 294,
+          "vectorPaths": 294,
+          "textChars": 465,
           "previewPng": "plot-demo-a3-set-p1.png",
-          "previewColors": 239,
-          "sheetLabel": "SHEET: AXONOMETRIC"
+          "previewColors": 6276
         },
         {
           "page": 2,
@@ -1331,10 +1325,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 122,
-          "textChars": 351,
+          "vectorPaths": 136,
+          "textChars": 535,
           "previewPng": "plot-demo-a3-set-p2.png",
-          "previewColors": 233,
+          "previewColors": 1291,
           "sheetLabel": "SHEET: ELEVATION FRONT"
         },
         {
@@ -1343,17 +1337,17 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 122,
-          "textChars": 349,
+          "vectorPaths": 136,
+          "textChars": 533,
           "previewPng": "plot-demo-a3-set-p3.png",
-          "previewColors": 228,
+          "previewColors": 1766,
           "sheetLabel": "SHEET: ELEVATION RIGHT"
         }
       ]
     },
     "plot-752-a3-set.pdf": {
       "pages": 4,
-      "bytes": 146883,
+      "bytes": 155306,
       "pageDetails": [
         {
           "page": 0,
@@ -1361,11 +1355,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 359,
-          "textChars": 602,
+          "vectorPaths": 374,
+          "textChars": 796,
           "previewPng": "plot-752-a3-set-p0.png",
-          "previewColors": 228,
-          "sheetLabel": "SHEET: PLAN"
+          "previewColors": 3242
         },
         {
           "page": 1,
@@ -1373,11 +1366,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 331,
-          "textChars": 354,
+          "vectorPaths": 346,
+          "textChars": 535,
           "previewPng": "plot-752-a3-set-p1.png",
-          "previewColors": 239,
-          "sheetLabel": "SHEET: AXONOMETRIC"
+          "previewColors": 8585
         },
         {
           "page": 2,
@@ -1385,10 +1377,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 159,
-          "textChars": 411,
+          "vectorPaths": 174,
+          "textChars": 605,
           "previewPng": "plot-752-a3-set-p2.png",
-          "previewColors": 231,
+          "previewColors": 1561,
           "sheetLabel": "SHEET: ELEVATION FRONT"
         },
         {
@@ -1397,10 +1389,10 @@
             1190.55,
             841.89
           ],
-          "vectorPaths": 159,
-          "textChars": 410,
+          "vectorPaths": 174,
+          "textChars": 604,
           "previewPng": "plot-752-a3-set-p3.png",
-          "previewColors": 230,
+          "previewColors": 1521,
           "sheetLabel": "SHEET: ELEVATION RIGHT"
         }
       ]
@@ -1427,23 +1419,33 @@
   "sectionPlot": {
     "section-demo-a3.pdf": {
       "pages": 1,
-      "bytes": 42027,
-      "vectorPaths": 915,
-      "textChars": 343,
+      "bytes": 43988,
+      "page": 0,
+      "mediaBox": [
+        1190.55,
+        841.89
+      ],
+      "vectorPaths": 929,
+      "textChars": 527,
       "previewPng": "section-demo-a3.png",
-      "previewColors": 236,
+      "previewColors": 2258,
       "sheetLabel": "SHEET: SECTION A-A",
-      "cut": "cut 1.85 m     44 faces"
+      "cut": "cut 1.85 m     44 faces     page 1/1"
     },
     "section-752-a3.pdf": {
       "pages": 1,
-      "bytes": 35412,
-      "vectorPaths": 689,
-      "textChars": 405,
+      "bytes": 37521,
+      "page": 0,
+      "mediaBox": [
+        1190.55,
+        841.89
+      ],
+      "vectorPaths": 704,
+      "textChars": 599,
       "previewPng": "section-752-a3.png",
-      "previewColors": 235,
+      "previewColors": 2117,
       "sheetLabel": "SHEET: SECTION A-A",
-      "cut": "cut 20.16 m     40 faces"
+      "cut": "cut 20.16 m     40 faces     page 1/1"
     }
   }
 }

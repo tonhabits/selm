@@ -1,5 +1,13 @@
 # SELM Deterministic — Native Rust CAD/BIM Application (v1.10.0)
 
+SELM 1.10.0 adds **section (potongan) pages** (`section-a`, `section-b`) and a **legend +
+complete title block (kop)** on every PDF page: a bottom-left `LEGEND` box with 3-column
+layer swatches (color, name, element count, hidden layers struck through) and a unified
+title block carrying revision (`rev vN`), plot scale, page index (`page i/n`), units
+(`units mm`), north reference, hash and takeoff/face counts. `SheetMeta` threads page
+numbers through `plot_pdf_pages`; test `pdf_legend_and_title_block_kop` asserts the legend
+on plan, axon, elevation and section pages plus `page 1/4` … `page 4/4`.
+
 SELM 1.9.0 adds **orthographic elevation pages** (`elev-front`, `elev-right`, `elev-back`,
 `elev-left`) to the native vector PDF plot exporter. SELM 1.8.0 extended the **native vector
 PDF plot exporter** (`selm-formats/src/pdf.rs`) to
@@ -226,15 +234,15 @@ at a single uniform factor; the computed scale is printed on the scale bar and t
 
 | File | Sheet | Pages | Vector paths per page (PyMuPDF) | Text chars per page | Bytes |
 |---|---|---|---|---:|---:|
-| `plot-demo-a3.pdf` (demo house) | A3 landscape | 2 (plan + axon) | 157 / 280 | 424 / 295 | 73,825 |
-| `plot-752-a3.pdf` (752 High St) | A3 landscape | 2 (plan + axon) | 358 / 331 | 601 / 355 | 98,733 |
-| `plot-752-a4.pdf` (752 High St) | A4 landscape | 1 (plan) | 358 | 601 | 38,661 |
-| `plot-demo-a3-set.pdf` (demo) | A3 landscape | 4 (plan + axon + elev front + right) | 157 / 280 / 122 / 122 | 402 / 282 / 336 / 334 | 108,056 |
-| `plot-752-a3-set.pdf` (752 High St) | A3 landscape | 4 (plan + axon + elev front + right) | 358 / 331 / 159 / 159 | 575 / 342 / 396 / 395 | 146,599 |
+| `plot-demo-a3.pdf` (demo house) | A3 landscape | 2 (plan + axon) | 172 / 294 | 609 / 465 | 77,862 |
+| `plot-752-a3.pdf` (752 High St) | A3 landscape | 2 (plan + axon) | 374 / 346 | 796 / 535 | 103,223 |
+| `plot-752-a4.pdf` (752 High St) | A4 landscape | 1 (plan) | 374 | 796 | 40,913 |
+| `plot-demo-a3-set.pdf` (demo) | A3 landscape | 4 (plan + axon + elev front + right) | 172 / 294 / 136 / 136 | 609 / 465 / 535 / 533 | 115,907 |
+| `plot-752-a3-set.pdf` (752 High St) | A3 landscape | 4 (plan + axon + elev front + right) | 374 / 346 / 174 / 174 | 796 / 535 / 605 / 604 | 155,306 |
 
 Evidence images rendered from the PDFs with PyMuPDF at 110 dpi: `plot-demo-a3-p0.png`
 (plan), `plot-demo-a3-axon.png` (isometric), `plot-752-a3-p0.png`, `plot-752-a3-axon.png`,
-`plot-752-a4.png` (all non-blank: 403 / 598 / 423 / 572 / 453 colours at 64×36 sample).
+`plot-752-a4.png` (all non-blank; legend swatches add colour, 2,662–8,585 colours per page).
 CLI: `selm-rs export <file> --format pdf [--sheet a3] [--pages plan,axon] --out sheet.pdf`.
 
 **Axonometric page (1.8.0)** — every solid face is projected isometrically
@@ -244,7 +252,9 @@ shaded by `0.42 + 0.58·|n·l|` against a fixed light, with a 0.25 pt outline. T
 keeps its own layer order and dimensions. `plot_pdf()` returns plan + axon; `plot_pdf_pages()`
 accepts any subset.
 
-**Section page (1.10.0)** — `--pages section-a` (cut plane perpendicular to Y) or `section-b` (perpendicular to X): the cut position is chosen from 48 candidates in the middle 60% of the extent to slice the most structural faces; each solid's cross-section polygon is computed from plane/edge intersections, reduced to a convex hull, filled grey and hatched at 45° through a PDF clip path (`W n`), with the geometry behind the cut shaded normally. Title block `SHEET: SECTION A-A`. PyMuPDF: demo 915 paths / 42,027 B, 752 689 paths / 35,412 B.
+**Section page (1.10.0)** — `--pages section-a` (cut plane perpendicular to Y) or `section-b` (perpendicular to X): the cut position is chosen from 48 candidates in the middle 60% of the extent to slice the most structural faces; each solid's cross-section polygon is computed from plane/edge intersections, reduced to a convex hull, filled grey and hatched at 45° through a PDF clip path (`W n`), with the geometry behind the cut shaded normally. Title block `SHEET: SECTION A-A`. PyMuPDF: demo 929 paths / 43,988 B, 752 704 paths / 37,521 B.
+
+**Legend + title block (1.10.0)** — every page carries a bottom-left `LEGEND` box (3 columns of layer swatches: colour, name, element count, hidden layers struck through, `+N more` overflow) and a shared title block with `rev vN`, plot scale/isometric/section, `page i/n`, `units mm`, `north up`, hash and element/layer/solid/face/takeoff counts. `SheetMeta` passes page numbers from `plot_pdf_pages`; unit test `pdf_legend_and_title_block_kop` checks the legend on plan, axon, elevation and section pages and `page 1/4` … `page 4/4`.
 
 **Elevation page (1.9.0)** — `--pages elev-front,elev-right,elev-back,elev-left` projects every
 visible solid face orthographically (front looks along +Y, right along −X, back along −Y,

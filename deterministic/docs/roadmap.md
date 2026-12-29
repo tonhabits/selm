@@ -2,9 +2,10 @@
 
 ## Selesai di 1.10.0 (community feedback + performa)
 
-- [x] **Halaman section (potongan)** di `pdf.rs`: `build_section_page` — bidang potong dipilih otomatis (48 kandidat di 60% tengah bentang, memilih yang memotong face struktural terbanyak), poligon potongan tiap solid dihitung dari irisan bidang dengan edge lalu di-convex-hull, diisi abu-abu + hatch 45° (clip path `W n`) + outline 0.6 pt; geometri di belakang bidang potong digambar dengan shading; garis tanah, dimensi lebar/tinggi, scale bar, title block `SHEET: SECTION A-A` / `B-B`; CLI `--pages section-a|section-b`.
+- [x] **Legenda + kop PDF lengkap** di `pdf.rs`: `draw_legend` (kotak kiri-bawah, 3 kolom, swatch warna layer + nama + jumlah elemen, layer tersembunyi dicoret, `+N more` bila melebihi kapasitas) dan `draw_title_block` terpadu di semua halaman (plan, axon, elevasi, section): judul, `SHEET: ...`, `paper ... · skala/isometrik/section · rev vN`, ukuran/cut + `page i/n`, `hash ... · units mm · north up`, kolom kanan jumlah elemen/layer/solid/face/luas; `SheetMeta` meneruskan nomor halaman lewat `plot_pdf_pages`; tes `pdf_legend_and_title_block_kop` (legenda di 4 jenis halaman, `page 1/4`…`page 4/4`, `page 1/1`).
+- [x] **Halaman section (potongan)** di `pdf.rs`: `build_section_page_meta` — bidang potong dipilih otomatis (48 kandidat di 60% tengah bentang, memilih yang memotong face struktural terbanyak), poligon potongan tiap solid dihitung dari irisan bidang dengan edge lalu di-convex-hull, diisi abu-abu + hatch 45° (clip path `W n`) + outline 0.6 pt; geometri di belakang bidang potong digambar dengan shading; garis tanah, dimensi lebar/tinggi, scale bar, title block `SHEET: SECTION A-A` / `B-B`; CLI `--pages section-a|section-b`.
 - [x] **Perbaikan orientasi vertikal** elevasi + section: pemetaan sumbu z dibalik ke `oy + (z - min_z) * scale` sehingga atap di atas dan slab di bawah (sebelumnya terbalik); set elevasi diekspor ulang dan diukur ulang.
-- [x] Validasi PyMuPDF section: `section-demo-a3.pdf` 1 hal, 915 path, 343 karakter, 42.027 B, cut 1,85 m, 44 face; `section-752-a3.pdf` 1 hal, 689 path, 405 karakter, 35.412 B, cut 20,16 m, 40 face; preview 110 dpi non-blank (236/235 warna); set elevasi ulang: demo 108.076 B (158/280/122/122 path), 752 146.883 B (359/331/159/159 path).
+- [x] Validasi PyMuPDF (diukur ulang setelah legenda+kop): `section-demo-a3.pdf` 1 hal, 929 path, 527 karakter, 43.988 B, cut 1,85 m, 44 face; `section-752-a3.pdf` 1 hal, 704 path, 599 karakter, 37.521 B, cut 20,16 m, 40 face; preview 110 dpi non-blank; set 4 hal: demo 115.907 B (172/294/136/136 path, 609/465/535/533 karakter), 752 155.306 B (374/346/174/174 path, 796/535/605/604 karakter); teks `LEGEND` muncul di 4/4 halaman, `page 1/4`…`page 4/4` terverifikasi.
 
 - [x] **North arrow** di halaman plan PDF (`build_plan_page`, segitiga hitam + label `N` pojok kanan atas), assertion `(N) Tj` di `plot_pdf_has_valid_structure`; diverifikasi PyMuPDF + render preview.
 
@@ -134,7 +135,7 @@
 - [ ] Renderer: displacement, caustics, volumetrics, light cache, denoiser AI, GPU/realtime viewport, dukungan `.hdr`/`.exr`, timeline animasi/keyframe, encoder video internal, critic loop yang juga menilai material/komposisi.
 - [ ] LLM lokal: prompt few-shot lebih kaya / model open lebih besar, plus evaluasi NLL/ppl yang setara tokenizer.
 - [ ] DXF: TABLE, MLEADER, layout/paperspace (multi-sheet), xref, blok/INSERT umum.
-- [ ] PDF: multi-sheet per lantai, kop/legenda info tambahan, proyeksi section/potongan.
+- [ ] PDF: multi-sheet per lantai (kop/legenda info tambahan + proyeksi section/potongan sudah selesai di 1.10.0).
 - [ ] DWG pre-R10 (AC1003/AC2.10/AC1004) dan ACIS `Solid3D` decoding.
 - [ ] GUI: scene/halaman, layer manager edit, kontrol env map di tab Render, edit teks/dimensi lanjutan.
 - [ ] Windows: verifikasi build release di mesin Windows nyata.

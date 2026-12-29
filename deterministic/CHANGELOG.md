@@ -5,6 +5,14 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 
 ## 1.10.0 — community feedback, performance, interaction
 
+- **PDF legend + complete title block (kop)**: every plot page (plan, axon, elevation,
+  section) now carries a bottom-left **legend** box with 3-column layer swatches (color,
+  name, element count, hidden layers struck through) and a unified title block with
+  revision (`rev vN`), plot scale, page index (`page i/n`), units (`units mm`), north
+  reference, hash and takeoff/face counts. `SheetMeta` threads page numbers through
+  `plot_pdf_pages`; test `pdf_legend_and_title_block_kop` asserts legend on all 4 page
+  types and `page 1/4` … `page 4/4`.
+
 - **Section (potongan) PDF**: `--pages section-a|section-b` — automatic cut-plane
   selection, solid/plane intersection polygons (convex hull), 45° hatch via PDF clip
   path, shaded geometry behind the cut, `SHEET: SECTION A-A` title block. Also fixed the

@@ -1,11 +1,11 @@
-# SELM Deterministic 1.16.0 — Portfolio
+# SELM Deterministic 1.17.0 — Portfolio
 
 **Satu aplikasi Rust ringan untuk menggantikan alur AutoCAD + SketchUp, plus renderer PBR
 asli:** drafting 2D presisi dengan OSNAP/measure/undo-redo, model 3D, walkthrough
 first-person, quantity takeoff, layer, inspector, nano AI lokal, path tracer CPU orisinal,
 dan pertukaran format CAD/BIM — semuanya dari satu design graph deterministik dalam milimeter.
 
-- **Rilis:** [v1.16.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.16.0-deterministic) (sebelumnya [v1.15.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.15.0-deterministic), [v1.14.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.14.0-deterministic), [v1.13.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.13.0-deterministic), [v1.12.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.12.0-deterministic), [v1.11.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.11.0-deterministic), [v1.10.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.10.0-deterministic))
+- **Rilis:** [v1.17.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.17.0-deterministic) (sebelumnya [v1.16.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.16.0-deterministic), [v1.15.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.15.0-deterministic), [v1.14.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.14.0-deterministic), [v1.13.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.13.0-deterministic), [v1.12.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.12.0-deterministic), [v1.11.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.11.0-deterministic), [v1.10.0-deterministic](https://github.com/tonhabits/selm/releases/tag/v1.10.0-deterministic))
 - **Binary:** `selm-rs` ~5 MB · `selm-gui` ~11 MB (stripped, Linux x86_64; source cross-platform Linux + Windows)
 - **Kode:** `deterministic/rust/` (6 crate) · **Bukti:** `deterministic/benchmarks/rust/`
 

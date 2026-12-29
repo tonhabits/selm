@@ -28,6 +28,7 @@ import { analyzeElement, stressReport } from "../core/stress.js";
 import { floodAnalysis, RAINFALL_EVENTS } from "../core/flood.js";
 import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-import.js";
 import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
+import { briefingForRuntime, gatePassForRuntime } from "../core/driver-briefing.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -759,6 +760,16 @@ export function buildTools(runtime) {
     runtime.setArtifact("bid.html", { path, bytes: Buffer.byteLength(html), ext: "html", hash: proposal.hash });
     return { ok: true, htmlLength: html.length, hash: proposal.hash, path };
   });
+
+  add("selm.briefing.build", "Build a deterministic 40-second driver briefing (8 scenes x 5s, 2D SVG map, narration, printable gate pass) from the current design, schedule, takeoff, temporary works and EVM.", {
+    type: "object",
+    properties: { day: { type: "number" }, scenes: { type: "array" } },
+  }, async (args = {}) => briefingForRuntime(runtime, args));
+
+  add("selm.briefing.gatepass", "Build the printable site gate pass (access from hoarding, lift from crane, facilities, PPE, deterministic ref) from the current design and schedule.", {
+    type: "object",
+    properties: {},
+  }, async () => gatePassForRuntime(runtime));
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {
     const schedule = runtime.ensureSchedule();

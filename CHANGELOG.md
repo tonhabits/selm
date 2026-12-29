@@ -3,6 +3,30 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.17.0 — driver briefing video (gap #5)
+
+- **Gap #5 driver briefing video (40 s, map, gate pass)** — `src/core/driver-briefing.js`: `SCENE_SECONDS` 5,
+  `BRIEFING_SCENES` 8 (`site`, `programme`, `setup`, `gate`, `structure`, `cost`, `evm`, `close`),
+  `gatePass` (access dari hoarding, lift dari crane, facilities store/toilet/scaffold, PPE 5 item, ref
+  sha256 12 hex), `buildBriefing` (8 scene × 5 dtk = 40 dtk, facts dari runtime, `warnings` verify +
+  catatan jujur, hash 12 hex), `briefingForRuntime`, `gatePassForRuntime`, `briefingToSRT` (8 cue),
+  `briefingToHTML` (HTML mandiri: `<style>` + `@keyframes` + `@media print` + `page-break-after`,
+  8 `<section class="scene" data-scene>`, Prev/Next + keyboard + Print + speechSynthesis opsional mati
+  default, peta 2D SVG inline, gate pass cetak, tanpa URL eksternal).
+  Contoh `selm.house.layout` 10000×8000 + `selm.temp.auto`: 33 elemen / 84 solids / 1008 triangle,
+  bounds 10150×22150×6950, totalCost 2.162.690.700, fase sitework 0–22 (11), structure 18–64 (17),
+  fitout 90–116 (5), envelope —; 6 temp (hoarding 8–15, crane 9–16, store 11–18, toilet 12–19,
+  scaffold 14–21 & 15–22); gate pass access 8–15, lift 9–16 (6950 mm, 27.165.000), 4 facilities;
+  EV hari 60 bac 2.162.690.700 / pv=ev=ac 2.162.180.940 / spi 1 / cpi 1 / etc 509.760; paket site
+  2.113.777.500 / facade 30.913.200 / groundworks 18.000.000; 3 warning temp di luar site bounds.
+  Tool `selm.briefing.build`/`selm.briefing.gatepass`; API `GET /api/briefing` (design kosong → 400),
+  `GET /api/briefing/gatepass`, `GET /api/export/briefing.html`, `GET /api/export/briefing.srt`;
+  kartu **Driver briefing** di tab Basis; `tests/driver-briefing.test.js` 5/5.
+- **Version bump 1.17.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest (`latest 1.17.0`);
+  rilis `v1.17.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
+- Tests: root `npm test` 110/110; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+- Jujur: tanpa MP4, tanpa TTS bawaan, peta 2D SVG, gate pass bukan dokumen legal, modul read-only.
+
 ## 1.16.0 — bid proposal + pitch deck (gap #6)
 
 - **Gap #6 interactive bid proposal + pitch deck** — `src/core/bid.js`: `DECK_SLIDES` (10 slide: cover,

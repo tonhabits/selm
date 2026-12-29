@@ -1,6 +1,6 @@
 # Gap #5 — Driver briefing video (40 s, map, gate pass)
 
-Status: **spec siap, menunggu implementasi SELM-3** (ditulis reviewer HOME-6, 2026-12-30).
+Status: **diimplementasikan (1.17.0)** — spec reviewer HOME-6, 2026-12-30. Implementasi: `src/core/driver-briefing.js`, tool `selm.briefing.build`/`selm.briefing.gatepass`, API `GET /api/briefing` + `GET /api/briefing/gatepass` + `GET /api/export/briefing.html` + `GET /api/export/briefing.srt`, kartu Driver briefing di tab Basis; `tests/driver-briefing.test.js` 5/5.
 Sumber gap: baris #5 di [replace-all-matrix.md](replace-all-matrix.md) dan baris #5 di tabel gap
 [roadmap.md](roadmap.md) ("Video 6/10 tidak tergantikan" — driver briefing video 40 s, map,
 voiceover, gate pass).
@@ -142,20 +142,30 @@ spi/cpi 1, etc 509.760, byPackage site 2.113.777.500 / facade 30.913.200 / groun
 
 ## Kriteria penerimaan
 
-- [ ] `npm test` root **95/95** (5 tes baru di `tests/driver-briefing.test.js`), deterministic
+- [x] `npm test` root **110/110** (5 tes baru di `tests/driver-briefing.test.js`), deterministic
       **56/56**, `cargo test --workspace` **17/17**, `verify.sh` **VERIFY_OK**.
-- [ ] Angka contoh reviewer cocok persis (bounds 10150×22150×6950; totalCost 2.162.690.700;
+- [x] Angka contoh reviewer cocok persis (bounds 10150×22150×6950; totalCost 2.162.690.700;
       fase 0–22 / 18–64 / 90–116; 6 temp dengan hari seperti tabel; EV hari 60 pv=ev=ac
       2.162.180.940, etc 509.760; 3 warning temp di luar site bounds).
-- [ ] `GET /api/briefing` mengembalikan 8 scene, `durationSec` 40, `hash` 12 hex deterministik;
+- [x] `GET /api/briefing` mengembalikan 8 scene, `durationSec` 40, `hash` 12 hex deterministik;
       design kosong → `ok:false` + 400 (bukan crash).
-- [ ] `GET /api/export/briefing.html` → attachment `selm-briefing.html`, HTML mandiri
+- [x] `GET /api/export/briefing.html` → attachment `selm-briefing.html`, HTML mandiri
       (tanpa `http://`/`https://`/`<script src`), `@media print` ada.
-- [ ] `GET /api/export/briefing.srt` → 8 cue, cue terakhir berakhir di 00:00:40,000.
-- [ ] Kartu Driver briefing ada di tab Basis dengan `#m5-briefing`, `#btn-briefing-build`,
+- [x] `GET /api/export/briefing.srt` → 8 cue, cue terakhir berakhir di 00:00:40,000.
+- [x] Kartu Driver briefing ada di tab Basis dengan `#m5-briefing`, `#btn-briefing-build`,
       `#link-briefing-html`; tab lain tidak berubah.
-- [ ] Batasan kejujuran ditulis di scene penutup + CHANGELOG: tanpa MP4, tanpa TTS bawaan,
+- [x] Batasan kejujuran ditulis di scene penutup + CHANGELOG: tanpa MP4, tanpa TTS bawaan,
       peta 2D SVG, gate pass bukan dokumen legal, modul read-only.
-- [ ] `docs/replace-all-matrix.md` baris #5, `docs/roadmap.md`, `CHANGELOG.md` root +
+- [x] `docs/replace-all-matrix.md` baris #5, `docs/roadmap.md`, `CHANGELOG.md` root +
       `deterministic/CHANGELOG.md`, release notes versi baru diperbarui; versi dinaikkan
       konsisten (`deterministic/package.json`, `rust/Cargo.toml`, `launcher/manifest.json`).
+
+## Bukti implementasi (1.17.0)
+
+- **Modul** `src/core/driver-briefing.js`: `SCENE_SECONDS` 5, `BRIEFING_SCENES` 8 (`site`, `programme`, `setup`, `gate`, `structure`, `cost`, `evm`, `close`), `gatePass`, `buildBriefing`, `briefingForRuntime`, `gatePassForRuntime`, `briefingToSRT`, `briefingToHTML`, `HONESTY_NOTES`.
+- **Angka acuan terukur** (`selm.house.layout` 10000×8000 bedrooms 2 + `selm.temp.auto`, runtime segar): 33 elemen (17 wall/5 floor/5 label/6 temp), 84 solids, 1008 triangle, floorAreaM2 80, wallLengthM 66.2, bounds 10150×22150×6950 (min [-75,-12075,-150] / max [10075,10075,6800]); `totalCost` 2.162.690.700; fase sitework 11 baris 0–22 (2.131.777.500), structure 17 baris 18–64 (30.913.200), envelope —, fitout 5 baris 90–116 (0); 6 temp (hoarding 8–15, crane 9–16, store 11–18, toilet 12–19, scaffold 14–21 & 15–22) dengan biaya 6.090.000 / 27.165.000 / 1.036.800.000 / 1.036.800.000 / 3.461.250 / 3.461.250; takeoff concreteM3 12, brickPieces 10306, wallAreaGrossM2 185.36, wallAreaNetM2 171.74, woodM3 1.015, steelM3 70.256, tempCount 6; EV hari 60 (2026-03-06) bac 2.162.690.700 / pv=ev=ac 2.162.180.940 / spi 1 / cpi 1 / etc 509.760 / tcpi 1; paket site 2.113.777.500 (97.74%) / facade 30.913.200 (1.43%) / groundworks 18.000.000 (0.83%); 3 warning verify temp di luar site bounds.
+- **Gate pass**: `access` hoarding 8–15 (2026-01-13 s/d 2026-01-20), `lift` crane 9–16 (craneHeightMm 6950, craneCost 27.165.000), `facilities` 4 item (store, toilet, 2 scaffold), `ppe` 5 item, `extents` 10150×22150×6950, `ref` sha256 12 hex deterministik (dua panggilan sama; `gatePassForRuntime` sama dengan `gatePass`).
+- **SRT/HTML**: SRT 8 cue, cue pertama `00:00:00,000 --> 00:00:05,000`, cue terakhir `00:00:35,000 --> 00:00:40,000`; HTML mandiri `<style>` + `@media print` + `page-break-after` + `@keyframes`, 8 `<section class="scene" data-scene>`, Prev/Next + ArrowLeft/ArrowRight + Print + speechSynthesis opsional (mati default), tanpa `http://`/`https://`/`<script src`, peta 2D SVG inline, gate pass cetak; narasi penutup memuat hash + catatan jujur.
+- **Tool/API/UI**: `selm.briefing.build` (arg `day?`, `scenes?`), `selm.briefing.gatepass`; `GET /api/briefing` (200; design kosong → 400 `ok:false` `errors:["No elements in design"]`), `GET /api/briefing/gatepass`, `GET /api/export/briefing.html` (attachment `selm-briefing.html`), `GET /api/export/briefing.srt` (attachment `selm-briefing.srt`); kartu **Driver briefing** (`#m5-briefing`, `#btn-briefing-build`, `#link-briefing-html`, `#link-briefing-srt`) di tab Basis.
+- **Test**: `tests/driver-briefing.test.js` 5/5; root `npm test` **110/110**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: tanpa MP4, tanpa TTS bawaan, peta 2D SVG, gate pass bukan dokumen legal, modul read-only.

@@ -27,6 +27,7 @@ import { analyzeElement, stressReport, stressToCSV } from "../core/stress.js";
 import { floodAnalysis, floodSummary, floodToCSV } from "../core/flood.js";
 import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-import.js";
 import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
+import { briefingForRuntime, gatePassForRuntime, briefingToHTML, briefingToSRT } from "../core/driver-briefing.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -187,6 +188,17 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         if (url.searchParams.has("evmDay")) opts.evmDay = Number(url.searchParams.get("evmDay"));
         const proposal = bidForRuntime(runtime, opts);
         return sendJson(res, 200, bidToJSON(proposal));
+      }
+
+      if (req.method === "GET" && path === "/api/briefing") {
+        const opts = {};
+        if (url.searchParams.has("day")) opts.day = url.searchParams.get("day") === "last" ? null : Number(url.searchParams.get("day"));
+        const briefing = briefingForRuntime(runtime, opts);
+        return sendJson(res, briefing.ok ? 200 : 400, briefing);
+      }
+
+      if (req.method === "GET" && path === "/api/briefing/gatepass") {
+        return sendJson(res, 200, gatePassForRuntime(runtime));
       }
 
       if (req.method === "POST" && path === "/api/bid/option") {
@@ -459,6 +471,20 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "briefing.html") {
+          const briefing = briefingForRuntime(runtime, {});
+          if (!briefing.ok) return sendJson(res, 400, { ok: false, errors: briefing.errors });
+          const html = briefingToHTML(briefing);
+          res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-disposition": 'attachment; filename="selm-briefing.html"' });
+          return res.end(html);
+        }
+        if (kind === "briefing.srt") {
+          const briefing = briefingForRuntime(runtime, {});
+          if (!briefing.ok) return sendJson(res, 400, { ok: false, errors: briefing.errors });
+          const srt = briefingToSRT(briefing);
+          res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "content-disposition": 'attachment; filename="selm-briefing.srt"' });
+          return res.end(srt);
+        }
         if (kind === "bid.html") {
           const proposal = bidForRuntime(runtime, {});
           const html = bidToHTML(proposal, { title: `${proposal.headline.projectName} — Bid Proposal` });

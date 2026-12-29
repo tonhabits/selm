@@ -20,6 +20,7 @@ import { buildCashFlow, buildGantt, cashflowToCSV } from "../core/cashflow.js";
 import { generateSheets } from "../core/sheets.js";
 import { buildNRM1CostPlan, nrm1ToCSV, DEFAULT_ON_COSTS } from "../core/nrm1.js";
 import { buildEarnedValue, earnedValueToCSV } from "../core/earned-value.js";
+import { elementRefs } from "../core/element-refs.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
@@ -179,6 +180,14 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         } catch (e) {
           return sendJson(res, 200, { ok: false, error: String(e.message || e) });
         }
+      }
+
+      if (req.method === "GET" && path === "/api/element/refs") {
+        const id = url.searchParams.get("id") || "";
+        const el = runtime.project.design.elements.find((e) => e.id === id);
+        if (!el) return sendJson(res, 404, { ok: false, error: `Element not found: ${id}` });
+        const refs = elementRefs(el);
+        return sendJson(res, 200, { ok: true, elementId: el.id, drawings: refs.drawings, costPlan: refs.costPlan });
       }
 
       if (req.method === "POST" && path === "/api/element/update") {

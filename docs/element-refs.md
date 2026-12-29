@@ -1,6 +1,6 @@
 # Drawing Ref / Cost Plan Ref di Panel Elemen — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #21 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 7 "Click any part").
+Status: **diimplementasikan** (gap #21 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 7 "Click any part") — `src/core/element-refs.js`, API `GET /api/element/refs?id=`, chip Drawing ref + Cost plan ref di panel elemen, `tests/element-refs.test.js`.
 Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `6a0881b`.
 
 ## 1. Kondisi saat ini (terukur)

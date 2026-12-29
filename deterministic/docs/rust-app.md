@@ -256,6 +256,8 @@ accepts any subset.
 
 **Legend + title block (1.10.0)** — every page carries a bottom-left `LEGEND` box (3 columns of layer swatches: colour, name, element count, hidden layers struck through, `+N more` overflow) and a shared title block with `rev vN`, plot scale/isometric/section, `page i/n`, `units mm`, `north up`, hash and element/layer/solid/face/takeoff counts. `SheetMeta` passes page numbers from `plot_pdf_pages`; unit test `pdf_legend_and_title_block_kop` checks the legend on plan, axon, elevation and section pages and `page 1/4` … `page 4/4`.
 
+**Drawing index page (1.10.0)** — `--pages index,plan,axon,elev-front,section-a` (aliases `daftar`, `sheets`, `sheet-index`) prepends sheet A-001 `DRAWING INDEX`: a ruled table listing every sheet in the set (code, title, paper, `page i/n`) with legend and title block. PyMuPDF: demo 5-page set 146,487 B (42/172/294/136/929 paths), 752 172,534 B (43/374/346/174/704 paths), previews non-blank. Test `index_page_lists_sheet_set`.
+
 **Elevation page (1.9.0)** — `--pages elev-front,elev-right,elev-back,elev-left` projects every
 visible solid face orthographically (front looks along +Y, right along −X, back along −Y,
 left along +X; screen horizontal comes from the perpendicular horizontal axis and screen

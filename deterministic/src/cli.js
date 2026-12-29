@@ -414,6 +414,7 @@ try {
   else if (cmd === "cashflow") await cmdCashflow();
   else if (cmd === "verify") await cmdVerify();
   else if (cmd === "bridges") await cmdBridges();
+  else if (cmd === "--version" || cmd === "-v" || cmd === "version") console.log("SELM Deterministic 1.11.0");
   else if (cmd === "help" || cmd === "--help" || cmd === "-h") printHelp();
   else { console.error(`Unknown command: ${cmd}`); printHelp(); process.exit(1); }
 } catch (e) {

@@ -6,7 +6,7 @@ Rilis `1.10.0` menambahkan **community feedback**: form di tab **Feedback** web 
 
 | Bukti Rust 1.9.0 | Hasil |
 | --- | --- |
-| `cargo test --workspace` | **14/14 pass** (selm-core 3/3, selm-nano 3/3, selm-render 5/5, selm-formats 3/3) |
+| `cargo test --workspace` | **15/15 pass** (selm-core 3/3, selm-nano 3/3, selm-render 5/5, selm-formats 4/4) |
 | Render PBR asli | 4 render final 1.3.0 (demo & 752, exterior & interior) + JSON statistik; deterministik per seed; 33,8–134,8 s di 4 core; **1.4.0**: env map 960×540 9,84 s, sunset 7,77 s, turntable 24 frame 640×360 22,04 s → MP4 2,0 s; **1.5.0**: critic loop exterior 1,000→0,852 (mean 0,466, 3 iterasi), interior 1,000→0,705 (mean 0,499, 4 iterasi); tab Render di GUI |
 | LLM lokal nyata | Qwen2.5-0.5B-Instruct ONNX q4 di CPU instabox (24,3 tok/s): 9/30 valid, 9 unik, 9 command, 3 compile error, 4 elemen; Qwen2.5-1.5B-Instruct (6,75 tok/s): 34/35 valid (97,1%), 31 unik, 7 command, 0 compile error, 0 verify error, 33 elemen, 133,3 s; SELM-Nano-1: 30/30 valid, 27 unik, 12 command, 0 error, 27 elemen, < 1 s; tanpa repetition penalty Qwen 0.5B 29/30 valid tapi 5 unik (loop DOOR) |
 | Paritas core vs JS | demo 38 elemen / 84 solids / 80 m² / 66,2 m dinding; takeoff beton 17,488 m³, bata 14.882, bekisting 201,705 m², rebar 1.748,8 kg, cat 423,48 m², biaya Rp 569.399.811; 752: 108 elemen / 99 solids / 639,094 m² / 70,7 m² deck / 38 jendela / 153,104 m² frame / 9 pintu; beton 104,612 m³, bata 62.044, bekisting 1.189,555 m², rebar 10.461,2 kg, cat 2.142,619 m², biaya Rp 678.898.347 |
@@ -19,7 +19,7 @@ Rilis `1.10.0` menambahkan **community feedback**: form di tab **Feedback** web 
 | Bridge DWG/SKP | demo DWG 38.467 byte (LibreDWG `dwgread` SUCCESS → 223.416 byte DXF), SKP 57.944 byte; 752 DWG 54.772 byte, SKP 73.702 byte; re-import 38/108 elemen |
 | Coverage versi DWG | **31/37** fixture nyata LibreDWG (R10, R11, R14, 2000, 2004, 2007, 2010, 2013, 2018); pre-R10 & ACIS `Solid3D` jujur gagal |
 | GUI native | 9 tab + 3 tampilan 752; screenshot 2D OSNAP/measure/delete/duplicate/undo/move + tab Render; video walkthrough native 42 s (demo) + 32 s (752); `--export-all` 14 format; **1.6.0**: `--selftest` multi-select, edit properti (volume 1,8825→3,4275 m³, bricks 14.882→14.983), drag vertex [0,0]→[1200,600] + 4 screenshot |
-| Autoloop self-hosted | `scripts/instabox-autoloop.sh` + installer systemd user timer `selm-autoloop.timer` (`:05/:20/:35/:50` UTC): flock, git pull --ff-only, verify (`npm test` 50/50, evidence, native checks), benchmark takeoff demo/752, `status.json` + `stream.jsonl` + log di `/data/home/.capy/autoloop/selm/`; run uji `VERIFY_OK` — tanpa Capy automation |
+| Autoloop self-hosted | `scripts/instabox-autoloop.sh` + installer systemd user timer `selm-autoloop.timer` (`:05/:20/:35/:50` UTC): flock, git pull --ff-only, verify (`npm test` 56/56, evidence, native checks), benchmark takeoff demo/752, `status.json` + `stream.jsonl` + log di `/data/home/.capy/autoloop/selm/`; run uji `VERIFY_OK` — tanpa Capy automation |
 | Binary release | `selm-rs` ~5 MB, `selm-gui` ~11 MB (stripped) |
 | Performa state API (1.10.0) | `runtime.derived()` cache (summary/report/takeoff/gantt/cashflow per fingerprint+rates) + cache `recoveryInfo` 30 s; `scripts/bench-state.mjs` 100 iterasi: `/api/state` p50 **13,931 ms → 1,343 ms** (~10×), p95 21,03 → 2,52 ms; tes `tests/perf.test.js` (cache hit + invalidasi rates/design) |
 | Section PDF (1.10.0) | `--pages section-a|section-b`: potongan otomatis (bidang potong dipilih dari 48 kandidat), poligon irisan solid + convex hull, hatch 45° dengan clip path, geometri belakang ter-shading, title block `SHEET: SECTION A-A`; PyMuPDF: demo 915 path / 42.027 B, 752 689 path / 35.412 B, preview non-blank; perbaikan orientasi vertikal elevasi+section (atap di atas) |
@@ -39,7 +39,7 @@ Semua angka di bawah berasal dari eksekusi nyata di sandbox Linux (Node 22, Pyth
 
 | Verifikasi | Hasil |
 | --- | --- |
-| `npm test` (node:test) | **50/50 pass** — 45 test + 4 test walkthrough + 1 regresi tessellation polyline DWG |
+| `npm test` (node:test) | **56/56 pass** (setelah `npm install` di `deterministic/`) |
 | `npm run recovery:verify` | **17/17 checks pass** (required 16/16; Ruby runtime opsional) |
 | Walkthrough first-person | WebGL2, WASD + mouse look, collision, pintu otomatis, minimap, HUD; demo 10×8: 5 ruang, 4 pintu, auto-tour 43.5 s → video MP4 1280×720 24 fps (`benchmarks/walkthrough.mp4`); model 752 High St: 9 apartemen, 36 dinding, 9 pintu, 157 collider, auto-tour 327 s → video 38.6 s (`benchmarks/752-high-st-9-apartments-walkthrough.mp4`) |
 | Benchmark vektor PDF independen | 9/9 apartemen: total **637.54 m² vs 639.1 m² tercetak (−0.243%)**, error per apartemen maks **0.47%**; deck 70.80 vs 70.7 m²; 38/38 baris schedule jendela; 9 kesalahan transkripsi SELM ditemukan & dikoreksi |
@@ -213,7 +213,7 @@ Mesin CAD deterministik yang kompatibel dengan alur kerja AutoCAD, berjalan di L
 ```bash
 cd deterministic
 npm install                 # openskp, acad-ts, libredwg-web, resvg-js
-npm test                    # 50 tests
+npm test                    # 56 tests
 npm run demo                # demo rumah 10×8 + verifikasi + export
 npm run web                 # web UI http://127.0.0.1:4580 (demo design auto-load)
 npm run web:empty           # web UI mulai kosong

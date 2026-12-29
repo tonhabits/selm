@@ -20,7 +20,7 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
   `/api/state` p50 13,931 → 1,343 ms (`scripts/bench-state.mjs`).
 - **Interaction**: `?` shortcut sheet, tab fast-keys `1`–`9`, URL-hash tab deep links,
   walkthrough room-jump buttons and `?room=` start deep link.
-- Tests: `npm test` 55/55, `cargo test --workspace` 14/14, autoloop `VERIFY_OK`.
+- Tests: `npm test` 56/56, `cargo test --workspace` 15/15, autoloop `VERIFY_OK`.
 
 ## 1.9.0 — orthographic elevation sheets
 

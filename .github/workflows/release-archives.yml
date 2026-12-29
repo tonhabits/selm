@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to upload archives to (e.g. v1.11.0-deterministic)"
+        description: "Release tag to upload archives to (e.g. v1.12.0-deterministic)"
         required: true
 
 permissions:
@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-22.04
             platform: linux-x86_64
             archive: tar.gz
           - os: windows-latest
@@ -55,6 +55,23 @@ jobs:
         continue-on-error: true
         run: cargo build --release -p selm-gui
 
+      - name: Smoke test native CLI (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./deterministic/rust/target/release/selm-rs --version
+          if [ -f deterministic/rust/target/release/selm-gui ]; then ls -lh deterministic/rust/target/release/selm-gui; fi
+          max_glibc=$(objdump -T deterministic/rust/target/release/selm-rs | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1 || true)
+          echo "max glibc symbol: ${max_glibc}"
+
+      - name: Smoke test native CLI (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./deterministic/rust/target/release/selm-rs.exe --version
+
       - name: Read version
         id: ver
         shell: bash
@@ -70,13 +87,17 @@ jobs:
           set -euo pipefail
           NAME="selm-${VERSION}-linux-x86_64"
           STAGE="dist/${NAME}"
-          mkdir -p "$STAGE/bin" "$STAGE/scripts" "$STAGE/docs"
+          mkdir -p "$STAGE/bin" "$STAGE/docs"
           cp deterministic/rust/target/release/selm-rs "$STAGE/selm-rs"
           chmod +x "$STAGE/selm-rs"
           if [ -f deterministic/rust/target/release/selm-gui ]; then cp deterministic/rust/target/release/selm-gui "$STAGE/selm-gui"; chmod +x "$STAGE/selm-gui"; fi
-          cp deterministic/bin/selm "$STAGE/bin/selm"
+          cat > "$STAGE/bin/selm" <<'EOF'
+          #!/usr/bin/env sh
+          DIR="$(cd "$(dirname "$0")" && pwd)"
+          exec "$DIR/../selm-rs" "$@"
+          EOF
+          sed -i 's/^          //' "$STAGE/bin/selm"
           chmod +x "$STAGE/bin/selm"
-          cp deterministic/scripts/verify.sh deterministic/scripts/verify-evidence.py deterministic/scripts/export-all.mjs deterministic/scripts/bench-752.mjs deterministic/scripts/autoloop-benchmark.sh "$STAGE/scripts/"
           cp deterministic/README.md deterministic/CHANGELOG.md "$STAGE/"
           cp deterministic/docs/rust-app.md deterministic/docs/architecture.md "$STAGE/docs/"
           cat > "$STAGE/README-RELEASE.md" <<EOF
@@ -84,13 +105,14 @@ jobs:
 
           - \`selm-rs\` — native Rust CLI (export, plot PDF, takeoff, nano, verify, demo)
           - \`selm-gui\` — native Rust GUI (jika tersedia di arsip ini)
-          - \`bin/selm\` — wrapper Node CLI (butuh Node >= 20 dan folder \`deterministic/\`)
-          - \`scripts/\` — verify, benchmark, export
+          - \`bin/selm\` — delegasi ke \`selm-rs\` (kompatibilitas perintah native)
 
           Verifikasi: \`./selm-rs --version\` → \`selm-rs ${VERSION}\`.
 
-          Catatan jujur: arsip ini berisi binary native Linux x86_64; GUI membutuhkan X11/Wayland + OpenGL. Tidak ada data yang dikirim ke internet.
+          Catatan jujur: arsip ini berisi aplikasi native Linux x86_64 (dibangun di ubuntu-22.04, glibc ≤ 2.35); GUI membutuhkan X11/Wayland + OpenGL. Node CLI/web/launcher dan skrip benchmark/verifikasi tersedia di repo sumber (butuh Node >= 20 dan \`npm ci\` di folder \`deterministic/\`). Tidak ada data yang dikirim ke internet.
           EOF
+          ./"$STAGE/selm-rs" --version
+          ./"$STAGE/bin/selm" --version
           tar -C dist -czf "dist/${NAME}.tar.gz" "$NAME"
           ls -lh "dist/${NAME}.tar.gz"
 
@@ -101,11 +123,18 @@ jobs:
           set -euo pipefail
           NAME="selm-${VERSION}-windows-x86_64"
           STAGE="dist/${NAME}"
-          mkdir -p "$STAGE/bin" "$STAGE/scripts" "$STAGE/docs"
+          mkdir -p "$STAGE/bin" "$STAGE/docs"
           cp deterministic/rust/target/release/selm-rs.exe "$STAGE/selm-rs.exe"
           if [ -f deterministic/rust/target/release/selm-gui.exe ]; then cp deterministic/rust/target/release/selm-gui.exe "$STAGE/selm-gui.exe"; fi
-          cp deterministic/bin/selm.cmd deterministic/bin/selm.ps1 "$STAGE/bin/"
-          cp deterministic/scripts/verify.sh deterministic/scripts/verify-evidence.py deterministic/scripts/export-all.mjs deterministic/scripts/bench-752.mjs "$STAGE/scripts/"
+          cat > "$STAGE/bin/selm.cmd" <<'EOF'
+          @echo off
+          "%~dp0..\selm-rs.exe" %*
+          EOF
+          sed -i 's/^          //' "$STAGE/bin/selm.cmd"
+          cat > "$STAGE/bin/selm.ps1" <<'EOF'
+          & (Join-Path $PSScriptRoot "..\selm-rs.exe") @args
+          EOF
+          sed -i 's/^          //' "$STAGE/bin/selm.ps1"
           cp deterministic/README.md deterministic/CHANGELOG.md "$STAGE/"
           cp deterministic/docs/rust-app.md deterministic/docs/architecture.md "$STAGE/docs/"
           cat > "$STAGE/README-RELEASE.md" <<EOF
@@ -113,14 +142,27 @@ jobs:
 
           - \`selm-rs.exe\` — native Rust CLI (export, plot PDF, takeoff, nano, verify, demo)
           - \`selm-gui.exe\` — native Rust GUI (jika tersedia di arsip ini)
-          - \`bin/selm.cmd\` / \`bin/selm.ps1\` — wrapper Node CLI (butuh Node >= 20 dan folder \`deterministic/\`)
-          - \`scripts/\` — verify, benchmark, export
+          - \`bin/selm.cmd\` / \`bin/selm.ps1\` — delegasi ke \`selm-rs.exe\` (kompatibilitas perintah native)
 
           Verifikasi (PowerShell): \`.\\selm-rs.exe --version\` → \`selm-rs ${VERSION}\`.
 
-          Catatan jujur: arsip ini berisi binary native Windows x86_64 (build MSVC); GUI membutuhkan GPU/OpenGL. Tidak ada data yang dikirim ke internet.
+          Catatan jujur: arsip ini berisi aplikasi native Windows x86_64 (build MSVC); GUI membutuhkan GPU/OpenGL. Node CLI/web/launcher dan skrip benchmark/verifikasi tersedia di repo sumber (butuh Node >= 20 dan \`npm ci\` di folder \`deterministic/\`). Tidak ada data yang dikirim ke internet.
           EOF
-          (cd dist && powershell -NoProfile -Command "Compress-Archive -Path '${NAME}' -DestinationPath '${NAME}.zip' -Force")
+          ./"$STAGE/selm-rs.exe" --version
+          python - "$NAME" <<'PY'
+          import pathlib, sys, zipfile
+          name = sys.argv[1]
+          root = pathlib.Path("dist")
+          out = root / f"{name}.zip"
+          with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+              for p in sorted((root / name).rglob("*")):
+                  if p.is_file():
+                      z.write(p, p.relative_to(root).as_posix())
+          with zipfile.ZipFile(out) as z:
+              names = z.namelist()
+              assert names and all("\\" not in n for n in names), "zip entries must use forward slashes"
+              print("zip entries:", len(names), names[:5])
+          PY
           ls -lh "dist/${NAME}.zip"
 
       - name: Upload workflow artifact
@@ -128,6 +170,18 @@ jobs:
         with:
           name: selm-${{ steps.ver.outputs.version }}-${{ matrix.platform }}
           path: dist/selm-${{ steps.ver.outputs.version }}-${{ matrix.platform }}.${{ matrix.archive }}
+
+      - name: Attach native binaries to GitHub Release (Linux)
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && runner.os == 'Linux'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          FILES=(deterministic/rust/target/release/selm-rs)
+          if [ -f deterministic/rust/target/release/selm-gui ]; then FILES+=(deterministic/rust/target/release/selm-gui); fi
+          gh release upload "$TAG" "${FILES[@]}" --clobber --repo "${{ github.repository }}"
 
       - name: Attach archive to GitHub Release
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'

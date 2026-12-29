@@ -27,9 +27,16 @@ jobs:
             archive: zip
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - name: Download source archive (SHA-256 repo safe, no actions/checkout)
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/${{ github.repository }}/archive/refs/tags/${TAG}.tar.gz" -o src.tar.gz
+          tar -xzf src.tar.gz --strip-components=1
+          rm -f src.tar.gz
+          ls deterministic/package.json
 
       - name: Install Linux GUI dependencies
         if: runner.os == 'Linux'

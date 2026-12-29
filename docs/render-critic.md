@@ -57,6 +57,8 @@ Skor rata-rata desain **76**, verdict desain **NO** (2 ruang `NO_OPENING`/`DARK_
 
 Catatan kejujuran penting: temuan **`NO_OPENING` pada bedroom_2 adalah temuan nyata tentang generator demo**, bukan bug critic — `selm.house.layout` 10000×8000 bedrooms 2 memang tidak menaruh bukaan di dinding kamar 2 (Wall 9 hanya punya window di y=1640, yaitu milik bedroom_1). Laporkan apa adanya di UI/CSV; jangan "diperbaiki" dengan melonggarkan toleransi.
 
+Diverifikasi ulang reviewer HOME-6 di `2040e62` (runtime segar, `selm.house.layout` 10000×8000 bedrooms 2): angka §3 cocok — area 26.91 / 19.49 / 13.78 / 13.78 / 6.05 m²; bbox & aspect (living 5800×4640 / 1.25, kitchen 5800×3360 / 1.73, bedroom 4200×3280 / 1.28, bathroom 4200×1440 / 2.92); grid sunlight pts & avg (living 30 / 3.38, kitchen 18 / 1.83, bedroom_1 12 / 2.79, bedroom_2 16 / 2.06, bathroom 4 / 0.00); 8 bukaan (4 door, 4 window) dengan posisi persis seperti tabel; skor hasil rumus 95 / 81 / 89 / 63 / 50, rata-rata 76, verdict desain NO. Klaim `NO_OPENING` bedroom_2 terkonfirmasi (tidak ada bukaan yang berjarak ≤ 150 mm dari tepi polygon bedroom_2).
+
 ## 4. Spesifikasi implementasi (untuk SELM-3)
 
 ### 4.1 Modul `src/core/render-critic.js`

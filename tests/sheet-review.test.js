@@ -1,0 +1,120 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
+import { SHEET_IDS, normalizeReview, setSheetReview, reviewSummary, sheetReviewToCSV } from "../src/core/sheet-review.js";
+
+test("normalizeReview and setSheetReview validate ids, statuses and timestamps", () => {
+  assert.equal(SHEET_IDS.length, 10);
+  const empty = normalizeReview({});
+  assert.equal(Object.keys(empty).length, 10);
+  assert.ok(Object.values(empty).every((r) => r.status === "pending" && r.note === "" && r.updatedAt === null));
+  const next = setSheetReview(empty, "A-101", { status: "agreed", note: "checked" });
+  assert.notEqual(next, empty);
+  assert.equal(empty["A-101"].status, "pending");
+  assert.equal(next["A-101"].status, "agreed");
+  assert.equal(next["A-101"].note, "checked");
+  assert.ok(!Number.isNaN(Date.parse(next["A-101"].updatedAt)));
+  const cleared = setSheetReview(next, "A-102", { status: "cleared" });
+  assert.equal(cleared["A-101"].status, "agreed");
+  assert.equal(cleared["A-102"].status, "cleared");
+  assert.throws(() => setSheetReview(empty, "Z-999", { status: "agreed" }), /Unknown sheet id/);
+  assert.throws(() => setSheetReview(empty, "A-101", { status: "approved" }), /Invalid review status/);
+  const sanitized = normalizeReview({ "A-101": { status: "bogus" }, "A-102": { status: "cleared", note: "ok", updatedAt: "2026-01-01T00:00:00.000Z" } });
+  assert.equal(sanitized["A-101"].status, "pending");
+  assert.equal(sanitized["A-102"].status, "cleared");
+});
+
+test("reviewSummary counts statuses and complete only when nothing is pending", () => {
+  let review = normalizeReview({});
+  let sum = reviewSummary(review);
+  assert.deepEqual(sum, { total: 10, pending: 10, agreed: 0, cleared: 0, complete: false });
+  review = setSheetReview(review, "A-101", { status: "agreed" });
+  review = setSheetReview(review, "A-102", { status: "cleared" });
+  review = setSheetReview(review, "A-103", { status: "agreed" });
+  sum = reviewSummary(review);
+  assert.equal(sum.agreed, 2);
+  assert.equal(sum.cleared, 1);
+  assert.equal(sum.pending, 7);
+  assert.equal(sum.complete, false);
+  for (const id of SHEET_IDS) review = setSheetReview(review, id, { status: id.endsWith("2") ? "cleared" : "agreed" });
+  sum = reviewSummary(review);
+  assert.equal(sum.pending, 0);
+  assert.equal(sum.complete, true);
+  assert.equal(sum.agreed + sum.cleared, 10);
+});
+
+test("sheetReviewToCSV emits header and 10 rows", () => {
+  let review = normalizeReview({});
+  review = setSheetReview(review, "A-101", { status: "agreed", note: "ok, checked" });
+  const csv = sheetReviewToCSV(review);
+  const lines = csv.trim().split("\n");
+  assert.equal(lines[0], "sheet_id,status,note,updated_at");
+  assert.equal(lines.length, 11);
+  assert.ok(lines[1].includes('"A-001","pending"'));
+  const a101 = lines.find((l) => l.startsWith('"A-101"'));
+  assert.ok(a101.includes('"agreed"'));
+  assert.ok(a101.includes('"ok, checked"'));
+});
+
+test("web API exposes sheet review endpoints, state and CSV", async () => {
+  const rt = new SelmRuntime({ name: "Sheet Review Web", sketchupUrl: "http://127.0.0.1:1" });
+  const { server, port } = await startWebServer(rt, { port: 0 });
+  const base = `http://127.0.0.1:${port}`;
+  const post = (path, body) => fetch(base + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
+  try {
+    const g0 = await fetch(base + "/api/sheets/review").then((r) => r.json());
+    assert.equal(g0.ok, true);
+    assert.equal(Object.keys(g0.review).length, 10);
+    assert.equal(g0.summary.pending, 10);
+    const p1 = await post("/api/sheets/review", { id: "A-101", status: "agreed", note: "checked" });
+    assert.equal(p1.status, 200);
+    const j1 = await p1.json();
+    assert.equal(j1.ok, true);
+    assert.equal(j1.review["A-101"].status, "agreed");
+    assert.equal(j1.summary.agreed, 1);
+    assert.equal(j1.summary.pending, 9);
+    const g1 = await fetch(base + "/api/sheets/review").then((r) => r.json());
+    assert.equal(g1.review["A-101"].status, "agreed");
+    const state = await fetch(base + "/api/state").then((r) => r.json());
+    assert.equal(state.sheetReview["A-101"].status, "agreed");
+    assert.equal(state.sheetReviewSummary.agreed, 1);
+    const badId = await post("/api/sheets/review", { id: "Z-999", status: "agreed" });
+    assert.equal(badId.status, 400);
+    const badStatus = await post("/api/sheets/review", { id: "A-101", status: "nope" });
+    assert.equal(badStatus.status, 400);
+    const p2 = await post("/api/sheets/review", { id: "A-102", status: "cleared" });
+    assert.equal(p2.status, 200);
+    const csvRes = await fetch(base + "/api/export/sheets-review.csv");
+    assert.equal(csvRes.status, 200);
+    assert.match(csvRes.headers.get("content-type"), /text\/csv/);
+    assert.match(csvRes.headers.get("content-disposition"), /selm-sheets-review\.csv/);
+    const csv = await csvRes.text();
+    const lines = csv.trim().split("\n");
+    assert.equal(lines[0], "sheet_id,status,note,updated_at");
+    assert.equal(lines.length, 11);
+    const reset = await post("/api/sheets/review/reset");
+    assert.equal(reset.status, 200);
+    const jr = await reset.json();
+    assert.equal(jr.summary.pending, 10);
+    assert.equal(jr.review["A-101"].status, "pending");
+    const g2 = await fetch(base + "/api/sheets/review").then((r) => r.json());
+    assert.equal(g2.summary.pending, 10);
+    const mod = await fetch(base + "/core/sheet-review.js");
+    assert.equal(mod.status, 200);
+    assert.match(mod.headers.get("content-type"), /javascript/);
+    const modText = await mod.text();
+    assert.ok(modText.includes("export function setSheetReview"));
+    const html = await fetch(base + "/").then((r) => r.text());
+    assert.ok(html.includes('data-sheet-review="agreed"'));
+    assert.ok(html.includes('data-sheet-review="cleared"'));
+    assert.ok(html.includes('data-sheet-review="pending"'));
+    assert.ok(html.includes('id="m5-review-summary"'));
+    const app = await fetch(base + "/app.js").then((r) => r.text());
+    assert.ok(app.includes('from "/core/sheet-review.js"'));
+    assert.ok(app.includes("data-sheet-badge"));
+    assert.ok(app.includes("/api/sheets/review"));
+  } finally {
+    server.close();
+  }
+});

@@ -1,7 +1,7 @@
 # Agree / Clear Sheet Review — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #22 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 6 "10 sheets, 12 pages — Agree/Clear checkboxes").
-Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `6a0881b`.
+Status: **diimplementasikan** (gap #22 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 6 "10 sheets, 12 pages — Agree/Clear checkboxes").
+Pemilik implementasi: builder SELM (selm-su(2)). Disusun reviewer (SELM-2) dari kode aktual `main` `6a0881b`.
 
 ## 1. Kondisi saat ini (terukur)
 
@@ -53,8 +53,15 @@ Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` 
 
 ## 3. Kriteria penerimaan (verifikasi reviewer)
 
-- [ ] Test lulus semua (49 + test baru), deterministic 56/56, cargo 17/17.
-- [ ] `POST /api/sheets/review` round-trip via `GET /api/sheets/review`; id/status invalid → 400; reset → 10 pending; CSV 10 baris data.
-- [ ] UI: tombol Agree/Clear/Reset di tab Drawings, badge per tab, ringkasan `x/10 agreed · y cleared`; klik mengubah status sheet aktif tanpa reload.
-- [ ] Export sheet SVG/HTML dan overlay progress tidak berubah.
-- [ ] `docs/replace-all-matrix.md` baris #22 + tabel fitur 5D diperbarui dengan bukti terukur.
+- [x] Test lulus semua (root 60/60, deterministic 56/56, cargo 17/17).
+- [x] `POST /api/sheets/review` round-trip via `GET /api/sheets/review`; id/status invalid → 400; reset → 10 pending; CSV 10 baris data.
+- [x] UI: tombol Agree/Clear/Reset di tab Drawings, badge per tab, ringkasan `x/10 agreed · y cleared · z pending`; klik mengubah status sheet aktif tanpa reload.
+- [x] Export sheet SVG/HTML dan overlay progress tidak berubah.
+- [x] `docs/replace-all-matrix.md` baris #22 + tabel fitur 5D diperbarui dengan bukti terukur.
+
+## 4. Bukti implementasi
+
+- Modul: `src/core/sheet-review.js` (`SHEET_IDS` 10 id, `REVIEW_STATUSES`, `normalizeReview`, `setSheetReview`, `reviewSummary`, `sheetReviewToCSV`).
+- Runtime/API: `project.sheetReview` di `src/agent/runtime.js` (reset + save/load); `GET/POST /api/sheets/review`, `POST /api/sheets/review/reset`, `GET /api/export/sheets-review.csv` (`selm-sheets-review.csv`), `sheetReview` + `sheetReviewSummary` di `/api/state`.
+- UI: `index.html` (`.m5-review-actions` dengan `data-sheet-review="agreed"|"cleared"|"pending"`, `#m5-review-summary`), `app.js` (`renderSheetReviewUI`, badge `data-sheet-badge` di tab, handler POST, kartu export "Sheets review CSV"), `styles.css`.
+- Test: `tests/sheet-review.test.js` 4/4 (validasi + ringkasan + CSV + web API/state/CSV/UI wiring); root `npm test` 60/60 pass; `deterministic/npm test` 56/56 pass; `cargo test --workspace` 17/17 pass.

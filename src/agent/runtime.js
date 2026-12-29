@@ -25,6 +25,7 @@ export class SelmRuntime {
       onCosts: { prelims: 10, overheads: 5, risk: 4 },
       evmOverrides: {},
       baseline: null,
+      sheetReview: {},
       createdAt: new Date().toISOString(),
     };
     this.listeners = new Set();
@@ -72,6 +73,7 @@ export class SelmRuntime {
     this.project.scheduleFingerprint = null;
     this.project.scheduleOverrides = {};
     this.project.evmOverrides = {};
+    this.project.sheetReview = {};
     this.project.params = { ...DEFAULT_PARAMS };
     this.emit({ type: "project:reset", name });
     return this.project.design;
@@ -198,6 +200,7 @@ export class SelmRuntime {
       scheduleOverrides: this.project.scheduleOverrides || {},
       evmOverrides: this.project.evmOverrides || {},
       baseline: this.project.baseline || null,
+      sheetReview: this.project.sheetReview || {},
       artifacts: Object.keys(this.project.artifacts),
     };
     const path = join(dir, `${slug}.json`);
@@ -218,6 +221,7 @@ export class SelmRuntime {
     this.project.scheduleOverrides = payload.scheduleOverrides || {};
     this.project.evmOverrides = payload.evmOverrides || {};
     this.project.baseline = payload.baseline || null;
+    this.project.sheetReview = payload.sheetReview || {};
     this.project.schedule = null;
     this.project.scheduleFingerprint = null;
     this.project.artifacts = {};

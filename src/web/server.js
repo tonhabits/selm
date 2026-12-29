@@ -21,6 +21,7 @@ import { generateSheets } from "../core/sheets.js";
 import { buildNRM1CostPlan, nrm1ToCSV, DEFAULT_ON_COSTS } from "../core/nrm1.js";
 import { buildEarnedValue, earnedValueToCSV } from "../core/earned-value.js";
 import { elementRefs } from "../core/element-refs.js";
+import { normalizeReview, setSheetReview, reviewSummary, sheetReviewToCSV } from "../core/sheet-review.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
@@ -90,6 +91,8 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           artifacts: runtime.project.artifacts,
           schedule,
           baseline: runtime.project.baseline || null,
+          sheetReview: normalizeReview(runtime.project.sheetReview),
+          sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
           params: runtime.project.params,
           rates: runtime.project.rates,
           defaults: { params: DEFAULT_PARAMS, rates: DEFAULT_RATES },
@@ -160,6 +163,30 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         runtime.project.baseline = null;
         runtime.emit({ type: "baseline:reset" });
         return sendJson(res, 200, { ok: true, baseline: null });
+      }
+
+      if (req.method === "GET" && path === "/api/sheets/review") {
+        const review = normalizeReview(runtime.project.sheetReview);
+        return sendJson(res, 200, { ok: true, review, summary: reviewSummary(review) });
+      }
+
+      if (req.method === "POST" && path === "/api/sheets/review") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        try {
+          const review = setSheetReview(runtime.project.sheetReview, body.id, { status: body.status, note: body.note });
+          runtime.project.sheetReview = review;
+          runtime.emit({ type: "sheet:review", id: body.id, status: body.status });
+          return sendJson(res, 200, { ok: true, review, summary: reviewSummary(review) });
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+      }
+
+      if (req.method === "POST" && path === "/api/sheets/review/reset") {
+        runtime.project.sheetReview = {};
+        runtime.emit({ type: "sheet:review:reset" });
+        const review = normalizeReview(runtime.project.sheetReview);
+        return sendJson(res, 200, { ok: true, review, summary: reviewSummary(review) });
       }
 
       if (req.method === "POST" && path === "/api/parametric") {
@@ -318,6 +345,11 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         if (kind === "earned-value.csv") {
           const csv = earnedValueToCSV(runtime.ensureSchedule(), { baseline: runtime.project.baseline || null });
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-earned-value.csv"' });
+          return res.end(csv);
+        }
+        if (kind === "sheets-review.csv") {
+          const csv = sheetReviewToCSV(runtime.project.sheetReview);
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-sheets-review.csv"' });
           return res.end(csv);
         }
         if (kind === "sheets.html") {

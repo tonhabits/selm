@@ -19,6 +19,7 @@ import { buildTakeoff, buildBOM, takeoffToCSV, bomToCSV } from "../core/takeoff.
 import { buildCashFlow, buildGantt, cashflowToCSV } from "../core/cashflow.js";
 import { generateSheets } from "../core/sheets.js";
 import { buildNRM1CostPlan, nrm1ToCSV, DEFAULT_ON_COSTS } from "../core/nrm1.js";
+import { buildEarnedValue, earnedValueToCSV } from "../core/earned-value.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
@@ -138,6 +139,14 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           areaM2: designSummary(runtime.project.design).floorAreaM2,
         });
         return sendJson(res, 200, { ok: true, ...plan });
+      }
+
+      if (req.method === "GET" && path === "/api/earned-value") {
+        const schedule = runtime.ensureSchedule();
+        const dayParam = url.searchParams.get("day");
+        const day = dayParam !== null && dayParam !== "" ? Number(dayParam) : (runtime.project.day ?? schedule.durationDays);
+        const ev = buildEarnedValue(schedule, { day, baseline: runtime.project.baseline || null });
+        return sendJson(res, 200, { ok: true, ...ev });
       }
 
       if (req.method === "POST" && path === "/api/parametric") {
@@ -285,6 +294,11 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-nrm1.csv"' });
           return res.end(nrm1ToCSV(plan));
         }
+        if (kind === "earned-value.csv") {
+          const csv = earnedValueToCSV(runtime.ensureSchedule(), { baseline: runtime.project.baseline || null });
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-earned-value.csv"' });
+          return res.end(csv);
+        }
         if (kind === "sheets.html") {
           const res2 = generateSheets(runtime.project.design, runtime.ensureSchedule());
           res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
@@ -350,10 +364,16 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         return res.end(html);
       }
 
-      if (req.method === "GET" && path === "/core/nrm1.js") {
-        const data = await readFile(join(__dirname, "..", "core", "nrm1.js"));
-        res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" });
-        return res.end(data);
+      if (req.method === "GET" && path.startsWith("/core/") && path.endsWith(".js")) {
+        const name = path.slice("/core/".length);
+        if (/^[a-z0-9-]+\.js$/.test(name)) {
+          const file = join(__dirname, "..", "core", name);
+          if (existsSync(file)) {
+            const data = await readFile(file);
+            res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" });
+            return res.end(data);
+          }
+        }
       }
 
       if (req.method === "GET") {

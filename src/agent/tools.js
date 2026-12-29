@@ -450,33 +450,53 @@ export function buildTools(runtime) {
     };
   });
 
-  add("selm.element.update", "Update one element (material, phase, or parametric fields), rebuild its geometry, and recompute the schedule.", {
+  add("selm.element.update", "Update one element (material, phase, parametric fields, or EVM progress/actualCost 0..1), rebuild its geometry, and recompute the schedule.", {
     type: "object",
     properties: {
       id: { type: "string" }, material: { type: "string" },
       phase: { type: "string", enum: ["sitework", "structure", "envelope", "fitout"] },
       params: { type: "object" },
+      progress: { type: "number" },
+      actualCost: { type: "number" },
     },
     required: ["id"],
   }, async (args = {}) => {
     const design = runtime.project.design;
     const el = design.elements.find((e) => e.id === args.id);
     if (!el) throw new Error(`Element not found: ${args.id}`);
+    let evmChanged = false;
+    const evm = runtime.project.evmOverrides || (runtime.project.evmOverrides = {});
+    const setEvm = (key, raw) => {
+      const v = Number(raw);
+      if (!Number.isFinite(v)) throw new Error(`Invalid ${key}: ${raw}`);
+      evm[el.id] = { ...(evm[el.id] || {}), [key]: Math.max(0, Math.min(1, v)) };
+      evmChanged = true;
+    };
+    if (args.progress !== undefined) setEvm("progress", args.progress);
+    if (args.actualCost !== undefined) setEvm("actualCost", args.actualCost);
+    let designChanged = false;
     if (args.material !== undefined) {
       if (!design.materials[args.material]) throw new Error(`Unknown material: ${args.material}`);
       el.material = args.material;
+      designChanged = true;
     }
-    if (args.phase !== undefined) el.phase = args.phase;
+    if (args.phase !== undefined) { el.phase = args.phase; designChanged = true; }
     if (args.params && typeof args.params === "object") {
       el.params = { ...el.params, ...args.params };
       rebuildElementGeometry(design, el);
+      designChanged = true;
     }
-    design.version = (design.version || 0) + 1;
-    const schedule = runtime.rebuildSchedule();
+    if (designChanged) design.version = (design.version || 0) + 1;
+    const schedule = designChanged || evmChanged ? runtime.rebuildSchedule() : runtime.ensureSchedule();
     const report = verifyDesign(design);
+    const schedEl = schedule.elements.find((e) => e.id === el.id);
     return {
       ok: report.ok,
-      element: { id: el.id, type: el.type, name: el.name, layer: el.layer, material: el.material, phase: el.phase || null, params: el.params },
+      element: {
+        id: el.id, type: el.type, name: el.name, layer: el.layer, material: el.material, phase: el.phase || null, params: el.params,
+        ...(schedEl?.progress !== undefined ? { progress: schedEl.progress } : {}),
+        ...(schedEl?.actualCost !== undefined ? { actualCost: schedEl.actualCost } : {}),
+      },
       report,
       schedule,
     };

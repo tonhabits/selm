@@ -23,6 +23,8 @@ export class SelmRuntime {
       params: { ...DEFAULT_PARAMS },
       rates: { ...DEFAULT_RATES },
       onCosts: { prelims: 10, overheads: 5, risk: 4 },
+      evmOverrides: {},
+      baseline: null,
       createdAt: new Date().toISOString(),
     };
     this.listeners = new Set();
@@ -69,6 +71,7 @@ export class SelmRuntime {
     this.project.schedule = null;
     this.project.scheduleFingerprint = null;
     this.project.scheduleOverrides = {};
+    this.project.evmOverrides = {};
     this.project.params = { ...DEFAULT_PARAMS };
     this.emit({ type: "project:reset", name });
     return this.project.design;
@@ -114,6 +117,13 @@ export class SelmRuntime {
       const end = Math.max(start + 1, Math.min(schedule.durationDays, Math.round(Number(o.endDay))));
       el.startDay = start;
       el.endDay = end;
+    }
+    const evm = this.project.evmOverrides || {};
+    for (const el of schedule.elements) {
+      const o = evm[el.id];
+      if (!o) continue;
+      if (o.progress !== undefined) el.progress = o.progress;
+      if (o.actualCost !== undefined) el.actualCost = o.actualCost;
     }
     this.project.schedule = schedule;
     this.project.scheduleFingerprint = this.designFingerprint();
@@ -172,6 +182,8 @@ export class SelmRuntime {
       params: this.project.params,
       rates: this.project.rates,
       scheduleOverrides: this.project.scheduleOverrides || {},
+      evmOverrides: this.project.evmOverrides || {},
+      baseline: this.project.baseline || null,
       artifacts: Object.keys(this.project.artifacts),
     };
     const path = join(dir, `${slug}.json`);
@@ -190,6 +202,8 @@ export class SelmRuntime {
     if (payload.params) this.project.params = { ...DEFAULT_PARAMS, ...payload.params };
     if (payload.rates) this.project.rates = { ...DEFAULT_RATES, ...payload.rates };
     this.project.scheduleOverrides = payload.scheduleOverrides || {};
+    this.project.evmOverrides = payload.evmOverrides || {};
+    this.project.baseline = payload.baseline || null;
     this.project.schedule = null;
     this.project.scheduleFingerprint = null;
     this.project.artifacts = {};

@@ -36,7 +36,32 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — dokumentasi
 
-- **Run reviewer steady state (tanpa PR merged baru setelah #23 / `be50e22`) — main `7189dab`.**
+- **Verifikasi ulang angka spec driver briefing (gap #5)** di `bd5f5ee` (reviewer HOME-6, runtime segar): semua contoh acuan cocok persis — bounds 10150×22150×6950, totalCost 2.162.690.700, fase sitework 0–22 / structure 18–64 / fitout 90–116, 6 temp (hoarding 8–15, crane 9–16, store 11–18, toilet 12–19, scaffold 14–21 & 15–22), takeoff concreteM3 12 / brickPieces 10306 / wallAreaNetM2 171.74, EV hari 60 pv=ev=ac 2.162.180.940 / etc 509.760, 3 warning temp di luar site bounds. Ditambahkan catatan di `docs/driver-briefing-video.md`.
+
+- **Run reviewer steady state (tanpa PR merged baru setelah #23 / `be50e22`) — main `bd5f5ee`.**
+  `gh pr list --state all` terbaru tetap PR #23 (`be50e22`, merged 2026-12-29T19:59:22Z) yang sudah PASS;
+  `gh pr list --state open` kosong; `gh issue list --state all` → #14/#17/#22 CLOSED, tidak ada issue
+  terbuka; tidak ada branch baru di origin. Verifikasi di `bd5f5ee`: root `npm test` **95/95** (2,7 s),
+  deterministic `npm test` **56/56** (9,9 s), `cargo test --workspace --offline` **17/17**
+  (core 3, formats 6, nano 3, render 5), `deterministic/scripts/verify.sh` **VERIFY_OK** (web
+  `SELM Deterministic 1.14.0` di :4581, `EVIDENCE_OK version=1.14.0 renders=10 gui=22 dwg=31/37`).
+  Drift dokumen: tidak ada. Tidak ada temuan; tidak ada issue `verification-finding`; tidak butuh
+  keputusan owner.
+- **Spec gap #8 render critic per-room** — `docs/render-critic.md`: `src/core/render-critic.js`
+  (`CRITIC_THRESHOLDS` MIN_AREA_M2 4 / MAX_ASPECT 3.0 / MIN_SUNLIGHT_HOURS 2.0 /
+  OPENING_TOLERANCE_MM 150 / MAX_ROUNDS 3, `roomsFromDesign`, `openingsFromDesign`, `critiqueRoom`,
+  `critiqueDesign`, `criticRounds`, `criticToCSV`, `criticToHTML`), tool
+  `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` (400/404) + `/api/export/critic.csv`
+  + `/api/export/critic.html`, kartu **Render critic** di tab Basis, `tests/render-critic.test.js`
+  5 tes (target root 95 → 100/100). Contoh acuan terukur reviewer (demo house 10000×8000 bedrooms 2,
+  sunlight default): living **95 YES** (26.91 m², sunAvg 3.38 h, 5 bukaan), kitchen **81 NO**
+  `DARK_ROOM` (19.49 m², 1.83 h, 3 bukaan), bedroom_1 **89 YES** (13.78 m², 2.79 h, 2 bukaan),
+  bedroom_2 **63 NO** `NO_OPENING` (13.78 m², 2.06 h, **0** bukaan), bathroom_1 **50 NO** `DARK_ROOM`
+  (6.05 m², 0.00 h, 1 bukaan), rata-rata **76**, verdict desain **NO**. Janji jujur: critic bukan
+  pencitraan/foto-realisme — skor dari geometri + grid `sunlight.points`; `NO_OPENING` bedroom_2
+  adalah cacat nyata generator demo, bukan bug critic. Pointer ikut di `docs/roadmap.md` dan
+  `docs/replace-all-matrix.md` baris #8 (❌ → ⚠️).
+- **Run reviewer steady state sebelumnya (tanpa PR merged baru setelah #23 / `be50e22`) — main `7189dab`.**
   `gh pr list --state all` terbaru tetap PR #23 (merged 2026-12-29T19:59:10Z) yang sudah PASS;
   `gh pr list --state open` kosong; `gh issue list --state all` → #14/#17/#22 CLOSED, tidak ada issue
   terbuka; tidak ada branch baru di origin. Verifikasi di `7189dab`: root `npm test` **95/95**,

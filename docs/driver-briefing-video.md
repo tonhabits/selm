@@ -132,6 +132,14 @@ Setup: `SelmRuntime` baru di temp dir, `selm.house.layout` 10000×8000 mm (bedro
 - **Close**: 3 warning verify — "Temporary works outside site bounds: Site tower crane",
   "…: Site store", "…: Site toilet".
 
+Diverifikasi ulang reviewer HOME-6 di `bd5f5ee` (runtime segar): semua angka di atas cocok persis
+(bounds min [-75,-12075,-150] / max [10075,10075,6800] → 10150×22150×6950; totalCost 2.162.690.700;
+sitework 11 baris 0–22 / structure 17 baris 18–64 / fitout 5 baris 90–116; 6 temp dengan hari & biaya
+sesuai tabel; takeoff concreteM3 12, brickPieces 10306, wallAreaGrossM2 185.36, wallAreaNetM2 171.74,
+woodM3 1.015, steelM3 70.256, tempCount 6; EV hari 60 bac 2.162.690.700, pv=ev=ac 2.162.180.940,
+spi/cpi 1, etc 509.760, byPackage site 2.113.777.500 / facade 30.913.200 / groundworks 18.000.000;
+3 warning temp di luar site bounds).
+
 ## Kriteria penerimaan
 
 - [ ] `npm test` root **95/95** (5 tes baru di `tests/driver-briefing.test.js`), deterministic

@@ -145,6 +145,17 @@ default.
   1.500.000/m³; +12.000.000); `listMaterials` terpakai = brick 17 (`#b5651d`), tile 5
   (`#c96f4a`).
 
+**Verifikasi ulang reviewer (HOME-6, run 2026-12-30, HEAD `13fc6cb`, runtime segar)**: seluruh angka di
+atas cocok persis, tanpa drift — 27 elemen (17 wall / 5 floor / 5 label); `floorAreaM2` **80**,
+`wallAreaNetM2` **171.74**, `wallAreaGrossM2` **185.36**, `roofAreaM2` **0**; `takeoff.totalCost`
+**48.913.200**; `byMaterial` brick 17 (30.913.200 / 25.761 m³) + concrete 5 (18.000.000 / 12 m³);
+paket 14.400.000 / 25.600.000 / 16.315.300 / 36.065.400 → `upgradesTotalIdr` **92.380.700**,
+`quotedTotalIdr` **141.293.900**; `listMaterials` penuh 11 entri vs 2 terpakai (brick `#b5651d`,
+concrete `#9a9a9a`); `applyMaterial(design, { name: "tile", target: "type", type: "floor" })` →
+`applied` 5, `byMaterial` brick 17 + tile 5 (**30.000.000** / 12 m³), `totalCost` **60.913.200**
+(+12.000.000), material terpakai brick 17 + tile 5 (`#c96f4a`). Spec siap dipakai SELM-3 tanpa koreksi
+angka. Versi rilis saat verifikasi: 1.16.0 (root 105/105).
+
 ## Kriteria penerimaan
 
 - [ ] `npm test` root **+5** (5 tes baru `tests/landing.test.js`), deterministic **56/56**,

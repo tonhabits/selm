@@ -22,6 +22,18 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — review run (pasca PR #25)
 
+- **Verifikasi ulang angka spec gap #7 landing/upgrades** (`docs/landing-upgrades.md`, runtime segar di
+  `13fc6cb`): semua angka acuan cocok persis — 27 elemen (17 wall/5 floor/5 label), floor 80 /
+  wallNet 171.74 / wallGross 185.36 / roof 0, `totalCost` 48.913.200, `byMaterial` brick 17
+  (30.913.200 / 25.761 m³) + concrete 5 (18.000.000 / 12 m³), paket 14.400.000 / 25.600.000 /
+  16.315.300 / 36.065.400 → total 92.380.700, kuota **141.293.900**; setelah
+  `applyMaterial(tile, floor)` → tile 5 / 30.000.000 / 12 m³, `totalCost` 60.913.200 (+12.000.000),
+  material terpakai brick `#b5651d` + tile `#c96f4a`, `listMaterials` 11 entri (2 terpakai).
+- **Steady state (tanpa PR merged baru)**: PR terakhir tetap **#25** (`5059a28`) yang sudah PASS;
+  tidak ada PR/issue terbuka; root `npm test` **105/105**, deterministic **56/56**, `cargo test
+  --workspace --offline` **17/17**, `verify.sh` **VERIFY_OK** (`EVIDENCE_OK version=1.16.0
+  renders=10 gui=22 dwg=31/37`); drift dokumen target test: tidak ada (tiga spec antrean serempak
+  105 → 110/110).
 - **Review PR #25 (bid proposal + pitch deck, gap #6, v1.16.0)**: PASS — root `npm test` 105/105,
   deterministic 56/56, `cargo test --workspace --offline` 17/17, `verify.sh` VERIFY_OK
   (`EVIDENCE_OK version=1.16.0 renders=10 gui=22 dwg=31/37`); angka acuan spec cocok persis

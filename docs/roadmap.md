@@ -86,7 +86,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] Blender bridge
 - [ ] Poly Haven texture library
 - [x] Generator great rhombicosidodecahedron (Archimedean polyhedron) — `src/core/polyhedron.js` (`greatRhombicosidodecahedron`, `verifyArchimedeanSolid`), tool `selm.polyhedron.generate`, `tests/polyhedron.test.js` 4/4 (lihat [`great-rhombicosidodecahedron.md`](great-rhombicosidodecahedron.md))
-- [ ] Remotion-style data viz video
+- [ ] Remotion-style data viz video — spesifikasi siap di [`data-viz.md`](data-viz.md): `src/core/data-viz.js` (`VIZ_DEFAULTS`, `VIZ_SCENES` 3 scene = 360 frame, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`, `vizToHTML`, `vizToJSON`), tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `/api/viz/frame` + `/api/export/viz.html` + `/api/export/viz.svg`, kartu Data viz di tab Basis, `tests/data-viz.test.js` 5 tes (root 105 → 110/110)
 - [ ] Brick-by-brick 18k piece model
 - [x] Earned value PV/EV/AC — `src/core/earned-value.js`, API `/api/earned-value` + `/api/export/earned-value.csv`, KPI EV & SPI/CPI, panel EVM, override progress/actualCost, `tests/earned-value.test.js` (lihat [`earned-value.md`](earned-value.md))
 - [x] Baseline/current toggle — `src/core/baseline.js`, API `/api/baseline` + `/api/baseline/reset`, toggle Current/Baseline + Capture/Reset, cash flow baseline, `tests/baseline.test.js` 4/4 (lihat [`baseline-current.md`](baseline-current.md))

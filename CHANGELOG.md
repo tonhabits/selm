@@ -46,6 +46,40 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — review run (pasca PR #25)
 
+- **Spec gap #17 data viz deterministik (Remotion-style) di JS** (`docs/data-viz.md`, baru): timeline scene→frame
+  tanpa dependency, tanpa video encoding — `src/core/data-viz.js` (`VIZ_DEFAULTS` FPS 30 / SCENE_SECONDS 4 /
+  WIDTH 1280 / HEIGHT 720 / MARGIN 64 / SAMPLE_DAYS 10 / EVM_DAYS `[0,30,60,90,120]`, `VIZ_SCENES` 3 scene
+  (`phases`, `spend`, `evm`) × 4 s × 30 fps = **360 frame**, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`,
+  `vizToHTML`, `vizToJSON`, hash sha256 12 hex), tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz`
+  (400 tanpa elemen) + `GET /api/viz/frame?frame=N` (400 di luar 0..359) + `GET /api/export/viz.html`
+  (`selm-data-viz.html`) + `GET /api/export/viz.svg`, kartu **Data viz** (`#m5-viz`) di tab Basis,
+  `tests/data-viz.test.js` 5 tes (root 105 → 110/110). Angka acuan terukur reviewer di `9ad2f5a` (demo house
+  10000×8000): 27 elemen, `costByPhase` 18.000.000 (5) / 30.913.200 (17) / 0 (0) / 0 (5), fase → hari
+  0–24 / 18–66 / 60–96 / 90–120, `daily` 121, puncak harian **1.433.700** di hari **11** (64 hari berbiaya),
+  kumulatif hari 10/30/60/70 → 11.220.300 / 24.531.223 / 48.403.440 / 48.913.200; EVM hari 30/60/90 →
+  24.531.223 / 48.403.440 / 48.913.200, spi=cpi 1. Pointer ikut diperbarui: baris video 9
+  `docs/replace-all-matrix.md` (⚠️ + pointer spec) dan `docs/roadmap.md`. Jujur: **tanpa MP4/encoding**,
+  tanpa TTS, tanpa data publik eksternal — "video" = SVG per frame + pemutar JS di browser.
+- **Run reviewer steady state (2026-12-30, tanpa PR merged baru)**: PR terakhir tetap **#25** (`5059a28`,
+  PASS); open PR kosong, issue terbuka tidak ada (#14/#17/#22 CLOSED); `HEAD == origin/main == 9ad2f5a`;
+  root `npm test` **105/105**, deterministic **56/56**, `cargo test --workspace --offline` **17/17**,
+  `verify.sh` **VERIFY_OK** (`EVIDENCE_OK version=1.16.0 renders=10 gui=22 dwg=31/37`); versi 1.16.0 konsisten
+  (`deterministic/package.json`, `rust/Cargo.toml`, `launcher/manifest.json`), rilis terbaru
+  `v1.16.0-deterministic`; drift dokumen target test: tidak ada (empat spec antrean serempak 105 → 110/110).
+  Catatan lingkungan: server `:4581` milik worktree builder SELM-3 (v1.17.0, gap #5 driver briefing in-flight),
+  jadi verifikasi reviewer dijalankan di port terpisah (`SELM_WEB_PORT=4681`, server dari worktree ini).
+
+- **Verifikasi ulang angka spec gap #9 walkthrough JS** (`docs/walkthrough-js.md`, runtime segar di
+  `ae62940`): semua angka acuan cocok persis — 27 elemen (17 wall / 5 floor / 5 label), 42 solids,
+  504 triangle (`Σ face.length−2`), bounds min [-75,-75,-150] / max [10075,8075,2800]; 8 bukaan
+  (4 door + 4 window); ruang living 26.912 m² @(2900,2320), kitchen 19.488 @(2900,6320),
+  bedroom_1 13.776 @(7900,1640), bedroom_2 13.776 @(7900,4920), bathroom_1 6.048 @(7900,7280);
+  spawn 2900,2320. Tidak ada koreksi spek.
+- **Run reviewer steady state (2026-12-30)**: tidak ada PR merged baru (terakhir tetap PR #25 /
+  `5059a28`), tidak ada PR/issue terbuka; root `npm test` 105/105, deterministic 56/56,
+  `cargo test --workspace --offline` 17/17, `verify.sh` VERIFY_OK (`EVIDENCE_OK version=1.16.0
+  renders=10 gui=22 dwg=31/37`); drift dokumen target test: tidak ada.
+
 - **Spec gap #9 first-person walkthrough di JS** (`docs/walkthrough-js.md`, baru): raycaster 2D kamera orang
   pertama di browser tanpa WebGL/dependency — `src/core/walkthrough.js` (`WALK_DEFAULTS`, `walkSegments`,
   `walkRooms`, `buildWalkthrough`, `castRay`, `castRays`, `roomAt`, `walkthroughToHTML`), tool

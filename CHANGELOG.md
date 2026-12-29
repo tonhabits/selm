@@ -3,6 +3,32 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run (pasca PR #27, run 2)
+
+- **Steady state, tidak ada PR merged baru** setelah PR #27 (`1682c1b`, landing page gap #7, v1.18.0):
+  `gh pr list --state open` kosong; `gh issue list --state all` → hanya #14/#17/#22 CLOSED;
+  `gh release list` teratas tetap `v1.18.0-deterministic`; `git fetch origin --prune` tanpa perubahan —
+  `HEAD == origin/main == 7fe97a8` sebelum commit run ini.
+- Verifikasi di `7fe97a8`: root `npm test` **115/115 pass** (3,2 s); `deterministic/npm test` **56/56**
+  (10,2 s); `cargo test --workspace --offline` **17/17** (selm-core 3, selm-formats 6, selm-nano 3,
+  selm-render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `bash deterministic/scripts/verify.sh` →
+  **VERIFY_OK** (web `SELM Deterministic 1.18.0` di :4581 hidup, `EVIDENCE_OK version=1.18.0
+  renders=10 gui=22 dwg=31/37`, `scripts syntax OK`; native check di-skip).
+- Drift dokumen: **tidak ada** — empat spec antrean serempak 115 → 120/120, matrix 115/115 root /
+  56/56 det / 17/17 cargo, versi 1.18.0 konsisten.
+- **Spec gap #18 brick-by-brick model di JS ditambahkan**: `docs/brick-by-brick.md` — `src/core/bricks.js`
+  (`BRICK_SPEC` 240×60 siar 10 → pitch 250×70, `BRICK_EXPORT_LIMIT` 2000, `wallCourses`, `brickLayout`,
+  `buildBricks`, `bricksForRuntime`, `bricksSummary`, `bricksToCSV`, `bricksToOBJ`, `validateBricks`),
+  tool `selm.bricks.build`, API `GET /api/bricks` (+ `?limit=` preview), `/api/bricks/summary`,
+  `/api/bricks/csv`, `/api/export/bricks.obj` (cap 2000), kartu **Brick by brick** (`#m5-bricks`) di tab
+  Basis, `tests/brick-by-brick.test.js` 5 tes (root **115 → 120/120**); angka acuan demo house terukur:
+  17 wall, 680 kursi, **9.326 bata**, 774 terbuang, 20,144 m³, 36.259 kg, 111.912 triangle, wall terbesar
+  `_4` 810, terkecil 200; takeoff kasar `brickPieces` 10.306 (tidak diubah, selisih −9,5 % dijelaskan di spec).
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Berikutnya (SELM-3): implementasi #8 render critic → #9 walkthrough JS → #13 model export JS →
+  #17 data viz → #18 brick-by-brick; tiap PR wajib CHANGELOG + docs + release notes + bump versi +
+  tag/rilis `vX.Y.0-deterministic` + arsip Linux/Windows hari yang sama.
+
 ## Unreleased — review run (pasca PR #27)
 
 - **Steady state, tidak ada PR merged baru** setelah PR #27 (`1682c1b`, landing page + upgrade

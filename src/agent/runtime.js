@@ -22,6 +22,7 @@ export class SelmRuntime {
       scheduleOverrides: {},
       params: { ...DEFAULT_PARAMS },
       rates: { ...DEFAULT_RATES },
+      onCosts: { prelims: 10, overheads: 5, risk: 4 },
       createdAt: new Date().toISOString(),
     };
     this.listeners = new Set();

@@ -1,6 +1,6 @@
 # NRM1 Elemental Cost Plan Mapping — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #11 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 1/7/10).
+Status: **diimplementasikan** (gap #11 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 1/7/10) — `src/core/nrm1.js`, API `/api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1, `tests/nrm1.test.js`.
 Pemilik implementasi: SELM-3 (satu-satunya yang mengubah kode produksi). Dokumen ini disusun reviewer (SELM-2) dari kode aktual `main` `b3c1a9b`.
 
 ## 1. Kondisi saat ini (terukur)

@@ -241,7 +241,12 @@
               <div class="m5-view hidden" id="m5-view-costplan">
                 <div class="m5-costplan-head">
                   <div class="panel-title">Cost plan <span id="m5-costplan-meta"></span></div>
-                  <button class="btn ghost small" id="m5-costplan-reset">Reset rates</button>
+                  <div class="m5-cp-actions">
+                    <button class="btn ghost small active" data-m5-cpmode="package">Package</button>
+                    <button class="btn ghost small" data-m5-cpmode="nrm1">NRM1</button>
+                    <a class="btn ghost small" href="/api/export/nrm1.csv" download>NRM1 CSV</a>
+                    <button class="btn ghost small" id="m5-costplan-reset">Reset rates</button>
+                  </div>
                 </div>
                 <div class="m5-costplan-grid">
                   <div class="m5-costplan-card">

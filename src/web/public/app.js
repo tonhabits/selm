@@ -28,6 +28,7 @@ const state = {
   explode: 0,
   selectedId: null,
   isolatedId: null,
+  stressResults: {},
   layersVisible: {},
   view: "plan",
   activeTab: "canvas",
@@ -669,6 +670,44 @@ function toggleLayer(name) {
   applyLayerVisibility();
 }
 
+/* ---------- Stress test ---------- */
+function stressResultFor(id) {
+  const r = state.stressResults?.[id];
+  if (!r) return "";
+  if (!r.ok) return `<div class="hint stress-fail">Stress test error: ${esc((r.errors || []).join("; "))}</div>`;
+  const metrics = r.kind === "beam"
+    ? `σ ${r.stressMPa} MPa · SF ${r.safetyFactor} · δ ${r.deflectionMm} mm (limit ${r.deflectionLimitMm} mm)`
+    : `σ ${r.axialStressMPa} MPa · SF ${r.safetyFactor} · buckling ${r.bucklingFactor} (Pcr ${r.eulerLoadN} N)`;
+  return `<div class="stress-result ${r.pass ? "pass" : "fail"}">${esc(metrics)} · ${r.pass ? "PASS" : "FAIL"}</div>`;
+}
+function stressPanelHTML(el, prefix) {
+  if (!el || (el.type !== "beam" && el.type !== "column")) return "";
+  const inputId = prefix === "insp" ? "stress-load" : "m5-stress-load";
+  const btnId = prefix === "insp" ? "btn-stress-test" : "m5-btn-stress-test";
+  const hostId = prefix === "insp" ? "insp-stress-result" : "m5-stress-result";
+  return `<div class="insp-stress">
+        <div class="field"><label>Beban stress test (N)</label><input id="${inputId}" type="number" value="10000" step="500" min="1"></div>
+        <div class="insp-actions"><button class="btn ghost small btn-stress-test" id="${btnId}" data-stress-id="${esc(el.id)}">Stress test</button></div>
+        <div id="${hostId}">${stressResultFor(el.id)}</div>
+      </div>`;
+}
+async function runStressTest(id, loadInput, hostId) {
+  if (!id) return;
+  const loadN = Number(loadInput?.value) || 10000;
+  const host = $(hostId);
+  if (host) host.innerHTML = '<div class="hint">Menghitung stress test…</div>';
+  try {
+    const res = await api("/api/stress", { method: "POST", body: JSON.stringify({ id, loadN }) });
+    state.stressResults = state.stressResults || {};
+    state.stressResults[id] = res;
+    if (host) host.innerHTML = stressResultFor(id);
+    setStatus(res.ok ? `Stress test ${res.pass ? "PASS" : "FAIL"}: ${id}` : `Stress test error: ${id}`);
+  } catch (e) {
+    if (host) host.innerHTML = `<div class="hint stress-fail">${esc(e.message)}</div>`;
+    toast(e.message, "err");
+  }
+}
+
 /* ---------- Inspector ---------- */
 function renderInspector() {
   const host = $("inspector-body");
@@ -739,6 +778,7 @@ function renderInspector() {
         <button class="btn ghost small" id="btn-insp-focus">Lihat 3D</button>
         <button class="btn ghost small" id="btn-insp-clear">Deselect</button>
       </div>
+      ${stressPanelHTML(el, "insp")}
     </div>`;
 }
 async function applyInspector() {
@@ -1473,6 +1513,13 @@ function initInspector() {
     else if (e.target.closest?.("#btn-insp-focus")) { switchTab("view3d"); setCamera("iso"); }
     else if (e.target.closest?.("#btn-insp-clear")) selectElement(null);
   });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.(".btn-stress-test");
+    if (!btn) return;
+    const inM5 = Boolean(btn.closest("#m5-selected"));
+    const id = btn.dataset.stressId || state.selectedId;
+    runStressTest(id, $(inM5 ? "m5-stress-load" : "stress-load"), inM5 ? "m5-stress-result" : "insp-stress-result");
+  });
 }
 
 function initLayers() {
@@ -1850,6 +1897,7 @@ function renderSelected5D() {
     ${elementEvmRow(sched)}
     ${elementRefsRows(sel)}
     <div class="kv"><span>Remaining</span><b>${fmtIDR(Math.max(0, sched.cost - spent))}</b></div>
+    ${stressPanelHTML(sel, "m5")}
     <div class="insp-actions"><button class="btn ghost small" id="m5-sel-clear">Deselect</button></div>`;
 }
 

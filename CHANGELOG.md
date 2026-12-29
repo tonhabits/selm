@@ -3,6 +3,21 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.13.0 — stress test (gap #3)
+
+- **Gap #3 stress test** — `src/core/stress.js`: `MATERIAL_PROPERTIES` (steel/wood/concrete/default),
+  `sectionProps`, `analyzeBeam` (simply supported, point/UDL: M, σ, SF, δ, δ_lim), `analyzeColumn`
+  (Euler Pcr, bucklingFactor, σ tekan, SF), `analyzeElement`, `stressReport`, `stressToCSV`.
+  Tool `selm.stress.analyze`/`selm.stress.report`; API `GET/POST /api/stress` + `/api/export/stress.csv`;
+  tombol Stress test di inspector + selected 5D; `tests/stress.test.js` 5/5 (contoh baja σ 22,5 MPa /
+  SF 12,222 / δ 3,375 mm; kolom Pcr 1.827.704,5 N / buckling 182,77).
+- **Perbaikan artefak rilis issue #17** (PR #20, `80bf3f4`): runner Linux `ubuntu-22.04` (glibc ≤ 2.35)
+  + smoke test `selm-rs --version`; wrapper arsip `bin/selm`/`selm.cmd`/`selm.ps1` delegasi ke `selm-rs`;
+  zip Windows via Python `zipfile` separator `/`; binary utama `selm-rs`/`selm-gui` diunggah ulang.
+- **Version bump 1.13.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest (`latest 1.13.0`);
+  rilis `v1.13.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
+- Tests: root `npm test` 90/90; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.12.0 — launcher manager + temporary works
 
 - **Launcher / manager (gaya ArtCraft Launcher)** — `deterministic/src/core/launcher.js`,

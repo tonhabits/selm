@@ -532,3 +532,7 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 .m5-selected .kv b { font-size: 9.5px; }
 .m5-selected .insp-actions { margin-top: 6px; }
 
+.stress-result { margin-top: 6px; padding: 6px 8px; border-radius: 6px; font-size: 11px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.stress-result.pass { background: rgba(63,185,80,.14); color: #7ee787; border: 1px solid rgba(63,185,80,.35); }
+.stress-result.fail { background: rgba(248,81,73,.14); color: #ff9b94; border: 1px solid rgba(248,81,73,.35); }
+.stress-fail { color: #ff9b94; }

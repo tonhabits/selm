@@ -1,4 +1,11 @@
-# Roadmap & Status — SELM Deterministic 1.12.0
+# Roadmap & Status — SELM Deterministic 1.13.0
+
+## Selesai di 1.13.0 (stress test gap #3 + fix artefak rilis)
+
+- [x] **Gap #3 stress test** (root JS): `src/core/stress.js` — balok simply supported (point/UDL: M, σ, SF, δ, δ_lim) + kolom Euler (Pcr, bucklingFactor, σ tekan, SF), validasi input, fallback material + warnings; tool `selm.stress.analyze`/`selm.stress.report`; API `GET/POST /api/stress` + `/api/export/stress.csv`; tombol Stress test di inspector + selected 5D; `tests/stress.test.js` 5/5.
+- [x] **Perbaikan artefak rilis issue #17**: workflow `release-archives.yml` runner `ubuntu-22.04` (glibc ≤ 2.35) + smoke test, wrapper `bin/selm` delegasi ke `selm-rs`, zip Windows Python `zipfile` separator `/`, upload ulang binary utama; issue ditutup setelah verifikasi reviewer.
+- [x] **Version bump 1.13.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.13.0.
+- [x] **Verifikasi**: root `npm test` 90/90; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.12.0 (launcher manager + temporary works)
 

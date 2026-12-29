@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.12.0",
+  "latest": "1.13.0",
   "versions": [
+    {
+      "version": "1.13.0",
+      "tag": "v1.13.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-29T18:45:00Z",
+      "notes": "## SELM 1.13.0\n\n- **Gap #3 stress test**: `src/core/stress.js` (balok simply supported + kolom Euler: σ, SF, δ, buckling), tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + `/api/export/stress.csv`, tombol Stress test di panel elemen (inspector + selected 5D).\n- **Perbaikan artefak rilis (issue #17)**: arsip Linux/Windows glibc ≤ 2.35, wrapper `bin/selm` delegasi ke `selm-rs`, zip Windows separator `/`.\n- Verifikasi: root `npm test` 90/90; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.13.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.13.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.12.0",
       "tag": "v1.12.0-deterministic",

@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.12.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.13.0)
+
+Versi 1.13.0 menambahkan **gap #3 stress test** (root JS: `src/core/stress.js`, tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + CSV, panel Stress test) dan bump versi 1.13.0 di seluruh crate/binary (`selm-rs --version` → `1.13.0`). Verifikasi: root `npm test` 90/90; deterministic `npm test` 56/56; `cargo test --workspace` 17/17. Rilis 1.13.0 juga membawa perbaikan artefak rilis issue #17 (glibc ≤ 2.35, wrapper delegasi, zip Windows separator `/`).
 
 Versi 1.12.0 menambahkan **launcher / manager** (`src/core/launcher.js`, CLI `launcher ...`, web `/launcher`, manifest `launcher/manifest.json`, `GET /api/health` lintas versi) dan bump versi 1.12.0 di seluruh crate/binary (`selm-rs --version` → `1.12.0`). Verifikasi: root `npm test` 85/85; deterministic `npm test` 56/56; `cargo test --workspace` 17/17. Artefak rilis (issue #17): arsip Linux/Windows dibangun di `ubuntu-22.04` (glibc ≤ 2.35) + smoke test `selm-rs --version`, wrapper `bin/selm` delegasi ke `selm-rs`, zip Windows ber-separator `/`; skrip Node-only tersedia di repo (butuh `npm ci`).
 

@@ -20,8 +20,9 @@
 - [ ] Batch DWG → DXF/JSON takeoff otomatis via accoreconsole
 - [ ] SketchUp → SELM reverse sync (baca group/face/material kembali ke design graph)
 - [ ] DWG/DXF import → wall/room recognition (polyline → wall centerline)
+- [x] **Stress test (gap #3)** (1.13.0): `src/core/stress.js` (balok point/UDL + kolom Euler: σ, SF, δ, buckling), tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + CSV, tombol Stress test di panel elemen, `tests/stress.test.js` 5/5.
 - [x] **Launcher / manager gaya ArtCraft Launcher** (1.12.0): pemilih versi install/reinstall/switch/uninstall, data pengguna aman (migrasi backup-first + downgrade guard), `/api/health` lintas versi, preview + docs in-app, CLI `launcher`, web `/launcher`.
-- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.12.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page, elevasi ortografis); JS: DXF/SVG/JSON/CSV/HTML
+- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.13.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page, elevasi ortografis); JS: DXF/SVG/JSON/CSV/HTML
 - [ ] Versioning & diff design graph antar revisi
 
 ## Fase 3 — 4D/5D & Takeoff

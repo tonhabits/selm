@@ -3,6 +3,15 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.13.0 — stress test (gap #3) + rilis
+
+- **Gap #3 stress test** (root JS): `src/core/stress.js` (`analyzeBeam`, `analyzeColumn`, `analyzeElement`,
+  `stressReport`, `stressToCSV`), tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress`
+  + `/api/export/stress.csv`, tombol Stress test di panel elemen; `tests/stress.test.js` 5/5.
+- **Version bump 1.13.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock`; manifest latest 1.13.0
+  (dataSchema 2); `selm-rs --version` → `1.13.0`.
+- **Verifikasi**: root `npm test` 90/90; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.12.0 — launcher manager + temporary works
 
 - **Launcher / manager**: `src/core/launcher.js` + `src/core/launcher-ui.js` + `launcher/manifest.json`

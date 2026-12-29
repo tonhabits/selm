@@ -100,7 +100,7 @@ Hasil yang harus keluar (dihitung reviewer, selisih hari kalender murni):
 
 ## 8. Kriteria penerimaan
 
-- [ ] root `npm test` naik dari 85 → **90/90** (5 tes baru) dan tetap hijau.
+- [ ] root `npm test` naik dari 95 → **100/100** (5 tes baru) dan tetap hijau. (Angka "85 → 90/90" disinkronkan reviewer 2026-12-29 setelah PR #21/#23.)
 - [ ] deterministic `npm test` 56/56, `cargo test --workspace --offline` 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
 - [ ] Tanpa dependency baru di `package.json`.
 - [ ] Impor menulis hanya lewat `scheduleOverrides` + `evmOverrides` (+ `externalActivities` untuk baris added); `/api/state` tetap konsisten (`totalCost` tidak berubah karena impor kecuali activity baru).

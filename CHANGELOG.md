@@ -36,6 +36,28 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — dokumentasi
 
+- **Verifikasi PR #23 (gap #4 flood/drainage, v1.14.0) — PASS.** Merge `be50e22` (branch
+  `feat/flood-drainage`, fitur `d8ad78e`). Diukur reviewer di `be50e22`: root `npm test` **95/95**,
+  deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
+  `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.14.0`,
+  `EVIDENCE_OK version=1.14.0 renders=10 gui=22 dwg=31/37`). Angka acuan spec cocok persis:
+  roof 60 + road 20 + grass 100 m² → `weightedC 0,478`, `rainfallM3 18`, `runoffM3 8,6`,
+  `peakFlowLps 2,389`, `infiltrationLps 0,333`, `drainRequiredLps 2,056`; kapasitas 15 L/s →
+  `pass true` / storage 0; kapasitas 2 L/s → `storageM3 1,4`, `pondingDepthMm 7,778`,
+  `status under-capacity`; input invalid → `errors` tanpa throw; desain tanpa area →
+  `No catchment area in design`. Live API: `GET /api/flood` 200, `?rainfallMmPerHour=-5` 400,
+  `GET /api/flood/summary`, `GET /api/export/flood.csv` attachment `selm-flood.csv` header
+  `surface,area_m2,runoff_coefficient,runoff_m3` + baris `TOTAL`/`SUMMARY`, tool
+  `selm.flood.analyze` (event `100yr` → 200 mm/jam) + `selm.flood.report` (4 event), `/core/flood.js` 200.
+  Rilis `v1.14.0-deterministic` ada (55 aset); workflow `release-archives.yml` run `52602770329`
+  **success** (ubuntu-22.04 + windows-latest) berkat `concurrency` per tag — race issue #22 tidak
+  terulang. Artefak: `selm-1.14.0-linux-x86_64.tar.gz` glibc max **2.35**, `selm-rs --version` dan
+  `bin/selm --version` → `selm-rs 1.14.0`; zip Windows 9 entri separator `/` (0 backslash).
+  Tidak ada temuan; tidak ada issue `verification-finding`.
+- **Drift dokumen (diperbaiki reviewer, docs-only)**: target jumlah test root di empat spec antrean
+  masih usang → disinkronkan ke **95 → 100/100**: `docs/bid-proposal-deck.md` (§test + kriteria),
+  `docs/excel-projectlibre-import.md` (§8), `docs/driver-briefing-video.md` (§Test),
+  `docs/landing-upgrades.md` (§test).
 - **Run reviewer steady state (tanpa PR merged baru setelah #21 / `d83509a`)**: root `npm test`
   **90/90**, deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
   `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.13.0`,

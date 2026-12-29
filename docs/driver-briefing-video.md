@@ -90,7 +90,7 @@ dan disebut sebagai "—" di scene `programme`; jangan mengarang rentang hari.
 - HTML mandiri: tanpa `fetch`, tanpa CDN, tanpa gambar eksternal; timeline + tombol next/prev +
   tombol Print; satu tombol opsional `speechSynthesis` (matikan bila tidak ada di browser).
 
-## Test (`tests/driver-briefing.test.js`, 5 tes → root 90 → 95/95)
+## Test (`tests/driver-briefing.test.js`, 5 tes → root 95 → 100/100 — angka disinkronkan reviewer 2026-12-29 setelah PR #21/#23)
 
 1. `buildBriefing` pada design kosong → `ok:false`, `errors` berisi "No elements in design".
 2. `BRIEFING_SCENES` panjang 8, `SCENE_SECONDS` 5, `durationSec` 40, scene `startSec`/`endSec`

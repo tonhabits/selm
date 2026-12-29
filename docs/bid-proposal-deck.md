@@ -109,7 +109,7 @@ Navigasi & cetak (cek di `tests/bid.test.js` lewat string markup, bukan screensh
 5. API `GET /api/export/bid.html` → 200, `content-type` html, `content-disposition` filename benar;
    `POST /api/bid/option` dengan `name: ""` → 400.
 
-Target jumlah test root: **85 → 90/90**.
+Target jumlah test root: **95 → 100/100** (disinkronkan reviewer 2026-12-29 setelah PR #21/#23; angka "85 → 90/90" sudah usang).
 
 ## Contoh acuan terverifikasi (reviewer, commit ini)
 
@@ -133,7 +133,7 @@ bulat yang sama (`Math.round`, bukan truncate).
 ## Kriteria penerimaan
 
 - [ ] `src/core/bid.js` ada dengan 3 export bernama di atas.
-- [ ] `tests/bid.test.js` 5 tes lulus; root `npm test` 90/90 (tidak mengubah test lain).
+- [ ] `tests/bid.test.js` 5 tes lulus; root `npm test` 95 → 100/100 (tidak mengubah test lain).
 - [ ] `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option` jalan (cukup bukti live
       `curl` di catatan PR; tidak wajib screenshot karena Chromium headless hang memuat localhost).
 - [ ] Deck HTML mandiri: 10 slide, tanpa URL eksternal, `@media print` ada, checkbox opsi

@@ -177,3 +177,5 @@ Diukur ulang dengan `designToSolids` pada runtime segar (`selm.house.layout` 100
 444 tri `#b5651d` dan concrete 5 solid 60 tri `#9a9a9a`; GLB buffer 4032 + 6048 = 10080 B; STL binary
 84 + 50×504 = 25284 B. Angka ini sudah dicek dengan skrip probe sebelum spec ditulis, jadi bisa
 dipakai sebagai angka kunci test.
+
+Diverifikasi ulang reviewer HOME-6 di `b6aaafc` (runtime segar): semua angka cocok persis — 27 elemen / 42 solids / 336 vertex / 262 face (20 segitiga + 242 segi empat) / 504 triangle; bounds min [-75,-75,-150] max [10075,8075,2800]; brick 37 solid 444 tri, concrete 5 solid 60 tri; layer A-WALL 444 / A-FLOOR 60 dari 12 layer; GLB BIN 10.080 B; STL binary 25.284 B; warna linear brick [0.4621,0.1301,0.0123,1], concrete [0.3231,0.3231,0.3231,1].

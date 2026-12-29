@@ -5,6 +5,28 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — dokumentasi
 
+- Verifikasi reviewer `0143c9d` (tanpa PR merged baru setelah #20): root `npm test` **85/85**,
+  deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
+  `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.12.0`,
+  `EVIDENCE_OK version=1.12.0 renders=10 gui=22 dwg=31/37`). Drift dokumen: **tidak ada**.
+- Angka acuan pada catatan implementasi `docs/bid-proposal-deck.md` (commit `0143c9d`) diukur ulang
+  reviewer di runtime segar dan **cocok**: 27 elemen, 42 solids, `floorAreaM2` 80,
+  `wallAreaGrossM2` 185.36, `roofAreaM2` 0, `buildTakeoff` totalCost 48.913.200, NRM1 `projectCost`
+  58.206.708, `bidPrice` 65.191.513 / `perM2` 814.894 (margin 12%), `buildCashFlow` buckets 12 numerik +
+  13 titik (day 0..120) + `cumulative` array, `verifyDesign` ok true / warnings `[]`, EVM hari 60
+  bac 48.913.200 / pv=ev=ac 48.403.440 / spi 1 / cpi 1 / etc 509.760. Commit docs-only ini diendorse.
+- **Pra-review branch `feat/stress-test` (SELM-3, belum ada PR, commit `dae1dbd` "feat: stress test
+  analysis (gap #3) + v1.13.0")**: root `npm test` **90/90** (+5 `tests/stress.test.js`),
+  deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**. Angka contoh spec
+  diverifikasi ulang manual: beam baja 6000×100×200 / 10 kN point → M 15.000.000 Nmm, σ 22,5 MPa,
+  SF 12,222, δ 3,375 mm, δ_lim 16,667; UDL → M 7.500.000 / σ 11,25 / SF 24,444 / δ 2,109;
+  kolom 3000 / 100×100 / 10 kN → A 10.000, I 8.333.333,33, Pcr 1.827.704,5 N, buckling 182,77,
+  σ 1 MPa, SF 275. Live API (:4641): `GET/POST /api/stress` (id tak dikenal → 404, JSON invalid → 400,
+  `loadN` negatif → `ok:false` + error jelas), `GET /api/export/stress.csv` header
+  `element_id,name,type,material,loadN,stressMPa,safetyFactor,deflectionMm,bucklingFactor,pass`,
+  `selm.stress.report` → count 4 kolom (euler 25.492.281,8 N, buckling 5098,456, SF 450), versi 1.13.0 konsisten
+  di `package.json`/`Cargo.toml`/`manifest.json` + CHANGELOG root & deterministic. Status: pra-review
+  **OK**, menunggu PR untuk verifikasi formal di commit main.
 - Spesifikasi gap #6 **interactive bid proposal + pitch deck** (`docs/bid-proposal-deck.md`):
   `src/core/bid.js` (`DECK_SLIDES` 10 slide — cover/scope/takeoff/costplan/programme/cashflow/evm/
   risks/terms/options, `buildBidProposal`, `bidToHTML` (HTML mandiri, tanpa URL eksternal, `@media

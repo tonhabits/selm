@@ -1,6 +1,6 @@
 # Flood / Drainage Simulation — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #4 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 6 "flood simulation").
+Status: **diimplementasikan (1.14.0)** — gap #4 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 6 "flood simulation". Implementasi: `src/core/flood.js`, tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu Flood / drainage di tab Basis; test `tests/flood.test.js` 5/5.
 Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `80bf3f4`.
 
 ## 1. Kondisi saat ini (terukur)
@@ -102,9 +102,19 @@ Ekspor:
 
 ## 4. Kriteria penerimaan (verifikasi reviewer)
 
-- [ ] Test lulus semua (85 + test baru), deterministic 56/56, cargo 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
-- [ ] Angka contoh reviewer cocok persis: `weightedC 0.478`, `rainfallM3 18`, `runoffM3 8.6`, `peakFlowLps 2.389`, `storageM3 1.4` + `pondingDepthMm 7.778` pada kapasitas 2 L/s.
-- [ ] `GET /api/flood` + `selm.flood.analyze` mengembalikan `ok` + metrik; input invalid → 400/`ok false` dengan pesan jelas, bukan crash; desain tanpa area → error jelas.
-- [ ] Kartu Flood / drainage di tab Basis tampil + tombol Analyze bekerja; catatan kejujuran (rasional statis, bukan simulasi 2D) ada di UI dan di dokumen.
-- [ ] CSV `selm-flood.csv` header benar dan deterministik (urutan baris stabil).
-- [ ] `docs/replace-all-matrix.md` baris #4 (dan baris matriks video 6) diperbarui dengan bukti terukur; entri `CHANGELOG.md` + release notes + versi ikut di PR (aturan owner 2026-12-29 16:05 UTC).
+- [x] Test lulus semua (85 + test baru), deterministic 56/56, cargo 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
+- [x] Angka contoh reviewer cocok persis: `weightedC 0.478`, `rainfallM3 18`, `runoffM3 8.6`, `peakFlowLps 2.389`, `storageM3 1.4` + `pondingDepthMm 7.778` pada kapasitas 2 L/s.
+- [x] `GET /api/flood` + `selm.flood.analyze` mengembalikan `ok` + metrik; input invalid → 400/`ok false` dengan pesan jelas, bukan crash; desain tanpa area → error jelas.
+- [x] Kartu Flood / drainage di tab Basis tampil + tombol Analyze bekerja; catatan kejujuran (rasional statis, bukan simulasi 2D) ada di UI dan di dokumen.
+- [x] CSV `selm-flood.csv` header benar dan deterministik (urutan baris stabil).
+- [x] `docs/replace-all-matrix.md` baris #4 (dan baris matriks video 6) diperbarui dengan bukti terukur; entri `CHANGELOG.md` + release notes + versi ikut di PR (aturan owner 2026-12-29 16:05 UTC).
+
+## 5. Bukti implementasi (1.14.0)
+
+- **Modul**: `src/core/flood.js` — `SURFACE_RUNOFF` (roof 0.90, road 0.85, paving 0.85, water 1.00, grass 0.15, other 0.50), `RAINFALL_EVENTS` (`2yr` 60 mm/jam, `5yr` 90, `10yr` 120, `100yr` 200; durasi 60 mnt), `DEFAULT_FLOOD_INPUTS` (100 mm/jam, 60 mnt, infiltrasi 12 mm/jam, kapasitas drain 10 L/s), `surfaceClass`, `catchments`, `floodAnalysis`, `floodSummary`, `floodToCSV`.
+- **Angka uji acuan** (roof 60 m² + road 20 m² + grass 100 m², 100 mm/jam, 60 mnt, infiltrasi 12 mm/jam): `totalAreaM2 180`, `areaHa 0.018`, `weightedC 0.478`, `rainfallM3 18`, `runoffM3 8.6`, `peakFlowLps 2.389`, `infiltrationLps 0.333`, `drainRequiredLps 2.056`; kasus A kapasitas 15 L/s → `pass true`, `storageM3 0`, `pondingDepthMm 0`; kasus B kapasitas 2 L/s → `pass false`, `storageM3 1.4`, `pondingDepthMm 7.778`, `status "under-capacity"`.
+- **Validasi**: `rainfallMmPerHour` 0/-5/NaN, `durationMin` 0, `drainCapacityLps` -1, `infiltrationMmPerHour` -1, event tidak dikenal → `ok:false` + errors (tanpa throw); desain tanpa area → `ok:false` + `"No catchment area in design"`; `surfaceClass` mengabaikan `sunlight`/`label`; `mep`/`temp` masuk `other`.
+- **Tool/API**: `selm.flood.analyze` (field lengkap + warnings), `selm.flood.report` → 4 event + `worst` + `failing`; `GET /api/flood` 200 / input invalid 400, `GET /api/flood/summary` 200, `GET /api/export/flood.csv` attachment `selm-flood.csv` header `surface,area_m2,runoff_coefficient,runoff_m3` + baris `TOTAL`/`SUMMARY` deterministik.
+- **UI**: kartu **Flood / drainage** (`#m5-flood`) di tab Basis — input `#flood-rainfall` (default 100) + `#flood-drain` (default 10), tombol `#btn-flood-analyze` (**Analyze**), hasil peak flow / kapasitas / runoff / storage / ponding + badge PASS/UNDER-CAPACITY, tautan unduh `selm-flood.csv`, catatan kejujuran "Metode rasional statis — bukan simulasi hidrodinamika/banjir 2D."
+- **Test**: `tests/flood.test.js` 5/5; root `npm test` **95/95**; deterministic `npm test` 56/56; `cargo test --workspace` 17/17; `scripts/verify.sh` VERIFY_OK.
+- **Catatan jujur**: perhitungan hidrologi statis metode rasional — bukan simulasi hidrodinamika 2D, tanpa routing aliran permukaan, tanpa hidraulika jaringan pipa, tanpa model infiltrasi Green–Ampt; koefisien runoff tabel tetap, bukan kalibrasi lapangan.

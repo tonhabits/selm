@@ -3,6 +3,17 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.14.0 — flood / drainage (gap #4) + rilis
+
+- **Gap #4 flood/drainage** (root JS): `src/core/flood.js` (`SURFACE_RUNOFF`, `RAINFALL_EVENTS`,
+  `DEFAULT_FLOOD_INPUTS`, `surfaceClass`, `catchments`, `floodAnalysis`, `floodSummary`, `floodToCSV`),
+  tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` +
+  `/api/export/flood.csv`, kartu Flood / drainage di tab Basis; `tests/flood.test.js` 5/5.
+- **Workflow**: `concurrency` per tag di `release-archives.yml`.
+- **Version bump 1.14.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock`; manifest latest 1.14.0
+  (dataSchema 2); `selm-rs --version` → `1.14.0`.
+- **Verifikasi**: root `npm test` 95/95; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.13.0 — stress test (gap #3) + rilis
 
 - **Gap #3 stress test** (root JS): `src/core/stress.js` (`analyzeBeam`, `analyzeColumn`, `analyzeElement`,

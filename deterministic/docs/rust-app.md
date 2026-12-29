@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.13.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.14.0)
+
+Versi 1.14.0 menambahkan **gap #4 flood/drainage** (root JS: `src/core/flood.js`, tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu Flood / drainage di tab Basis) dan bump versi 1.14.0 di seluruh crate/binary (`selm-rs --version` → `1.14.0`). Verifikasi: root `npm test` 95/95; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.13.0 menambahkan **gap #3 stress test** (root JS: `src/core/stress.js`, tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + CSV, panel Stress test) dan bump versi 1.13.0 di seluruh crate/binary (`selm-rs --version` → `1.13.0`). Verifikasi: root `npm test` 90/90; deterministic `npm test` 56/56; `cargo test --workspace` 17/17. Rilis 1.13.0 juga membawa perbaikan artefak rilis issue #17 (glibc ≤ 2.35, wrapper delegasi, zip Windows separator `/`).
 

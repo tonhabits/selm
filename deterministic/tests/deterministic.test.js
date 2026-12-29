@@ -485,7 +485,7 @@ test("web server: new endpoints (takeoff, gantt, cashflow, exports, versions, im
   const post = async (p, body) => { const r = await fetch(base + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) }); return r.json(); };
   try {
     const state = JSON.parse((await get("/api/state")).text);
-    assert.equal(state.edition, "SELM Deterministic 1.13.0");
+    assert.equal(state.edition, "SELM Deterministic 1.14.0");
     assert.equal(state.summary.elements, 38);
     assert.equal(state.takeoff.totals.concreteM3, 17.488);
     assert.equal(state.gantt.rows.length, 38);
@@ -533,11 +533,11 @@ test("web server: new endpoints (takeoff, gantt, cashflow, exports, versions, im
   }
 });
 
-test("MCP: version 1.13.0 and new resources", async () => {
+test("MCP: version 1.14.0 and new resources", async () => {
   const rt = new SelmRuntime({ name: "MCP Test", dataDir: await tmp(), demo: true });
   const handle = createMcpHandler(rt);
   const init = await handle({ id: 1, method: "initialize", params: {} });
-  assert.equal(init.result.serverInfo.version, "1.13.0");
+  assert.equal(init.result.serverInfo.version, "1.14.0");
   const list = await handle({ id: 2, method: "resources/list" });
   const uris = list.result.resources.map((r) => r.uri);
   for (const u of ["selm://project/takeoff", "selm://project/gantt", "selm://project/cashflow", "selm://project/versions", "selm://recovery/status"]) assert.ok(uris.includes(u), u);
@@ -567,7 +567,7 @@ test("CLI: export, takeoff, gantt, recovery status", async () => {
 test("cross-platform static checks", async () => {
   const pkg = JSON.parse(await readFile("package.json", "utf8"));
   assert.equal(pkg.name, "selm-deterministic");
-  assert.equal(pkg.version, "1.13.0");
+  assert.equal(pkg.version, "1.14.0");
   assert.ok(pkg.scripts["recovery:verify"]);
   assert.ok(pkg.scripts["export:all"]);
   const files = execFileSync("rg", ["--files", "src"], { encoding: "utf8" }).trim().split("\n");

@@ -25,6 +25,7 @@ import { greatRhombicosidodecahedron, verifyArchimedeanSolid } from "../core/pol
 import { ductRun, pipeRun, conduitRun, autoMepLayout, ensureMepLayers } from "../core/mep.js";
 import { scaffoldRun, crane, siteCabin, hoardingRun, autoTempLayout, ensureTempLayers } from "../core/temporary-works.js";
 import { analyzeElement, stressReport } from "../core/stress.js";
+import { floodAnalysis, RAINFALL_EVENTS } from "../core/flood.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -686,6 +687,30 @@ export function buildTools(runtime) {
     sfMin: num(args.sfMin, 1.5),
     bfMin: num(args.bfMin, 2),
   }));
+
+  add("selm.flood.analyze", "Static rational-method flood/drainage analysis: surface runoff coefficients, rainfall volume, runoff, peak flow (L/s), infiltration, required drain capacity, storage and ponding depth.", {
+    type: "object",
+    properties: {
+      rainfallMmPerHour: { type: "number" }, durationMin: { type: "number" },
+      infiltrationMmPerHour: { type: "number" }, drainCapacityLps: { type: "number" },
+      event: { type: "string", enum: Object.keys(RAINFALL_EVENTS) },
+    },
+  }, async (args = {}) => floodAnalysis(runtime.project.design, args));
+
+  add("selm.flood.report", "Flood/drainage report across all deterministic rainfall events (2yr, 5yr, 10yr, 100yr) with worst case and failing events.", {
+    type: "object",
+    properties: {
+      infiltrationMmPerHour: { type: "number" }, drainCapacityLps: { type: "number" },
+    },
+  }, async (args = {}) => {
+    const results = Object.keys(RAINFALL_EVENTS).map((name) => ({
+      event: name,
+      ...floodAnalysis(runtime.project.design, { ...args, event: name }),
+    }));
+    const failing = results.filter((r) => !r.ok || r.pass === false);
+    const worst = results.reduce((best, r) => ((r.peakFlowLps ?? -1) > (best.peakFlowLps ?? -1) ? r : best), results[0]);
+    return { ok: results.every((r) => r.ok), results, worst, failing };
+  });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {
     const schedule = runtime.ensureSchedule();

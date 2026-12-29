@@ -3,6 +3,22 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.14.0 — flood / drainage (gap #4)
+
+- **Gap #4 flood/drainage** — `src/core/flood.js`: `SURFACE_RUNOFF` (roof 0.90, road 0.85, paving 0.85,
+  water 1.00, grass 0.15, other 0.50), `RAINFALL_EVENTS` (`2yr`/`5yr`/`10yr`/`100yr`), `DEFAULT_FLOOD_INPUTS`,
+  `surfaceClass`, `catchments`, `floodAnalysis` (metode rasional: rainfall m³, runoff m³, weightedC,
+  peak flow L/s, infiltrasi, drain required, storage, ponding), `floodSummary`, `floodToCSV`.
+  Tool `selm.flood.analyze`/`selm.flood.report`; API `GET /api/flood` + `/api/flood/summary` +
+  `/api/export/flood.csv`; kartu **Flood / drainage** (`#m5-flood`) di tab Basis; `tests/flood.test.js`
+  5/5 (roof 60 + road 20 + grass 100 → weightedC 0,478, runoff 8,6 m³, peak 2,389 L/s, storage 1,4 m³,
+  ponding 7,778 mm @2 L/s).
+- **Workflow rilis**: `concurrency` group per tag di `release-archives.yml` agar event release +
+  workflow_dispatch tidak balapan upload aset.
+- **Version bump 1.14.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest (`latest 1.14.0`);
+  rilis `v1.14.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
+- Tests: root `npm test` 95/95; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.13.0 — stress test (gap #3)
 
 - **Gap #3 stress test** — `src/core/stress.js`: `MATERIAL_PROPERTIES` (steel/wood/concrete/default),

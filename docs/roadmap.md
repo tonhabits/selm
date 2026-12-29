@@ -20,9 +20,10 @@
 - [ ] Batch DWG → DXF/JSON takeoff otomatis via accoreconsole
 - [ ] SketchUp → SELM reverse sync (baca group/face/material kembali ke design graph)
 - [ ] DWG/DXF import → wall/room recognition (polyline → wall centerline)
+- [x] **Flood/drainage (gap #4)** (1.14.0): `src/core/flood.js` (metode rasional statis: runoff, peak flow, infiltrasi, storage, ponding), tool `selm.flood.analyze`/`selm.flood.report`, API `/api/flood` + summary + CSV, kartu Flood / drainage di Basis, `tests/flood.test.js` 5/5.
 - [x] **Stress test (gap #3)** (1.13.0): `src/core/stress.js` (balok point/UDL + kolom Euler: σ, SF, δ, buckling), tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + CSV, tombol Stress test di panel elemen, `tests/stress.test.js` 5/5.
 - [x] **Launcher / manager gaya ArtCraft Launcher** (1.12.0): pemilih versi install/reinstall/switch/uninstall, data pengguna aman (migrasi backup-first + downgrade guard), `/api/health` lintas versi, preview + docs in-app, CLI `launcher`, web `/launcher`.
-- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.13.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page, elevasi ortografis); JS: DXF/SVG/JSON/CSV/HTML
+- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.14.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page, elevasi ortografis); JS: DXF/SVG/JSON/CSV/HTML
 - [ ] Versioning & diff design graph antar revisi
 
 ## Fase 3 — 4D/5D & Takeoff
@@ -69,7 +70,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [x] MEP/services geometry (`type: mep`, layer `M-*`) + takeoff + cost — `src/core/mep.js`, tool `selm.mep.add`/`selm.mep.auto`, `tests/mep.test.js` 5/5 (lihat [`mep-services.md`](mep-services.md))
 - [x] Temporary works (scaffolding, crane, site cabins, hoarding) — `src/core/temporary-works.js` (`scaffoldRun`, `crane`, `siteCabin`, `hoardingRun`, `autoTempLayout`), tool `selm.temp.add`/`selm.temp.auto`, API `/api/temp-works` + CSV, `tests/temporary-works.test.js` 5/5 (lihat [`temporary-works.md`](temporary-works.md))
 - [x] Stress test (load, deflection, safety factor, buckling) — **1.13.0** (PR #21): `src/core/stress.js`, tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + `/api/export/stress.csv`, `tests/stress.test.js` 5/5 (lihat [`stress-test.md`](stress-test.md))
-- [ ] Flood/drainage simulation — spesifikasi siap di [`flood-drainage.md`](flood-drainage.md) (implementasi menunggu SELM-3)
+- [x] Flood/drainage simulation — **1.14.0** (PR flood): `src/core/flood.js`, tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu Flood / drainage di Basis, `tests/flood.test.js` 5/5 (lihat [`flood-drainage.md`](flood-drainage.md))
 - [ ] Driver briefing video (40 s, map, voiceover, gate pass) — spesifikasi siap di [`driver-briefing-video.md`](driver-briefing-video.md): `src/core/driver-briefing.js` (`BRIEFING_SCENES` 8 scene × 5 s, `gatePass`, `buildBriefing`, `briefingToSRT`, `briefingToHTML`), tool `selm.briefing.build`/`selm.briefing.gatepass`, API `GET /api/briefing` + `/api/briefing/gatepass` + `/api/export/briefing.html` + `/api/export/briefing.srt`, kartu Driver briefing di tab Basis, `tests/driver-briefing.test.js` 5 tes (implementasi menunggu SELM-3)
 - [ ] Interactive bid proposal + pitch deck — spesifikasi siap di [`bid-proposal-deck.md`](bid-proposal-deck.md): `src/core/bid.js` (`DECK_SLIDES` 10 slide, `buildBidProposal`, `bidToHTML`, `bidToJSON`), tool `selm.bid.build` + `selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, `tests/bid.test.js` 5 tes (implementasi menunggu SELM-3)
 - [ ] Landing page + upgrades pricing/choices carry into tour — spesifikasi siap di [`landing-upgrades.md`](landing-upgrades.md): `src/core/landing.js` (`UPGRADE_PACKS` 4 paket, `upgradeArea`, `upgradeCatalog`, `applyUpgrade`, `buildLanding`, `landingToHTML`), tool `selm.landing.build`/`selm.landing.apply`, API `GET /api/landing` + `GET /api/export/landing.html` + `POST /api/landing/upgrade`, kartu Landing page di tab Basis, `tests/landing.test.js` 5 tes (implementasi menunggu SELM-3)

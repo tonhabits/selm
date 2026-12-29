@@ -24,6 +24,7 @@ import { elementRefs } from "../core/element-refs.js";
 import { normalizeReview, setSheetReview, reviewSummary, sheetReviewToCSV } from "../core/sheet-review.js";
 import { SHARE_ID_RE, buildShareSnapshot, shareIdFor, shareSummary, renderShareHTML } from "../core/share.js";
 import { analyzeElement, stressReport, stressToCSV } from "../core/stress.js";
+import { floodAnalysis, floodSummary, floodToCSV } from "../core/flood.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -442,6 +443,12 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-temp-works.csv"' });
           return res.end(csv);
         }
+        if (kind === "flood.csv") {
+          const result = floodAnalysis(runtime.project.design, {});
+          if (!result.ok) return sendJson(res, 400, { ok: false, errors: result.errors });
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-flood.csv"' });
+          return res.end(floodToCSV(result));
+        }
         if (kind === "stress.csv") {
           const report = stressReport(runtime.project.design, { loadN: 5000 });
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-stress.csv"' });
@@ -481,6 +488,39 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           return res.end(svg);
         }
         return sendJson(res, 404, { ok: false, error: "Unknown export" });
+      }
+
+      if (req.method === "GET" && path === "/api/flood/summary") {
+        const parseNum = (key) => {
+          if (!url.searchParams.has(key)) return undefined;
+          const raw = url.searchParams.get(key);
+          return raw === "" || raw === null ? undefined : Number(raw);
+        };
+        const opts = {};
+        for (const key of ["rainfallMmPerHour", "durationMin", "infiltrationMmPerHour", "drainCapacityLps"]) {
+          const v = parseNum(key);
+          if (v !== undefined) opts[key] = v;
+        }
+        const ev = url.searchParams.get("event");
+        if (ev) opts.event = ev;
+        return sendJson(res, 200, floodSummary(runtime.project.design, opts));
+      }
+
+      if (req.method === "GET" && path === "/api/flood") {
+        const parseNum = (key) => {
+          if (!url.searchParams.has(key)) return undefined;
+          const raw = url.searchParams.get(key);
+          return raw === "" || raw === null ? undefined : Number(raw);
+        };
+        const opts = {};
+        for (const key of ["rainfallMmPerHour", "durationMin", "infiltrationMmPerHour", "drainCapacityLps"]) {
+          const v = parseNum(key);
+          if (v !== undefined) opts[key] = v;
+        }
+        const ev = url.searchParams.get("event");
+        if (ev) opts.event = ev;
+        const result = floodAnalysis(runtime.project.design, opts);
+        return sendJson(res, result.ok ? 200 : 400, result);
       }
 
       if (req.method === "GET" && path === "/api/stress") {

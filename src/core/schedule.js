@@ -37,6 +37,8 @@ export function phaseForElement(el) {
     case "door":
     case "window":
       return "envelope";
+    case "mep":
+      return el.phase && PHASES.some((p) => p.id === el.phase) ? el.phase : "fitout";
     case "asset":
     case "label":
     case "polyline":
@@ -102,7 +104,7 @@ export function buildSchedule(design, { startDate = "2026-01-05", durationDays =
       const basis = elementCostBasisM3(el);
       const cost = elementCost(el, mergedRates);
       elements.push({
-        id: el.id, type: el.type, name: el.name, material: el.material,
+        id: el.id, type: el.type, name: el.name, material: el.material, layer: el.layer || null,
         phase: phase.id, startDay, endDay, volumeM3: Number(vol.toFixed(4)),
         costBasisM3: Number(basis.toFixed(4)), cost,
       });

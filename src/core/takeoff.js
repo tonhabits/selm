@@ -7,7 +7,9 @@ function round3(v) {
 }
 function roundObj(obj) {
   const out = {};
-  for (const [k, v] of Object.entries(obj)) out[k] = round3(v);
+  for (const [k, v] of Object.entries(obj)) {
+    out[k] = v && typeof v === "object" ? roundObj(v) : round3(v);
+  }
   return out;
 }
 
@@ -19,6 +21,8 @@ export function buildTakeoff(design, schedule = null) {
     concreteM3: 0, brickM3: 0, woodM3: 0, glassM3: 0, steelM3: 0, tileM3: 0,
     asphaltM3: 0, plasterM3: 0, fabricM3: 0, grassM3: 0, waterM3: 0,
     roofAreaM2: 0, roadAreaM2: 0, stairSteps: 0, columns: 0, beams: 0, assets: 0,
+    mepCount: 0, mepM3: 0,
+    mepByKind: { duct: { count: 0, volumeM3: 0 }, pipe: { count: 0, volumeM3: 0 }, conduit: { count: 0, volumeM3: 0 } },
   };
   const byType = {};
   const byMaterial = {};
@@ -86,6 +90,16 @@ export function buildTakeoff(design, schedule = null) {
       case "column": q.columns++; break;
       case "beam": q.beams++; break;
       case "asset": q.assets++; break;
+      case "mep": {
+        q.mepCount++;
+        q.mepM3 += vol;
+        const kind = el.params?.kind;
+        if (kind && q.mepByKind[kind]) {
+          q.mepByKind[kind].count++;
+          q.mepByKind[kind].volumeM3 += vol;
+        }
+        break;
+      }
       case "door": q.doors++; break;
       case "window": q.windows++; break;
       default: break;
@@ -104,8 +118,12 @@ export function buildTakeoff(design, schedule = null) {
   const errorCount = flags.filter((f) => f.severity === "error").length;
   const warnCount = flags.filter((f) => f.severity === "warn").length;
   const confidence = Math.max(0, Math.min(1, 1 - errorCount * 0.15 - warnCount * 0.02));
+  const quantities = roundObj(q);
   return {
-    quantities: roundObj(q),
+    quantities,
+    mepCount: quantities.mepCount,
+    mepM3: quantities.mepM3,
+    mepByKind: quantities.mepByKind,
     byType,
     byMaterial,
     totalCost,
@@ -116,6 +134,7 @@ export function buildTakeoff(design, schedule = null) {
       "Luas atap = proyeksi datar × faktor kemiringan (1/cos pitch).",
       "Volume beton/baja/kayu dihitung dari solid geometri eksak (m³).",
       "Harga memakai rate 5D aktif (IDR/m³); atap memakai lapisan genteng 50 mm.",
+      "MEP (duct/pipe/conduit) dihitung dari volume solid prismatik 12 sisi untuk pipa/konduit.",
     ],
   };
 }

@@ -38,7 +38,7 @@
 - [x] Earned value PV/EV/AC — `src/core/earned-value.js`, API `/api/earned-value` + CSV, kartu KPI EV & SPI/CPI, panel EVM, override progress/actualCost, `tests/earned-value.test.js`
 - [x] Baseline/current toggle — `src/core/baseline.js`, API `/api/baseline` + `/api/baseline/reset`, toggle Current/Baseline + Capture/Reset, cash flow baseline, `tests/baseline.test.js` 4/4 (lihat [`baseline-current.md`](baseline-current.md))
 - [x] Drawing ref / cost plan ref di panel elemen — `src/core/element-refs.js`, API `/api/element/refs`, chip Drawing ref + Cost plan ref di panel elemen, `tests/element-refs.test.js` 3/3 (lihat [`element-refs.md`](element-refs.md))
-- [ ] MEP/services geometry — spesifikasi siap di [`mep-services.md`](mep-services.md)
+- [x] MEP/services geometry — `src/core/mep.js` (`ductRun`, `pipeRun`, `conduitRun`, `autoMepLayout`), tool `selm.mep.add`/`selm.mep.auto`, takeoff `mep*`, package/NRM1 Services, `tests/mep.test.js` 5/5 (lihat [`mep-services.md`](mep-services.md))
 - [ ] Temporary works (scaffolding, crane, site cabins, hoarding)
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js` (14 group element 0–13, mapping 18 package, on-cost 9/10/13), API `GET /api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1 di tab Cost plan, `tests/nrm1.test.js`; invariant jumlah cocok dengan KPI project cost
 - [ ] Excel/ProjectLibre import, share link/multi-user
@@ -62,7 +62,7 @@
 
 Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukti dan status tiap gap.
 
-- [ ] MEP/services geometry (`type: mep`, layer `M-*`) + takeoff + cost — spesifikasi siap di [`mep-services.md`](mep-services.md) (implementasi menunggu SELM-3)
+- [x] MEP/services geometry (`type: mep`, layer `M-*`) + takeoff + cost — `src/core/mep.js`, tool `selm.mep.add`/`selm.mep.auto`, `tests/mep.test.js` 5/5 (lihat [`mep-services.md`](mep-services.md))
 - [ ] Temporary works (scaffolding, crane, site cabins, hoarding)
 - [ ] Stress test (load, deflection, safety factor, buckling)
 - [ ] Flood/drainage simulation

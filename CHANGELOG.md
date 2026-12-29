@@ -22,6 +22,23 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — review run (pasca PR #25)
 
+- **Spec gap #9 first-person walkthrough di JS** (`docs/walkthrough-js.md`, baru): raycaster 2D kamera orang
+  pertama di browser tanpa WebGL/dependency — `src/core/walkthrough.js` (`WALK_DEFAULTS`, `walkSegments`,
+  `walkRooms`, `buildWalkthrough`, `castRay`, `castRays`, `roomAt`, `walkthroughToHTML`), tool
+  `selm.walkthrough.build`/`selm.walkthrough.cast`, API `GET /api/walkthrough` + `/api/walkthrough/cast` +
+  `GET /api/export/walkthrough.html` (attachment `selm-walkthrough.html`), kartu **Walkthrough (JS)**
+  (`#m5-walk`) di tab Basis, `tests/walkthrough.test.js` 5 tes (root 105 → 110/110). Angka acuan terukur
+  reviewer di `ea8a2bd` (demo house 10000×8000 bedrooms 2): 27 elemen (17 wall/5 floor/5 label), **66
+  segmen** collider (50 wall + 8 door + 8 window dari 4 pintu + 4 jendela), spawn **2900,2320** (centroid
+  ruang terluas living 26.91 m²), `castRay` yaw 0/90/180/270 → **2825 wall / 2245 door / 2825 window /
+  2245 wall**. Pointer ikut diperbarui: `docs/replace-all-matrix.md` baris #9 (❌ → ⚠️ spec siap) dan
+  `docs/roadmap.md`. Jujur: raycast 2D kamera orang pertama, bukan WebGL/PBR path tracer (itu jalur Rust).
+- **Run reviewer steady state (tanpa PR merged baru)**: PR terakhir tetap **#25** (`5059a28`, PASS); open
+  PR kosong, issue terbuka tidak ada (#14/#17/#22 CLOSED); `HEAD == origin/main == ea8a2bd`; root `npm test`
+  **105/105**, deterministic **56/56**, `cargo test --workspace --offline` **17/17**, `verify.sh`
+  **VERIFY_OK** (`EVIDENCE_OK version=1.16.0 renders=10 gui=22 dwg=31/37`); drift dokumen target test:
+  tidak ada (tiga spec antrean serempak 105 → 110/110).
+
 - **Verifikasi ulang angka spec gap #7 landing/upgrades** (`docs/landing-upgrades.md`, runtime segar di
   `13fc6cb`): semua angka acuan cocok persis — 27 elemen (17 wall/5 floor/5 label), floor 80 /
   wallNet 171.74 / wallGross 185.36 / roof 0, `totalCost` 48.913.200, `byMaterial` brick 17

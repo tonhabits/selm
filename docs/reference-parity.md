@@ -29,6 +29,6 @@ Dokumen ini adalah ringkasan paritas terkini. Matriks lengkap per fitur, per vid
 
 ## Gap yang belum digantikan
 
-MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k model, earned value PV/EV/AC, baseline/current toggle, drawing ref/cost plan ref di panel elemen, Agree/Clear sheet review.
+MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k model, baseline/current toggle, drawing ref/cost plan ref di panel elemen, Agree/Clear sheet review.
 
 Detail dan rencana ada di [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10.

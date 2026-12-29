@@ -52,14 +52,14 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 | Right panel: planned progress, monthly spend, in progress, selected element | `#m5-progress-pct`, `#m5-spend` SVG, `#m5-inprogress-list`, `#m5-selected` | ✅ | CDP: 100% at day 120; 4 in progress at day 60; selected element rows schedule/cost/spent/remaining |
 | Bottom timeline: play, date, -7d, +7d, speed, full view | `#m5-timeline`, `[data-play]`, `[data-day-slider]`, `#m5-minus7`, `#m5-plus7`, `#m5-speed`, `#m5-full` | ✅ | CDP: day 120 → 113 → 120; full view 120 |
 | Save copy / Undo / Reset all | `#m5-save-copy` JSON download; `#m5-undo` stack 50; `#m5-reset-all` two-click confirm → reset + default parametric | ✅ | CDP: undo count `(1)`, undo restores; Save copy code path; Reset all two-click |
-| Baseline/current toggle | Baseline bars + time impact; belum ada tombol toggle eksplisit | ⚠️ | Baseline 38 bars, time impact 0.0 wks; gap: toggle Baseline/Current |
+| Baseline/current toggle | Baseline bars + time impact; spesifikasi toggle Current/Baseline + ringkasan selisih siap di [`baseline-current.md`](baseline-current.md) | ⚠️ | Baseline 38 bars, time impact 0.0 wks; spesifikasi + API `/api/baseline` + test; implementasi menunggu SELM-3 |
 | Share link / multi-user | Save copy JSON lokal; belum ada hosted share | ❌ | Gap: share artifact/link |
 | NRM1 elemental cost plan | Cost plan 18 packages + toggle **NRM1** 0–13 (14 group element, on-cost 9/10/13), API `GET /api/nrm1`, CSV `/api/export/nrm1.csv` | ✅ | `src/core/nrm1.js` (`NRM1_GROUPS`, `NRM1_BY_PACKAGE`, `packageIdForElement`, `buildNRM1CostPlan`, `nrm1ToCSV`); invariant `sum(rows 0–8) = baseCost`, `sum(rows 9,10,13) = onCosts.amount`, `projectCost = base + on-costs`; `tests/nrm1.test.js` 4/4; UI toggle Package/NRM1 di tab Cost plan; 18/18 package terpetakan tepat sekali |
 | Excel/ProjectLibre import | CSV/JSON export; belum ada import Excel/ProjectLibre | ❌ | Gap |
 | glTF/IFC/PDF/STEP/3MF export di JS | JS: DXF/SVG/JSON/CSV/HTML; Rust: PDF/GLB/IFC4/OBJ/STL/DAE/PNG | ⚠️ | Cross-link Rust; gap di JS |
 | MEP/services geometry | Toggle Services ada; belum ada elemen MEP (`type: mep`, layer `M-*`) | ❌ | UI menampilkan toast "No MEP/services elements in this model (gap)" |
 | Temporary works (scaffolding, crane, site cabins, hoarding) | Belum ada | ❌ | Gap |
-| Click element → drawing ref / cost plan ref | Selected panel: schedule/cost/spent/remaining; belum ada drawing ref/cost plan ref | ⚠️ | Gap: tambah ref |
+| Click element → drawing ref / cost plan ref | Selected panel: schedule/cost/spent/remaining; spesifikasi ref deterministik siap di [`element-refs.md`](element-refs.md) | ⚠️ | Spesifikasi + API `/api/element/refs` + mapping sheet/NRM1 + test; implementasi menunggu SELM-3 |
 | Earned value PV/EV/AC | BAC/PV/EV/AC/SV/CV/SPI/CPI/EAC/ETC/VAC/TCPI di client + API; 2 kartu KPI (EV, SPI/CPI) + panel EVM + baris PV/EV/AC elemen | ✅ | `src/core/earned-value.js` (`plannedFraction`, `buildEarnedValue`, `earnedValueSeries`, `earnedValueToCSV`); API `GET /api/earned-value?day=N` + `/api/export/earned-value.csv`; override `progress`/`actualCost` via `POST /api/element/update`; `tests/earned-value.test.js` 5/5; catatan kejujuran CPI=1 by construction tampil di panel EVM + Basis |
 
 ## 4. Matriks takeoff & benchmark 752 High St
@@ -212,9 +212,9 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 | 17 | Remotion-style data viz video | AIA HTML + SVG | ⚠️ | Timeline/data-driven video generator |
 | 18 | Brick-by-brick 18k piece model | Element graph + takeoff 62.044 bata | ⚠️ | Per-brick solids opsional (berat) |
 | 19 | Earned value PV/EV/AC | Planned/spent only | ✅ | [`earned-value.md`](earned-value.md) diimplementasikan: `src/core/earned-value.js`, API `/api/earned-value?day=N` + `/api/export/earned-value.csv`, kartu KPI EV & SPI/CPI, panel EVM (12 metrik + catatan CPI by construction), override `progress`/`actualCost` via `/api/element/update`, `tests/earned-value.test.js` 5/5 |
-| 20 | Baseline/current toggle | Baseline bars + time impact | ⚠️ | Toggle Baseline/Current + summary |
-| 21 | Drawing ref / cost plan ref di panel elemen | Selected panel schedule/cost/spent | ⚠️ | Tambah drawing ref + cost plan ref |
-| 22 | Agree/Clear sheet review | 10 sheets ada; review checkbox belum | ❌ | Tambah status review per sheet |
+| 20 | Baseline/current toggle | Baseline bars + time impact | ⚠️ | Spesifikasi siap: [`baseline-current.md`](baseline-current.md) — toggle Current/Baseline, capture/reset baseline via API, cash flow baseline, ringkasan selisih, test; implementasi oleh SELM-3 |
+| 21 | Drawing ref / cost plan ref di panel elemen | Selected panel schedule/cost/spent | ⚠️ | Spesifikasi siap: [`element-refs.md`](element-refs.md) — `drawingRefsForElement`, `costPlanRefForElement`, API `/api/element/refs`, chip sheet + ref NRM1 di panel, test; implementasi oleh SELM-3 |
+| 22 | Agree/Clear sheet review | 10 sheets ada; review checkbox belum | ⚠️ | Spesifikasi siap: [`sheet-review.md`](sheet-review.md) — `src/core/sheet-review.js`, API `/api/sheets/review` + CSV, tombol Agree/Clear/Reset + badge tab + ringkasan, test; implementasi oleh SELM-3 |
 | 23 | 5D Model "Services" toggle | Toast "No MEP/services elements" | ❌ | Sama dengan #1 |
 
 ## 11. Kesimpulan

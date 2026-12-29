@@ -152,7 +152,7 @@ UI (tab Basis): kartu **Model export** (`#m5-modelexport`) berisi 4 link unduh (
 
 ## 7. Kriteria penerimaan
 
-- root `npm test` **110 → 115/115** (5 tes baru), `deterministic/npm test` 56/56, `cargo test
+- root `npm test` **115 → 120/120** (5 tes baru), `deterministic/npm test` 56/56, `cargo test
   --workspace` 17/17 tidak berubah, `deterministic/scripts/verify.sh` VERIFY_OK.
 - Tanpa dependency baru; tanpa mengubah keluaran export yang sudah ada (DXF/SVG/JSON/CSV/HTML).
 - Keluaran byte-identik antar panggilan; `hash` 12 hex ada di `/api/export/model/summary`.

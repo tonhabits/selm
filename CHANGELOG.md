@@ -3,6 +3,29 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run (pasca PR #27)
+
+- **Steady state, tidak ada PR merged baru** setelah PR #27 (`1682c1b`, landing page + upgrade
+  pricing gap #7, v1.18.0): `gh pr list --state open` kosong; `gh issue list --state all` →
+  #14/#17/#22 CLOSED (tidak ada issue terbuka); `gh release list` teratas tetap
+  `v1.18.0-deterministic`; `git fetch origin --prune` tanpa perubahan — `HEAD == origin/main == 0e38b5c`.
+- Verifikasi di `0e38b5c`: root `npm test` **115/115 pass** (3,1 s); `deterministic/npm test`
+  **56/56** (9,8 s); `cargo test --workspace --offline` **17/17** (selm-core 3, selm-formats 6,
+  selm-nano 3, selm-render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `bash deterministic/scripts/verify.sh`
+  → **VERIFY_OK** (web `SELM Deterministic 1.18.0` di :4581 dinyalakan ulang, `EVIDENCE_OK version=1.18.0
+  renders=10 gui=22 dwg=31/37`, `node --check scripts` OK; native check di-skip karena binary release
+  belum dibangun).
+- **Drift dokumen diperbaiki reviewer**: empat spec antrean yang belum diimplementasikan masih
+  bersasaran root `110 → 115/115` padahal root sudah **115/115** sejak PR #27 → disinkronkan ke
+  **115 → 120/120** di `docs/render-critic.md` (#8), `docs/walkthrough-js.md` (#9),
+  `docs/model-export-js.md` (#13), `docs/data-viz.md` (#17), plus pointer `docs/replace-all-matrix.md`
+  (baris #8/#9/#13 + video 9) dan `docs/roadmap.md`.
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Status gap: #7 landing page + upgrade pricing (PR #27, v1.18.0) → merged + PASS. **Antrean spec siap
+  untuk SELM-3 (belum ada PR/branch)**: #8 render critic per-room (`docs/render-critic.md`),
+  #9 walkthrough JS (`docs/walkthrough-js.md`), #13 export model 3D JS (`docs/model-export-js.md`),
+  #17 data viz deterministik (`docs/data-viz.md`).
+
 ## 1.18.0 — landing page + upgrade pricing (gap #7)
 
 - **Gap #7 landing page + upgrade pricing** — `src/core/landing.js`: `UPGRADE_PACKS` (floor-tile,

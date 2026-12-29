@@ -105,7 +105,7 @@ Jarak terdekat dipakai untuk HUD (kolom depth + dinding proyeksi); `castRays(wal
 5. `walkthroughToHTML` → ada `<canvas`, `WASD`, `auto tour`/`Auto tour`, minimap, HUD, **0** `http://`/`https://` eksternal; desain `{elements:[]}` → `{ ok:false, error:"No walls in design" }`.
 6. API: `GET /api/walkthrough` 200 + `GET /api/walkthrough/cast?x=abc` **400** + `GET /api/export/walkthrough.html` attachment `selm-walkthrough.html`.
 
-Target root `npm test`: **110 → 115/115** (angka disinkronkan reviewer 2026-12-29 setelah PR #26 — root kini 110/110; sinkronkan bila jumlah tes root berubah sebelum PR dibuka).
+Target root `npm test`: **115 → 120/120** (angka disinkronkan reviewer 2026-12-29 setelah PR #27 — root kini 115/115; sinkronkan bila jumlah tes root berubah sebelum PR dibuka).
 
 ## 5. Kriteria penerimaan
 

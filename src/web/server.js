@@ -25,6 +25,7 @@ import { normalizeReview, setSheetReview, reviewSummary, sheetReviewToCSV } from
 import { SHARE_ID_RE, buildShareSnapshot, shareIdFor, shareSummary, renderShareHTML } from "../core/share.js";
 import { analyzeElement, stressReport, stressToCSV } from "../core/stress.js";
 import { floodAnalysis, floodSummary, floodToCSV } from "../core/flood.js";
+import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-import.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -44,6 +45,21 @@ async function readBody(req) {
   let body = "";
   for await (const chunk of req) body += chunk;
   return body;
+}
+
+async function readBodyLimited(req, limit = 2 * 1024 * 1024) {
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) {
+      const err = new Error("Body too large");
+      err.code = "TOO_LARGE";
+      throw err;
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
 }
 
 function scheduleToCSV(s) {
@@ -150,6 +166,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           baseline: runtime.project.baseline || null,
           sheetReview: normalizeReview(runtime.project.sheetReview),
           sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
+          externalActivities: runtime.project.externalActivities || [],
           params: runtime.project.params,
           rates: runtime.project.rates,
           defaults: { params: DEFAULT_PARAMS, rates: DEFAULT_RATES },
@@ -161,6 +178,44 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/design") {
         return sendJson(res, 200, runtime.project.design);
+      }
+
+      if (req.method === "POST" && path === "/api/schedule/import") {
+        let raw;
+        try {
+          raw = await readBodyLimited(req);
+        } catch (e) {
+          if (e.code === "TOO_LARGE") return sendJson(res, 413, { ok: false, error: "Body too large (max 2 MB)" });
+          throw e;
+        }
+        let body;
+        try {
+          body = JSON.parse(raw || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        if (!body || !body.kind || body.content === undefined || body.content === null || body.content === "") {
+          return sendJson(res, 400, { ok: false, error: "kind and content are required" });
+        }
+        try {
+          const schedule = runtime.ensureSchedule();
+          const rows = parseImport(body.kind, body.content, { startDate: schedule.startDate });
+          const { report } = applyImport(runtime, rows, {
+            kind: String(body.kind).trim().toLowerCase(),
+            dryRun: body.dryRun === true,
+            extendDuration: body.extendDuration !== false,
+            defaultPhase: body.defaultPhase || "fitout",
+          });
+          return sendJson(res, 200, { ok: true, report });
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+      }
+
+      if (req.method === "GET" && path === "/api/schedule/import/template") {
+        const csv = scheduleTemplateCSV(runtime.ensureSchedule());
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-schedule-template.csv"' });
+        return res.end(csv);
       }
 
       if (req.method === "GET" && path === "/api/schedule") {

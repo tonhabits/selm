@@ -1,6 +1,6 @@
 # Excel / ProjectLibre / MS Project Import — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #12 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10).
+Status: **diimplementasikan (1.15.0)** — gap #12 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10. Implementasi: `src/core/schedule-import.js`, tool `selm.schedule.import`/`selm.schedule.export-template`, API `POST /api/schedule/import` + `GET /api/schedule/import/template`, panel Import programme di tab Programme; test `tests/schedule-import.test.js` 5/5.
 Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `17bc64c`.
 
 ## 1. Kondisi saat ini (terukur)
@@ -100,9 +100,19 @@ Hasil yang harus keluar (dihitung reviewer, selisih hari kalender murni):
 
 ## 8. Kriteria penerimaan
 
-- [ ] root `npm test` naik dari 95 → **100/100** (5 tes baru) dan tetap hijau. (Angka "85 → 90/90" disinkronkan reviewer 2026-12-29 setelah PR #21/#23.)
-- [ ] deterministic `npm test` 56/56, `cargo test --workspace --offline` 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
-- [ ] Tanpa dependency baru di `package.json`.
-- [ ] Impor menulis hanya lewat `scheduleOverrides` + `evmOverrides` (+ `externalActivities` untuk baris added); `/api/state` tetap konsisten (`totalCost` tidak berubah karena impor kecuali activity baru).
-- [ ] Angka contoh §6 cocok (diuji di tes + dilaporkan di CHANGELOG).
-- [ ] Docs: entri `CHANGELOG.md` root (+ deterministic bila relevan), `docs/roadmap.md` gap #12 → ✅, baris #12 di `docs/replace-all-matrix.md`, versi/dokumentasi rilis sesuai aturan owner 2026-12-29 16:05 UTC.
+- [x] root `npm test` naik dari 95 → **100/100** (5 tes baru) dan tetap hijau. (Angka "85 → 90/90" disinkronkan reviewer 2026-12-29 setelah PR #21/#23.)
+- [x] deterministic `npm test` 56/56, `cargo test --workspace --offline` 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
+- [x] Tanpa dependency baru di `package.json`.
+- [x] Impor menulis hanya lewat `scheduleOverrides` + `evmOverrides` (+ `externalActivities` untuk baris added); `/api/state` tetap konsisten (`totalCost` tidak berubah karena impor kecuali activity baru).
+- [x] Angka contoh §6 cocok (diuji di tes + dilaporkan di CHANGELOG).
+- [x] Docs: entri `CHANGELOG.md` root (+ deterministic bila relevan), `docs/roadmap.md` gap #12 → ✅, baris #12 di `docs/replace-all-matrix.md`, versi/dokumentasi rilis sesuai aturan owner 2026-12-29 16:05 UTC.
+
+## 9. Bukti implementasi (1.15.0)
+
+- **Modul** `src/core/schedule-import.js` (murni JS stdlib, tanpa dependency baru; hanya `node:zlib` untuk XLSX deflate): `parseImport(kind, content, { startDate })`, `applyImport(target, rows, { kind, dryRun, extendDuration, defaultPhase })`, `scheduleTemplateCSV(schedule, limit)`.
+- **Format**: `mspdi-xml` (regex blok `<Task>`, ambil `UID`/`Name`/`Start`/`Finish`/`Cost`/`PercentComplete`; `Summary=1` dan task tanpa `Name` diabaikan), `csv` (delimiter `,`/`;`/tab, kutip `"` + `""`, alias header `id/uid/key`, `name/task name/nama`, `start/mulai`, `finish/end/selesai`, `cost/harga/biaya`, `percentcomplete/progress/progres`), `xlsx` (ZIP reader EOCD + central directory, method 0 stored + method 8 `inflateRawSync`, `xl/worksheets/sheet1.xml` + `xl/sharedStrings.xml`, nilai cache `<v>` + `t="s"` + `inlineStr`; base64 atau Buffer).
+- **Konversi tanggal** (`startDate` proyek default `2026-01-05`): `startDay = max(0, dayOf(start))`, `endDay = max(startDay + 1, dayOf(finish) + 1)` (endDay eksklusif, tanggal finish inklusif), `durationDays = endDay − startDay`. Contoh §6: Site clearance 0–5 (5 hari), Foundations 5–20 (15 hari), Steel frame 20–40 (20 hari); progress 1 / 0.4 / 0; cost 5 jt / 25 jt / 60 jt; total 90 jt.
+- **applyImport**: cocok via `key` → `name` (case-insensitive, trim) → else `added` (`ext_N` di `project.externalActivities[]`, phase `defaultPhase || "fitout"`); matched menulis `scheduleOverrides[id] = { startDay, endDay }` (clamp `0..durationDays`) dan `evmOverrides[id].progress = percentComplete/100` (clamp 0..1); `element.cost` tidak berubah; `costDelta = sum(file.cost) − sum(matched cost)`; `extendDuration` (default true) menaikkan `durationDays` ke `max(endDay)` dan melaporkan `extendedDuration { from, to }`; `dryRun` hanya report tanpa menulis override/external/duration; baris tanpa tanggal valid → `skipped` dengan alasan.
+- **Tool/API/UI**: `selm.schedule.import` → `{ ok, report, schedule }`; `selm.schedule.export-template` → CSV template; `POST /api/schedule/import` 200 `{ ok, report }` / 400 kind tidak dikenal, body kosong, XML/CSV tanpa task valid / 413 body > 2 MB; `GET /api/schedule/import/template` attachment `selm-schedule-template.csv`; `/api/state` memuat `externalActivities`; panel **Import programme** di tab Programme (`#import-kind`, `#import-file`, `#import-dry-run`, `#btn-import-schedule`, `#btn-import-template`, `#import-report`) + catatan kejujuran batasan XLSX/MSPDI.
+- **Test**: `tests/schedule-import.test.js` 5/5 (mspdi-xml contoh §6; csv setara + report identik; xlsx stored+deflate+inlineStr; applyImport override + cost tetap + costDelta; web API 400/dry run/template/markup). Root `npm test` **100/100**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: XLSX hanya sheet pertama + nilai cache (file belum pernah dibuka Excel bisa kosong), tanpa formula, tanpa `.xls` lama, tanpa `.ods`; MSPDI hanya `Task` (bukan resource assignment/WBS/calendar), durasi hari kalender, tanggal naif tanpa zona waktu, `<PredecessorsLink>` tidak dipakai (tanpa penjadwalan ulang CPM); impor tidak mengubah geometri/material/volume; biaya file hanya dilaporkan di `costDelta`, `totalCost` tetap dari rate material.

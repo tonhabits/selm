@@ -243,6 +243,20 @@
                 </div>
                 <div class="m5-programme-summary" id="m5-programme-summary">—</div>
                 <div class="m5-gantt" id="m5-gantt"></div>
+                <div class="m5-basis-card" id="programme-import" style="margin-top:12px">
+                  <div class="panel-title">Import programme</div>
+                  <div class="m5-basis-list">
+                    <div class="field"><label>Format</label><select id="import-kind"><option value="mspdi-xml">XML ProjectLibre / MS Project (MSPDI)</option><option value="csv">CSV / TSV</option><option value="xlsx">XLSX (sheet pertama)</option></select></div>
+                    <div class="field"><label>File</label><input type="file" id="import-file" accept=".xml,.csv,.tsv,.xlsx"></div>
+                    <label class="hint"><input type="checkbox" id="import-dry-run"> Dry run (hanya laporan, tidak mengubah jadwal)</label>
+                    <div class="insp-actions">
+                      <button class="btn primary small" id="btn-import-schedule">Import</button>
+                      <a class="btn ghost small" id="btn-import-template" href="/api/schedule/import/template" download>Template CSV</a>
+                    </div>
+                    <div id="import-report" class="hint">—</div>
+                    <div class="hint">Batasan jujur: XLSX hanya sheet pertama + nilai cache (tanpa formula, tanpa .xls/.ods); MSPDI hanya Task (tanpa resource/WBS/calendar, durasi hari kalender, tanggal naif, predecessor tidak dipakai); impor tidak mengubah geometri/material/volume — hanya tanggal, progres, dan biaya rencana dilaporkan.</div>
+                  </div>
+                </div>
               </div>
               <div class="m5-view hidden" id="m5-view-cashflow">
                 <div class="m5-cashflow-head">

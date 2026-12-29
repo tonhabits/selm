@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.14.0
+# Roadmap & Status — SELM Deterministic 1.15.0
+
+## Selesai di 1.15.0 (Excel / ProjectLibre import gap #12)
+
+- [x] **Gap #12 Excel/ProjectLibre/MS Project import** (root JS): `src/core/schedule-import.js` (`parseImport` mspdi-xml/csv/xlsx murni JS tanpa dependency, `applyImport` lewat `scheduleOverrides` + `evmOverrides`, `externalActivities` untuk baris tak cocok, `scheduleTemplateCSV`), tool `selm.schedule.import`/`selm.schedule.export-template`, API `POST /api/schedule/import` (limit 2 MB → 413) + `GET /api/schedule/import/template`, panel Import programme di tab Programme; `tests/schedule-import.test.js` 5/5.
+- [x] **Version bump 1.15.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.15.0.
+- [x] **Verifikasi**: root `npm test` 100/100; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.14.0 (flood / drainage gap #4)
 

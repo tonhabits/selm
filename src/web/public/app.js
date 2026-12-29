@@ -1515,6 +1515,7 @@ function initInspector() {
   });
   document.addEventListener("click", (e) => {
     if (e.target.closest?.("#btn-flood-analyze")) { runFloodAnalysis(); return; }
+    if (e.target.closest?.("#btn-import-schedule")) { runScheduleImport(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2072,6 +2073,25 @@ function renderProgramme() {
       </div>`);
     }
   }
+  const externals = state.externalActivities || [];
+  for (const a of externals) {
+    idx++;
+    const days = Math.max(1, a.endDay - a.startDay);
+    const left = (a.startDay / dur) * 100;
+    const width = Math.max(0.8, (days / dur) * 100);
+    parts.push(`<div class="m5-gantt-row ext-row" data-m5-ext="${esc(a.id)}" title="${esc(a.name)} · external · ${fmtIDR(a.cost)}">
+      <span class="g-id">E-${String(idx).padStart(3, "0")}</span>
+      <span class="g-name">${esc(a.name)} <em>(external)</em></span>
+      <span class="g-num">${days}</span>
+      <span class="g-num">${addDays(s.startDate, a.startDay).slice(5)}</span>
+      <span class="g-num">${addDays(s.startDate, a.endDay).slice(5)}</span>
+      <span class="g-num g-float">—</span>
+      <div class="m5-gantt-track">
+        <div class="m5-gantt-bar ext" style="left:${left}%;width:${width}%;background:#8b949e"></div>
+        <div class="m5-gantt-cursor" style="left:${dayPct}%"></div>
+      </div>
+    </div>`);
+  }
   $("m5-gantt").innerHTML = parts.join("");
   $("m5-programme-meta").textContent = `${s.elements.length} aktivitas · ${s.startDate} → ${s.endDate} · critical = float 0${mode === "baseline" ? " · BASELINE" : ""}`;
   const sum = $("m5-programme-summary");
@@ -2270,6 +2290,55 @@ async function runFloodAnalysis() {
 }
 function renderFloodCard() {
   if ($("m5-flood")) runFloodAnalysis();
+}
+
+function renderImportReport(report) {
+  const host = $("import-report");
+  if (!host) return;
+  if (!report) { host.textContent = "—"; return; }
+  const rows = (report.activities || []).map((a) => `<tr>
+    <td>${esc(a.name || "")}</td>
+    <td>${esc(a.status)}</td>
+    <td>${a.startDay !== undefined ? `${a.startDay}–${a.endDay}` : "—"}</td>
+    <td>${a.progress !== undefined ? Math.round(a.progress * 100) + "%" : "—"}</td>
+    <td>${esc(a.reason || a.id || "")}</td>
+  </tr>`).join("");
+  host.innerHTML = `<div class="hint">rows ${report.rows} · matched ${report.matched} · added ${report.added} · skipped ${report.skipped} · costDelta ${fmtIDR(report.costDelta || 0)}${report.extendedDuration ? ` · durasi ${report.extendedDuration.from} → ${report.extendedDuration.to} hari` : ""}</div>
+    <table class="import-table"><thead><tr><th>Nama</th><th>Status</th><th>Start–End</th><th>Progres</th><th>ID / alasan</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="hint">Batasan: XLSX hanya sheet pertama + nilai cache; MSPDI hanya Task; impor tidak mengubah geometri/material/volume.</div>`;
+}
+function readImportFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file"));
+    reader.onload = () => {
+      const text = String(reader.result || "");
+      resolve(text);
+    };
+    if (file.name.toLowerCase().endsWith(".xlsx")) reader.readAsDataURL(file);
+    else reader.readAsText(file);
+  });
+}
+async function runScheduleImport() {
+  const host = $("import-report");
+  const fileInput = $("import-file");
+  const file = fileInput?.files?.[0];
+  if (!file) { toast("Pilih file terlebih dahulu", "err"); return; }
+  const kind = $("import-kind")?.value || "csv";
+  const dryRun = Boolean($("import-dry-run")?.checked);
+  if (host) host.innerHTML = '<div class="hint">Mengimpor jadwal…</div>';
+  try {
+    let content = await readImportFile(file);
+    if (kind === "xlsx") content = content.includes(",") ? content.split(",").slice(1).join(",") : content;
+    const res = await api("/api/schedule/import", { method: "POST", body: JSON.stringify({ kind, content, dryRun }) });
+    if (!res.ok) throw new Error(res.error || "Import gagal");
+    renderImportReport(res.report);
+    toast(dryRun ? "Dry run selesai" : `Import selesai: ${res.report.matched} matched`, "ok");
+    if (!dryRun) await refreshState();
+  } catch (e) {
+    if (host) host.innerHTML = `<div class="hint stress-fail">Import: ${esc(e.message)}</div>`;
+    toast(`Import: ${e.message}`, "err");
+  }
 }
 
 function updateModel5DDayUI() {
@@ -2652,6 +2721,7 @@ async function refreshState() {
   state.lastAppliedRates = { ...data.rates };
   state.lastAppliedParams = { ...data.params };
   state.sheetReview = normalizeReview(data.sheetReview);
+  state.externalActivities = data.externalActivities || [];
   if (data.baseline?.activities) {
     state.baseline = data.baseline;
   } else if (!state.baseline && data.schedule?.elements?.length) {

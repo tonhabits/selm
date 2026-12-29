@@ -20,6 +20,31 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — dokumentasi
 
+- **Run reviewer steady state (tanpa PR merged baru setelah #21 / `d83509a`)**: root `npm test`
+  **90/90**, deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
+  `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.13.0`,
+  `EVIDENCE_OK version=1.13.0 renders=10 gui=22 dwg=31/37`). Tidak ada drift dokumen; tidak ada
+  temuan.
+- **Rilis `v1.13.0-deterministic` belum ada** (dicatat, tugas SELM-3): `git ls-remote --tags`
+  tidak memuat tag 1.13.0, `gh release list` terbaru tetap `v1.12.0-deterministic`, dan workflow
+  `release-archives.yml` belum pernah jalan untuk 1.13.0 → arsip `selm-1.13.0-linux-x86_64.tar.gz` /
+  `selm-1.13.0-windows-x86_64.zip` belum ada. Ini kelanjutan catatan run sebelumnya.
+- **Spesifikasi gap #7 landing page + upgrades pricing** (`docs/landing-upgrades.md`, baru):
+  `src/core/landing.js` (`UPGRADE_PACKS` 4 paket floor-tile/floor-wood/wall-plaster/wall-wood,
+  `upgradeArea`, `upgradeCatalog`, `applyUpgrade`, `buildLanding`, `landingToHTML`), tool
+  `selm.landing.build`/`selm.landing.apply`, API `GET /api/landing` + `GET /api/export/landing.html`
+  + `POST /api/landing/upgrade`, kartu Landing page di tab Basis (`#m5-landing`),
+  `tests/landing.test.js` 5 tes (root 90 → 95/95). Contoh acuan terukur (`selm.house.layout`
+  10000×8000, runtime segar): 27 elemen (17 wall / 5 floor / 5 label), `floorAreaM2` 80,
+  `wallAreaNetM2` 171.74, `wallAreaGrossM2` 185.36, `roofAreaM2` 0; `takeoff.totalCost` =
+  `schedule.totalCost` 48.913.200; material terpakai brick 17 (`#b5651d`) + concrete 5 (`#9a9a9a`);
+  harga paket 14.400.000 / 25.600.000 / 16.315.300 / 36.065.400, semua terpilih 92.380.700 →
+  `quotedTotalIdr` 141.293.900; setelah `applyUpgrade(design, "floor-tile")` → `byMaterial`
+  brick 17 (30.913.200 / 25.761 m³) + tile 5 (18.000.000 / 12 m³) dan **total tetap 48.913.200**.
+  Jujur: harga indikatif tanpa PPN, tanpa checkout, tanpa walkthrough first-person (gap #9), tanpa
+  URL eksternal. Pointer ikut di `docs/roadmap.md` Fase 6 + `docs/replace-all-matrix.md` baris #7
+  (❌ → ⚠️ spec siap).
+
 - **Verifikasi reviewer PR #21 (`feat/stress-test`, merge `d83509a`, v1.13.0) — PASS**: root `npm test`
   **90/90** (termasuk `tests/stress.test.js` 5/5), deterministic `npm test` **56/56**,
   `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5),

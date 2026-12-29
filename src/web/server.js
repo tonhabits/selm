@@ -29,6 +29,7 @@ import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-
 import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
 import { briefingForRuntime, gatePassForRuntime, briefingToHTML, briefingToSRT } from "../core/driver-briefing.js";
 import { landingForRuntime, applyUpgradeForRuntime, landingToHTML } from "../core/landing.js";
+import { critiqueDesign, criticRounds, criticToCSV, criticToHTML, CRITIC_THRESHOLDS } from "../core/render-critic.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -200,6 +201,49 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/critic") {
+        const design = runtime.project.design;
+        const roundsParam = url.searchParams.get("rounds");
+        let rounds = null;
+        if (roundsParam !== null) {
+          if (!/^\d+$/.test(roundsParam) || Number(roundsParam) > CRITIC_THRESHOLDS.MAX_ROUNDS) {
+            return sendJson(res, 400, { ok: false, errors: [`rounds must be an integer 0..${CRITIC_THRESHOLDS.MAX_ROUNDS}`] });
+          }
+          rounds = Number(roundsParam);
+        }
+        let result;
+        if (rounds !== null) {
+          const series = criticRounds(design, { rounds });
+          if (!series.ok) return sendJson(res, 400, { ok: false, error: series.error, errors: [series.error] });
+          result = { ...series.final, rounds: series.rounds };
+        } else {
+          result = critiqueDesign(design);
+          if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error, errors: [result.error] });
+        }
+        const roomId = url.searchParams.get("room");
+        if (roomId !== null && roomId !== "") {
+          const found = result.rooms.find((r) => r.id === roomId || r.name === roomId);
+          if (!found) return sendJson(res, 404, { ok: false, errors: [`Unknown room: ${roomId}`] });
+          result = {
+            ...result,
+            room: found,
+            rooms: [found],
+            problems: found.problems,
+            score: found.score,
+            verdict: found.verdict,
+            summary: {
+              rooms: 1,
+              noRooms: found.verdict === "NO" ? 1 : 0,
+              avgScore: found.score,
+              critical: found.problems.filter((p) => p.severity === "critical").length,
+              previousScore: null,
+              delta: 0,
+            },
+          };
+        }
+        return sendJson(res, 200, result);
       }
 
       if (req.method === "GET" && path === "/api/landing") {
@@ -493,6 +537,19 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "critic.csv") {
+          const result = critiqueDesign(runtime.project.design);
+          if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error, errors: [result.error] });
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-critic.csv"' });
+          return res.end(criticToCSV(result));
+        }
+        if (kind === "critic.html") {
+          const result = critiqueDesign(runtime.project.design);
+          if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error, errors: [result.error] });
+          const html = criticToHTML(result, { design: runtime.project.design });
+          res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-disposition": 'attachment; filename="selm-critic.html"' });
+          return res.end(html);
+        }
         if (kind === "landing.html") {
           const landing = landingForRuntime(runtime, {});
           if (!landing.ok) return sendJson(res, 400, { ok: false, errors: landing.errors });

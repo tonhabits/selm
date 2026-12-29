@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.18.0
+# Roadmap & Status — SELM Deterministic 1.19.0
+
+## Selesai di 1.19.0 (render critic per-room gap #8)
+
+- [x] **Gap #8 render critic per-room** (root JS): `src/core/render-critic.js` (`CRITIC_THRESHOLDS`, `roomsFromDesign`, `openingsFromDesign`, `critiqueRoom`, `critiqueDesign`, `criticRounds`, `criticToCSV`, `criticToHTML`), tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` (400/404) + `/api/export/critic.csv` + `/api/export/critic.html`, kartu Render critic di tab Basis; `tests/render-critic.test.js` 5/5.
+- [x] **Version bump 1.19.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.19.0.
+- [x] **Verifikasi**: root `npm test` 120/120; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.18.0 (landing page + upgrade pricing gap #7)
 

@@ -30,6 +30,7 @@ import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-
 import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
 import { briefingForRuntime, gatePassForRuntime } from "../core/driver-briefing.js";
 import { landingForRuntime, applyUpgradeForRuntime } from "../core/landing.js";
+import { critiqueDesign, criticRounds, CRITIC_THRESHOLDS } from "../core/render-critic.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -785,6 +786,55 @@ export function buildTools(runtime) {
     const result = applyUpgradeForRuntime(runtime, args.id);
     if (!result.ok) return result;
     return { ...result, landing: landingForRuntime(runtime, { selected: args.selected }) };
+  });
+
+  add("selm.critic.run", "Run the deterministic per-room render critic (area, aspect, sunlight grid, openings, label; score/verdict/problems). Optional id for one room and rounds 1..3.", {
+    type: "object",
+    properties: { id: { type: "string" }, rounds: { type: "number" } },
+  }, async (args = {}) => {
+    const design = runtime.project.design;
+    const hasRounds = args.rounds !== undefined && args.rounds !== null && args.rounds !== "";
+    let res;
+    if (hasRounds) {
+      const n = Number(args.rounds);
+      if (!Number.isInteger(n) || n < 1 || n > CRITIC_THRESHOLDS.MAX_ROUNDS) {
+        return { ok: false, errors: [`rounds must be an integer 1..${CRITIC_THRESHOLDS.MAX_ROUNDS}`] };
+      }
+      const series = criticRounds(design, { rounds: n });
+      if (!series.ok) return { ok: false, error: series.error, errors: [series.error] };
+      res = { ...series.final, rounds: series.rounds };
+    } else {
+      res = critiqueDesign(design);
+      if (!res.ok) return { ok: false, error: res.error, errors: [res.error] };
+    }
+    const id = args.id !== undefined && args.id !== null ? String(args.id).trim() : "";
+    if (!id) return res;
+    const found = res.rooms.find((r) => r.id === id || r.name === id);
+    if (!found) return { ok: false, errors: [`Unknown room: ${id}`] };
+    return {
+      ...res,
+      room: found,
+      rooms: [found],
+      problems: found.problems,
+      score: found.score,
+      verdict: found.verdict,
+      summary: {
+        rooms: 1,
+        noRooms: found.verdict === "NO" ? 1 : 0,
+        avgScore: found.score,
+        critical: found.problems.filter((p) => p.severity === "critical").length,
+        previousScore: null,
+        delta: 0,
+      },
+    };
+  });
+
+  add("selm.critic.report", "Run the deterministic per-room render critic across all rooms and return the full report (scores, verdicts, problems, totals).", {
+    type: "object",
+    properties: {},
+  }, async () => {
+    const res = critiqueDesign(runtime.project.design);
+    return res.ok ? res : { ok: false, error: res.error, errors: [res.error] };
   });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {

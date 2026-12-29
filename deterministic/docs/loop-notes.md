@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.19.0 — gap #8 render critic per-room + rilis
+
+- `src/core/render-critic.js` (`CRITIC_THRESHOLDS`, `roomsFromDesign`, `openingsFromDesign`, `critiqueRoom`, `critiqueDesign`, `criticRounds`, `criticToCSV`, `criticToHTML`, `CRITIC_HONESTY_NOTES`), tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` (400/404) + `/api/export/critic.csv` + `/api/export/critic.html`, kartu Render critic di tab Basis; `tests/render-critic.test.js` 5/5 (root 120/120).
+- Angka acuan cocok: living 26.91 m² / 30 pts / 3.38 h / 5 bukaan / 95 YES; kitchen 19.49 / 18 / 1.83 / 3 / 81 NO `DARK_ROOM`; bedroom_1 13.78 / 12 / 2.79 / 2 / 89 YES; bedroom_2 13.78 / 16 / 2.06 / 0 / 63 NO `NO_OPENING`; bathroom_1 6.05 / 4 / 0.00 / 1 / 50 NO `DARK_ROOM`; rata-rata 76, verdict NO; 8 bukaan posisi terukur; rounds 0..3 deterministik.
+- Bump 1.19.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.19.0; root + deterministic CHANGELOG, `docs/release-notes/v1.19.0.md`, docs + `docs/render-critic.md` checklist + bukti, rust-validation 1.19.0.
+- Rilis v1.19.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #9 walkthrough JS (`docs/walkthrough-js.md` + koreksi `9ad2f5a`), gap #13 model export JS (`docs/model-export-js.md`), gap #17 data viz (`docs/data-viz.md`), gap #18 brick-by-brick (`docs/brick-by-brick.md`).
+
 ## SELM Deterministic 1.18.0 — gap #7 landing page + upgrade pricing + rilis
 
 - `src/core/landing.js` (`UPGRADE_PACKS` 4 paket, `upgradeArea`, `upgradeCatalog`, `applyUpgrade`, `buildLanding`, `landingForRuntime`, `applyUpgradeForRuntime`, `landingToHTML`, `LANDING_HONESTY_NOTES`), tool `selm.landing.build`/`selm.landing.apply`, API `GET /api/landing` + `/api/export/landing.html` + `POST /api/landing/upgrade`, kartu Landing page di tab Basis; `tests/landing.test.js` 5/5 (root 115/115).

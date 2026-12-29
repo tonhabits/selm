@@ -21,8 +21,8 @@ export function createMcpHandler(runtime) {
           resources: { subscribe: false, listChanged: false },
           prompts: { listChanged: false },
         },
-        serverInfo: { name: "selm", version: "1.18.0" },
-        instructions: "SELM Deterministic 1.18.0 — deterministic BIM/CAD engine with headless AutoCAD + SketchUp recovery, DWG/DXF/SKP/GLB/OBJ/STL/IFC/DAE export, 4D Gantt, 5D cashflow, takeoff, versioning and diff. Use selm.agent.run for natural-language orchestration, or call individual tools.",
+        serverInfo: { name: "selm", version: "1.19.0" },
+        instructions: "SELM Deterministic 1.19.0 — deterministic BIM/CAD engine with headless AutoCAD + SketchUp recovery, DWG/DXF/SKP/GLB/OBJ/STL/IFC/DAE export, 4D Gantt, 5D cashflow, takeoff, versioning and diff. Use selm.agent.run for natural-language orchestration, or call individual tools.",
       });
     }
     if (method === "notifications/initialized" || method === "notifications/cancelled") return null;
@@ -102,7 +102,7 @@ export function startMcpHttp(runtime, { port = 4570, host = "127.0.0.1" } = {}) 
   const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && req.url === "/health") {
       res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ ok: true, service: "selm-mcp", version: "1.18.0" }));
+      res.end(JSON.stringify({ ok: true, service: "selm-mcp", version: "1.19.0" }));
       return;
     }
     if (req.method === "POST" && (req.url === "/mcp" || req.url === "/")) {

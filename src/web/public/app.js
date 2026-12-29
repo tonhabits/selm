@@ -1523,6 +1523,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-bid-build")) { buildBidDeck(); return; }
     if (e.target.closest?.("#btn-briefing-build")) { buildBriefing(); return; }
     if (e.target.closest?.("#btn-landing-build")) { buildLandingPage(); return; }
+    if (e.target.closest?.("#btn-critic-run")) { runCriticReport(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2255,6 +2256,7 @@ function renderBasis() {
   loadBidCard();
   loadBriefingCard();
   loadLandingCard();
+  loadCriticCard();
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2348,6 +2350,56 @@ async function runScheduleImport() {
   } catch (e) {
     if (host) host.innerHTML = `<div class="hint stress-fail">Import: ${esc(e.message)}</div>`;
     toast(`Import: ${e.message}`, "err");
+  }
+}
+
+async function loadCriticCard() {
+  const host = $("critic-summary");
+  if (!host) return;
+  try {
+    const c = await api("/api/critic");
+    if (!c.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc(c.error || (c.errors || ["Critic gagal"]).join("; "))}</div>`;
+      const tbl = $("critic-table");
+      if (tbl) tbl.innerHTML = "";
+      return;
+    }
+    const s = c.summary || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">Verdict desain <b>${esc(c.verdict)}</b> · rata-rata ${esc(c.score)} · ${esc(s.rooms ?? (c.rooms || []).length)} ruang (${esc(s.noRooms ?? 0)} NO) · ${esc(s.critical ?? 0)} problem critical</div>
+    </div>`;
+    const meta = $("critic-meta");
+    if (meta) meta.textContent = `${c.verdict} · ${c.score}`;
+    const tbl = $("critic-table");
+    if (tbl) {
+      const rows = (c.rooms || []).map((r) => `<tr>
+        <td>${esc(r.name)}</td>
+        <td class="num">${esc(r.areaM2)}</td>
+        <td class="num">${esc(r.aspectRatio)}</td>
+        <td class="num">${esc(r.sunAvgHours)}</td>
+        <td class="num">${esc(r.openings?.total ?? 0)}</td>
+        <td class="num">${esc(r.score)}</td>
+        <td class="${r.verdict === "YES" ? "ok" : "err"}">${esc(r.verdict)}</td>
+        <td>${(r.problems || []).map((p) => `<span class="badge">${esc(p.code)}</span>`).join(" ") || "—"}</td>
+      </tr>`).join("");
+      tbl.innerHTML = `<table class="m5-table"><thead><tr><th>Ruang</th><th>Area</th><th>Aspect</th><th>Sun</th><th>Bukaan</th><th>Skor</th><th>Verdict</th><th>Problems</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Critic: ${esc(e.message)}</div>`;
+  }
+}
+async function runCriticReport() {
+  setStatus("Running render critic…");
+  try {
+    const res = await api("/api/tool", { method: "POST", body: JSON.stringify({ name: "selm.critic.report", args: {} }) });
+    if (!res.ok) throw new Error(res.error || "Critic gagal");
+    const c = res.result || {};
+    toast(`Critic: ${c.verdict} · skor ${c.score} · ${(c.summary?.noRooms ?? 0)} ruang NO`, "ok");
+    setStatus(`Critic: ${c.verdict} ${c.score}`);
+    await loadCriticCard();
+  } catch (e) {
+    toast(`Critic: ${e.message}`, "err");
+    setStatus("Critic gagal");
   }
 }
 

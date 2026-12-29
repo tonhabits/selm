@@ -3,6 +3,17 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.19.0 — render critic per-room (gap #8) + rilis
+
+- **Gap #8 render critic per-room** (root JS): `src/core/render-critic.js` (`CRITIC_THRESHOLDS`,
+  `roomsFromDesign`, `openingsFromDesign`, `critiqueRoom`, `critiqueDesign`, `criticRounds`,
+  `criticToCSV`, `criticToHTML`), tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic`
+  (400/404) + `GET /api/export/critic.csv` + `GET /api/export/critic.html`, kartu Render critic di tab
+  Basis; `tests/render-critic.test.js` 5/5.
+- **Version bump 1.19.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.19.0 (dataSchema 2); `selm-rs --version` → `1.19.0`.
+- **Verifikasi**: root `npm test` 120/120; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.18.0 — landing page + upgrade pricing (gap #7) + rilis
 
 - **Gap #7 landing page + upgrade pricing** (root JS): `src/core/landing.js` (`UPGRADE_PACKS` 4 paket,

@@ -52,6 +52,26 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   #9 walkthrough JS (`docs/walkthrough-js.md`), #13 export model 3D JS (`docs/model-export-js.md`),
   #17 data viz deterministik (`docs/data-viz.md`).
 
+## 1.19.0 — render critic per-room (gap #8)
+
+- **Gap #8 render critic per-room** — `src/core/render-critic.js`: `CRITIC_THRESHOLDS` (MIN_AREA_M2 4,
+  MAX_ASPECT 3.0, MIN_SUNLIGHT_HOURS 2.0, OPENING_TOLERANCE_MM 150, MAX_ROUNDS 3), `roomsFromDesign`,
+  `openingsFromDesign`, `critiqueRoom`, `critiqueDesign` (skor deterministik dari geometri + grid
+  `sunlight.points`, verdict ruang/desain, problems `{code,severity,detail}`), `criticRounds`,
+  `criticToCSV`, `criticToHTML` (HTML mandiri + `@media print` + plan SVG tanpa URL eksternal).
+  Contoh `selm.house.layout` 10000×8000 bedrooms 2: living 26.91 m² / 30 pts / 3.38 h / 5 bukaan /
+  **95 YES**; kitchen 19.49 / 18 / 1.83 / 3 / **81 NO `DARK_ROOM`**; bedroom_1 13.78 / 12 / 2.79 / 2 /
+  **89 YES**; bedroom_2 13.78 / 16 / 2.06 / 0 / **63 NO `NO_OPENING`**; bathroom_1 6.05 / 4 / 0.00 / 1 /
+  **50 NO `DARK_ROOM`**; rata-rata **76**, verdict desain **NO**; 8 bukaan posisi terukur; rounds 0..3
+  deterministik. Tool `selm.critic.run`/`selm.critic.report`; API `GET /api/critic` (400/404),
+  `GET /api/export/critic.csv`, `GET /api/export/critic.html`; kartu **Render critic** di tab Basis;
+  `tests/render-critic.test.js` 5/5.
+- **Version bump 1.19.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest (`latest 1.19.0`);
+  rilis `v1.19.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
+- Tests: root `npm test` 120/120; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+- Jujur: critic bukan render/pencitraan — tidak mengukur foto-realisme/PBR/pencahayaan penuh, tanpa
+  klaim estetika atau rekomendasi otomatis; `NO_OPENING` bedroom_2 adalah cacat nyata generator demo.
+
 ## 1.18.0 — landing page + upgrade pricing (gap #7)
 
 - **Gap #7 landing page + upgrade pricing** — `src/core/landing.js`: `UPGRADE_PACKS` (floor-tile,

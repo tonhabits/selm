@@ -1,6 +1,6 @@
 # Render Critic per-Room (verdict / problems / rounds) — Spesifikasi
 
-Status: **spesifikasi siap dikerjakan** — gap #8 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 4 "GPT-6.3 Astra walkable 3D" dan video 8 "Claude Fable 5.2 walkable apartment" memakai critic loop per-room (rounds 0–3, 32 renders, VERDICT NO + daftar problem).
+Status: **diimplementasikan (1.19.0)** — gap #8 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 4 "GPT-6.3 Astra walkable 3D" dan video 8 "Claude Fable 5.2 walkable apartment" memakai critic loop per-room (rounds 0–3, 32 renders, VERDICT NO + daftar problem).
 Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `bd5f5ee`.
 
 ## 1. Kondisi saat ini (terukur di `bd5f5ee`)
@@ -97,15 +97,15 @@ Ekspor:
 5. API: `GET /api/critic` 200 + `?room=` tak dikenal 404 + `?rounds=abc` 400; `GET /api/export/critic.csv` attachment `selm-critic.csv`.
 6. Desain tanpa `floor` → `critiqueDesign` → `{ok:false, error:"No rooms in design"}`.
 
-Target root `npm test`: **115 → 120/120** (angka sasaran saat spec disusun, disinkronkan reviewer 2026-12-29 setelah PR #27 — root kini 115/115; sinkronkan dengan jumlah tes nyata saat PR dibuka).
+Target root `npm test`: **115 → 120/120**; root kini **120/120** (5 tes `tests/render-critic.test.js`).
 
 ## 5. Kriteria penerimaan
 
-- [ ] `src/core/render-critic.js` ada dengan ekspor di §4.1; tidak menambah dependency `package.json` (tetap nol dependency).
-- [ ] Tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` + 2 export route, kartu `#m5-critic` di tab Basis.
-- [ ] `tests/render-critic.test.js` ≥ 5 tes lulus; root `npm test` hijau; `deterministic/npm test` 56/56 dan `cargo test --workspace` 17/17 tidak berubah.
-- [ ] PR menyertakan: entri `CHANGELOG.md` root (+ `deterministic/CHANGELOG.md` bila versi naik), `docs/release-notes/vX.Y.Z.md`, bump versi konsisten (package.json, Cargo.toml, MCP/CLI/web/recovery, GUI About, `launcher/manifest.json`), `docs/render-critic.md` status → "diimplementasikan (x.y.z)" + centang, dan baris #8 di `docs/replace-all-matrix.md` (❌ → ✅) + `docs/reference-parity.md` — aturan owner 2026-12-29 16:05 UTC.
-- [ ] Hal yang **tidak** diklaim: nilai estetika, foto-realisme, atau rekomendasi otomatis desain; critic hanya melaporkan skor + masalah yang perhitungannya dapat direproduksi.
+- [x] `src/core/render-critic.js` ada dengan ekspor di §4.1; tidak menambah dependency `package.json` (tetap nol dependency).
+- [x] Tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` + 2 export route, kartu `#m5-critic` di tab Basis.
+- [x] `tests/render-critic.test.js` ≥ 5 tes lulus; root `npm test` hijau; `deterministic/npm test` 56/56 dan `cargo test --workspace` 17/17 tidak berubah.
+- [x] PR menyertakan: entri `CHANGELOG.md` root (+ `deterministic/CHANGELOG.md` bila versi naik), `docs/release-notes/vX.Y.Z.md`, bump versi konsisten (package.json, Cargo.toml, MCP/CLI/web/recovery, GUI About, `launcher/manifest.json`), `docs/render-critic.md` status → "diimplementasikan (x.y.z)" + centang, dan baris #8 di `docs/replace-all-matrix.md` (❌ → ✅) + `docs/reference-parity.md` — aturan owner 2026-12-29 16:05 UTC.
+- [x] Hal yang **tidak** diklaim: nilai estetika, foto-realisme, atau rekomendasi otomatis desain; critic hanya melaporkan skor + masalah yang perhitungannya dapat direproduksi.
 
 ## 6. Catatan implementasi yang disarankan (dari `main` `bd5f5ee`)
 
@@ -113,3 +113,12 @@ Target root `npm test`: **115 → 120/120** (angka sasaran saat spec disusun, di
 - Titik dalam polygon: gunakan ray-casting standar (sama seperti pengecekan `sunlight`); jangan pakai `bbox` karena ruang bisa berbentuk L.
 - Bandingkan `openings` ke tepi polygon dengan jarak titik–segmen (mm), bukan paritas; `door` dan `window` dihitung terpisah lalu total.
 - Bentuk `problems` sebagai array `{ code, severity: "critical"|"minor", detail }` supaya UI/CSV bisa menampilkan ringkas; `severity` untuk `DARK_ROOM`/`NO_OPENING` = "critical", `TINY_ROOM`/`SLIVER_ROOM`/`NO_LABEL` = "minor".
+
+## Bukti implementasi (1.19.0)
+
+- **Modul** `src/core/render-critic.js`: `CRITIC_THRESHOLDS` (MIN_AREA_M2 4, MAX_ASPECT 3.0, MIN_SUNLIGHT_HOURS 2.0, OPENING_TOLERANCE_MM 150, MAX_ROUNDS 3), `roomsFromDesign`, `openingsFromDesign`, `critiqueRoom`, `critiqueDesign`, `criticRounds`, `criticToCSV`, `criticToHTML`, `CRITIC_HONESTY_NOTES`.
+- **Angka acuan terukur** (demo `selm.house.layout` 10000×8000 bedrooms 2, `sunlight` default): living 26.91 m² / bbox 5800×4640 / aspect 1.25 / 30 pts / 3.38 h / 5 bukaan (3 door, 2 window) / skor 95 YES; kitchen 19.49 / 5800×3360 / 1.73 / 18 / 1.83 / 3 (2 door, 1 window) / 81 NO `DARK_ROOM`; bedroom_1 13.78 / 4200×3280 / 1.28 / 12 / 2.79 / 2 (1 door, 1 window) / 89 YES; bedroom_2 13.78 / 4200×3280 / 1.28 / 16 / 2.06 / **0** / 63 NO `NO_OPENING`; bathroom_1 6.05 / 4200×1440 / 2.92 / 4 / 0.00 / 1 (door) / 50 NO `DARK_ROOM`; rata-rata **76**, verdict desain **NO**; 8 bukaan (4 door, 4 window) posisi persis (1450,0 / 4060,0 / 5800,1640 / 2900,4640 / 0,2320 / 5800,7280 / 2900,8000 / 10000,1640); total area 80 m² / openings 8; 3 problem critical; `NO_OPENING` bedroom_2 terkonfirmasi (bukaan terdekat 720 mm > 150 mm) — cacat nyata generator demo, tidak dilonggarkan.
+- **Rounds/CSV/HTML**: `criticRounds(design,{rounds:3})` → 4 ronde (0..3) deterministik, skor 76 semua; `criticToCSV` header `room,area_m2,aspect_ratio,sun_avg_hours,openings,score,verdict,problems` + 5 baris ruang + `TOTAL,80,...,8,76,NO,DARK_ROOM;NO_OPENING`; `criticToHTML` mandiri `<style>` + `@media print` + plan SVG (xmlns di-strip agar tanpa `http://`/`https://`) + tabel ruang + problems + catatan kejujuran.
+- **Tool/API/UI**: `selm.critic.run` (arg `id?`, `rounds?` 1..3), `selm.critic.report`; `GET /api/critic` (200; `?room=` tak dikenal → 404 `{ok:false,errors}`; `?rounds=abc` / >3 → 400 `{ok:false,errors}`; design tanpa floor → 400 `{ok:false,error:"No rooms in design"}`), `GET /api/export/critic.csv` (attachment `selm-critic.csv`), `GET /api/export/critic.html` (attachment `selm-critic.html`); kartu **Render critic** (`#m5-critic`, `#btn-critic-run`, `#link-critic-csv`, `#link-critic-html`, `#critic-summary`, tabel ruang) di tab Basis.
+- **Test**: `tests/render-critic.test.js` 5/5; root `npm test` **120/120**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: critic bukan render/pencitraan — tidak mengukur foto-realisme/PBR/pencahayaan penuh, tanpa klaim estetika atau rekomendasi otomatis desain.

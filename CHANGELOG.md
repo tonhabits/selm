@@ -5,6 +5,26 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — dokumentasi
 
+- Spesifikasi gap #6 **interactive bid proposal + pitch deck** (`docs/bid-proposal-deck.md`):
+  `src/core/bid.js` (`DECK_SLIDES` 10 slide — cover/scope/takeoff/costplan/programme/cashflow/evm/
+  risks/terms/options, `buildBidProposal`, `bidToHTML` (HTML mandiri, tanpa URL eksternal, `@media
+  print`, toggle opsi menghitung ulang total), `bidToJSON`), tool `selm.bid.build` +
+  `selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, kartu
+  **Bid proposal** di tab Basis, `tests/bid.test.js` 5 tes (target root 85 → 90/90). Invariant: `projectCost
+  === nrm1.projectCost`, `bidPrice = projectCost + Math.round(projectCost * marginPct / 100)`, `hash`
+  sha256 12 hex deterministik. Contoh acuan terukur reviewer (`selm.house.layout` 10000×8000, margin
+  12%, runtime segar): 80 m², 27 aktivitas, base 48.913.200, project 58.206.708, margin 6.984.805,
+  **bidPrice 65.191.513**, perM2 814.894, EVM hari 60 spi 1 / cpi 1 / etc 509.760. Batasan jujur:
+  generator statis tanpa LLM/gambar AI, biaya estimate tanpa VAT/eskalasi, tanpa 3D di dalam deck.
+  Dokumen saja — implementasi menunggu SELM-3.
+- Pointer `docs/roadmap.md` (baris gap #6) + `docs/replace-all-matrix.md` baris #6 (❌ → ⚠️ spec siap).
+- Verifikasi reviewer `2fb05c0` (tanpa PR baru setelah #20): root `npm test` **85/85**,
+  deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
+  `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.12.0`,
+  `EVIDENCE_OK version=1.12.0 renders=10 gui=22 dwg=31/37`). Arsip rilis v1.12.0 dicek ulang:
+  `objdump` max `GLIBC_2.35`, `./selm-rs --version` + `./bin/selm --version` → `selm-rs 1.12.0`,
+  zip Windows 9 entri tanpa backslash — temuan issue #17 tetap **FIXED**.
+
 - Spesifikasi gap #12 **Excel / ProjectLibre / MS Project import** (`docs/excel-projectlibre-import.md`):
   `src/core/schedule-import.js` (`parseImport(kind, content)` untuk `mspdi-xml`, `csv`, `xlsx` — murni JS
   stdlib tanpa dependency baru; `applyImport` menulis lewat `scheduleOverrides` + `evmOverrides` yang sudah

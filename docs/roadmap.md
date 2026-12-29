@@ -70,7 +70,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] Stress test (load, deflection, safety factor, buckling) — spesifikasi siap di [`stress-test.md`](stress-test.md) (implementasi menunggu SELM-3)
 - [ ] Flood/drainage simulation — spesifikasi siap di [`flood-drainage.md`](flood-drainage.md) (implementasi menunggu SELM-3)
 - [ ] Driver briefing video (40 s, map, voiceover, gate pass)
-- [ ] Interactive bid proposal + pitch deck
+- [ ] Interactive bid proposal + pitch deck — spesifikasi siap di [`bid-proposal-deck.md`](bid-proposal-deck.md): `src/core/bid.js` (`DECK_SLIDES` 10 slide, `buildBidProposal`, `bidToHTML`, `bidToJSON`), tool `selm.bid.build` + `selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, `tests/bid.test.js` 5 tes (implementasi menunggu SELM-3)
 - [ ] Landing page + upgrades pricing/choices carry into tour
 - [ ] Render critic per-room (verdict/problems/rounds)
 - [ ] First-person walkthrough di JS (Rust sudah)

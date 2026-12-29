@@ -7,7 +7,7 @@ Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` 
 
 - Repo ini **tanpa dependency npm** (`package.json` tanpa `dependencies`) — impor harus murni JS stdlib (`node:zlib` boleh, `node:fs`/`node:path` untuk route). Jangan menambah dependency.
 - Ekspor yang sudah ada: `GET /api/schedule` (JSON), `GET /api/export/*` (CSV), `GET /api/design`. **Belum ada impor** dari luar.
-- Struktur jadwal (`src/core/schedule.js` → `buildSchedule`): `schedule = { startDate, durationDays, endDate, phases, elements[], totalCost, ... }`; tiap activity: `{ id, type, name, material, layer, phase, startDay, endDay, volumeM3, costBasisM3, cost }`. `startDay`/`endDay` adalah hari integer 0..`durationDays`, `startDate` default `2026-01-05`, `durationDays` default 120.
+- Struktur jadwal (`src/core/schedule.js` → `buildSchedule`): `schedule = { startDate, durationDays, endDate, phases, elements[], totalCost, ... }`; tiap activity: `{ id, type, name, material, layer, phase, startDay, endDay, volumeM3, costBasisM3, cost }`. `startDay`/`endDay` adalah hari integer 0..`durationDays` dengan `endDay` **eksklusif** (`0 <= startDay < endDay <= durationDays`, sama seperti `buildSchedule` dan clamp override `startDay 0..durationDays-1`, `endDay startDay+1..durationDays`); `startDate` default `2026-01-05`, `durationDays` default 120, `endDate = startDate + durationDays`.
 - Override yang sudah ada di runtime (`src/agent/runtime.js`): `project.scheduleOverrides[id] = { startDay, endDay }` (di-clamp 0..durationDays di `rebuildSchedule`) dan `project.evmOverrides[id] = { progress, actualCost }` (0..1, dipakai EVM `src/core/earned-value.js`). Tool terkait: `selm.schedule.update`, `selm.element.update`. **Impor harus menulis lewat dua override ini**, bukan membuat jalur data baru.
 - Pola fitur tetangga (ikuti persis): modul murni `src/core/<x>.js`, tool `selm.<x>.*` di `src/agent/tools.js`, route di `src/web/server.js`, tes `tests/<x>.test.js` (node:test).
 
@@ -31,10 +31,10 @@ Batasan jujur yang **wajib** ditulis di UI dan di output impor:
 
 - `projectStart = schedule.startDate` (string `YYYY-MM-DD`).
 - `dayOf(dateStr) = floor((Date.UTC(Y,M-1,D) − Date.UTC(startY,startM-1,startD)) / 86400000)`, dengan `Y-M-D` diambil dari 10 karakter pertama `<Start>`/`<Finish>` (jam diabaikan).
-- `startDay = max(0, dayOf(start))`, `endDay = max(startDay + 1, dayOf(finish))`.
-- `durationDays = endDay − startDay` (minimal 1).
+- `startDay = max(0, dayOf(start))`, `endDay = max(startDay + 1, dayOf(finish) + 1)` — tanggal `<Finish>` adalah hari terakhir inklusif, sedangkan `endDay` SELM eksklusif (`endDay > d` berarti masih berjalan pada hari `d`), jadi harus `+1`.
+- `durationDays = endDay − startDay` (minimal 1) — dengan contoh §6: 5 / 15 / 20 hari.
 - Baris tanpa `start` atau `finish` valid → **dilewati** (`skipped`), tidak menebak.
-- Bila `durationDays` hasil impor lebih besar dari `schedule.durationDays`, `opts.extendDuration` (default `true`) menaikkan `durationDays` ke `max(endDay)` + 1 sehingga override tidak ter-clamp; ini ditampilkan di laporan (`extendedDuration: { from, to }`).
+- Bila `max(endDay)` lebih besar dari `schedule.durationDays`, `opts.extendDuration` (default `true`) menaikkan `durationDays` ke `max(endDay)` (karena clamp `endDay <= durationDays`) sehingga override tidak ter-clamp; ini ditampilkan di laporan (`extendedDuration: { from, to }`).
 
 ## 4. Pencocokan ke activity (`applyImport`)
 
@@ -80,13 +80,13 @@ Hasil yang harus keluar (dihitung reviewer, selisih hari kalender murni):
 
 | Name | startDay | endDay | durationDays | progress | cost |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Site clearance | 0 | 4 | 5 | 1.0 | 5.000.000 |
-| Foundations | 5 | 19 | 15 | 0.4 | 25.000.000 |
-| Steel frame | 20 | 39 | 20 | 0.0 | 60.000.000 |
+| Site clearance | 0 | 5 | 5 | 1.0 | 5.000.000 |
+| Foundations | 5 | 20 | 15 | 0.4 | 25.000.000 |
+| Steel frame | 20 | 40 | 20 | 0.0 | 60.000.000 |
 
 - `rows = 3`, `sum(file.cost) = 90.000.000`.
 - CSV setara (header `id,name,start,finish,cost,percentcomplete`) harus menghasilkan `report` identik.
-- XLSX setara (sheet1 dengan header `name,start,finish,cost` + 1 baris `Site clearance,2026-01-05,2026-01-09,5000000`) → `rows = 1`, `startDay 0`, `endDay 4`.
+- XLSX setara (sheet1 dengan header `name,start,finish,cost` + 1 baris `Site clearance,2026-01-05,2026-01-09,5000000`) → `rows = 1`, `startDay 0`, `endDay 5`.
 - `kind = "xml-msoffice"` (tidak dikenal) → error 400 + `{ ok: false }`; XML tanpa `<Task>` → 400.
 - `dryRun: true` → `report.matched > 0` tapi `scheduleOverrides` tidak berubah (dibuktikan dengan membandingkan `/api/schedule` sebelum/sesudah).
 
@@ -94,7 +94,7 @@ Hasil yang harus keluar (dihitung reviewer, selisih hari kalender murni):
 
 1. `parseImport("mspdi-xml")` atas contoh §6 → 3 baris dengan startDay/endDay/progress persis tabel.
 2. `parseImport("csv")` atas CSV setara → report identik dengan (1).
-3. `buildZip` stored di tes + `parseImport("xlsx")` → 1 baris `Site clearance` startDay 0 endDay 4.
+3. `buildZip` stored di tes + `parseImport("xlsx")` → 1 baris `Site clearance` startDay 0 endDay 5.
 4. `applyImport` menulis `scheduleOverrides`/`evmOverrides` untuk activity cocok dan **tidak** mengubah `element.cost`; `costDelta` = 90.000.000 − Σ cost activity cocok.
 5. `POST /api/schedule/import` lewat server tes: `kind` salah → ok:false, dry run tidak mengubah state, template CSV punya header `id,name,start,finish,cost,percentcomplete`.
 

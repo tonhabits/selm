@@ -11,7 +11,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   ada), tool `selm.schedule.import` + `selm.schedule.export-template`, API `POST /api/schedule/import` +
   `GET /api/schedule/import/template`, panel Import programme di tab Programme, `tests/schedule-import.test.js`
   (5 tes). Contoh acuan terverifikasi reviewer: 3 task MSPDI (`startDate` 2026-01-05) → startDay/endDay
-  0-4 / 5-19 / 20-39, progress 1.0 / 0.4 / 0.0, Σ biaya file 90.000.000; batasan jujur: XLSX sheet pertama
+  (endDay eksklusif) 0-5 / 5-20 / 20-40, progress 1.0 / 0.4 / 0.0, Σ biaya file 90.000.000; batasan jujur: XLSX sheet pertama
   tanpa evaluasi formula, MSPDI hanya `Task` tanpa CPM ulang, durasi hari kalender. Dokumen saja —
   implementasi menunggu SELM-3.
 - Pointer `docs/roadmap.md` (2 tempat) + `docs/replace-all-matrix.md` baris #12 diperbarui (❌ → ⚠️ spec siap).

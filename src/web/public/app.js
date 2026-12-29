@@ -1,3 +1,5 @@
+import { PACKAGES, packageIdForElement, buildNRM1CostPlan } from "/core/nrm1.js";
+
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -51,6 +53,7 @@ const state = {
   context: false,
   levelFilter: "all",
   m5Tab: "model",
+  costPlanMode: "package",
   sheetId: "A-101",
   sheetLoaded: null,
   resetArmed: false,
@@ -114,55 +117,6 @@ function scheduleStateAt(day) {
     costTotal: s.totalCost,
     activePhase,
   };
-}
-
-const PACKAGES = [
-  { id: "site", name: "Site & preliminaries", color: "#8b9bb0", mep: false },
-  { id: "groundworks", name: "Groundworks", color: "#a1887f", mep: false },
-  { id: "concrete", name: "Concrete & podium", color: "#90a4ae", mep: false },
-  { id: "frame", name: "CLT & structural steel", color: "#d29922", mep: false },
-  { id: "stairs", name: "Stairs & guarding", color: "#bcaaa4", mep: false },
-  { id: "facade", name: "Façade & screens", color: "#c97b63", mep: false },
-  { id: "windows", name: "Windows & doors", color: "#4cc2ff", mep: false },
-  { id: "roofing", name: "Roofing & decks", color: "#e05d44", mep: false },
-  { id: "partitions", name: "Partitions & linings", color: "#cfd8dc", mep: false },
-  { id: "finishes", name: "Finishes", color: "#7c5cff", mep: false },
-  { id: "joinery", name: "Joinery & equipment", color: "#3fb950", mep: false },
-  { id: "publichealth", name: "Public health", color: "#26c6da", mep: true },
-  { id: "hvac", name: "Heating & ventilation", color: "#66bb6a", mep: true },
-  { id: "electrical", name: "Electrical & PV", color: "#ffca28", mep: true },
-  { id: "fire", name: "Fire protection", color: "#ef5350", mep: true },
-  { id: "lift", name: "Passenger lift", color: "#ab47bc", mep: true },
-  { id: "carstacker", name: "Car stacker", color: "#78909c", mep: true },
-  { id: "external", name: "External works", color: "#8d6e63", mep: false },
-];
-
-function packageIdForElement(el) {
-  const t = el.type;
-  const m = el.material || "";
-  const n = String(el.name || "").toLowerCase();
-  const layer = el.layer || "";
-  if (t === "road") return "external";
-  if (t === "floor") return m === "concrete" ? "groundworks" : "finishes";
-  if (t === "column" || t === "beam") return (m === "wood" || m === "steel") ? "frame" : "concrete";
-  if (t === "stair") return "stairs";
-  if (t === "wall") return (m === "brick" || m === "glass") ? "facade" : "partitions";
-  if (t === "window" || t === "door") return "windows";
-  if (t === "roof") return "roofing";
-  if (t === "asset") {
-    if (n.includes("car")) return "carstacker";
-    if (n.includes("tree")) return "external";
-    return "joinery";
-  }
-  if (t === "mep") {
-    if (layer === "M-ELEC") return "electrical";
-    if (layer === "M-PLUMB") return "publichealth";
-    if (layer === "M-HVAC") return "hvac";
-    if (layer === "M-FIRE") return "fire";
-    return "electrical";
-  }
-  if (t === "label" || t === "polyline" || t === "sunlight") return "site";
-  return "external";
 }
 
 function isPackageVisible(id) {
@@ -363,6 +317,7 @@ function renderFiles(data) {
   add("Takeoff CSV", "quantity takeoff table", "/api/export/takeoff.csv", "Download ↓");
   add("BOM CSV", "cut list / kit of parts", "/api/export/bom.csv", "Download ↓");
   add("Cash flow CSV", "5D S-curve data", "/api/export/cashflow.csv", "Download ↓");
+  add("NRM1 CSV", "NRM1 elemental cost plan", "/api/export/nrm1.csv", "Download ↓");
   add("Construction Sheets", "6-sheet SVG/HTML pack (print → PDF)", "/api/export/sheets.html", "Open ↗");
   if (data.artifacts?.animation) add("Animation HTML", `AIA · ${data.artifacts.animation.bytes} bytes`, "/api/export/animation.html", "Open ↗");
   if (data.artifacts?.concepts?.variants) {
@@ -2034,26 +1989,40 @@ function renderMonthlyCashflowSVG(months, day) {
 function renderCostPlan() {
   const s = state.schedule;
   if (!s) return;
-  const totals = packageTotals();
   const base = s.totalCost;
-  const rows = PACKAGES.map((p) => {
-    const t = totals[p.id] || { cost: 0, count: 0 };
-    return `<div class="m5-cp-row"><span class="cp-name">${esc(p.name)}${p.mep ? " · MEP" : ""}</span><span class="num">${t.count}</span><span class="num">${t.count ? fmtIDR(t.cost) : "—"}</span><span class="num">${base ? ((t.cost / base) * 100).toFixed(1) + "%" : "—"}</span></div>`;
-  }).join("");
-  $("m5-costplan-packages").innerHTML = `<div class="m5-cp-row head"><span>Package</span><span class="num">Elemen</span><span class="num">Cost</span><span class="num">%</span></div>${rows}`;
+  const area = state.data?.summary?.floorAreaM2 || 0;
+  const oc = state.onCosts || { prelims: 10, overheads: 5, risk: 4 };
+  const mode = state.costPlanMode === "nrm1" ? "nrm1" : "package";
+  for (const b of $$("[data-m5-cpmode]")) b.classList.toggle("active", b.dataset.m5Cpmode === mode);
+  if (mode === "nrm1") {
+    const plan = buildNRM1CostPlan(s, { onCosts: oc, areaM2: area });
+    const rows = plan.rows.map((r) => {
+      const has = r.cost > 0;
+      const label = r.onCost ? `${r.name} · on-cost` : r.name;
+      return `<div class="m5-cp-row" data-nrm1-code="${esc(r.code)}"><span class="cp-name">${esc(r.code)} · ${esc(label)}</span><span class="num">${r.count || "—"}</span><span class="num">${has ? fmtIDR(r.cost) : "—"}</span><span class="num">${has ? r.pctOfBase.toFixed(1) + "%" : "—"}</span></div>`;
+    }).join("");
+    $("m5-costplan-packages").innerHTML = `<div class="m5-cp-row head"><span>NRM1 group element</span><span class="num">Elemen</span><span class="num">Cost</span><span class="num">%</span></div>${rows}`;
+  } else {
+    const totals = packageTotals();
+    const rows = PACKAGES.map((p) => {
+      const t = totals[p.id] || { cost: 0, count: 0 };
+      return `<div class="m5-cp-row"><span class="cp-name">${esc(p.name)}${p.mep ? " · MEP" : ""}</span><span class="num">${t.count}</span><span class="num">${t.count ? fmtIDR(t.cost) : "—"}</span><span class="num">${base ? ((t.cost / base) * 100).toFixed(1) + "%" : "—"}</span></div>`;
+    }).join("");
+    $("m5-costplan-packages").innerHTML = `<div class="m5-cp-row head"><span>Package</span><span class="num">Elemen</span><span class="num">Cost</span><span class="num">%</span></div>${rows}`;
+  }
   const rateKeys = Object.keys(state.rates || {}).filter((k) => k !== "default");
   $("m5-costplan-rates").innerHTML = rateKeys.map((k) => `<label class="m5-rate-row">${esc(k)}<input type="number" data-m5-rate="${esc(k)}" value="${Number(state.rates[k]) || 0}" step="50000" min="0"></label>`).join("");
-  const oc = state.onCosts || { prelims: 10, overheads: 5, risk: 4 };
   $("m5-oncosts").innerHTML = ["prelims", "overheads", "risk"].map((k) => `<label class="m5-oncost-row">${k}<input type="number" data-m5-oncost="${k}" value="${Number(oc[k]) || 0}" step="0.5" min="0" max="100"></label>`).join("");
   const ocTotal = onCostTotal(base);
   const project = base + ocTotal.amount;
-  const area = state.data?.summary?.floorAreaM2 || 0;
   $("m5-costplan-total").innerHTML = `
     <div class="tot-row"><span>Base cost plan</span><b>${fmtIDR(base)}</b></div>
     <div class="tot-row"><span>On-costs (${ocTotal.pct}%)</span><b>${fmtIDR(ocTotal.amount)}</b></div>
     <div class="tot-row big"><span>Project cost</span><b>${fmtIDR(project)}</b></div>
     <div class="tot-row"><span>Cost / m²</span><b>${fmtIDR(project / Math.max(1, area))}</b></div>`;
-  $("m5-costplan-meta").textContent = `${rateKeys.length} rates · ${PACKAGES.length} packages · ${fmtIDR(project)}`;
+  $("m5-costplan-meta").textContent = mode === "nrm1"
+    ? `NRM1 0–13 · ${rateKeys.length} rates · ${fmtIDR(project)}`
+    : `${rateKeys.length} rates · ${PACKAGES.length} packages · ${fmtIDR(project)}`;
 }
 
 function renderBasis() {
@@ -2324,6 +2293,12 @@ function initModel5D() {
     renderModel5D();
   });
   $("m5-costplan-reset").addEventListener("click", resetRates);
+  for (const b of $$("[data-m5-cpmode]")) {
+    b.addEventListener("click", () => {
+      state.costPlanMode = b.dataset.m5Cpmode === "nrm1" ? "nrm1" : "package";
+      renderCostPlan();
+    });
+  }
   $("m5-save-copy").addEventListener("click", saveCopy);
   $("m5-undo").addEventListener("click", undoLast);
   $("m5-reset-all").addEventListener("click", resetAll);

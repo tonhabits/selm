@@ -37,7 +37,7 @@ Semua output geometri berasal dari **kernel parametrik deterministik** (dinding,
 Web UI (`npm run web`) punya **Control Deck** yang bisa di-collapse/resize di sisi kanan, **command palette** (`Ctrl+K`), dan tab **4D/5D** khusus:
 
 - **4D · Time** — scrubber waktu (drag kursor), play/pause (`Space`), speed 0.5×–4×, loop, phase ribbon (Sitework → Structure → Envelope → Fit-out), ghost future, phase color, explode fase, dan timeline 4D overlay di viewport 3D. Elemen yang belum terbangun tampil ghost; plan SVG ikut memudar/terbangun sesuai hari.
-- **5D · Cost** — total biaya, biaya per m², breakdown per fase & material, slider rate material (IDR/m³) yang menghitung ulang biaya langsung.
+- **5D · Cost** — total biaya, biaya per m², breakdown per fase & material, slider rate material (IDR/m³) yang menghitung ulang biaya langsung. Tab **Cost plan** punya toggle **Package / NRM1** (14 group element NRM1 0–13, on-cost 9/10/13) + export **NRM1 CSV** (`/api/export/nrm1.csv`, `GET /api/nrm1`).
 - **Parametric** — slider lebar/kedalaman/kamar/dinding/atap/jalan/tangga/kolom + toggle furnitur & sunlight; auto-apply (debounce) membangun ulang desain deterministik secara live. Preset siap pakai lewat command palette.
 - **Layers** — toggle visibilitas per layer di plan dan 3D + preset paket **Structure / Envelope / Fit-out / All**.
 - **Inspector** — klik elemen di 3D atau plan untuk melihat material, fase, jadwal, biaya, dan mengedit parameter (tinggi dinding, pitch atap, lebar jalan, dll.) lalu Apply.

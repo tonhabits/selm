@@ -453,6 +453,7 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 .m5-cf-row.head { text-transform: uppercase; font-size: 9px; color: var(--muted); border-bottom: 1px solid var(--border2); font-weight: 700; }
 .m5-cf-row .num { text-align: right; font-family: var(--mono); }
 .m5-costplan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-shrink: 0; }
+.m5-cp-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .m5-costplan-head .panel-title { margin-bottom: 0; }
 .m5-costplan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .m5-costplan-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-width: 0; }

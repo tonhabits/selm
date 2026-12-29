@@ -37,7 +37,8 @@
 - [x] Schedule override endpoint/tool (`selm.schedule.update`, `/api/schedule/update`) + undo
 - [ ] Baseline/current toggle, earned value PV/EV/AC, drawing ref/cost plan ref di panel elemen
 - [ ] MEP/services geometry, temporary works (scaffolding, crane, site cabins, hoarding)
-- [ ] NRM1 elemental cost plan mapping — spesifikasi & mapping siap di [`nrm1-mapping.md`](nrm1-mapping.md) (implementasi menunggu SELM-3), Excel/ProjectLibre import, share link/multi-user
+- [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js` (14 group element 0–13, mapping 18 package, on-cost 9/10/13), API `GET /api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1 di tab Cost plan, `tests/nrm1.test.js`; invariant jumlah cocok dengan KPI project cost
+- [ ] Excel/ProjectLibre import, share link/multi-user
 
 ## Fase 4 — Agentic & Neural
 

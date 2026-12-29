@@ -8,7 +8,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 
 - **11 video referensi** ditonton ulang frame-by-frame: **1.354 frame**, **90 contact sheet** (1 frame / 4 detik, 4×4 berlabel timestamp). Semua 90 sheet diperiksa visual; temuan ada di `docs/research/videos.md`.
 - **SELM JS (root)**: 40/40 test lulus; 5D Model workspace (KPI, 18 packages, 3D, Drawings 10 sheet, Programme, Cash flow, Cost plan, Basis, right panel, timeline, Save copy/Undo/Reset all); 10 construction sheets; benchmark 752 High St diperbarui (38 schedule rows, 9 entry doors, vector 637.54 m² / -0.243%); CDP 5D Model **0 console error**.
-- **SELM-3 Rust (`deterministic/`)**: v1.9.0 di `origin/main`; 6 crate, GUI 9 tab, path tracer PBR, walkthrough first-person, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis, vector benchmark 637.54 m² (-0.243%), 38 window rows, 9 entry doors, 153.104 m² frame, 115.93 m² glazed, 19.44 m² entry doors.
+- **SELM-3 Rust (`deterministic/`)**: v1.10.0 di `origin/main`; 6 crate, GUI 9 tab, path tracer PBR, walkthrough first-person, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section (potongan), vector benchmark 637.54 m² (-0.243%), 38 window rows, 9 entry doors, 153.104 m² frame, 115.93 m² glazed, 19.44 m² entry doors.
 - **Yang belum digantikan (jujur)**: MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, NRM1 elemental cost plan, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS, Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k piece model, earned value PV/EV/AC, baseline/current toggle, drawing ref/cost plan ref di panel elemen.
 - **Model proprietary** (GPT-6.3 Astra, GPT-6.2 Astra, Claude Opus 5.6, Claude Fable 5.2, GPT-Ada) **tidak** direcovery/dicloning; tidak ada klaim ekuivalensi. Yang diukur hanya perilaku eksternal dari video/benchmark publik dan model lokal sendiri (SELM-Nano 109.219 params + Qwen2.5 lokal di Rust).
 
@@ -54,7 +54,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 | Save copy / Undo / Reset all | `#m5-save-copy` JSON download; `#m5-undo` stack 50; `#m5-reset-all` two-click confirm → reset + default parametric | ✅ | CDP: undo count `(1)`, undo restores; Save copy code path; Reset all two-click |
 | Baseline/current toggle | Baseline bars + time impact; belum ada tombol toggle eksplisit | ⚠️ | Baseline 38 bars, time impact 0.0 wks; gap: toggle Baseline/Current |
 | Share link / multi-user | Save copy JSON lokal; belum ada hosted share | ❌ | Gap: share artifact/link |
-| NRM1 elemental cost plan | Cost plan berbasis 18 packages; belum ada mapping NRM1 (1 Substructure … 13 VAT) | ⚠️ | Gap: NRM1 row mapping |
+| NRM1 elemental cost plan | Cost plan berbasis 18 packages; mapping NRM1 0–13 + spesifikasi implementasi siap di [`nrm1-mapping.md`](nrm1-mapping.md) | ⚠️ | Spesifikasi + mapping 18 package → NRM1 0–13 (bukti kode `app.js:119-171`, `schedule.js:10-23`); implementasi menunggu SELM-3 |
 | Excel/ProjectLibre import | CSV/JSON export; belum ada import Excel/ProjectLibre | ❌ | Gap |
 | glTF/IFC/PDF/STEP/3MF export di JS | JS: DXF/SVG/JSON/CSV/HTML; Rust: PDF/GLB/IFC4/OBJ/STL/DAE/PNG | ⚠️ | Cross-link Rust; gap di JS |
 | MEP/services geometry | Toggle Services ada; belum ada elemen MEP (`type: mep`, layer `M-*`) | ❌ | UI menampilkan toast "No MEP/services elements in this model (gap)" |
@@ -85,7 +85,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 
 ## 5. Matriks AutoCAD & SketchUp (cross-link SELM-3 Rust)
 
-| Kemampuan | Status SELM Rust v1.9.0 | Bukti / catatan |
+| Kemampuan | Status SELM Rust v1.10.0 | Bukti / catatan |
 | --- | --- | --- |
 | DXF R2000 (AC1015) tulis | ✅ | Writer lengkap; ezdxf strict audit 0 error / 0 fix (demo 827 entitas, 752 1188 entitas) |
 | DXF baca / round-trip | ✅ | Parser section-aware; round-trip exact 38/38 elemen; import LibreDWG `example_2000.dxf` 21 entitas |
@@ -178,9 +178,10 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 
 ## 9. Bukti terukur SELM-3 Rust (`deterministic/`)
 
-- **Versi**: v1.9.0 di `origin/main`, 6 crate (`selm-cli`/binary `selm-rs`, `selm-core`, `selm-formats`, `selm-gui`, `selm-nano`, `selm-render`).
+- **Versi**: v1.10.0 di `origin/main`, 6 crate (`selm-cli`/binary `selm-rs`, `selm-core`, `selm-formats`, `selm-gui`, `selm-nano`, `selm-render`).
+- **Test (validasi 2026-12-29)**: `deterministic/npm test` 56/56 pass (butuh `npm install` di `deterministic/`), `cargo test --workspace` 15/15 pass; benchmark takeoff 639.1 m² (error 0%), vector 637.54 m² (-0.243%), 9 entry doors.
 - **GUI**: 9 tab (2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export); menu File/Edit/View/Tools/Help; shortcut `1`–`9`, `Ctrl+S`, `Ctrl+Z/Y`, `Ctrl+D`, `Del`, panah.
-- **Render**: path tracer PBR CPU; env map equirect; sky sunset; soft shadow 1°; turntable 24 frame → MP4; **1.7.0** PDF plot A4/A3/A2 + title block + scale bar; **1.8.0** multi-page PDF (plan + isometric axonometric); **1.9.0** elevasi ortografis (front/right/back/left) dengan garis tanah, dimensi, scale bar.
+- **Render**: path tracer PBR CPU; env map equirect; sky sunset; soft shadow 1°; turntable 24 frame → MP4; **1.7.0** PDF plot A4/A3/A2 + title block + scale bar; **1.8.0** multi-page PDF (plan + isometric axonometric); **1.9.0** elevasi ortografis (front/right/back/left) dengan garis tanah, dimensi, scale bar; **1.10.0** section (potongan) PDF dengan auto cut plane + hatch + perbaikan orientasi vertikal.
 - **Walkthrough**: WASD, mouse look, collision, pintu berengsel, auto-tour, minimap, HUD, crosshair; 2 video native.
 - **CAD**: DXF R2000/R12, round-trip exact 38/38, ezdxf audit 0/0; DWG/SKP via bridge; active CAD editing 1.6.0 (multi-select, drag vertex, property edit dialog).
 - **Benchmark**: 752 High St 9 apartments 639.094 m² (-0.001%), 38 window rows, 9 entry doors, frame 153.104 m², glazed 115.93 m², entry door 19.44 m²; independent vector 637.54 m² (-0.243%), max 0.47%, mean abs 0.37%, deck 70.80 m².
@@ -202,7 +203,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 | 8 | Render critic per-room (verdict/problems/rounds) | Video 4/8 tidak tergantikan | ❌ | Critic loop render di Rust (exposure critic sudah ada) + per-room |
 | 9 | First-person walkthrough di JS | JS hanya orbit; Rust sudah | ⚠️ 🔗 | Port walkthrough Rust atau WebGL walkthrough |
 | 10 | Share link / multi-user | Hanya Save copy JSON | ❌ | Hosted artifact / LAN share |
-| 11 | NRM1 elemental cost plan mapping | Cost plan package-based | ⚠️ | Mapping 18 package → NRM1 1–13 |
+| 11 | NRM1 elemental cost plan mapping | Cost plan package-based | ⚠️ | Spesifikasi siap: [`nrm1-mapping.md`](nrm1-mapping.md) — mapping 18 package → NRM1 0–13, modul `src/core/nrm1.js`, API `/api/nrm1` + `nrm1.csv`, toggle UI, test; implementasi oleh SELM-3 |
 | 12 | Excel/ProjectLibre import | Hanya CSV/JSON export | ❌ | Import XLSX/XML |
 | 13 | glTF/IFC/PDF/STEP/3MF export di JS | Rust punya PDF/GLB/IFC4/OBJ/STL/DAE/PNG | ⚠️ 🔗 | Panggil Rust CLI dari web atau exporter JS |
 | 14 | Blender bridge | MCP ada; Blender belum | ❌ | MCP tool Blender |

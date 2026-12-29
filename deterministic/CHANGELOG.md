@@ -3,6 +3,17 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.18.0 — landing page + upgrade pricing (gap #7) + rilis
+
+- **Gap #7 landing page + upgrade pricing** (root JS): `src/core/landing.js` (`UPGRADE_PACKS` 4 paket,
+  `upgradeArea`, `upgradeCatalog`, `applyUpgrade`, `buildLanding`, `landingForRuntime`,
+  `applyUpgradeForRuntime`, `landingToHTML`), tool `selm.landing.build`/`selm.landing.apply`, API
+  `GET /api/landing` + `GET /api/export/landing.html` + `POST /api/landing/upgrade`, kartu Landing
+  page di tab Basis; `tests/landing.test.js` 5/5.
+- **Version bump 1.18.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.18.0 (dataSchema 2); `selm-rs --version` → `1.18.0`.
+- **Verifikasi**: root `npm test` 115/115; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.17.0 — driver briefing video (gap #5) + rilis
 
 - **Gap #5 driver briefing video** (root JS): `src/core/driver-briefing.js` (`SCENE_SECONDS` 5,

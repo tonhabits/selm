@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.17.0",
+  "latest": "1.18.0",
   "versions": [
+    {
+      "version": "1.18.0",
+      "tag": "v1.18.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-29T23:00:00Z",
+      "notes": "## SELM 1.18.0\n\n- **Gap #7 landing page + upgrade pricing**: `src/core/landing.js` (`UPGRADE_PACKS` 4 paket, `upgradeArea`, `upgradeCatalog`, `applyUpgrade`, `buildLanding`, `landingForRuntime`, `applyUpgradeForRuntime`, `landingToHTML`), tool `selm.landing.build`/`selm.landing.apply`, API `GET /api/landing` + `GET /api/export/landing.html` + `POST /api/landing/upgrade`, kartu Landing page di tab Basis; `tests/landing.test.js` 5/5.\n- Verifikasi: root `npm test` 115/115; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.18.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.18.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.17.0",
       "tag": "v1.17.0-deterministic",

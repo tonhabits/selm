@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.18.0 — gap #7 landing page + upgrade pricing + rilis
+
+- `src/core/landing.js` (`UPGRADE_PACKS` 4 paket, `upgradeArea`, `upgradeCatalog`, `applyUpgrade`, `buildLanding`, `landingForRuntime`, `applyUpgradeForRuntime`, `landingToHTML`, `LANDING_HONESTY_NOTES`), tool `selm.landing.build`/`selm.landing.apply`, API `GET /api/landing` + `/api/export/landing.html` + `POST /api/landing/upgrade`, kartu Landing page di tab Basis; `tests/landing.test.js` 5/5 (root 115/115).
+- Angka acuan cocok: base 48.913.200, paket 14.400.000 / 25.600.000 / 16.315.300 / 36.065.400, semua terpilih 92.380.700 → kuota 141.293.900; `floor-tile` → tile 5 / 30.000.000, total 60.913.200; hash 12 hex.
+- Bump 1.18.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.18.0; root + deterministic CHANGELOG, `docs/release-notes/v1.18.0.md`, docs + `docs/landing-upgrades.md` checklist + bukti, rust-validation 1.18.0.
+- Rilis v1.18.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #8 render critic (`docs/render-critic.md`), gap #9 walkthrough JS (`docs/walkthrough-js.md` + koreksi `9ad2f5a`), gap #13 model export JS (`docs/model-export-js.md`), gap #17 data viz (`docs/data-viz.md`).
+
 ## SELM Deterministic 1.17.0 — gap #5 driver briefing video + rilis
 
 - `src/core/driver-briefing.js` (`SCENE_SECONDS` 5, `BRIEFING_SCENES` 8 scene, `gatePass`, `buildBriefing`, `briefingForRuntime`, `gatePassForRuntime`, `briefingToSRT`, `briefingToHTML`), tool `selm.briefing.build`/`selm.briefing.gatepass`, API `GET /api/briefing` + `/api/briefing/gatepass` + `/api/export/briefing.html` + `/api/export/briefing.srt`, kartu Driver briefing di tab Basis; `tests/driver-briefing.test.js` 5/5 (root 110/110).

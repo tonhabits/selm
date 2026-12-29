@@ -3,6 +3,29 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.18.0 — landing page + upgrade pricing (gap #7)
+
+- **Gap #7 landing page + upgrade pricing** — `src/core/landing.js`: `UPGRADE_PACKS` (floor-tile,
+  floor-wood, wall-plaster, wall-wood), `upgradeArea` (floor → floorAreaM2, wall → wallAreaNetM2),
+  `upgradeCatalog` (areaM2 × ratePerM2 = priceIdr), `applyUpgrade` (menulis `el.material` lewat
+  `applyMaterial`, target `type`), `buildLanding` (5 section: building, unit, materials, upgrades,
+  step-inside; materials hanya usage > 0; selected divalidasi; hash sha256 12 hex atas
+  quotedTotalIdr + materials + selected), `landingForRuntime`, `applyUpgradeForRuntime` (rebuild
+  schedule), `landingToHTML` (HTML mandiri tanpa URL eksternal, `@media print`, checkbox per upgrade
+  + JS inline menghitung ulang total, anchor `#viewer` Step inside, catatan kejujuran).
+  Contoh `selm.house.layout` 10000×8000: floor 80 m² / wallNet 171.74 m², base **48.913.200**,
+  paket **14.400.000 / 25.600.000 / 16.315.300 / 36.065.400**; semua terpilih `upgradesTotalIdr`
+  **92.380.700**, `quotedTotalIdr` **141.293.900**; setelah `floor-tile`: 5 elemen floor → tile,
+  `byMaterial` brick 17 (30.913.200) + tile 5 (**30.000.000** / 12 m³), total **60.913.200**.
+  Tool `selm.landing.build`/`selm.landing.apply`; API `GET /api/landing` (design kosong → 400),
+  `GET /api/export/landing.html` (attachment `selm-landing.html`), `POST /api/landing/upgrade`
+  (id tak dikenal → 400); kartu **Landing page** di tab Basis; `tests/landing.test.js` 5/5.
+- **Version bump 1.18.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest (`latest 1.18.0`);
+  rilis `v1.18.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
+- Tests: root `npm test` 115/115; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+- Jujur: harga upgrade indikatif tanpa PPN/eskalasi, bukan penawaran; tanpa checkout/backend; Step
+  inside = anchor ke viewer 3D orbit, bukan walkthrough first-person; tanpa URL eksternal.
+
 ## 1.17.0 — driver briefing video (gap #5)
 
 - **Gap #5 driver briefing video (40 s, map, gate pass)** — `src/core/driver-briefing.js`: `SCENE_SECONDS` 5,

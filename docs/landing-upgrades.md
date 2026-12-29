@@ -1,6 +1,6 @@
 # Gap #7 — Landing page + upgrade pricing (choices carry into the tour)
 
-Status: **spec siap, menunggu implementasi SELM-3** (ditulis reviewer HOME-6, 2026-12-30).
+Status: **diimplementasikan (1.18.0)** — spec reviewer HOME-6, 2026-12-30. Implementasi: `src/core/landing.js`, tool `selm.landing.build`/`selm.landing.apply`, API `GET /api/landing` + `GET /api/export/landing.html` + `POST /api/landing/upgrade`, kartu Landing page di tab Basis; `tests/landing.test.js` 5/5.
 Sumber gap: baris #7 di [replace-all-matrix.md](replace-all-matrix.md) dan baris #4/#8 di tabel gap
 [roadmap.md](roadmap.md) ("Landing page statis + upgrade material + harga" — video 4/8 tidak
 tergantikan).
@@ -118,8 +118,7 @@ Design kosong (tanpa elemen) → `ok:false`, `errors: ["No elements in design"]`
    → attachment `selm-landing.html` tanpa `http://`/`https://`/`<script src` dan ada `@media print`,
    `POST /api/landing/upgrade` id tak dikenal → 400.
 
-Root test bertambah 5 (`110 → 115/115` per 2026-12-29 setelah PR #26 — root kini 110/110; sesuaikan
-angka akhir saat implementasi).
+Root test bertambah 5 (`110 → 115/115`; root kini 115/115).
 
 ## Contoh acuan terverifikasi (reviewer, `4e41bbe`, runtime segar)
 
@@ -158,21 +157,31 @@ angka. Versi rilis saat verifikasi: 1.16.0 (root 105/105).
 
 ## Kriteria penerimaan
 
-- [ ] `npm test` root **+5** (5 tes baru `tests/landing.test.js`), deterministic **56/56**,
+- [x] `npm test` root **+5** (5 tes baru `tests/landing.test.js`), deterministic **56/56**,
       `cargo test --workspace` **17/17**, `verify.sh` **VERIFY_OK**.
-- [ ] Angka contoh reviewer cocok persis (27 elemen; floor 80 / wallNet 171.74; base 48.913.200;
+- [x] Angka contoh reviewer cocok persis (27 elemen; floor 80 / wallNet 171.74; base 48.913.200;
       paket 14.400.000 / 25.600.000 / 16.315.300 / 36.065.400; total 92.380.700; kuota 141.293.900;
       setelah floor-tile: tile 5 / 30.000.000, total 48.913.200 → 60.913.200).
-- [ ] `GET /api/landing` mengembalikan 5 section + `upgrades.packs` 4 + `hash` 12 hex; design
+- [x] `GET /api/landing` mengembalikan 5 section + `upgrades.packs` 4 + `hash` 12 hex; design
       kosong → `ok:false` + 400.
-- [ ] `GET /api/export/landing.html` → attachment `selm-landing.html`, HTML mandiri
+- [x] `GET /api/export/landing.html` → attachment `selm-landing.html`, HTML mandiri
       (tanpa `http://`/`https://`/`<script src`), `@media print` ada, checkbox per upgrade ada.
-- [ ] `POST /api/landing/upgrade` id valid mengubah material + `byMaterial` + biaya sesuai rate
+- [x] `POST /api/landing/upgrade` id valid mengubah material + `byMaterial` + biaya sesuai rate
       (floor-tile → total 60.913.200); id tak dikenal → 400.
-- [ ] Kartu Landing page ada di tab Basis dengan `#m5-landing`, `#btn-landing-build`,
+- [x] Kartu Landing page ada di tab Basis dengan `#m5-landing`, `#btn-landing-build`,
       `#link-landing-html`; tab lain tidak berubah.
-- [ ] Batasan kejujuran ditulis di dokumen + kaki halaman HTML + CHANGELOG: harga indikatif tanpa
+- [x] Batasan kejujuran ditulis di dokumen + kaki halaman HTML + CHANGELOG: harga indikatif tanpa
       PPN, tanpa checkout, tanpa walkthrough first-person, tanpa URL eksternal.
-- [ ] `docs/replace-all-matrix.md` baris #7, `docs/roadmap.md` Fase 6, `CHANGELOG.md` root +
+- [x] `docs/replace-all-matrix.md` baris #7, `docs/roadmap.md` Fase 6, `CHANGELOG.md` root +
       `deterministic/CHANGELOG.md`, release notes versi baru diperbarui; versi dinaikkan konsisten
       (`deterministic/package.json`, `rust/Cargo.toml`, `launcher/manifest.json`).
+
+## Bukti implementasi (1.18.0)
+
+- **Modul** `src/core/landing.js`: `UPGRADE_PACKS` (floor-tile, floor-wood, wall-plaster, wall-wood), `upgradeArea`, `upgradeCatalog`, `applyUpgrade`, `buildLanding`, `landingForRuntime`, `applyUpgradeForRuntime`, `landingToHTML`, `LANDING_HONESTY_NOTES`.
+- **Angka acuan terukur** (`selm.house.layout` 10000×8000 bedrooms 2, runtime segar): 27 elemen (17 wall/5 floor/5 label); floorAreaM2 **80**, wallAreaNetM2 **171.74**, wallAreaGrossM2 **185.36**, roofAreaM2 **0**; `takeoff.totalCost` **48.913.200**; material terpakai brick 17 (`#b5651d`) + concrete 5 (`#9a9a9a`); paket floor-tile 80 × 180.000 = **14.400.000**, floor-wood 80 × 320.000 = **25.600.000**, wall-plaster 171.74 × 95.000 = **16.315.300**, wall-wood 171.74 × 210.000 = **36.065.400**; semua terpilih `upgradesTotalIdr` **92.380.700**, `quotedTotalIdr` **141.293.900**; hash 12 hex deterministik; id tak dikenal diabaikan dari `selected`.
+- **Setelah `floor-tile`**: `applyUpgrade` → `elements` 5, material floor `tile`; `byMaterial` brick 17 (30.913.200 / 25.761 m³) + tile 5 (**30.000.000** / 12 m³), concrete hilang; `takeoff.totalCost` 48.913.200 → **60.913.200**; material terpakai brick 17 + tile 5 (`#c96f4a`); `applyUpgradeForRuntime` + `POST /api/landing/upgrade` rebuild schedule sehingga `baseTotalIdr` landing ikut 60.913.200; id tak dikenal → 400 `{ok:false,error}`.
+- **HTML mandiri**: tanpa `http://`/`https://`/`<script src`, `@media print`, checkbox `.upgrade-check` per paket + JS inline menghitung ulang `base + Σ terpilih`, anchor `#viewer` "Step inside" (orbit 3D, bukan first-person), catatan kejujuran harga indikatif tanpa PPN/checkout.
+- **Tool/API/UI**: `selm.landing.build` (arg `selected?`), `selm.landing.apply` (arg `id` wajib); `GET /api/landing` (design kosong → 400 `ok:false`), `GET /api/export/landing.html` (attachment `selm-landing.html`), `POST /api/landing/upgrade`; kartu **Landing page** (`#m5-landing`, `#btn-landing-build`, `#link-landing-html`) di tab Basis.
+- **Test**: `tests/landing.test.js` 5/5; root `npm test` **115/115**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: harga indikatif tanpa PPN/eskalasi, bukan penawaran; tanpa checkout/pembayaran/backend; "Step inside" = anchor ke viewer 3D orbit, bukan walkthrough first-person; tanpa URL eksternal.

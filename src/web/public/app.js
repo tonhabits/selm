@@ -1522,6 +1522,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-import-schedule")) { runScheduleImport(); return; }
     if (e.target.closest?.("#btn-bid-build")) { buildBidDeck(); return; }
     if (e.target.closest?.("#btn-briefing-build")) { buildBriefing(); return; }
+    if (e.target.closest?.("#btn-landing-build")) { buildLandingPage(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2253,6 +2254,7 @@ function renderBasis() {
   renderFloodCard();
   loadBidCard();
   loadBriefingCard();
+  loadLandingCard();
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2346,6 +2348,42 @@ async function runScheduleImport() {
   } catch (e) {
     if (host) host.innerHTML = `<div class="hint stress-fail">Import: ${esc(e.message)}</div>`;
     toast(`Import: ${e.message}`, "err");
+  }
+}
+
+async function loadLandingCard() {
+  const host = $("m5-landing-summary");
+  if (!host) return;
+  try {
+    const l = await api("/api/landing");
+    if (!l.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc((l.errors || ["Landing gagal"]).join("; "))}</div>`;
+      return;
+    }
+    const u = l.upgrades || {};
+    const packs = u.packs || [];
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">Total indikatif <b>${fmtIDR(u.quotedTotalIdr)}</b> · base ${fmtIDR(u.baseTotalIdr)} + upgrade ${fmtIDR(u.upgradesTotalIdr)} · hash ${esc(l.hash)}</div>
+      <div class="b-item">${esc((l.materials || []).length)} material terpakai · ${esc(packs.length)} paket upgrade (${esc(packs.map((p) => p.name).join(", "))})</div>
+    </div>`;
+    const meta = $("landing-meta");
+    if (meta) meta.textContent = `${fmtIDR(u.quotedTotalIdr)} · ${l.hash}`;
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Landing: ${esc(e.message)}</div>`;
+  }
+}
+async function buildLandingPage() {
+  setStatus("Building landing page…");
+  try {
+    const res = await api("/api/tool", { method: "POST", body: JSON.stringify({ name: "selm.landing.build", args: {} }) });
+    if (!res.ok) throw new Error(res.error || "Gagal build landing");
+    const l = res.result || {};
+    toast(`Landing siap: ${fmtIDR(l.upgrades?.quotedTotalIdr)} · hash ${l.hash}`, "ok");
+    setStatus(`Landing: ${l.hash}`);
+    await loadLandingCard();
+  } catch (e) {
+    toast(`Landing: ${e.message}`, "err");
+    setStatus("Landing gagal");
   }
 }
 

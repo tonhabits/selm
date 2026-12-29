@@ -28,6 +28,7 @@ import { floodAnalysis, floodSummary, floodToCSV } from "../core/flood.js";
 import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-import.js";
 import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
 import { briefingForRuntime, gatePassForRuntime, briefingToHTML, briefingToSRT } from "../core/driver-briefing.js";
+import { landingForRuntime, applyUpgradeForRuntime, landingToHTML } from "../core/landing.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -199,6 +200,27 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/landing") {
+        const selected = url.searchParams.has("selected") ? url.searchParams.get("selected") : undefined;
+        const landing = landingForRuntime(runtime, selected !== undefined ? { selected } : {});
+        return sendJson(res, landing.ok ? 200 : 400, landing);
+      }
+
+      if (req.method === "POST" && path === "/api/landing/upgrade") {
+        let body;
+        try {
+          body = JSON.parse((await readBody(req)) || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        const id = String(body?.id ?? "").trim();
+        if (!id) return sendJson(res, 400, { ok: false, error: "Upgrade id is required" });
+        const applied = applyUpgradeForRuntime(runtime, id);
+        if (!applied.ok) return sendJson(res, 400, { ok: false, error: applied.errors[0] || "Unknown upgrade" });
+        const landing = landingForRuntime(runtime, body.selected ? { selected: body.selected } : {});
+        return sendJson(res, 200, { ...landing, applied: { id: applied.id, material: applied.material, elements: applied.elements } });
       }
 
       if (req.method === "POST" && path === "/api/bid/option") {
@@ -471,6 +493,13 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "landing.html") {
+          const landing = landingForRuntime(runtime, {});
+          if (!landing.ok) return sendJson(res, 400, { ok: false, errors: landing.errors });
+          const html = landingToHTML(landing);
+          res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-disposition": 'attachment; filename="selm-landing.html"' });
+          return res.end(html);
+        }
         if (kind === "briefing.html") {
           const briefing = briefingForRuntime(runtime, {});
           if (!briefing.ok) return sendJson(res, 400, { ok: false, errors: briefing.errors });

@@ -39,7 +39,7 @@
 - [x] Baseline/current toggle — `src/core/baseline.js`, API `/api/baseline` + `/api/baseline/reset`, toggle Current/Baseline + Capture/Reset, cash flow baseline, `tests/baseline.test.js` 4/4 (lihat [`baseline-current.md`](baseline-current.md))
 - [x] Drawing ref / cost plan ref di panel elemen — `src/core/element-refs.js`, API `/api/element/refs`, chip Drawing ref + Cost plan ref di panel elemen, `tests/element-refs.test.js` 3/3 (lihat [`element-refs.md`](element-refs.md))
 - [x] MEP/services geometry — `src/core/mep.js` (`ductRun`, `pipeRun`, `conduitRun`, `autoMepLayout`), tool `selm.mep.add`/`selm.mep.auto`, takeoff `mep*`, package/NRM1 Services, `tests/mep.test.js` 5/5 (lihat [`mep-services.md`](mep-services.md))
-- [ ] Temporary works (scaffolding, crane, site cabins, hoarding)
+- [ ] Temporary works (scaffolding, crane, site cabins, hoarding) — spesifikasi siap di [`temporary-works.md`](temporary-works.md) (implementasi menunggu SELM-3)
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js` (14 group element 0–13, mapping 18 package, on-cost 9/10/13), API `GET /api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1 di tab Cost plan, `tests/nrm1.test.js`; invariant jumlah cocok dengan KPI project cost
 - [ ] Excel/ProjectLibre import
 - [x] Share link / multi-user — `src/core/share.js`, API `/api/share` + `/s/<id>` read-only + `design.json`/`schedule.csv`, `--host 0.0.0.0`, `tests/share.test.js` 3/3 (lihat [`share-link.md`](share-link.md))
@@ -64,7 +64,7 @@
 Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukti dan status tiap gap.
 
 - [x] MEP/services geometry (`type: mep`, layer `M-*`) + takeoff + cost — `src/core/mep.js`, tool `selm.mep.add`/`selm.mep.auto`, `tests/mep.test.js` 5/5 (lihat [`mep-services.md`](mep-services.md))
-- [ ] Temporary works (scaffolding, crane, site cabins, hoarding)
+- [ ] Temporary works (scaffolding, crane, site cabins, hoarding) — spesifikasi siap di [`temporary-works.md`](temporary-works.md) (implementasi menunggu SELM-3)
 - [ ] Stress test (load, deflection, safety factor, buckling)
 - [ ] Flood/drainage simulation
 - [ ] Driver briefing video (40 s, map, voiceover, gate pass)

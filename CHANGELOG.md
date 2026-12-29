@@ -22,6 +22,17 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — review run (pasca PR #25)
 
+- **Verifikasi ulang angka spec gap #9 walkthrough JS** (`docs/walkthrough-js.md`, runtime segar di
+  `ae62940`): semua angka acuan cocok persis — 27 elemen (17 wall / 5 floor / 5 label), 42 solids,
+  504 triangle (`Σ face.length−2`), bounds min [-75,-75,-150] / max [10075,8075,2800]; 8 bukaan
+  (4 door + 4 window); ruang living 26.912 m² @(2900,2320), kitchen 19.488 @(2900,6320),
+  bedroom_1 13.776 @(7900,1640), bedroom_2 13.776 @(7900,4920), bathroom_1 6.048 @(7900,7280);
+  spawn 2900,2320. Tidak ada koreksi spek.
+- **Run reviewer steady state (2026-12-30)**: tidak ada PR merged baru (terakhir tetap PR #25 /
+  `5059a28`), tidak ada PR/issue terbuka; root `npm test` 105/105, deterministic 56/56,
+  `cargo test --workspace --offline` 17/17, `verify.sh` VERIFY_OK (`EVIDENCE_OK version=1.16.0
+  renders=10 gui=22 dwg=31/37`); drift dokumen target test: tidak ada.
+
 - **Spec gap #9 first-person walkthrough di JS** (`docs/walkthrough-js.md`, baru): raycaster 2D kamera orang
   pertama di browser tanpa WebGL/dependency — `src/core/walkthrough.js` (`WALK_DEFAULTS`, `walkSegments`,
   `walkRooms`, `buildWalkthrough`, `castRay`, `castRays`, `roomAt`, `walkthroughToHTML`), tool

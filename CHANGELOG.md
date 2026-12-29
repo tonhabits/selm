@@ -44,7 +44,32 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   rilis `v1.16.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
 - Tests: root `npm test` 105/105; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
-## Unreleased — review run (pasca PR #26)
+## Unreleased — review run (pasca PR #26, run 2)
+
+- **Spec gap #13 export model 3D di JS** (`docs/model-export-js.md`, baru): `src/core/model-export.js`
+  (`MODEL_FORMATS` glb/obj/stl/ifc, `MODEL_CONTENT_TYPES`, `modelMeshes`, `meshTriangles`,
+  `exportSummary`, `meshToGLB` mm→m + `baseColorFactor` sRGB→linear, `meshToOBJ` + MTL, `meshToSTL`
+  ASCII/binary, `meshToIFC` IFC4 SPF, `validateModelExport`), tool `selm.export.model`, API
+  `GET /api/export/model.glb` + `.obj` + `.mtl` + `.stl` + `.ifc` + `/api/export/model/summary` +
+  `/api/export/model?format=` (400 format tak dikenal / `No elements in design`), kartu **Model export**
+  di tab Basis, `tests/model-export.test.js` 5 tes (root 110 → 115/115).
+  Angka acuan terukur reviewer (runtime segar, `selm.house.layout` 10000×8000 bedrooms 2): **27 elemen**
+  (17 wall / 5 floor / 5 label), **42 solid** (37 wall / 5 floor), **336 vertex**, **262 face**
+  (20 segitiga + 242 segi empat), **504 triangle** (wall 444 / floor 60), bounds mm min
+  `[-75,-75,-150]` / max `[10075,8075,2800]` → 10150×8150×2950 (GLB meter 10.15×8.15×2.95); material
+  brick 37 solid/444 tri `#b5651d` dan concrete 5/60 `#9a9a9a`; GLB buffer BIN `4032 + 6048 =` **10.080 B**,
+  STL binary `84 + 50×504 =` **25.284 B**, IFC4 27 `IFCBUILDINGELEMENTPROXY` / 42 `IFCFACETEDBREP` /
+  262 `IFCFACE`. Jujur: tanpa NORMAL/UV/tekstur, IFC-lite tanpa PSet, tanpa STEP/3MF/PDF di JS (PDF tetap Rust).
+  Pointer ikut diperbarui: baris #13 `docs/replace-all-matrix.md` dan `docs/roadmap.md`.
+- **Run reviewer steady state (2026-12-30, tanpa PR merged baru)**: PR merged terakhir tetap **#26**
+  (`ecfd055`, sudah PASS); `gh pr list --state open` kosong, tidak ada issue terbuka (#14/#17/#22 CLOSED);
+  `git fetch origin` tanpa perubahan, `HEAD == origin/main == bd7fa2c`; root `npm test` **110/110**,
+  deterministic **56/56**, `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3,
+  render 5 — `CARGO_TARGET_DIR=/data/cargo-target`), `bash deterministic/scripts/verify.sh` **VERIFY_OK**
+  (`web: SELM Deterministic 1.17.0`, `EVIDENCE_OK version=1.17.0 renders=10 gui=22 dwg=31/37`);
+  drift dokumen target test: tidak ada (empat spec antrean serempak 110 → 115/115).
+  Email ringkasan owner **tertunda**: `owner-mail.py` → `MAIL_SKIPPED kuota harian mendekati batas
+  (96 terkirim)`; salinan di `/tmp/freepi-summary.md` + `Drive project-selm/ops/last-summary-pending.md`.
 
 - **PR #26 (gap #5 driver briefing video, v1.17.0) — verifikasi reviewer PASS.** Merge `ecfd055`
   (`feat/driver-briefing`, fitur `a2f4d02`). Root `npm test` **110/110** (`tests/driver-briefing.test.js`

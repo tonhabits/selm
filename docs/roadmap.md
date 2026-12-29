@@ -82,7 +82,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [x] Share link / multi-user — `src/core/share.js`, API `/api/share` + `/s/<id>` read-only, `tests/share.test.js` 3/3 (lihat [`share-link.md`](share-link.md))
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js`, API `/api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1, `tests/nrm1.test.js` (lihat [`nrm1-mapping.md`](nrm1-mapping.md))
 - [x] Excel/ProjectLibre import — **1.15.0**: `parseImport` (`mspdi-xml`/`csv`/`xlsx`), `applyImport`, `scheduleTemplateCSV`, tool `selm.schedule.import` + `selm.schedule.export-template`, API `POST /api/schedule/import` + `GET /api/schedule/import/template`, panel Import programme, `tests/schedule-import.test.js` 5/5
-- [ ] glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE)
+- [ ] glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE) — spesifikasi siap di [`model-export-js.md`](model-export-js.md): `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc, `modelMeshes`, `exportSummary`, `meshToGLB`, `meshToOBJ`, `meshToSTL`, `meshToIFC`, `validateModelExport`), tool `selm.export.model`, API `GET /api/export/model.{glb,obj,mtl,stl,ifc}` + `/api/export/model/summary`, kartu Model export di tab Basis, `tests/model-export.test.js` 5 tes (root 110 → 115/115)
 - [ ] Blender bridge
 - [ ] Poly Haven texture library
 - [x] Generator great rhombicosidodecahedron (Archimedean polyhedron) — `src/core/polyhedron.js` (`greatRhombicosidodecahedron`, `verifyArchimedeanSolid`), tool `selm.polyhedron.generate`, `tests/polyhedron.test.js` 4/4 (lihat [`great-rhombicosidodecahedron.md`](great-rhombicosidodecahedron.md))

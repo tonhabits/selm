@@ -23,7 +23,8 @@ Dokumen ini adalah ringkasan paritas terkini. Matriks lengkap per fitur, per vid
 | SketchUp 2026 + AutoCAD 2021 bridge | ✅ | sync 84 solids → 84 groups, 8 layer, 7 material; DXF R12 dibuka `accoreconsole` exit 0 |
 | SELM-Nano 109.219 params | ✅ | held-out NLL 0,8694 / ppl 2,386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58; generateDSL 30/30 |
 | SELM-3 Rust v1.10.0 (GUI 9 tab, path tracer, walkthrough, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section potongan) | ✅ | `deterministic/docs/replacement-matrix.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf` |
-| Test root | ✅ | `npm test` 49/49 lulus |
+| Test root | ✅ | `npm test` 53/53 lulus |
+| Baseline/current toggle (gap #20) | ✅ | `src/core/baseline.js` (`baselineDiff`, `baselineCashFlow`); API `POST /api/baseline` (38 aktivitas, cost per aktivitas) + `/api/baseline/reset` + `baseline` di `/api/state`; toggle Current/Baseline + Capture/Reset di Programme; `tests/baseline.test.js` 4/4 |
 | NRM1 elemental cost plan (gap #11) | ✅ | `src/core/nrm1.js`; `GET /api/nrm1` 14 rows, base = `/api/state` totalCost, project = base × 1,19; `/api/export/nrm1.csv` 36 baris; toggle Package/NRM1; `tests/nrm1.test.js` 4/4 |
 | Earned value PV/EV/AC (gap #19) | ✅ | `src/core/earned-value.js`; `GET /api/earned-value?day=60` bac 86.957.986, pv=ev=ac 66.463.440, spi=cpi=1; CSV 121 baris data; override `progress`/`actualCost` → cpi 0,972; `tests/earned-value.test.js` 5/5 |
 

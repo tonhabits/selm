@@ -3,6 +3,23 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.16.0 — bid proposal + pitch deck (gap #6)
+
+- **Gap #6 interactive bid proposal + pitch deck** — `src/core/bid.js`: `DECK_SLIDES` (10 slide: cover,
+  scope, takeoff, costplan, programme, cashflow, evm, risks, terms, options), `buildBidProposal`,
+  `bidToHTML` (HTML mandiri tanpa URL eksternal, 10 `<section class="slide" data-slide>`, Prev/Next +
+  ArrowLeft/ArrowRight, `@media print` + `page-break-after`, JS inline toggle opsi menghitung ulang total),
+  `bidToJSON`, `bidForRuntime`. Invariant `projectCost === nrm1.projectCost`; `bidPrice = projectCost +
+  round(projectCost × marginPct/100)`; `perM2 = round(bidPrice/area)`; hash sha256 12 hex.
+  Contoh `selm.house.layout` 10000×8000 margin 12%: base 48.913.200, project 58.206.708, margin 6.984.805,
+  bidPrice 65.191.513, perM2 814.894; EVM hari 60 bac 48.913.200 / pv=ev=ac 48.403.440 / spi 1 / cpi 1 /
+  etc 509.760; cash flow 12 bucket, 13 titik, peak 48.913.200.
+  Tool `selm.bid.build`/`selm.bid.deck`; API `GET /api/bid` + `GET /api/export/bid.html` +
+  `POST /api/bid/option`; kartu **Bid proposal** di tab Basis; `tests/bid.test.js` 5/5.
+- **Version bump 1.16.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest (`latest 1.16.0`);
+  rilis `v1.16.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
+- Tests: root `npm test` 105/105; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## Unreleased — review run (pasca PR #24)
 
 - **Review PR #24 (Excel/ProjectLibre import, gap #12, v1.15.0)**: PASS — root `npm test` 100/100,

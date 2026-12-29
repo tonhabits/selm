@@ -3,6 +3,16 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.16.0 — bid proposal + pitch deck (gap #6) + rilis
+
+- **Gap #6 interactive bid proposal + pitch deck** (root JS): `src/core/bid.js` (`DECK_SLIDES` 10 slide,
+  `buildBidProposal`, `bidToHTML` mandiri + toggle opsi, `bidToJSON`, `bidForRuntime`), tool
+  `selm.bid.build`/`selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` +
+  `POST /api/bid/option`, kartu Bid proposal di tab Basis; `tests/bid.test.js` 5/5.
+- **Version bump 1.16.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.16.0 (dataSchema 2); `selm-rs --version` → `1.16.0`.
+- **Verifikasi**: root `npm test` 105/105; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.15.0 — Excel / ProjectLibre import (gap #12) + rilis
 
 - **Gap #12 Excel/ProjectLibre/MS Project import** (root JS): `src/core/schedule-import.js`

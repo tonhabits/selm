@@ -8,6 +8,13 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.16.0 — gap #6 bid proposal/pitch deck + rilis
+
+- `src/core/bid.js` (`DECK_SLIDES` 10 slide, `buildBidProposal`, `bidToHTML` HTML mandiri tanpa URL eksternal + toggle opsi, `bidToJSON`, `bidForRuntime`), tool `selm.bid.build`/`selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, kartu Bid proposal di tab Basis; `tests/bid.test.js` 5/5 (root 105/105).
+- Bump 1.16.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.16.0; root + deterministic CHANGELOG, `docs/release-notes/v1.16.0.md`, docs + `docs/bid-proposal-deck.md` checklist + bukti, rust-validation 1.16.0.
+- Rilis v1.16.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #5 driver briefing video (`docs/driver-briefing-video.md`).
+
 ## SELM Deterministic 1.15.0 — gap #12 Excel/ProjectLibre import + rilis
 
 - `src/core/schedule-import.js` (parseImport mspdi-xml/csv/xlsx murni JS, applyImport lewat scheduleOverrides + evmOverrides, externalActivities, scheduleTemplateCSV), tool `selm.schedule.import`/`selm.schedule.export-template`, API `POST /api/schedule/import` (limit 2 MB → 413) + `GET /api/schedule/import/template`, panel Import programme di tab Programme; `tests/schedule-import.test.js` 5/5 (root 100/100).

@@ -26,6 +26,7 @@ import { SHARE_ID_RE, buildShareSnapshot, shareIdFor, shareSummary, renderShareH
 import { analyzeElement, stressReport, stressToCSV } from "../core/stress.js";
 import { floodAnalysis, floodSummary, floodToCSV } from "../core/flood.js";
 import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-import.js";
+import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -178,6 +179,45 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/design") {
         return sendJson(res, 200, runtime.project.design);
+      }
+
+      if (req.method === "GET" && path === "/api/bid") {
+        const opts = {};
+        if (url.searchParams.has("marginPct")) opts.marginPct = Number(url.searchParams.get("marginPct"));
+        if (url.searchParams.has("evmDay")) opts.evmDay = Number(url.searchParams.get("evmDay"));
+        const proposal = bidForRuntime(runtime, opts);
+        return sendJson(res, 200, bidToJSON(proposal));
+      }
+
+      if (req.method === "POST" && path === "/api/bid/option") {
+        let body;
+        try {
+          body = JSON.parse((await readBody(req)) || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        const name = String(body?.name ?? "").trim();
+        const costIdr = Number(body?.costIdr);
+        if (!name) return sendJson(res, 400, { ok: false, error: "Option name is required" });
+        if (!Number.isFinite(costIdr) || costIdr < 0) return sendJson(res, 400, { ok: false, error: "costIdr must be a finite number >= 0" });
+        const list = runtime.project.bidOptions || (runtime.project.bidOptions = []);
+        const id = body.id !== undefined && body.id !== null && String(body.id).trim() !== "" ? String(body.id).trim() : null;
+        let option = id ? list.find((o) => o.id === id) : null;
+        if (!option) option = list.find((o) => String(o.name).trim().toLowerCase() === name.toLowerCase()) || null;
+        if (option) {
+          option.name = name;
+          option.costIdr = Math.round(costIdr);
+          option.included = body.included === true;
+        } else {
+          option = {
+            id: id || `opt_${list.length + 1}`,
+            name,
+            costIdr: Math.round(costIdr),
+            included: body.included === true,
+          };
+          list.push(option);
+        }
+        return sendJson(res, 200, { ok: true, option, options: list });
       }
 
       if (req.method === "POST" && path === "/api/schedule/import") {
@@ -419,6 +459,12 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "bid.html") {
+          const proposal = bidForRuntime(runtime, {});
+          const html = bidToHTML(proposal, { title: `${proposal.headline.projectName} — Bid Proposal` });
+          res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-disposition": 'attachment; filename="selm-bid-proposal.html"' });
+          return res.end(html);
+        }
         if (kind === "plan.svg" || kind === "plan") {
           const svg = renderPlanSVG(runtime.project.design, { schedule: runtime.ensureSchedule() });
           res.writeHead(200, { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store" });

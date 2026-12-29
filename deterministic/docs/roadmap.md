@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.15.0
+# Roadmap & Status — SELM Deterministic 1.16.0
+
+## Selesai di 1.16.0 (bid proposal / pitch deck gap #6)
+
+- [x] **Gap #6 interactive bid proposal + pitch deck** (root JS): `src/core/bid.js` (`DECK_SLIDES` 10 slide, `buildBidProposal`, `bidToHTML` HTML mandiri tanpa URL eksternal + toggle opsi, `bidToJSON`, `bidForRuntime`), tool `selm.bid.build`/`selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, kartu Bid proposal di tab Basis; `tests/bid.test.js` 5/5.
+- [x] **Version bump 1.16.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.16.0.
+- [x] **Verifikasi**: root `npm test` 105/105; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.15.0 (Excel / ProjectLibre import gap #12)
 

@@ -1,5 +1,5 @@
 import http from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, readdir, mkdir, unlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +22,7 @@ import { buildNRM1CostPlan, nrm1ToCSV, DEFAULT_ON_COSTS } from "../core/nrm1.js"
 import { buildEarnedValue, earnedValueToCSV } from "../core/earned-value.js";
 import { elementRefs } from "../core/element-refs.js";
 import { normalizeReview, setSheetReview, reviewSummary, sheetReviewToCSV } from "../core/sheet-review.js";
+import { SHARE_ID_RE, buildShareSnapshot, shareIdFor, shareSummary, renderShareHTML } from "../core/share.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
@@ -39,6 +40,12 @@ async function readBody(req) {
   let body = "";
   for await (const chunk of req) body += chunk;
   return body;
+}
+
+function scheduleToCSV(s) {
+  const rows = [["id", "type", "name", "material", "phase", "startDay", "endDay", "volumeM3", "costIDR"]];
+  for (const e of s.elements) rows.push([e.id, e.type, e.name, e.material || "", e.phase, e.startDay, e.endDay, e.volumeM3, e.cost]);
+  return rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
 }
 
 function sendJson(res, status, obj) {
@@ -304,10 +311,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           return res.end(JSON.stringify(runtime.ensureSchedule(), null, 2));
         }
         if (kind === "schedule.csv") {
-          const s = runtime.ensureSchedule();
-          const rows = [["id", "type", "name", "material", "phase", "startDay", "endDay", "volumeM3", "costIDR"]];
-          for (const e of s.elements) rows.push([e.id, e.type, e.name, e.material || "", e.phase, e.startDay, e.endDay, e.volumeM3, e.cost]);
-          const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+          const csv = scheduleToCSV(runtime.ensureSchedule());
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-schedule.csv"' });
           return res.end(csv);
         }
@@ -381,6 +385,79 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           return res.end(svg);
         }
         return sendJson(res, 404, { ok: false, error: "Unknown export" });
+      }
+
+      if (req.method === "POST" && path === "/api/share") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        const snapshot = buildShareSnapshot(runtime, { title: body.title || "" });
+        const id = shareIdFor(snapshot);
+        const dir = join(runtime.dataDir || "data", "shares");
+        await mkdir(dir, { recursive: true });
+        await writeFile(join(dir, `${id}.json`), JSON.stringify(snapshot, null, 2), "utf8");
+        const reqHost = req.headers.host || `${host}:${port}`;
+        return sendJson(res, 200, {
+          ok: true, id, url: `/s/${id}`, absoluteUrl: `http://${reqHost}/s/${id}`,
+          summary: { ...shareSummary(snapshot), id },
+        });
+      }
+
+      if (req.method === "GET" && path === "/api/shares") {
+        const dir = join(runtime.dataDir || "data", "shares");
+        const shares = [];
+        if (existsSync(dir)) {
+          let files = [];
+          try { files = await readdir(dir); } catch { files = []; }
+          for (const f of files) {
+            if (!f.endsWith(".json")) continue;
+            const fid = f.slice(0, -".json".length);
+            if (!SHARE_ID_RE.test(fid)) continue;
+            try {
+              const snap = JSON.parse(await readFile(join(dir, f), "utf8"));
+              shares.push({ ...shareSummary(snap), id: fid });
+            } catch { /* ignore invalid share files */ }
+          }
+        }
+        shares.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+        return sendJson(res, 200, { ok: true, shares });
+      }
+
+      const shareMatch = path.match(/^\/api\/share\/([^/]+)(?:\/(design\.json|schedule\.csv))?$/);
+      if (shareMatch) {
+        const id = shareMatch[1];
+        const sub = shareMatch[2] || "";
+        if (!SHARE_ID_RE.test(id)) return sendJson(res, 404, { ok: false, error: "Share not found" });
+        const file = join(runtime.dataDir || "data", "shares", `${id}.json`);
+        if (!existsSync(file)) return sendJson(res, 404, { ok: false, error: "Share not found" });
+        let snapshot = null;
+        try { snapshot = JSON.parse(await readFile(file, "utf8")); } catch { snapshot = null; }
+        if (!snapshot) return sendJson(res, 404, { ok: false, error: "Share not found" });
+        if (req.method === "DELETE" && !sub) {
+          await unlink(file);
+          return sendJson(res, 200, { ok: true });
+        }
+        if (req.method === "GET" && !sub) return sendJson(res, 200, { ...snapshot, id });
+        if (req.method === "GET" && sub === "design.json") {
+          res.writeHead(200, { "content-type": "application/json; charset=utf-8", "content-disposition": `attachment; filename="selm-share-${id}-design.json"` });
+          return res.end(JSON.stringify(snapshot.design, null, 2));
+        }
+        if (req.method === "GET" && sub === "schedule.csv") {
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="selm-share-${id}-schedule.csv"` });
+          return res.end(scheduleToCSV(snapshot.schedule));
+        }
+        return sendJson(res, 404, { ok: false, error: "Share not found" });
+      }
+
+      if (req.method === "GET" && path.startsWith("/s/")) {
+        const id = path.slice("/s/".length);
+        if (!SHARE_ID_RE.test(id)) return sendJson(res, 404, { ok: false, error: "Share not found" });
+        const file = join(runtime.dataDir || "data", "shares", `${id}.json`);
+        if (!existsSync(file)) return sendJson(res, 404, { ok: false, error: "Share not found" });
+        let snapshot = null;
+        try { snapshot = JSON.parse(await readFile(file, "utf8")); } catch { snapshot = null; }
+        if (!snapshot) return sendJson(res, 404, { ok: false, error: "Share not found" });
+        const html = renderShareHTML(snapshot);
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+        return res.end(html);
       }
 
       if (req.method === "POST" && path === "/api/bridge/sketchup") {

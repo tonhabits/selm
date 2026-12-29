@@ -1,7 +1,7 @@
 # Share Link / Multi-user (LAN) — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #10 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 7 "Share it with the team").
-Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `32c1f9d`.
+Status: **diimplementasikan** (gap #10 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 7 "Share it with the team").
+Pemilik implementasi: builder SELM (selm-su(2)). Disusun reviewer (SELM-2) dari kode aktual `main` `32c1f9d`.
 
 ## 1. Kondisi saat ini (terukur)
 
@@ -62,8 +62,16 @@ Ekspor:
 
 ## 3. Kriteria penerimaan (verifikasi reviewer)
 
-- [ ] Test lulus semua (64 + test baru), deterministic 56/56, cargo 17/17.
-- [ ] Live: `POST /api/share` → `GET /s/<id>` HTML memuat project cost + NRM1 + review; `GET /api/share/<id>` JSON; `DELETE` → 404 setelahnya; `../` ditolak 404.
-- [ ] UI: tombol Share menampilkan URL `/s/<id>` dan daftar share bisa dihapus.
-- [ ] Catatan kejujuran tampil: snapshot lokal, read-only, tanpa auth — jangan expose ke internet; LAN butuh `--host 0.0.0.0`.
-- [ ] `docs/replace-all-matrix.md` baris #10 + tabel fitur 5D diperbarui dengan bukti terukur.
+- [x] Test lulus semua (root 72/72, deterministic 56/56, cargo 17/17).
+- [x] Live: `POST /api/share` → `GET /s/<id>` HTML memuat project cost + NRM1 + review; `GET /api/share/<id>` JSON; `DELETE` → 404 setelahnya; `../` ditolak 404.
+- [x] UI: tombol Share menampilkan URL `/s/<id>` dan daftar share bisa dihapus.
+- [x] Catatan kejujuran tampil: snapshot lokal, read-only, tanpa auth — jangan expose ke internet; LAN butuh `--host 0.0.0.0`.
+- [x] `docs/replace-all-matrix.md` baris #10 + tabel fitur 5D diperbarui dengan bukti terukur.
+
+## 4. Bukti implementasi
+
+- `src/core/share.js`: `SHARE_ID_RE = /^[a-z0-9]{10}$/`, `buildShareSnapshot(runtime, { title })` (design, schedule, takeoff, cashflow, nrm1, earnedValue, baseline, sheetReview + summary, params, rates, onCosts, summary, verify; tanpa path lokal/artifacts), `shareIdFor` (sha256 JSON kanonik → 10 hex, idempoten), `shareSummary`, `renderShareHTML` (HTML mandiri inline CSS, KPI, tabel NRM1 0–13, EVM, review 10 sheet, plan SVG inline fallback aman, link download, footer lokal, semua teks user di-escape), `shareToCSV`.
+- API/penyimpanan: snapshot JSON indent 2 di `dataDir/shares/<id>.json`; `POST /api/share` (`{ ok, id, url: "/s/<id>", absoluteUrl, summary }`), `GET /api/shares`, `GET /api/share/<id>`, `DELETE /api/share/<id>`, `GET /api/share/<id>/design.json` (attachment `selm-share-<id>-design.json`), `GET /api/share/<id>/schedule.csv` (header sama dengan `/api/export/schedule.csv`), `GET /s/<id>` HTML read-only; validasi `SHARE_ID_RE` menolak `../`, slash, uppercase, panjang salah → 404.
+- CLI: `selm web --host 0.0.0.0` diteruskan ke `startWebServer` (default tetap `127.0.0.1`).
+- UI: tombol `Share` di toolbar 5D Model + panel Files (`#m5-share`, `#btn-share-create`, `#share-result`, `#share-list`), copy URL via clipboard/prompt, link Open ↗, daftar share + Delete, catatan kejujuran lokal/LAN.
+- Test: `tests/share.test.js` 3/3. Root `npm test` 72/72 pass.

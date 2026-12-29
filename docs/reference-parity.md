@@ -23,10 +23,12 @@ Dokumen ini adalah ringkasan paritas terkini. Matriks lengkap per fitur, per vid
 | SketchUp 2026 + AutoCAD 2021 bridge | ✅ | sync 84 solids → 84 groups, 8 layer, 7 material; DXF R12 dibuka `accoreconsole` exit 0 |
 | SELM-Nano 109.219 params | ✅ | held-out NLL 0,8694 / ppl 2,386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58; generateDSL 30/30 |
 | SELM-3 Rust v1.10.0 (GUI 9 tab, path tracer, walkthrough, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section potongan) | ✅ | `deterministic/docs/replacement-matrix.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf` |
-| Test root | ✅ | `npm test` 40/40 lulus |
+| Test root | ✅ | `npm test` 49/49 lulus |
+| NRM1 elemental cost plan (gap #11) | ✅ | `src/core/nrm1.js`; `GET /api/nrm1` 14 rows, base = `/api/state` totalCost, project = base × 1,19; `/api/export/nrm1.csv` 36 baris; toggle Package/NRM1; `tests/nrm1.test.js` 4/4 |
+| Earned value PV/EV/AC (gap #19) | ✅ | `src/core/earned-value.js`; `GET /api/earned-value?day=60` bac 86.957.986, pv=ev=ac 66.463.440, spi=cpi=1; CSV 121 baris data; override `progress`/`actualCost` → cpi 0,972; `tests/earned-value.test.js` 5/5 |
 
 ## Gap yang belum digantikan
 
-MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, NRM1 elemental cost plan mapping, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k model, earned value PV/EV/AC, baseline/current toggle, drawing ref/cost plan ref di panel elemen, Agree/Clear sheet review.
+MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k model, earned value PV/EV/AC, baseline/current toggle, drawing ref/cost plan ref di panel elemen, Agree/Clear sheet review.
 
 Detail dan rencana ada di [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10.

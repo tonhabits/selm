@@ -7,7 +7,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 ## 0. Ringkasan eksekutif
 
 - **11 video referensi** ditonton ulang frame-by-frame: **1.354 frame**, **90 contact sheet** (1 frame / 4 detik, 4×4 berlabel timestamp). Semua 90 sheet diperiksa visual; temuan ada di `docs/research/videos.md`.
-- **SELM JS (root)**: 40/40 test lulus; 5D Model workspace (KPI, 18 packages, 3D, Drawings 10 sheet, Programme, Cash flow, Cost plan, Basis, right panel, timeline, Save copy/Undo/Reset all); 10 construction sheets; benchmark 752 High St diperbarui (38 schedule rows, 9 entry doors, vector 637.54 m² / -0.243%); CDP 5D Model **0 console error**.
+- **SELM JS (root)**: 49/49 test lulus; 5D Model workspace (KPI, 18 packages, 3D, Drawings 10 sheet, Programme, Cash flow, Cost plan, Basis, right panel, timeline, Save copy/Undo/Reset all); 10 construction sheets; benchmark 752 High St diperbarui (38 schedule rows, 9 entry doors, vector 637.54 m² / -0.243%); CDP 5D Model **0 console error**.
 - **SELM-3 Rust (`deterministic/`)**: v1.10.0 di `origin/main`; 6 crate, GUI 9 tab, path tracer PBR, walkthrough first-person, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section (potongan), vector benchmark 637.54 m² (-0.243%), 38 window rows, 9 entry doors, 153.104 m² frame, 115.93 m² glazed, 19.44 m² entry doors.
 - **Yang belum digantikan (jujur)**: MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS, Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k piece model, baseline/current toggle, drawing ref/cost plan ref di panel elemen.
 - **Model proprietary** (GPT-6.3 Astra, GPT-6.2 Astra, Claude Opus 5.6, Claude Fable 5.2, GPT-Ada) **tidak** direcovery/dicloning; tidak ada klaim ekuivalensi. Yang diukur hanya perilaku eksternal dari video/benchmark publik dan model lokal sendiri (SELM-Nano 109.219 params + Qwen2.5 lokal di Rust).
@@ -159,7 +159,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 
 ## 8. Bukti terukur SELM JS (root)
 
-- **Test**: `npm test` → **40/40 lulus** (agent, benchmark, control, core, dsl, dxf, model5d, nano, sunlight, takeoff, web).
+- **Test**: `npm test` → **49/49 lulus** (agent, benchmark, control, core, dsl, dxf, model5d, nano, sunlight, takeoff, web + nrm1 4 + earned-value 5).
 - **5D Model CDP** (Edge headless 1440×900, 0 console error):
   - KPI: `Rp 103.5 jt`, `Rp 1.3 jt`, `2026-05-05`, `0.0 wks`, `Rp 87.0 jt` (80 m², 120 hari).
   - Packages: 18/18; toggle roofing → 17/18, planned to date `Rp 87.0 jt` → `Rp 73.8 jt`.
@@ -224,7 +224,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 - 5D Model workspace: KPI, 18 packages, 3D, Drawings 10 sheet + overlay, Programme critical/baseline/float/drag, Cash flow, Cost plan editable, Basis/risks, timeline, Save copy/Undo/Reset.
 - Takeoff benchmark 752 High St: 639.1 m², 38 schedule rows, 9 entry doors, vector 637.54 m² (-0.243%), SELM 639.094 m² (-0.001%).
 - 10 construction sheets, DXF R12/R2000, SVG/PNG/PDF (Rust), GLB/OBJ/STL/IFC4/DAE (Rust), walkthrough Rust, path tracer Rust, active CAD editing Rust, SELM-Nano 109K, MCP, SketchUp/AutoCAD bridges.
-- 40/40 test root; 0 console error CDP 5D Model.
+- 49/49 test root; 0 console error CDP 5D Model.
 
 **Belum digantikan (jujur)**:
 - MEP/services geometry, temporary works, stress test, flood/drainage, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, JS first-person walk, share link/multi-user, Excel/ProjectLibre import, JS glTF/IFC/PDF/STEP/3MF, Blender bridge, Poly Haven textures, great rhombicosidodecahedron generator, Remotion-style data viz, brick-by-brick 18k model, baseline/current toggle, drawing/cost plan refs, Agree/Clear review.

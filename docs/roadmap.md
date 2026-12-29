@@ -42,7 +42,7 @@
 - [ ] Temporary works (scaffolding, crane, site cabins, hoarding) — spesifikasi siap di [`temporary-works.md`](temporary-works.md) (implementasi menunggu SELM-3)
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js` (14 group element 0–13, mapping 18 package, on-cost 9/10/13), API `GET /api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1 di tab Cost plan, `tests/nrm1.test.js`; invariant jumlah cocok dengan KPI project cost
 - [ ] Excel/ProjectLibre import
-- [ ] Share link / multi-user — spesifikasi siap di [`share-link.md`](share-link.md)
+- [x] Share link / multi-user — `src/core/share.js`, API `/api/share` + `/s/<id>` read-only + `design.json`/`schedule.csv`, `--host 0.0.0.0`, `tests/share.test.js` 3/3 (lihat [`share-link.md`](share-link.md))
 
 ## Fase 4 — Agentic & Neural
 
@@ -72,7 +72,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] Landing page + upgrades pricing/choices carry into tour
 - [ ] Render critic per-room (verdict/problems/rounds)
 - [ ] First-person walkthrough di JS (Rust sudah)
-- [ ] Share link / multi-user — spesifikasi siap di [`share-link.md`](share-link.md) (implementasi menunggu SELM-3)
+- [x] Share link / multi-user — `src/core/share.js`, API `/api/share` + `/s/<id>` read-only, `tests/share.test.js` 3/3 (lihat [`share-link.md`](share-link.md))
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js`, API `/api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1, `tests/nrm1.test.js` (lihat [`nrm1-mapping.md`](nrm1-mapping.md))
 - [ ] Excel/ProjectLibre import
 - [ ] glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE)

@@ -149,6 +149,7 @@
           <div class="m5-toolbar">
             <div class="m5-title">5D <span>|</span> <b id="m5-project">SELM Project</b> <span>|</span> <span id="m5-subtitle">cost study / deterministic</span></div>
             <div class="spacer"></div>
+            <button class="btn ghost small" id="m5-share" title="Create a read-only share snapshot (local, LAN)">Share</button>
             <button class="btn ghost small" id="m5-save-copy" title="Download a JSON copy of the project">Save copy</button>
             <button class="btn ghost small" id="m5-undo" title="Undo last edit (Ctrl+Z)" disabled>Undo <span id="m5-undo-count"></span></button>
             <button class="btn ghost small" id="m5-reset-all" title="Reset project to default parametric design">Reset all</button>
@@ -358,6 +359,15 @@
             <button class="btn ghost small" id="btn-refresh-files">Refresh</button>
           </div>
           <div id="files-list" class="files-list"></div>
+          <div class="share-panel">
+            <div class="files-head">
+              <div class="panel-title">Share (read-only snapshot)</div>
+              <button class="btn ghost small" id="btn-share-create">Share</button>
+            </div>
+            <div id="share-result" class="share-result"></div>
+            <div id="share-list" class="share-list"></div>
+            <div class="share-note">Snapshot lokal SELM — tanpa auth/hosting; untuk akses perangkat lain jalankan <code>selm web --host 0.0.0.0</code>, jangan expose ke internet.</div>
+          </div>
         </section>
       </main>
       <aside class="deck" id="deck">

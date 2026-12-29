@@ -23,17 +23,18 @@ Dokumen ini adalah ringkasan paritas terkini. Matriks lengkap per fitur, per vid
 | SketchUp 2026 + AutoCAD 2021 bridge | ✅ | sync 84 solids → 84 groups, 8 layer, 7 material; DXF R12 dibuka `accoreconsole` exit 0 |
 | SELM-Nano 109.219 params | ✅ | held-out NLL 0,8694 / ppl 2,386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58; generateDSL 30/30 |
 | SELM-3 Rust v1.10.0 (GUI 9 tab, path tracer, walkthrough, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section potongan) | ✅ | `deterministic/docs/replacement-matrix.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf` |
-| Test root | ✅ | `npm test` 69/69 lulus |
+| Test root | ✅ | `npm test` 72/72 lulus |
 | Drawing ref / cost plan ref (gap #21) | ✅ | `src/core/element-refs.js` (`drawingRefsForElement`, `costPlanRefForElement`, `elementRefs`, `SHEET_LABELS`); `GET /api/element/refs?id=` 200/404; chip `data-open-sheet` + `data-open-costplan` di inspector + selected 5D; `tests/element-refs.test.js` 3/3 |
 | Baseline/current toggle (gap #20) | ✅ | `src/core/baseline.js` (`baselineDiff`, `baselineCashFlow`); API `POST /api/baseline` (38 aktivitas, cost per aktivitas) + `/api/baseline/reset` + `baseline` di `/api/state`; toggle Current/Baseline + Capture/Reset di Programme; `tests/baseline.test.js` 4/4 |
 | NRM1 elemental cost plan (gap #11) | ✅ | `src/core/nrm1.js`; `GET /api/nrm1` 14 rows, base = `/api/state` totalCost, project = base × 1,19; `/api/export/nrm1.csv` 36 baris; toggle Package/NRM1; `tests/nrm1.test.js` 4/4 |
 | Earned value PV/EV/AC (gap #19) | ✅ | `src/core/earned-value.js`; `GET /api/earned-value?day=60` bac 86.957.986, pv=ev=ac 66.463.440, spi=cpi=1; CSV 121 baris data; override `progress`/`actualCost` → cpi 0,972; `tests/earned-value.test.js` 5/5 |
 | Agree/Clear sheet review (gap #22) | ✅ | `src/core/sheet-review.js`; `GET/POST /api/sheets/review` + `/reset` + `/api/export/sheets-review.csv` (10 baris); tombol Agree/Clear/Reset + badge tab + ringkasan; `tests/sheet-review.test.js` 4/4 |
+| Share link / multi-user LAN (gap #10) | ✅ | `src/core/share.js` (`SHARE_ID_RE`, `buildShareSnapshot`, `shareIdFor`, `shareSummary`, `renderShareHTML`, `shareToCSV`); API `POST /api/share`, `GET /api/shares`, `GET/DELETE /api/share/<id>`, `/api/share/<id>/design.json`, `/api/share/<id>/schedule.csv`, `/s/<id>` read-only; `--host 0.0.0.0`; `tests/share.test.js` 3/3 |
 | MEP/services geometry (gap #1/#23) | ✅ | `src/core/mep.js` (`mepLayers`, `ductRun`, `pipeRun`, `conduitRun`, `autoMepLayout`); tool `selm.mep.add`/`selm.mep.auto` (4 run: HVAC/PLUMB/ELEC/FIRE, layer `M-*`); takeoff `mepCount` 4, NRM1 group 5 > 0, package hvac/publichealth/electrical/fire > 0; `tests/mep.test.js` 5/5 |
 | Generator great rhombicosidodecahedron (gap #16) | ✅ | `src/core/polyhedron.js` (`greatRhombicosidodecahedron`, `verifyArchimedeanSolid`); tool `selm.polyhedron.generate` (addToDesign → `A-POLYHEDRON`, DXF 62 3DFACE); 120 vertex / 180 edge / 62 face (12×10 + 20×6 + 30×4), edge 1000, circumradius 3802.3945, volume 206.8034×10⁹ mm³; `tests/polyhedron.test.js` 4/4 |
 
 ## Gap yang belum digantikan
 
-Temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, Remotion-style data viz, brick-by-brick 18k model.
+Temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, Remotion-style data viz, brick-by-brick 18k model.
 
 Detail dan rencana ada di [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10.

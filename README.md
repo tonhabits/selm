@@ -47,6 +47,8 @@ Web UI (`npm run web`) punya **Control Deck** yang bisa di-collapse/resize di si
 
 Tool baru: `selm.parametric.update`, `selm.schedule.build`, `selm.schedule.state`, `selm.cost.rates`, `selm.element.update`, `selm.polyhedron.generate`, `selm.takeoff.build`, `selm.cashflow.build`, `selm.sheets.generate`, `selm.autocad.accoreconsole`.
 
+**Share link (lokal/LAN)** — tombol **Share** membuat snapshot read-only (`POST /api/share` → `/s/<id>` HTML mandiri dengan KPI, NRM1 0–13, EVM, review 10 sheet, plan SVG, link `design.json`/`schedule.csv`), daftar share bisa dihapus (`GET /api/shares`, `DELETE /api/share/<id>`). Tanpa auth/hosting — snapshot tersimpan di `dataDir/shares/<id>.json`; untuk akses perangkat lain jalankan `selm web --host 0.0.0.0`, jangan expose ke internet.
+
 **MEP / Services** — `selm.mep.add` (duct/pipe/conduit sepanjang path 3D) dan `selm.mep.auto` (4 run deterministik dari bbox desain: HVAC duct, plumbing pipe, electrical conduit, fire main) di layer `M-HVAC`/`M-PLUMB`/`M-ELEC`/`M-FIRE`; elemen `type: "mep"` ikut takeoff (`mepCount`, `mepM3`, `mepByKind`), schedule fase fit-out, cost plan package `hvac`/`publichealth`/`electrical`/`fire` + NRM1 group 5, dan toggle Services di 5D Model.
 
 **Polyhedron Archimedean** — `selm.polyhedron.generate` membangun great rhombicosidodecahedron (truncated icosidodecahedron) terverifikasi topologi: 120 vertex, 180 edge, 62 face (12 decagon + 20 hexagon + 30 square), Euler 2; opsi `addToDesign` menambah elemen layer `A-POLYHEDRON` (ikut schedule + DXF 3DFACE).

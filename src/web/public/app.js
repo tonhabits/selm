@@ -2230,6 +2230,41 @@ async function undoLast() {
   } catch (e) { toast(`Undo: ${e.message}`, "err"); }
 }
 
+async function loadShares() {
+  const host = $("share-list");
+  if (!host) return;
+  try {
+    const res = await api("/api/shares");
+    const shares = res.shares || [];
+    host.innerHTML = shares.length
+      ? shares.map((s) => `<div class="share-row" data-share-row="${esc(s.id)}"><span>${esc(s.title || s.projectName)}</span><span class="muted">${esc(s.id)}</span><span class="spacer"></span><a href="/s/${esc(s.id)}" target="_blank" rel="noopener">Open ↗</a><button class="btn ghost small" data-share-delete="${esc(s.id)}">Delete</button></div>`).join("")
+      : `<div class="muted">Belum ada share.</div>`;
+  } catch (e) {
+    host.innerHTML = `<div class="muted">Share list: ${esc(e.message)}</div>`;
+  }
+}
+
+async function createShare() {
+  const out = $("share-result");
+  try {
+    const res = await api("/api/share", { method: "POST", body: JSON.stringify({ title: state.data?.project || "" }) });
+    if (!res.ok) throw new Error(res.error || "Share failed");
+    const abs = res.absoluteUrl || `${location.origin}${res.url}`;
+    if (out) out.innerHTML = `<code data-share-url="${esc(res.url)}">${esc(abs)}</code><button class="btn ghost small" data-share-copy="${esc(abs)}">Copy</button><a href="${esc(res.url)}" target="_blank" rel="noopener">Open ↗</a>`;
+    toast(`Share ready: ${res.url}`, "ok");
+    loadShares();
+  } catch (e) { toast(`Share: ${e.message}`, "err"); }
+}
+
+async function deleteShare(id) {
+  try {
+    const res = await api(`/api/share/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (!res.ok) throw new Error(res.error || "Delete failed");
+    toast(`Share ${id} dihapus`, "ok");
+    loadShares();
+  } catch (e) { toast(`Share: ${e.message}`, "err"); }
+}
+
 function saveCopy() {
   const payload = {
     project: state.data?.project || "SELM Project",
@@ -2466,6 +2501,22 @@ function initModel5D() {
       renderCostPlan();
     });
   }
+  $("m5-share")?.addEventListener("click", createShare);
+  $("btn-share-create")?.addEventListener("click", createShare);
+  $("share-list")?.addEventListener("click", (e) => {
+    const del = e.target.closest?.("[data-share-delete]");
+    if (del) deleteShare(del.dataset.shareDelete);
+  });
+  $("share-result")?.addEventListener("click", async (e) => {
+    const cp = e.target.closest?.("[data-share-copy]");
+    if (!cp) return;
+    const text = cp.dataset.shareCopy;
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      else window.prompt("Copy share URL", text);
+      toast("Share URL disalin ✓", "ok");
+    } catch { window.prompt("Copy share URL", text); }
+  });
   $("m5-save-copy").addEventListener("click", saveCopy);
   $("m5-undo").addEventListener("click", undoLast);
   $("m5-reset-all").addEventListener("click", resetAll);
@@ -2527,6 +2578,7 @@ async function refreshState() {
   updateStats(data);
   updateNanoInfo(data);
   renderFiles(data);
+  loadShares();
   renderConcepts(data.artifacts?.concepts?.variants || []);
   const design = await api("/api/design");
   if (seq !== state.refreshSeq) return;

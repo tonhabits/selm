@@ -31,7 +31,7 @@ function printHelp() {
 Usage:
   node src/cli.js demo                       Full deterministic demo (house, roof, road, sunlight, render, DXF)
   node src/cli.js agent "perintah"           Run the parallel agent on a natural-language request
-  node src/cli.js web [--port 4580]          Start local web UI (AIF canvas)
+  node src/cli.js web [--port 4580] [--host 127.0.0.1]  Start local web UI (AIF canvas); --host 0.0.0.0 for LAN share links
   node src/cli.js mcp [--http]               Start MCP server (stdio default, HTTP on 4570)
   node src/cli.js nano train [--steps 400]   Train SELM-Nano from scratch on CPU
   node src/cli.js nano generate [--command ROOM] [--lines 8]
@@ -84,8 +84,9 @@ async function cmdWeb() {
   const port = Number(flags.port || process.env.SELM_PORT || 4580);
   const rt = new SelmRuntime({ name: flags.name || "SELM Project" });
   if (!flags.empty) await rt.runTool("selm.parametric.update", {});
-  const { port: p } = await startWebServer(rt, { port });
-  console.log(`SELM web UI: http://127.0.0.1:${p}`);
+  const host = flags.host || process.env.SELM_HOST || "127.0.0.1";
+  const { port: p } = await startWebServer(rt, { port, host });
+  console.log(`SELM web UI: http://${host === "0.0.0.0" ? "127.0.0.1" : host}:${p}${host === "0.0.0.0" ? " (LAN: bind 0.0.0.0)" : ""}`);
   console.log("Press Ctrl+C to stop.");
 }
 

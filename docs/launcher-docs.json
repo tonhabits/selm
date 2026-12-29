@@ -1,0 +1,14 @@
+{
+  "version": "1.12.0",
+  "docs": [
+    { "path": "README.md", "title": "SELM — README" },
+    { "path": "CHANGELOG.md", "title": "CHANGELOG" },
+    { "path": "docs/launcher.md", "title": "SELM Launcher / Manager" },
+    { "path": "docs/share-link.md", "title": "Share link" },
+    { "path": "docs/replace-all-matrix.md", "title": "Replace-all matrix" },
+    { "path": "docs/roadmap.md", "title": "Roadmap" },
+    { "path": "deterministic/README.md", "title": "SELM Deterministic README" },
+    { "path": "deterministic/CHANGELOG.md", "title": "SELM Deterministic CHANGELOG" },
+    { "path": "deterministic/docs/rust-app.md", "title": "Rust app" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "latest": "1.12.0",
+  "versions": [
+    {
+      "version": "1.12.0",
+      "tag": "v1.12.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-29T16:40:00Z",
+      "notes": "## SELM 1.12.0\n\n- **Launcher / manager** (gaya ArtCraft Launcher): pemilih versi (install/reinstall/switch/uninstall versi tanpa menyentuh data pengguna), manifest rilis, migrasi data backup-first + downgrade guard, status server `/api/health`, preview + dokumentasi in-app (`/launcher`).\n- **Gap #2 temporary works**: `selm.temp.add`/`selm.temp.auto` (scaffold, crane, site cabin, hoarding), layer `T-*`, package `site` (NRM1 group 0), phase `sitework`, takeoff `temp*`, API `/api/temp-works` + CSV.\n- Verifikasi: root `npm test` hijau; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.12.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.12.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
+    {
+      "version": "1.11.0",
+      "tag": "v1.11.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-29T14:50:00Z",
+      "notes": "## SELM 1.11.0\n\nRelease parity + arsip Linux/Windows: version bump 1.11.0, binary `selm-rs` + `selm-gui`, workflow GitHub Actions matrix untuk `selm-1.11.0-linux-x86_64.tar.gz` + `selm-1.11.0-windows-x86_64.zip`, fitur repo PR #2–#11 (PDF legend+kop, index A-001, NRM1, EVM, baseline toggle, element refs, Agree/Clear sheet review, polyhedron, MEP/services, share link).",
+      "assets": {
+        "linux-x86_64": "selm-1.11.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.11.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 1,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    }
+  ]
+}

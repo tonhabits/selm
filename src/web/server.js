@@ -23,6 +23,8 @@ import { buildEarnedValue, earnedValueToCSV } from "../core/earned-value.js";
 import { elementRefs } from "../core/element-refs.js";
 import { normalizeReview, setSheetReview, reviewSummary, sheetReviewToCSV } from "../core/sheet-review.js";
 import { SHARE_ID_RE, buildShareSnapshot, shareIdFor, shareSummary, renderShareHTML } from "../core/share.js";
+import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
+import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
@@ -81,6 +83,52 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
     try {
       const url = new URL(req.url, `http://${host}:${port}`);
       const path = url.pathname;
+
+      if (req.method === "GET" && path === "/api/health") {
+        return sendJson(res, 200, healthPayload({ dataSchema: 1 }));
+      }
+
+      if (req.method === "GET" && path === "/launcher") {
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+        return res.end(renderLauncherHTML());
+      }
+
+      if (req.method === "GET" && path === "/api/launcher/state") {
+        const hostHdr = req.headers.host || `127.0.0.1:${port}`;
+        return sendJson(res, 200, await launcherState({ baseUrl: `http://${hostHdr}` }));
+      }
+
+      if (req.method === "GET" && path === "/api/launcher/docs") {
+        const rel = url.searchParams.get("path");
+        if (rel) return sendJson(res, 200, readDoc(rel));
+        return sendJson(res, 200, { ok: true, docs: listDocs() });
+      }
+
+      if (req.method === "GET" && path.startsWith("/api/launcher/preview/")) {
+        const name = decodeURIComponent(path.slice("/api/launcher/preview/".length));
+        const pv = readPreview(name);
+        if (!pv) return sendJson(res, 404, { ok: false, error: "Preview not found" });
+        res.writeHead(200, { "content-type": "image/png", "cache-control": "no-store" });
+        return res.end(pv.buffer);
+      }
+
+      if (req.method === "GET" && path === "/api/launcher/data") {
+        return sendJson(res, 200, { ok: true, ...dataStatus() });
+      }
+
+      if (req.method === "POST" && path.startsWith("/api/launcher/")) {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        let result;
+        if (path === "/api/launcher/install") result = installVersion(undefined, body.version, { force: body.force === true, sourceDir: DETERMINISTIC_DIR });
+        else if (path === "/api/launcher/reinstall") result = reinstallVersion(undefined, body.version);
+        else if (path === "/api/launcher/switch") result = switchVersion(undefined, body.version, { force: body.force === true });
+        else if (path === "/api/launcher/uninstall") result = uninstallVersion(undefined, body.version, { confirm: body.confirm === true });
+        else if (path === "/api/launcher/data/backup") result = backupData();
+        else if (path === "/api/launcher/account/logout") result = logout();
+        else if (path === "/api/launcher/account/delete") result = deleteAccount(undefined, { confirm: body.confirm === true });
+        else return sendJson(res, 404, { ok: false, error: "Unknown launcher action" });
+        return sendJson(res, result.ok === false ? 400 : 200, result);
+      }
 
       if (req.method === "GET" && path === "/api/state") {
         const now = Date.now();

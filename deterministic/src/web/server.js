@@ -24,8 +24,9 @@ import { sketchupRecoveryInfo } from "../recovery/sketchup/index.js";
 import { Model } from "../recovery/sketchup/model.js";
 import { PARAM_PRESETS, DEFAULT_PARAMS, buildParametricDesign } from "../core/parametric.js";
 import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown, feedbackToCSV } from "../core/feedback.js";
+import { healthPayload } from "../core/launcher.js";
 
-const EDITION = "SELM Deterministic 1.11.0";
+const EDITION = "SELM Deterministic 1.12.0";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
 const MIME = {
@@ -65,6 +66,10 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
     try {
       const url = new URL(req.url, `http://${host}:${port}`);
       const path = url.pathname;
+
+      if (req.method === "GET" && path === "/api/health") {
+        return sendJson(res, 200, healthPayload({ version: EDITION.replace("SELM Deterministic ", ""), dataSchema: 1 }));
+      }
 
       if (req.method === "GET" && path === "/api/state") {
         const now = Date.now();

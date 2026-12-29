@@ -3,6 +3,19 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.12.0 — launcher manager + temporary works
+
+- **Launcher / manager**: `src/core/launcher.js` + `src/core/launcher-ui.js` + `launcher/manifest.json`
+  — version selector (install/reinstall/switch/uninstall only touches `versions/<v>` and `active.json`),
+  safe user data (`data/` + `account.json` untouched; backup-first idempotent migrations with restore;
+  downgrade guard; explicit logout/delete account), cross-version `GET /api/health` (`apiVersion v1`,
+  `minClient 1.11.0`), CLI `launcher ...`, web `/launcher` + `/api/launcher/*`, in-app docs + previews.
+- **Gap #2 temporary works** (root JS): scaffold/crane/cabin/hoarding generators + `autoTempLayout`,
+  tools `selm.temp.add`/`selm.temp.auto`, takeoff `temp*`, NRM1 group 0, API `/api/temp-works` + CSV.
+- **Version bump 1.12.0** across JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock`; `selm-rs --version`
+  → `1.12.0`; manifest `latest: 1.12.0` (dataSchema 2).
+- **Tests**: root `npm test` 85/85; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.11.0 — release parity: Rust binaries 1.11.0 + cross-platform archives (Linux/Windows)
 
 - **Version bump**: JS engine, MCP server, CLI edition, web edition, recovery info, GUI About,

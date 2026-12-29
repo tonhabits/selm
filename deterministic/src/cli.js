@@ -5,6 +5,10 @@ import { join, dirname } from "node:path";
 import os from "node:os";
 import { SelmRuntime } from "./agent/runtime.js";
 import { startWebServer } from "./web/server.js";
+import {
+  launcherState, loadManifest, installVersion, reinstallVersion, switchVersion, uninstallVersion,
+  dataStatus, backupData, logout, deleteAccount, checkServer, listDocs, readDoc, listPreviews, readPreview,
+} from "./core/launcher.js";
 import { startMcpStdio, startMcpHttp } from "./mcp/server.js";
 import { ensureNanoModel, loadNanoModel } from "./nano/store.js";
 import { generateDSL } from "./nano/generate.js";
@@ -361,7 +365,7 @@ async function cmdFeedback() {
       contact: flags.contact || "",
       route: flags.route || "",
       source: "cli",
-    }, { edition: "SELM Deterministic 1.11.0", project: flags.project || "SELM CLI" });
+    }, { edition: "SELM Deterministic 1.12.0", project: flags.project || "SELM CLI" });
     if (!made.ok) { console.error("feedback rejected: " + made.errors.join("; ")); process.exit(1); }
     console.log(JSON.stringify(made.entry, null, 2));
     return;
@@ -395,11 +399,101 @@ async function cmdFeedback() {
   process.exit(1);
 }
 
+async function cmdLauncher() {
+  const sub = positional[0] || "list";
+  const home = flags.home || undefined;
+  const baseUrl = flags.server || process.env.SELM_SERVER_URL || "http://127.0.0.1:4580";
+  const print = (obj) => console.log(JSON.stringify(obj, null, 2));
+  if (sub === "list") {
+    const st = await launcherState({ home, baseUrl });
+    if (flags.json) return print(st);
+    console.log(`active: ${st.active || "(none)"} | latest: ${st.manifest?.latest || "?"} | server: ${st.server.status}`);
+    for (const v of st.versions) console.log(`${v.active ? "*" : " "} ${v.version}  ${v.installed ? "installed" : "available"}  ${v.tag || ""}`);
+    return;
+  }
+  if (sub === "install" || sub === "reinstall") {
+    const version = positional[1];
+    if (!version) { console.error("usage: launcher " + sub + " <version>"); process.exit(1); }
+    const res = sub === "install" ? installVersion(home, version, { force: flags.force === true }) : reinstallVersion(home, version);
+    print(res);
+    if (!res.ok) process.exit(1);
+    return;
+  }
+  if (sub === "switch") {
+    const version = positional[1];
+    if (!version) { console.error("usage: launcher switch <version> [--force]"); process.exit(1); }
+    const res = switchVersion(home, version, { force: flags.force === true });
+    print(res);
+    if (!res.ok) process.exit(1);
+    return;
+  }
+  if (sub === "uninstall") {
+    const version = positional[1];
+    if (!version) { console.error("usage: launcher uninstall <version> [--confirm]"); process.exit(1); }
+    const res = uninstallVersion(home, version, { confirm: flags.confirm === true });
+    print(res);
+    if (!res.ok) process.exit(1);
+    return;
+  }
+  if (sub === "data") {
+    const action = positional[1] || "status";
+    if (action === "backup") return print(backupData(home));
+    return print(dataStatus(home));
+  }
+  if (sub === "account") {
+    const action = positional[1];
+    if (action === "logout") return print(logout(home));
+    if (action === "delete") {
+      const res = deleteAccount(home, { confirm: flags.confirm === true });
+      print(res);
+      if (!res.ok) process.exit(1);
+      return;
+    }
+    console.error("usage: launcher account logout|delete --confirm");
+    process.exit(1);
+  }
+  if (sub === "server") {
+    const st = await launcherState({ home, baseUrl });
+    return print({ baseUrl, ...st.server });
+  }
+  if (sub === "docs") {
+    const p = positional[1];
+    if (!p) {
+      const docs = listDocs();
+      if (flags.json) return print(docs);
+      for (const d of docs) console.log(`${d.path}  (${d.bytes} B)  ${d.title}`);
+      return;
+    }
+    const res = readDoc(p);
+    if (!res.ok) { console.error(res.error); process.exit(1); }
+    console.log(res.content);
+    return;
+  }
+  if (sub === "preview") {
+    const name = positional[1];
+    if (!name) {
+      const list = listPreviews();
+      if (flags.json) return print(list);
+      for (const p of list) console.log(`${p.name}  (${p.bytes} B)  ${p.title}`);
+      return;
+    }
+    const pv = readPreview(name);
+    if (!pv) { console.error("Unknown preview: " + name); process.exit(1); }
+    return print({ name: pv.name, path: pv.path, bytes: pv.buffer.length });
+  }
+  if (sub === "manifest") {
+    return print(loadManifest({ home }));
+  }
+  console.error("usage: launcher <list|install|reinstall|switch|uninstall|data|account|server|docs|preview>");
+  process.exit(1);
+}
+
 try {
   if (cmd === "demo") await cmdDemo();
   else if (cmd === "agent") await cmdAgent();
   else if (cmd === "web") await cmdWeb();
   else if (cmd === "feedback") await cmdFeedback();
+  else if (cmd === "launcher") await cmdLauncher();
   else if (cmd === "mcp") await cmdMcp();
   else if (cmd === "nano") await cmdNano();
   else if (cmd === "install-sketchup") await cmdInstallSketchup();
@@ -414,7 +508,7 @@ try {
   else if (cmd === "cashflow") await cmdCashflow();
   else if (cmd === "verify") await cmdVerify();
   else if (cmd === "bridges") await cmdBridges();
-  else if (cmd === "--version" || cmd === "-v" || cmd === "version") console.log("SELM Deterministic 1.11.0");
+  else if (cmd === "--version" || cmd === "-v" || cmd === "version") console.log("SELM Deterministic 1.12.0");
   else if (cmd === "help" || cmd === "--help" || cmd === "-h") printHelp();
   else { console.error(`Unknown command: ${cmd}`); printHelp(); process.exit(1); }
 } catch (e) {

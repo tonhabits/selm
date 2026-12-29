@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.11.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.12.0)
+
+Versi 1.12.0 menambahkan **launcher / manager** (`src/core/launcher.js`, CLI `launcher ...`, web `/launcher`, manifest `launcher/manifest.json`, `GET /api/health` lintas versi) dan bump versi 1.12.0 di seluruh crate/binary (`selm-rs --version` → `1.12.0`). Verifikasi: root `npm test` 85/85; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.11.0 adalah rilis paritas: workspace Rust (6 crate) dan binary native (`selm-rs`, `selm-gui`) dinaikkan ke 1.11.0, dengan arsip rilis Linux (`.tar.gz`) dan Windows (`.zip`) dibangun lewat workflow GitHub Actions matrix `.github/workflows/release-archives.yml`. `selm-rs --version` → `1.11.0`; `cargo test --workspace` 17/17; deterministic `npm test` 56/56; root `npm test` 72/72.
 

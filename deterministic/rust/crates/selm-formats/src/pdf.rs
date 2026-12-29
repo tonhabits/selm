@@ -296,6 +296,14 @@ fn build_plan_page(design: &Design, sheet: &str) -> (f64, f64, &'static str, Str
     }
     c.text(bar_x, bar_y - 10.0, 7.5, muted, "F2", &format!("0   1   {} m  ·  plot 1:{:.0}", segs, 25.4 / (72.0 * scale)), 0);
 
+    // north arrow (top-right)
+    {
+        let nx = page_w - margin - 74.0;
+        let ny = page_h - margin - 58.0;
+        c.fill(&[(nx, ny + 24.0), (nx - 9.0, ny + 6.0), (nx, ny + 12.0), (nx + 9.0, ny + 6.0)], ink);
+        c.text(nx, ny - 8.0, 9.0, ink, "F1", "N", 1);
+    }
+
     // header
     c.text(draw_x0, page_h - margin - 26.0, 15.0, ink, "F1", &design.name, 0);
     let counts: Vec<(String, usize)> = {
@@ -668,6 +676,7 @@ mod tests {
         let all = String::from_utf8_lossy(&pdf).to_string();
         assert!(all.starts_with("%PDF-1.4"));
         assert!(all.contains("/Type /Page"));
+        assert!(all.contains("(N) Tj"), "north arrow label missing");
         assert!(all.contains("xref"));
         assert!(all.contains("startxref"));
         assert!(pdf.windows(5).any(|w| w == b"%%EOF"));

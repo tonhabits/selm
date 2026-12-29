@@ -2,6 +2,8 @@
 
 ## Selesai di 1.10.0 (community feedback + performa)
 
+- [x] **North arrow** di halaman plan PDF (`build_plan_page`, segitiga hitam + label `N` pojok kanan atas), assertion `(N) Tj` di `plot_pdf_has_valid_structure`; diverifikasi PyMuPDF + render preview.
+
 - [x] **Inbox UI**: filter status/kind + tombol Resolve (`POST /api/feedback/status`), CSV export; assertion di `tests/feedback.test.js`.
 - [x] **Walkthrough room jump**: bar tombol `#room-jump` di HTML walkthrough (semua nama ruang dari `SCENE.rooms`, klik = teleport pemain + auto-tour off); assertion di `tests/walkthrough.test.js` pass.
 - [x] **Shortcut sheet**: tombol `?` membuka overlay daftar shortcut keyboard (1–9 tab termasuk Walkthrough & Feedback, Space play/pause, Ctrl/⌘+K palette, Esc, ?), `#btn-shortcuts-close` menutup; tes markup `shortcuts-overlay` di `tests/feedback.test.js` pass.

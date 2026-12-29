@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.14.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.15.0)
+
+Versi 1.15.0 menambahkan **gap #12 Excel/ProjectLibre/MS Project import** (root JS: `src/core/schedule-import.js`, tool `selm.schedule.import`/`selm.schedule.export-template`, API `POST /api/schedule/import` + `GET /api/schedule/import/template`, panel Import programme di tab Programme) dan bump versi 1.15.0 di seluruh crate/binary (`selm-rs --version` → `1.15.0`). Verifikasi: root `npm test` 100/100; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.14.0 menambahkan **gap #4 flood/drainage** (root JS: `src/core/flood.js`, tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu Flood / drainage di tab Basis) dan bump versi 1.14.0 di seluruh crate/binary (`selm-rs --version` → `1.14.0`). Verifikasi: root `npm test` 95/95; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

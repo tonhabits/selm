@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.14.0",
+  "latest": "1.15.0",
   "versions": [
+    {
+      "version": "1.15.0",
+      "tag": "v1.15.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-29T20:45:00Z",
+      "notes": "## SELM 1.15.0\n\n- **Gap #12 Excel/ProjectLibre/MS Project import**: `src/core/schedule-import.js` (`parseImport` mspdi-xml/csv/xlsx murni JS tanpa dependency, `applyImport` lewat `scheduleOverrides` + `evmOverrides`, `externalActivities` untuk baris tak cocok, `scheduleTemplateCSV`), tool `selm.schedule.import`/`selm.schedule.export-template`, API `POST /api/schedule/import` (limit 2 MB → 413) + `GET /api/schedule/import/template`, panel Import programme di tab Programme; `tests/schedule-import.test.js` 5/5.\n- Verifikasi: root `npm test` 100/100; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.15.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.15.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.14.0",
       "tag": "v1.14.0-deterministic",

@@ -20,10 +20,11 @@
 - [ ] Batch DWG → DXF/JSON takeoff otomatis via accoreconsole
 - [ ] SketchUp → SELM reverse sync (baca group/face/material kembali ke design graph)
 - [ ] DWG/DXF import → wall/room recognition (polyline → wall centerline)
+- [x] **Excel/ProjectLibre import (gap #12)** (1.15.0): `src/core/schedule-import.js` (mspdi-xml/csv/xlsx murni JS, applyImport lewat scheduleOverrides + evmOverrides + externalActivities, dryRun, template CSV), tool `selm.schedule.import`/`export-template`, API `POST /api/schedule/import` + template, panel Import programme, `tests/schedule-import.test.js` 5/5.
 - [x] **Flood/drainage (gap #4)** (1.14.0): `src/core/flood.js` (metode rasional statis: runoff, peak flow, infiltrasi, storage, ponding), tool `selm.flood.analyze`/`selm.flood.report`, API `/api/flood` + summary + CSV, kartu Flood / drainage di Basis, `tests/flood.test.js` 5/5.
 - [x] **Stress test (gap #3)** (1.13.0): `src/core/stress.js` (balok point/UDL + kolom Euler: σ, SF, δ, buckling), tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + CSV, tombol Stress test di panel elemen, `tests/stress.test.js` 5/5.
 - [x] **Launcher / manager gaya ArtCraft Launcher** (1.12.0): pemilih versi install/reinstall/switch/uninstall, data pengguna aman (migrasi backup-first + downgrade guard), `/api/health` lintas versi, preview + docs in-app, CLI `launcher`, web `/launcher`.
-- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.14.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page, elevasi ortografis); JS: DXF/SVG/JSON/CSV/HTML
+- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.15.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page, elevasi ortografis); JS: DXF/SVG/JSON/CSV/HTML
 - [ ] Versioning & diff design graph antar revisi
 
 ## Fase 3 — 4D/5D & Takeoff
@@ -44,7 +45,7 @@
 - [x] MEP/services geometry — `src/core/mep.js` (`ductRun`, `pipeRun`, `conduitRun`, `autoMepLayout`), tool `selm.mep.add`/`selm.mep.auto`, takeoff `mep*`, package/NRM1 Services, `tests/mep.test.js` 5/5 (lihat [`mep-services.md`](mep-services.md))
 - [x] Temporary works (scaffolding, crane, site cabins, hoarding) — `src/core/temporary-works.js` (`scaffoldRun`, `crane`, `siteCabin`, `hoardingRun`, `autoTempLayout`), tool `selm.temp.add`/`selm.temp.auto`, API `/api/temp-works` + CSV, `tests/temporary-works.test.js` 5/5 (lihat [`temporary-works.md`](temporary-works.md))
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js` (14 group element 0–13, mapping 18 package, on-cost 9/10/13), API `GET /api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1 di tab Cost plan, `tests/nrm1.test.js`; invariant jumlah cocok dengan KPI project cost
-- [ ] Excel/ProjectLibre import — spesifikasi siap di [`excel-projectlibre-import.md`](excel-projectlibre-import.md) (implementasi menunggu SELM-3): `src/core/schedule-import.js` (`parseImport` mspdi-xml/csv/xlsx tanpa dependency, `applyImport` lewat `scheduleOverrides` + `evmOverrides`), tool `selm.schedule.import`, API `POST /api/schedule/import` + `GET /api/schedule/import/template`, panel Import programme di tab Programme, `tests/schedule-import.test.js` 5 tes
+- [x] Excel/ProjectLibre import — **1.15.0**: `src/core/schedule-import.js` (`parseImport` mspdi-xml/csv/xlsx tanpa dependency, `applyImport` lewat `scheduleOverrides` + `evmOverrides` + `externalActivities`, `scheduleTemplateCSV`), tool `selm.schedule.import` + `selm.schedule.export-template`, API `POST /api/schedule/import` + `GET /api/schedule/import/template`, panel Import programme di tab Programme, `tests/schedule-import.test.js` 5/5 (lihat [`excel-projectlibre-import.md`](excel-projectlibre-import.md))
 - [x] Share link / multi-user — `src/core/share.js`, API `/api/share` + `/s/<id>` read-only + `design.json`/`schedule.csv`, `--host 0.0.0.0`, `tests/share.test.js` 3/3 (lihat [`share-link.md`](share-link.md))
 
 ## Fase 4 — Agentic & Neural
@@ -78,7 +79,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] First-person walkthrough di JS (Rust sudah)
 - [x] Share link / multi-user — `src/core/share.js`, API `/api/share` + `/s/<id>` read-only, `tests/share.test.js` 3/3 (lihat [`share-link.md`](share-link.md))
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js`, API `/api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1, `tests/nrm1.test.js` (lihat [`nrm1-mapping.md`](nrm1-mapping.md))
-- [ ] Excel/ProjectLibre import — spesifikasi siap di [`excel-projectlibre-import.md`](excel-projectlibre-import.md): `parseImport` (`mspdi-xml`/`csv`/`xlsx`), `applyImport`, tool `selm.schedule.import` + `selm.schedule.export-template`, API `POST /api/schedule/import` + `GET /api/schedule/import/template`, `tests/schedule-import.test.js` 5 tes (implementasi menunggu SELM-3)
+- [x] Excel/ProjectLibre import — **1.15.0**: `parseImport` (`mspdi-xml`/`csv`/`xlsx`), `applyImport`, `scheduleTemplateCSV`, tool `selm.schedule.import` + `selm.schedule.export-template`, API `POST /api/schedule/import` + `GET /api/schedule/import/template`, panel Import programme, `tests/schedule-import.test.js` 5/5
 - [ ] glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE)
 - [ ] Blender bridge
 - [ ] Poly Haven texture library

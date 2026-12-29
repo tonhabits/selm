@@ -3,6 +3,23 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.15.0 — Excel / ProjectLibre import (gap #12)
+
+- **Gap #12 Excel/ProjectLibre/MS Project import** — `src/core/schedule-import.js` (murni JS stdlib,
+  tanpa dependency baru): `parseImport` untuk `mspdi-xml` (blok `Task`, abaikan Summary), `csv`/TSV
+  (alias header ID/nama/mulai/selesai/biaya/progres, kutip `"`), `xlsx` (ZIP stored + deflate via
+  `node:zlib`, sheet pertama, sharedStrings + inlineStr + nilai cache, base64/Buffer); `applyImport`
+  menulis lewat `scheduleOverrides` + `evmOverrides`, baris tak cocok → `externalActivities` (`ext_N`),
+  `extendDuration` (default true) menaikkan `durationDays`, `dryRun`, `costDelta`; `scheduleTemplateCSV`.
+  Konversi tanggal: `endDay = max(startDay + 1, dayOf(finish) + 1)` (endDay eksklusif) — contoh §6:
+  Site clearance 0–5, Foundations 5–20, Steel frame 20–40 (total 90 jt).
+  Tool `selm.schedule.import`/`selm.schedule.export-template`; API `POST /api/schedule/import`
+  (400 kind/task invalid, 413 body > 2 MB) + `GET /api/schedule/import/template`; panel **Import programme**
+  di tab Programme; `tests/schedule-import.test.js` 5/5.
+- **Version bump 1.15.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest (`latest 1.15.0`);
+  rilis `v1.15.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
+- Tests: root `npm test` 100/100; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.14.0 — flood / drainage (gap #4)
 
 - **Gap #4 flood/drainage** — `src/core/flood.js`: `SURFACE_RUNOFF` (roof 0.90, road 0.85, paving 0.85,

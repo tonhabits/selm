@@ -26,6 +26,7 @@ import { ductRun, pipeRun, conduitRun, autoMepLayout, ensureMepLayers } from "..
 import { scaffoldRun, crane, siteCabin, hoardingRun, autoTempLayout, ensureTempLayers } from "../core/temporary-works.js";
 import { analyzeElement, stressReport } from "../core/stress.js";
 import { floodAnalysis, RAINFALL_EVENTS } from "../core/flood.js";
+import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-import.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -710,6 +711,36 @@ export function buildTools(runtime) {
     const failing = results.filter((r) => !r.ok || r.pass === false);
     const worst = results.reduce((best, r) => ((r.peakFlowLps ?? -1) > (best.peakFlowLps ?? -1) ? r : best), results[0]);
     return { ok: results.every((r) => r.ok), results, worst, failing };
+  });
+
+  add("selm.schedule.import", "Import a schedule from MS Project/ProjectLibre MSPDI XML, CSV/TSV, or XLSX (first sheet, cached values) into scheduleOverrides + evmOverrides; unmatched rows become external activities.", {
+    type: "object",
+    properties: {
+      kind: { type: "string", enum: ["mspdi-xml", "csv", "xlsx"] },
+      content: { type: "string" },
+      dryRun: { type: "boolean" },
+      extendDuration: { type: "boolean" },
+      defaultPhase: { type: "string" },
+    },
+    required: ["kind", "content"],
+  }, async (args = {}) => {
+    const schedule = runtime.ensureSchedule();
+    const rows = parseImport(args.kind, args.content, { startDate: schedule.startDate });
+    const { report, schedule: next } = applyImport(runtime, rows, {
+      kind: String(args.kind || "").trim().toLowerCase(),
+      dryRun: args.dryRun === true,
+      extendDuration: args.extendDuration !== false,
+      defaultPhase: args.defaultPhase || "fitout",
+    });
+    return { ok: true, report, schedule: next || runtime.ensureSchedule() };
+  });
+
+  add("selm.schedule.export-template", "Export a CSV template (id,name,start,finish,cost,percentcomplete) from the first schedule activities for import.", {
+    type: "object",
+    properties: { limit: { type: "number" } },
+  }, async (args = {}) => {
+    const schedule = runtime.ensureSchedule();
+    return { ok: true, filename: "selm-schedule-template.csv", csv: scheduleTemplateCSV(schedule, num(args.limit, 5)) };
   });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {

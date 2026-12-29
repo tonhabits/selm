@@ -3,6 +3,18 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.15.0 — Excel / ProjectLibre import (gap #12) + rilis
+
+- **Gap #12 Excel/ProjectLibre/MS Project import** (root JS): `src/core/schedule-import.js`
+  (`parseImport` mspdi-xml/csv/xlsx tanpa dependency, `applyImport` lewat `scheduleOverrides` +
+  `evmOverrides`, `externalActivities`, `scheduleTemplateCSV`), tool `selm.schedule.import`/
+  `selm.schedule.export-template`, API `POST /api/schedule/import` (limit 2 MB → 413) +
+  `GET /api/schedule/import/template`, panel Import programme di tab Programme;
+  `tests/schedule-import.test.js` 5/5.
+- **Version bump 1.15.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock`; manifest latest 1.15.0
+  (dataSchema 2); `selm-rs --version` → `1.15.0`.
+- **Verifikasi**: root `npm test` 100/100; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.14.0 — flood / drainage (gap #4) + rilis
 
 - **Gap #4 flood/drainage** (root JS): `src/core/flood.js` (`SURFACE_RUNOFF`, `RAINFALL_EVENTS`,

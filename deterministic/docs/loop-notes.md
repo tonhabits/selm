@@ -8,6 +8,13 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.15.0 — gap #12 Excel/ProjectLibre import + rilis
+
+- `src/core/schedule-import.js` (parseImport mspdi-xml/csv/xlsx murni JS, applyImport lewat scheduleOverrides + evmOverrides, externalActivities, scheduleTemplateCSV), tool `selm.schedule.import`/`selm.schedule.export-template`, API `POST /api/schedule/import` (limit 2 MB → 413) + `GET /api/schedule/import/template`, panel Import programme di tab Programme; `tests/schedule-import.test.js` 5/5 (root 100/100).
+- Bump 1.15.0 di package.json/Cargo.toml/Cargo.lock/MCP/CLI/web/recovery/GUI + manifest latest 1.15.0; root + deterministic CHANGELOG, `docs/release-notes/v1.15.0.md`, docs + `docs/excel-projectlibre-import.md` checklist + bukti, rust-validation 1.15.0.
+- Rilis v1.15.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #6 bid proposal/pitch deck (`docs/bid-proposal-deck.md`).
+
 ## SELM Deterministic 1.14.0 — gap #4 flood/drainage + rilis
 
 - `src/core/flood.js` (metode rasional statis: SURFACE_RUNOFF, RAINFALL_EVENTS, DEFAULT_FLOOD_INPUTS, surfaceClass, catchments, floodAnalysis, floodSummary, floodToCSV), tool `selm.flood.analyze`/`selm.flood.report`, API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu Flood / drainage di tab Basis; `tests/flood.test.js` 5/5 (root 95/95).

@@ -26,6 +26,7 @@ export class SelmRuntime {
       evmOverrides: {},
       baseline: null,
       sheetReview: {},
+      externalActivities: [],
       createdAt: new Date().toISOString(),
     };
     this.listeners = new Set();
@@ -74,6 +75,7 @@ export class SelmRuntime {
     this.project.scheduleOverrides = {};
     this.project.evmOverrides = {};
     this.project.sheetReview = {};
+    this.project.externalActivities = [];
     this.project.params = { ...DEFAULT_PARAMS };
     this.emit({ type: "project:reset", name });
     return this.project.design;
@@ -201,6 +203,7 @@ export class SelmRuntime {
       evmOverrides: this.project.evmOverrides || {},
       baseline: this.project.baseline || null,
       sheetReview: this.project.sheetReview || {},
+      externalActivities: this.project.externalActivities || [],
       artifacts: Object.keys(this.project.artifacts),
     };
     const path = join(dir, `${slug}.json`);
@@ -222,6 +225,7 @@ export class SelmRuntime {
     this.project.evmOverrides = payload.evmOverrides || {};
     this.project.baseline = payload.baseline || null;
     this.project.sheetReview = payload.sheetReview || {};
+    this.project.externalActivities = payload.externalActivities || [];
     this.project.schedule = null;
     this.project.scheduleFingerprint = null;
     this.project.artifacts = {};

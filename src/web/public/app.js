@@ -1,5 +1,6 @@
 import { PACKAGES, packageIdForElement, buildNRM1CostPlan } from "/core/nrm1.js";
 import { buildEarnedValue, plannedFraction } from "/core/earned-value.js";
+import { baselineCashFlow, baselineDiff } from "/core/baseline.js";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -55,6 +56,7 @@ const state = {
   levelFilter: "all",
   m5Tab: "model",
   costPlanMode: "package",
+  baselineMode: "current",
   sheetId: "A-101",
   sheetLoaded: null,
   resetArmed: false,
@@ -1916,42 +1918,72 @@ function activityFloat(a) {
   return Math.max(0, phaseEnd - a.endDay);
 }
 
+function programmeSummary() {
+  const s = state.schedule;
+  const diff = baselineDiff(s, state.baseline);
+  if (!diff.available) return "no baseline captured yet";
+  const sign = (v) => `${v > 0 ? "+" : ""}${v}`;
+  return `Completion: baseline ${diff.baselineEndDate} → current ${diff.currentEndDate} (${sign(diff.deltaDays)} hari / ${sign(diff.deltaWeeks)} wks) · Total cost: baseline ${fmtIDR(diff.baselineCost)} → current ${fmtIDR(diff.currentCost)} (Δ ${fmtIDR(diff.deltaCost)}, ${sign(diff.pctCost)}%) · ${diff.shiftedActivities.length} aktivitas bergeser`;
+}
+
 function renderProgramme() {
   const s = state.schedule;
   if (!s) return;
   const dur = s.durationDays || 1;
   const dayPct = Math.max(0, Math.min(100, (state.day / dur) * 100));
+  const mode = state.baselineMode === "baseline" ? "baseline" : "current";
+  for (const b of $$("[data-m5-bmode]")) b.classList.toggle("active", b.dataset.m5Bmode === mode);
+  const viewOf = (a) => {
+    const base = state.baseline?.activities?.[a.id];
+    if (mode === "baseline" && base) return { startDay: base.startDay, endDay: base.endDay, base, cost: base.cost ?? a.cost };
+    return { startDay: a.startDay, endDay: a.endDay, base, cost: a.cost };
+  };
+  const views = new Map(s.elements.map((a) => [a.id, viewOf(a)]));
+  const phaseEnd = (phaseId) => Math.max(...s.elements.filter((x) => x.phase === phaseId).map((x) => views.get(x.id).endDay), 1);
   const parts = [`<div class="m5-gantt-head"><span>ID</span><span>Activity</span><span>Days</span><span>Start</span><span>Finish</span><span>Float</span><span>Timeline</span></div>`];
   let idx = 0;
   for (const ph of s.phases) {
     const list = s.elements.filter((e) => e.phase === ph.id);
+    const pEnd = phaseEnd(ph.id);
     for (const a of list) {
       idx++;
-      const days = Math.max(1, a.endDay - a.startDay);
-      const fl = activityFloat(a);
+      const v = views.get(a.id);
+      const days = Math.max(1, v.endDay - v.startDay);
+      const fl = Math.max(0, pEnd - v.endDay);
       const critical = fl === 0;
-      const left = (a.startDay / dur) * 100;
+      const left = (v.startDay / dur) * 100;
       const width = Math.max(0.8, (days / dur) * 100);
-      const base = state.baseline?.activities?.[a.id];
+      const base = v.base;
       const baseLeft = base ? (base.startDay / dur) * 100 : null;
       const baseWidth = base ? Math.max(0.8, ((base.endDay - base.startDay) / dur) * 100) : null;
-      parts.push(`<div class="m5-gantt-row" data-m5-gantt="${esc(a.id)}" data-start="${a.startDay}" data-end="${a.endDay}" title="${esc(a.name)} · ${fmtIDR(a.cost)}">
+      const curLeft = (a.startDay / dur) * 100;
+      const curWidth = Math.max(0.8, ((a.endDay - a.startDay) / dur) * 100);
+      const moved = base && (base.startDay !== a.startDay || base.endDay !== a.endDay);
+      const ghost = mode === "baseline"
+        ? `<div class="m5-gantt-cur-ghost" style="left:${curLeft}%;width:${curWidth}%"></div>`
+        : (base ? `<div class="m5-gantt-base" style="left:${baseLeft}%;width:${baseWidth}%"></div>` : "");
+      parts.push(`<div class="m5-gantt-row" data-m5-gantt="${esc(a.id)}" data-start="${v.startDay}" data-end="${v.endDay}" title="${esc(a.name)} · ${fmtIDR(v.cost)}">
         <span class="g-id">A-${String(idx).padStart(3, "0")}</span>
         <span class="g-name">${esc(a.name)}</span>
         <span class="g-num">${days}</span>
-        <span class="g-num">${addDays(s.startDate, a.startDay).slice(5)}</span>
-        <span class="g-num">${addDays(s.startDate, a.endDay).slice(5)}</span>
+        <span class="g-num">${addDays(s.startDate, v.startDay).slice(5)}</span>
+        <span class="g-num">${addDays(s.startDate, v.endDay).slice(5)}</span>
         <span class="g-num g-float ${critical ? "zero" : ""}">${fl}</span>
         <div class="m5-gantt-track">
-          ${base ? `<div class="m5-gantt-base" style="left:${baseLeft}%;width:${baseWidth}%"></div>` : ""}
-          <div class="m5-gantt-bar ${critical ? "critical" : ""}" data-gantt-bar="${esc(a.id)}" style="left:${left}%;width:${width}%;background:${ph.color}"></div>
+          ${ghost}
+          <div class="m5-gantt-bar ${critical ? "critical" : ""} ${mode === "baseline" ? "baseline-view" : ""}" data-gantt-bar="${esc(a.id)}" style="left:${left}%;width:${width}%;background:${ph.color}"></div>
           <div class="m5-gantt-cursor" style="left:${dayPct}%"></div>
         </div>
       </div>`);
     }
   }
   $("m5-gantt").innerHTML = parts.join("");
-  $("m5-programme-meta").textContent = `${s.elements.length} aktivitas · ${s.startDate} → ${s.endDate} · critical = float 0`;
+  $("m5-programme-meta").textContent = `${s.elements.length} aktivitas · ${s.startDate} → ${s.endDate} · critical = float 0${mode === "baseline" ? " · BASELINE" : ""}`;
+  const sum = $("m5-programme-summary");
+  if (sum) {
+    sum.textContent = programmeSummary();
+    sum.classList.toggle("warn", (baselineDiff(s, state.baseline).deltaDays > 0 || baselineDiff(s, state.baseline).deltaCost > 0));
+  }
   updateModel5DProgrammeDay();
 }
 
@@ -1987,11 +2019,12 @@ async function updateScheduleActivity(id, startDay, endDay) {
 }
 
 function renderCashflowView() {
-  const cf = state.cashflow;
+  const isBase = state.baselineMode === "baseline" && state.baseline?.activities;
+  const cf = isBase ? baselineCashFlow(state.schedule, state.baseline) : state.cashflow;
   if (!cf) return;
   const months = monthlyBuckets(cf);
   const cum = cf.cumulative[Math.round(Math.max(0, Math.min(cf.durationDays, state.day)))] ?? 0;
-  $("m5-cashflow-meta").textContent = `${fmtIDR(cum)} / ${fmtIDR(cf.totalCost)} · ${Math.round((cum / Math.max(1, cf.totalCost)) * 100)}%`;
+  $("m5-cashflow-meta").textContent = `${isBase ? "Baseline · " : ""}${fmtIDR(cum)} / ${fmtIDR(cf.totalCost)} · ${Math.round((cum / Math.max(1, cf.totalCost)) * 100)}%`;
   $("m5-cashflow-chart").innerHTML = renderMonthlyCashflowSVG(months, state.day);
   const total = cf.totalCost || 1;
   const rows = months.map((m) => `<div class="m5-cf-row"><span>${esc(m.label)}</span><span class="num">${fmtIDR(m.spend)}</span><span class="num">${fmtIDR(m.cumulative)}</span><span class="num">${Math.round((m.cumulative / total) * 100)}%</span></div>`).join("");
@@ -2295,7 +2328,7 @@ function initModel5D() {
   $("m5-sheet-full").addEventListener("click", () => window.open(`/api/export/sheet-${encodeURIComponent(state.sheetId)}.svg`, "_blank"));
   $("m5-gantt").addEventListener("pointerdown", (e) => {
     const bar = e.target.closest?.("[data-gantt-bar]");
-    if (!bar) return;
+    if (!bar || state.baselineMode === "baseline") return;
     e.preventDefault();
     const id = bar.dataset.ganttBar;
     const row = bar.closest(".m5-gantt-row");
@@ -2340,6 +2373,36 @@ function initModel5D() {
     renderModel5D();
   });
   $("m5-costplan-reset").addEventListener("click", resetRates);
+  for (const b of $$("[data-m5-bmode]")) {
+    b.addEventListener("click", () => {
+      state.baselineMode = b.dataset.m5Bmode === "baseline" ? "baseline" : "current";
+      renderProgramme();
+      renderCashflowView();
+      renderKpis();
+      renderRightPanel();
+      if (state.m5Tab === "model") draw3D();
+    });
+  }
+  $("m5-baseline-capture")?.addEventListener("click", async () => {
+    try {
+      const res = await api("/api/baseline", { method: "POST" });
+      if (!res.ok) throw new Error(res.error || "Capture failed");
+      state.baseline = res.baseline;
+      await refreshState();
+      renderModel5D();
+      toast("Baseline captured", "ok");
+    } catch (e) { toast(`Baseline: ${e.message}`, "err"); }
+  });
+  $("m5-baseline-reset")?.addEventListener("click", async () => {
+    try {
+      const res = await api("/api/baseline/reset", { method: "POST" });
+      if (!res.ok) throw new Error(res.error || "Reset failed");
+      state.baseline = null;
+      await refreshState();
+      renderModel5D();
+      toast("Baseline reset to current schedule", "ok");
+    } catch (e) { toast(`Baseline: ${e.message}`, "err"); }
+  });
   for (const b of $$("[data-m5-cpmode]")) {
     b.addEventListener("click", () => {
       state.costPlanMode = b.dataset.m5Cpmode === "nrm1" ? "nrm1" : "package";
@@ -2378,11 +2441,16 @@ async function refreshState() {
   state.rates = { ...data.rates };
   state.lastAppliedRates = { ...data.rates };
   state.lastAppliedParams = { ...data.params };
-  if (!state.baseline && data.schedule?.elements?.length) {
+  if (data.baseline?.activities) {
+    state.baseline = data.baseline;
+  } else if (!state.baseline && data.schedule?.elements?.length) {
     state.baseline = {
+      capturedAt: new Date().toISOString(),
+      startDate: data.schedule.startDate,
       durationDays: data.schedule.durationDays,
       totalCost: data.schedule.totalCost,
-      activities: Object.fromEntries(data.schedule.elements.map((e) => [e.id, { startDay: e.startDay, endDay: e.endDay }])),
+      rates: { ...data.rates },
+      activities: Object.fromEntries(data.schedule.elements.map((e) => [e.id, { startDay: e.startDay, endDay: e.endDay, cost: e.cost }])),
     };
   }
   if (!state.defaultParams) state.defaultParams = { ...(data.defaults?.params || data.params) };

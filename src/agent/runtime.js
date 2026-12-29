@@ -143,6 +143,20 @@ export class SelmRuntime {
     return this.ensureSchedule();
   }
 
+  captureBaseline() {
+    const schedule = this.ensureSchedule();
+    this.project.baseline = {
+      capturedAt: new Date().toISOString(),
+      startDate: schedule.startDate,
+      durationDays: schedule.durationDays,
+      totalCost: schedule.totalCost,
+      rates: { ...this.project.rates },
+      activities: Object.fromEntries(schedule.elements.map((e) => [e.id, { startDay: e.startDay, endDay: e.endDay, cost: e.cost }])),
+    };
+    this.emit({ type: "baseline:captured" });
+    return this.project.baseline;
+  }
+
   summary() {
     const schedule = this.ensureSchedule();
     return {

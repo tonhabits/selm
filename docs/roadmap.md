@@ -55,6 +55,7 @@
 ## Fase 5 — Produk
 
 - [ ] Packaging installer Windows + auto-update
+- [ ] SELM Launcher / Manager (gaya ArtCraft Launcher: daftar aplikasi standalone + unified, pemilih versi reinstall/switch, data pengguna aman, server official lintas versi, preview + docs in-app) — spesifikasi & checklist review di [`launcher.md`](launcher.md)
 - [ ] SketchUp Extension Warehouse / RBZ
 - [ ] AutoCAD plugin (.NET/COM) + ribbon
 - [ ] Kolaborasi tim lokal (LAN) + review canvas

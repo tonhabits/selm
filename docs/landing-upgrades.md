@@ -18,9 +18,12 @@ Batasan kejujuran (tulis di kaki halaman + README + CHANGELOG, jangan disembunyi
 
 - **Harga upgrade = indikatif**: `ratePerM2 × luas` per paket. Bukan penawaran/ kontrak, tanpa
   PPN, tanpa eskalasi.
-- Memilih upgrade **tidak mengubah biaya**: rate 5D per elemen tetap, sehingga `takeoff.totalCost`,
-  NRM1 dan EVM **tidak berubah** saat upgrade dipilih. Yang berubah hanya `el.material`,
-  `byMaterial` (kubikasi per material) dan **kuota** (`baseTotalIdr + Σ harga upgrade terpilih`).
+- **Memilih upgrade mengubah biaya material** sesuai rate 5D yang berlaku (`DEFAULT_RATES`):
+  `applyUpgrade` menulis `el.material` lewat `applyMaterial`, sehingga `byMaterial`, `takeoff.totalCost`,
+  schedule, NRM1, dan EVM ikut berubah (contoh: `floor-tile` mengganti 12 m³ concrete × 1,5 jt = 18.000.000
+  menjadi tile × 2,5 jt = 30.000.000 → total 48.913.200 → **60.913.200**). Spec ini **tidak** membekukan
+  rate; `quotedTotalIdr` landing tetap `baseTotalIdr (takeoff awal) + Σ harga paket terpilih` dan
+  ditampilkan terpisah dari biaya aktual model setelah upgrade.
 - **Tidak ada checkout/pembayaran**, tidak ada backend: checkbox hanya menghitung ulang total di
   halaman (JS inline).
 - "Step inside" = **anchor ke viewer 3D orbit yang sudah ada**, bukan walkthrough first-person
@@ -109,8 +112,8 @@ Design kosong (tanpa elemen) → `ok:false`, `errors: ["No elements in design"]`
    `baseTotalIdr` 48.913.200, `quotedTotalIdr` 141.293.900, `hash` 12 hex deterministik
    (dua panggilan sama).
 4. `applyUpgrade(design, "floor-tile")` → `elements` 5, `takeoff.byMaterial` = brick 17
-   (30.913.200 / 25.761 m³) + tile 5 (18.000.000 / 12 m³), `takeoff.totalCost` tetap
-   **48.913.200** (biaya tidak berubah).
+   (30.913.200 / 25.761 m³) + tile 5 (**30.000.000** / 12 m³), `takeoff.totalCost` berubah menjadi
+   **60.913.200** (bukan tetap 48.913.200; rate tile 2.500.000/m³ > concrete 1.500.000/m³).
 5. End-to-end lewat `startWebServer`: `GET /api/landing` ok, `GET /api/export/landing.html`
    → attachment `selm-landing.html` tanpa `http://`/`https://`/`<script src` dan ada `@media print`,
    `POST /api/landing/upgrade` id tak dikenal → 400.
@@ -136,9 +139,10 @@ default.
   **25.600.000**; `wall-plaster` 171.74 × 95.000 = **16.315.300**; `wall-wood` 171.74 × 210.000 =
   **36.065.400**. Semua terpilih → `upgradesTotalIdr` **92.380.700**;
   `quotedTotalIdr` **141.293.900**.
-- **Setelah `applyUpgrade(design, "floor-tile")`**: 5 elemen floor → material `tile`;
-  `byMaterial` = brick 17 (30.913.200 / 25.761 m³) + tile 5 (18.000.000 / 12 m³) — concrete
-  hilang, **total tetap 48.913.200**; `listMaterials` terpakai = brick 17 (`#b5651d`), tile 5
+- **Setelah `applyUpgrade(design, "floor-tile")`** (diukur ulang reviewer di `4983dd8`): 5 elemen floor →
+  material `tile`; `byMaterial` = brick 17 (30.913.200 / 25.761 m³) + tile 5 (**30.000.000** / 12 m³) —
+  concrete hilang, **total berubah 48.913.200 → 60.913.200** (rate tile 2.500.000/m³ vs concrete
+  1.500.000/m³; +12.000.000); `listMaterials` terpakai = brick 17 (`#b5651d`), tile 5
   (`#c96f4a`).
 
 ## Kriteria penerimaan
@@ -147,13 +151,13 @@ default.
       `cargo test --workspace` **17/17**, `verify.sh` **VERIFY_OK**.
 - [ ] Angka contoh reviewer cocok persis (27 elemen; floor 80 / wallNet 171.74; base 48.913.200;
       paket 14.400.000 / 25.600.000 / 16.315.300 / 36.065.400; total 92.380.700; kuota 141.293.900;
-      setelah floor-tile: tile 5 / 18.000.000, total tetap 48.913.200).
+      setelah floor-tile: tile 5 / 30.000.000, total 48.913.200 → 60.913.200).
 - [ ] `GET /api/landing` mengembalikan 5 section + `upgrades.packs` 4 + `hash` 12 hex; design
       kosong → `ok:false` + 400.
 - [ ] `GET /api/export/landing.html` → attachment `selm-landing.html`, HTML mandiri
       (tanpa `http://`/`https://`/`<script src`), `@media print` ada, checkbox per upgrade ada.
-- [ ] `POST /api/landing/upgrade` id valid mengubah material (dan `byMaterial`) tanpa mengubah
-      `totalCost`; id tak dikenal → 400.
+- [ ] `POST /api/landing/upgrade` id valid mengubah material + `byMaterial` + biaya sesuai rate
+      (floor-tile → total 60.913.200); id tak dikenal → 400.
 - [ ] Kartu Landing page ada di tab Basis dengan `#m5-landing`, `#btn-landing-build`,
       `#link-landing-html`; tab lain tidak berubah.
 - [ ] Batasan kejujuran ditulis di dokumen + kaki halaman HTML + CHANGELOG: harga indikatif tanpa

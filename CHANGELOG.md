@@ -40,7 +40,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   `schedule.totalCost` 48.913.200; material terpakai brick 17 (`#b5651d`) + concrete 5 (`#9a9a9a`);
   harga paket 14.400.000 / 25.600.000 / 16.315.300 / 36.065.400, semua terpilih 92.380.700 →
   `quotedTotalIdr` 141.293.900; setelah `applyUpgrade(design, "floor-tile")` → `byMaterial`
-  brick 17 (30.913.200 / 25.761 m³) + tile 5 (18.000.000 / 12 m³) dan **total tetap 48.913.200**.
+  brick 17 (30.913.200 / 25.761 m³) + tile 5 (30.000.000 / 12 m³) dan **total 48.913.200 → 60.913.200** (rate tile 2,5 jt/m³ vs concrete 1,5 jt/m³; koreksi reviewer `4983dd8`: upgrade mengubah biaya, tidak dibekukan).
   Jujur: harga indikatif tanpa PPN, tanpa checkout, tanpa walkthrough first-person (gap #9), tanpa
   URL eksternal. Pointer ikut di `docs/roadmap.md` Fase 6 + `docs/replace-all-matrix.md` baris #7
   (❌ → ⚠️ spec siap).

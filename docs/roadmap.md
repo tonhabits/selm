@@ -41,7 +41,8 @@
 - [ ] MEP/services geometry — spesifikasi siap di [`mep-services.md`](mep-services.md)
 - [ ] Temporary works (scaffolding, crane, site cabins, hoarding)
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js` (14 group element 0–13, mapping 18 package, on-cost 9/10/13), API `GET /api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1 di tab Cost plan, `tests/nrm1.test.js`; invariant jumlah cocok dengan KPI project cost
-- [ ] Excel/ProjectLibre import, share link/multi-user
+- [ ] Excel/ProjectLibre import
+- [ ] Share link / multi-user — spesifikasi siap di [`share-link.md`](share-link.md)
 
 ## Fase 4 — Agentic & Neural
 

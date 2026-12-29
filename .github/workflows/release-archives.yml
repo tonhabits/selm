@@ -91,8 +91,8 @@ jobs:
 
           Catatan jujur: arsip ini berisi binary native Linux x86_64; GUI membutuhkan X11/Wayland + OpenGL. Tidak ada data yang dikirim ke internet.
           EOF
-          tar -C dist -czf "dist/${NAME}.${archive}" "$NAME"
-          ls -lh "dist/${NAME}.${archive}"
+          tar -C dist -czf "dist/${NAME}.tar.gz" "$NAME"
+          ls -lh "dist/${NAME}.tar.gz"
 
       - name: Package Windows archive
         if: runner.os == 'Windows'

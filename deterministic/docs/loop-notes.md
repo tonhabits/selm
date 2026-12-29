@@ -8,6 +8,12 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.11.0 — release parity + arsip Linux/Windows
+
+- Paket kerja: rilis v1.11.0-deterministic — bump versi 1.11.0 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock), rebuild binary `selm-rs` + `selm-gui`, workflow GitHub Actions matrix `ubuntu-latest` + `windows-latest` untuk arsip Linux `.tar.gz` + Windows `.zip`, catatan rilis + 49 aset seperti v1.10.0.
+- Verifikasi: root `npm test` 72/72; deterministic `npm test` 56/56; `cargo test --workspace --offline` 17/17 (core 3, formats 6, nano 3, render 5); `selm-rs --version` → 1.11.0; `scripts/verify.sh` VERIFY_OK.
+- Fitur repo yang ikut rilis: PR #2–#11 (legend+kop PDF, index A-001, NRM1, EVM, baseline toggle, element refs, Agree/Clear sheet review, polyhedron Archimedean, MEP/services, share link lokal/LAN).
+
 ## SELM Deterministic 1.10.0 — community feedback
 
 - Paket kerja: fitur community feedback (form web UI + CLI + API) yang mengirim laporan ke inbox owner.

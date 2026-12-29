@@ -1,0 +1,133 @@
+name: Release archives (Linux + Windows)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to upload archives to (e.g. v1.11.0-deterministic)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.os }} archive
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x86_64
+            archive: tar.gz
+          - os: windows-latest
+            platform: windows-x86_64
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev libxinerama-dev libgl1-mesa-dev libwayland-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build CLI (selm-rs)
+        working-directory: deterministic/rust
+        run: cargo build --release -p selm-cli
+
+      - name: Build GUI (selm-gui, optional)
+        working-directory: deterministic/rust
+        continue-on-error: true
+        run: cargo build --release -p selm-gui
+
+      - name: Read version
+        id: ver
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./deterministic/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Package Linux archive
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          NAME="selm-${VERSION}-linux-x86_64"
+          STAGE="dist/${NAME}"
+          mkdir -p "$STAGE/bin" "$STAGE/scripts" "$STAGE/docs"
+          cp deterministic/rust/target/release/selm-rs "$STAGE/selm-rs"
+          chmod +x "$STAGE/selm-rs"
+          if [ -f deterministic/rust/target/release/selm-gui ]; then cp deterministic/rust/target/release/selm-gui "$STAGE/selm-gui"; chmod +x "$STAGE/selm-gui"; fi
+          cp deterministic/bin/selm "$STAGE/bin/selm"
+          chmod +x "$STAGE/bin/selm"
+          cp deterministic/scripts/verify.sh deterministic/scripts/verify-evidence.py deterministic/scripts/export-all.mjs deterministic/scripts/bench-752.mjs deterministic/scripts/autoloop-benchmark.sh "$STAGE/scripts/"
+          cp deterministic/README.md deterministic/CHANGELOG.md "$STAGE/"
+          cp deterministic/docs/rust-app.md deterministic/docs/architecture.md "$STAGE/docs/"
+          cat > "$STAGE/README-RELEASE.md" <<EOF
+          # SELM ${VERSION} — Linux x86_64
+
+          - \`selm-rs\` — native Rust CLI (export, plot PDF, takeoff, nano, verify, demo)
+          - \`selm-gui\` — native Rust GUI (jika tersedia di arsip ini)
+          - \`bin/selm\` — wrapper Node CLI (butuh Node >= 20 dan folder \`deterministic/\`)
+          - \`scripts/\` — verify, benchmark, export
+
+          Verifikasi: \`./selm-rs --version\` → \`selm-rs ${VERSION}\`.
+
+          Catatan jujur: arsip ini berisi binary native Linux x86_64; GUI membutuhkan X11/Wayland + OpenGL. Tidak ada data yang dikirim ke internet.
+          EOF
+          tar -C dist -czf "dist/${NAME}.${archive}" "$NAME"
+          ls -lh "dist/${NAME}.${archive}"
+
+      - name: Package Windows archive
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          NAME="selm-${VERSION}-windows-x86_64"
+          STAGE="dist/${NAME}"
+          mkdir -p "$STAGE/bin" "$STAGE/scripts" "$STAGE/docs"
+          cp deterministic/rust/target/release/selm-rs.exe "$STAGE/selm-rs.exe"
+          if [ -f deterministic/rust/target/release/selm-gui.exe ]; then cp deterministic/rust/target/release/selm-gui.exe "$STAGE/selm-gui.exe"; fi
+          cp deterministic/bin/selm.cmd deterministic/bin/selm.ps1 "$STAGE/bin/"
+          cp deterministic/scripts/verify.sh deterministic/scripts/verify-evidence.py deterministic/scripts/export-all.mjs deterministic/scripts/bench-752.mjs "$STAGE/scripts/"
+          cp deterministic/README.md deterministic/CHANGELOG.md "$STAGE/"
+          cp deterministic/docs/rust-app.md deterministic/docs/architecture.md "$STAGE/docs/"
+          cat > "$STAGE/README-RELEASE.md" <<EOF
+          # SELM ${VERSION} — Windows x86_64
+
+          - \`selm-rs.exe\` — native Rust CLI (export, plot PDF, takeoff, nano, verify, demo)
+          - \`selm-gui.exe\` — native Rust GUI (jika tersedia di arsip ini)
+          - \`bin/selm.cmd\` / \`bin/selm.ps1\` — wrapper Node CLI (butuh Node >= 20 dan folder \`deterministic/\`)
+          - \`scripts/\` — verify, benchmark, export
+
+          Verifikasi (PowerShell): \`.\\selm-rs.exe --version\` → \`selm-rs ${VERSION}\`.
+
+          Catatan jujur: arsip ini berisi binary native Windows x86_64 (build MSVC); GUI membutuhkan GPU/OpenGL. Tidak ada data yang dikirim ke internet.
+          EOF
+          (cd dist && powershell -NoProfile -Command "Compress-Archive -Path '${NAME}' -DestinationPath '${NAME}.zip' -Force")
+          ls -lh "dist/${NAME}.zip"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: selm-${{ steps.ver.outputs.version }}-${{ matrix.platform }}
+          path: dist/selm-${{ steps.ver.outputs.version }}-${{ matrix.platform }}.${{ matrix.archive }}
+
+      - name: Attach archive to GitHub Release
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          PLATFORM: ${{ matrix.platform }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" "dist/selm-${VERSION}-${PLATFORM}.${ARCHIVE}" --clobber --repo "${{ github.repository }}"

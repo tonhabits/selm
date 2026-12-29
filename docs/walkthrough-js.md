@@ -120,5 +120,9 @@ Target root `npm test`: **105 → 110/110** (angka sasaran saat spec disusun di 
 - Reuse: pola escape HTML + CSV dari `src/core/share.js`; pola route/state dari `src/core/flood.js` + `src/web/server.js`; `renderPlanSVG` (`src/core/render.js`) bila ingin thumbnail minimap di HTML; `WALK_DEFAULTS` sejajar pola `CRITIC_THRESHOLDS`/`DEFAULT_FLOOD_INPUTS`.
 - Pembagian segmen dinding: hitung titik potong `start + dir*t + perp*(±thickness/2)` dengan `t` dalam mm sepanjang centerline — jangan pakai sudut solid (solid bisa miring 45° dan terduplikasi).
 - Collision: sliding per-axis (coba X lalu Y) dengan clamp `dist(point, segmen) >= RADIUS_MM`; jangan refleksi vektor (bisa nyangkut di sudut).
-- `castRay` hanya perlu memeriksa segmen `solid !== false` untuk HUD jarak; untuk render kolom tetap kirim `kind` supaya pintu/jendela bisa digambar berbeda.
+- `castRay`/`castRays` memeriksa **semua** segmen (termasuk `door` dengan `solid: false`) supaya angka acuan §2.4 cocok: yaw 90° dari spawn → 2245 `door`, sweep 12 arah → `2825 3262 2592 2245 2592 3262 2825 3262 2592 2245 2592 3262`. Flag `solid: false` hanya dipakai untuk collision gerak (pintu bisa dilewati setelah dibuka), bukan untuk raycast/HUD; `kind` tetap dikirim agar pintu/jendela digambar berbeda.
 - Canvas loop pakai `requestAnimationFrame` dengan `dt` di-clamp 50 ms; tidak ada state global yang tumbuh (minimap jejak dibatasi 200 titik).
+
+## 7. Verifikasi angka acuan (reviewer HOME-6, `966ab44`)
+
+Diukur ulang di runtime segar (`selm.house.layout` 10000×8000 bedrooms 2): 27 elemen (17 wall/5 floor/5 label), 42 solids, 504 triangle, bounds min [-75,-75,-150] / max [10075,8075,2800] → 10150×8150×2950; ruang & centroid persis (living 26.912 @ 2900,2320; kitchen 19.488 @ 2900,6320; bedroom_1 13.776 @ 7900,1640; bedroom_2 13.776 @ 7900,4920; bathroom_1 6.048 @ 7900,7280); 66 segmen = 50 wall + 8 door + 8 window; spawn 2900,2320; castRay 0° 2825 wall / 90° 2245 door / 180° 2825 window / 270° 2245 wall; sweep 12 arah cocok persis. Catatan §6 dikoreksi reviewer: raycast memeriksa semua segmen termasuk `door` (`solid: false` hanya untuk collision gerak).

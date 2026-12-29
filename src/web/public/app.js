@@ -1,4 +1,5 @@
 import { PACKAGES, packageIdForElement, buildNRM1CostPlan } from "/core/nrm1.js";
+import { buildEarnedValue, plannedFraction } from "/core/earned-value.js";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -141,6 +142,19 @@ function visibleScopeAt(day) {
   const total = els.reduce((a, e) => a + e.cost, 0);
   const toDate = els.reduce((a, e) => a + elementSpentToDate(e, day), 0);
   return { elements: els, total, toDate, pct: total ? toDate / total : 0, left: total - toDate };
+}
+
+function earnedValueAt(day) {
+  const s = state.schedule;
+  if (!s) return null;
+  const visibleIds = new Set(visibleScheduleElements().map((e) => e.id));
+  const progressById = {};
+  const actualById = {};
+  for (const e of s.elements) {
+    if (e.progress !== undefined) progressById[e.id] = e.progress;
+    if (e.actualCost !== undefined) actualById[e.id] = e.actualCost;
+  }
+  return buildEarnedValue(s, { day, baseline: state.baseline, visibleIds, progressById, actualById });
 }
 
 function monthlyBuckets(cf) {
@@ -318,6 +332,7 @@ function renderFiles(data) {
   add("BOM CSV", "cut list / kit of parts", "/api/export/bom.csv", "Download ↓");
   add("Cash flow CSV", "5D S-curve data", "/api/export/cashflow.csv", "Download ↓");
   add("NRM1 CSV", "NRM1 elemental cost plan", "/api/export/nrm1.csv", "Download ↓");
+  add("Earned value CSV", "EVM daily PV/EV/AC/SPI/CPI", "/api/export/earned-value.csv", "Download ↓");
   add("Construction Sheets", "6-sheet SVG/HTML pack (print → PDF)", "/api/export/sheets.html", "Open ↗");
   if (data.artifacts?.animation) add("Animation HTML", `AIA · ${data.artifacts.animation.bytes} bytes`, "/api/export/animation.html", "Open ↗");
   if (data.artifacts?.concepts?.variants) {
@@ -702,6 +717,7 @@ function renderInspector() {
         <div class="kv"><span>Cost</span><b>${fmtIDR(sched.cost)}</b></div>
         <div class="kv"><span>Budget (package)</span><b>${fmtIDR(pkgTotals.cost)}</b></div>
         <div class="kv"><span>Spent to date</span><b>${fmtIDR(spent)} · ${Math.round(progress * 100)}%</b></div>
+        ${elementEvmRow(sched)}
         <div class="kv"><span>Remaining</span><b>${fmtIDR(remaining)}</b></div>
       </div>` : ""}
       <div class="insp-grid">
@@ -1699,12 +1715,17 @@ function renderKpis() {
   const scope = visibleScopeAt(state.day);
   const baselineDays = state.baseline?.durationDays ?? s.durationDays;
   const timeImpact = (s.durationDays - baselineDays) / 7;
+  const evm = earnedValueAt(state.day);
   const cards = [
     { label: "Project cost", value: fmtIDR(projectCost), sub: `base ${fmtIDR(base)} + on-costs ${oc.pct}%`, cls: "good" },
     { label: "Cost / m²", value: fmtIDR(costM2), sub: `${area.toFixed(1)} m² GIFA`, cls: "accent" },
     { label: "Completion", value: s.endDate, sub: `${s.durationDays} hari · ${(s.durationDays / 7).toFixed(1)} minggu`, cls: "" },
     { label: "Time impact", value: `${timeImpact.toFixed(1)} wks`, sub: `baseline ${baselineDays} hari`, cls: timeImpact > 0 ? "warn" : "good" },
     { label: "Planned to date", value: fmtIDR(scope.toDate), sub: `${Math.round(scope.pct * 100)}% visible scope · ${fmtIDR(scope.left)} left`, cls: "good" },
+    ...(evm ? [
+      { label: "EV", value: fmtIDR(evm.ev), sub: `PV ${fmtIDR(evm.pv)} · AC ${fmtIDR(evm.ac)}`, cls: "accent" },
+      { label: "SPI / CPI", value: `${evm.spi.toFixed(2)} / ${evm.cpi.toFixed(2)}`, sub: `SV ${fmtIDR(evm.sv)} · CV ${fmtIDR(evm.cv)}`, cls: evm.spi < 1 || evm.cpi < 1 ? "warn" : "good" },
+    ] : []),
   ];
   $("m5-kpis").innerHTML = cards.map((c) => `<div class="m5-kpi ${c.cls}"><div class="k-label">${esc(c.label)}</div><div class="k-value">${esc(c.value)}</div><div class="k-sub">${esc(c.sub)}</div></div>`).join("");
   const oc2 = state.onCosts || {};
@@ -1749,7 +1770,31 @@ function renderRightPanel() {
     const pkg = PACKAGES.find((x) => x.id === packageIdForElement(e));
     return `<div class="m5-ip-row"><div class="ip-name">${esc(e.name)}</div><div class="ip-meta"><span>${esc(pkg?.name || e.phase)}</span><span>${Math.round(p * 100)}% · ${fmtIDR(e.cost)}</span></div><div class="m5-ip-bar"><div class="m5-ip-fill" style="width:${Math.round(p * 100)}%"></div></div></div>`;
   }).join("") : `<div class="m5-empty">${state.day >= s.durationDays ? "Handover — no activity in progress." : "No activity in progress at this date."}</div>`;
+  renderEvmPanel();
   renderSelected5D();
+}
+
+function renderEvmPanel() {
+  const host = $("m5-evm");
+  if (!host) return;
+  const ev = earnedValueAt(state.day);
+  if (!ev) { host.innerHTML = ""; return; }
+  const rows = [
+    ["BAC", fmtIDR(ev.bac)], ["PV", fmtIDR(ev.pv)], ["EV", fmtIDR(ev.ev)], ["AC", fmtIDR(ev.ac)],
+    ["SV", fmtIDR(ev.sv)], ["CV", fmtIDR(ev.cv)], ["SPI", ev.spi.toFixed(2)], ["CPI", ev.cpi.toFixed(2)],
+    ["EAC", fmtIDR(ev.eac)], ["ETC", fmtIDR(ev.etc)], ["VAC", fmtIDR(ev.vac)], ["TCPI", ev.tcpi.toFixed(2)],
+  ];
+  host.innerHTML = `<div class="panel-title">Earned value <span>${ev.baselineAvailable ? "baseline" : "no baseline"}</span></div>
+    <div class="m5-evm-grid">${rows.map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join("")}</div>
+    <div class="m5-evm-note">Tanpa input progres aktual terpisah, CPI = 1,0 dan CV = 0 by construction; SPI ≠ 1 hanya bila jadwal aktif bergeser dari baseline.</div>`;
+}
+
+function elementEvmRow(sched) {
+  const baseAct = state.baseline?.activities?.[sched.id];
+  const pvFrac = plannedFraction(baseAct || sched, state.day);
+  const evFrac = sched.progress !== undefined ? sched.progress : plannedFraction(sched, state.day);
+  const acFrac = sched.actualCost !== undefined ? sched.actualCost : evFrac;
+  return `<div class="kv"><span>PV / EV / AC</span><b>${fmtIDR(sched.cost * pvFrac)} / ${fmtIDR(sched.cost * evFrac)} / ${fmtIDR(sched.cost * acFrac)}</b></div>`;
 }
 
 function renderSelected5D() {
@@ -1770,6 +1815,7 @@ function renderSelected5D() {
     <div class="kv"><span>Schedule</span><b>Hari ${sched.startDay}–${sched.endDay}</b></div>
     <div class="kv"><span>Cost</span><b>${fmtIDR(sched.cost)}</b></div>
     <div class="kv"><span>Spent to date</span><b>${fmtIDR(spent)} · ${Math.round(progress * 100)}%</b></div>
+    ${elementEvmRow(sched)}
     <div class="kv"><span>Remaining</span><b>${fmtIDR(Math.max(0, sched.cost - spent))}</b></div>
     <div class="insp-actions"><button class="btn ghost small" id="m5-sel-clear">Deselect</button></div>`;
 }
@@ -2037,6 +2083,7 @@ function renderBasis() {
     `Schedule ${s.startDate} → ${s.endDate} · ${s.elements.length} aktivitas · 4 fase (sitework, structure, envelope, fitout).`,
     ...(tk?.assumptions || []),
     "Preliminaries, overheads, dan risk adalah on-cost scenario di UI; tidak mengubah base schedule sampai disepakati.",
+    "Earned value: tanpa input progres aktual terpisah, CPI = 1,0 dan CV = 0 by construction; SPI ≠ 1 hanya bila jadwal aktif bergeser dari baseline.",
     "Critical path dihitung dari zero float dalam fase (belum ada dependency graph antar aktivitas).",
     "MEP/services belum dimodelkan sebagai geometri; toggle Services tersedia untuk model yang punya layer M-*.",
   ];

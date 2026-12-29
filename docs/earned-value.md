@@ -1,6 +1,6 @@
 # Earned Value (PV/EV/AC, SPI/CPI) — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #19 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; terkait #20 baseline/current toggle).
+Status: **diimplementasikan** (gap #19 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; terkait #20 baseline/current toggle) — `src/core/earned-value.js`, API `/api/earned-value` + `/api/export/earned-value.csv`, override `progress`/`actualCost`, KPI + panel EVM, `tests/earned-value.test.js`.
 Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `4329d30`.
 
 ## 1. Kondisi saat ini (terukur)

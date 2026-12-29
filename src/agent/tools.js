@@ -21,6 +21,7 @@ import { analyzeDesignSunlight } from "../core/sunlight.js";
 import { renderPlanSVG, renderAxonSVG, renderConcept, animationHTML } from "../core/render.js";
 import { designToDXF, parseDXF, designFromDXF } from "../core/dxf.js";
 import { solidsBounds } from "../core/solids.js";
+import { greatRhombicosidodecahedron, verifyArchimedeanSolid } from "../core/polyhedron.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -72,6 +73,12 @@ function rebuildElementGeometry(design, el) {
       fresh = makeFloor({ polygon: p.polygon, thickness: p.thickness, z: p.z ?? 0, material: el.material, layer: el.layer, name: el.name });
       break;
     case "asset":
+      if (p.kind === "polyhedron") {
+        const solid = greatRhombicosidodecahedron({ edge: p.edge ?? 1000, center: p.center || [0, 0, 0], rotateZ: p.rotateZ ?? 0 });
+        el.solids = [solid];
+        el.params = { ...p, kind: "polyhedron", edge: p.edge ?? 1000, rotateZ: p.rotateZ ?? 0, stats: solid.stats };
+        return;
+      }
       fresh = makeAsset({ type: p.assetType || p.type, x: p.x, y: p.y, z: p.z ?? 0, rot: p.rot ?? 0, scale: p.scale ?? 1, material: el.material, layer: el.layer, name: el.name });
       break;
   }
@@ -502,6 +509,36 @@ export function buildTools(runtime) {
     };
   });
 
+
+  add("selm.polyhedron.generate", "Generate a verified Archimedean solid — great rhombicosidodecahedron (truncated icosidodecahedron: 120 vertices, 180 edges, 62 faces: 12 decagons + 20 hexagons + 30 squares).", {
+    type: "object",
+    properties: {
+      edge: { type: "number" }, center: { type: "array", items: { type: "number" } }, rotateZ: { type: "number" },
+      addToDesign: { type: "boolean" }, material: { type: "string" },
+    },
+  }, async (args = {}) => {
+    const edge = num(args.edge, 1000);
+    const center = Array.isArray(args.center) && args.center.length === 3 ? args.center.map((v) => num(v, 0)) : [0, 0, 0];
+    const rotateZ = num(args.rotateZ, 0);
+    const solid = greatRhombicosidodecahedron({ edge, center, rotateZ });
+    const check = verifyArchimedeanSolid(solid, { edge });
+    if (!check.ok) return { ok: false, errors: check.errors, stats: solid.stats };
+    const result = { ok: true, solid, stats: solid.stats, verified: check };
+    if (args.addToDesign) {
+      const material = args.material || "glass";
+      const el = addElement(runtime.project.design, {
+        type: "asset", name: "Great rhombicosidodecahedron", layer: "A-POLYHEDRON", material,
+        params: { kind: "polyhedron", edge, center, rotateZ, stats: solid.stats },
+        solids: [solid],
+      });
+      const schedule = runtime.rebuildSchedule();
+      const report = verifyDesign(runtime.project.design);
+      result.element = { id: el.id, type: el.type, name: el.name, layer: el.layer, material: el.material, params: el.params };
+      result.report = report;
+      result.schedule = { totalCost: schedule.totalCost, elements: schedule.elements.length };
+    }
+    return result;
+  });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {
     const schedule = runtime.ensureSchedule();

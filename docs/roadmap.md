@@ -76,7 +76,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE)
 - [ ] Blender bridge
 - [ ] Poly Haven texture library
-- [ ] Generator great rhombicosidodecahedron (Archimedean polyhedron) — spesifikasi siap di [`great-rhombicosidodecahedron.md`](great-rhombicosidodecahedron.md) (implementasi menunggu SELM-3)
+- [x] Generator great rhombicosidodecahedron (Archimedean polyhedron) — `src/core/polyhedron.js` (`greatRhombicosidodecahedron`, `verifyArchimedeanSolid`), tool `selm.polyhedron.generate`, `tests/polyhedron.test.js` 4/4 (lihat [`great-rhombicosidodecahedron.md`](great-rhombicosidodecahedron.md))
 - [ ] Remotion-style data viz video
 - [ ] Brick-by-brick 18k piece model
 - [x] Earned value PV/EV/AC — `src/core/earned-value.js`, API `/api/earned-value` + `/api/export/earned-value.csv`, KPI EV & SPI/CPI, panel EVM, override progress/actualCost, `tests/earned-value.test.js` (lihat [`earned-value.md`](earned-value.md))

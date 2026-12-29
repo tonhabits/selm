@@ -45,7 +45,9 @@ Web UI (`npm run web`) punya **Control Deck** yang bisa di-collapse/resize di si
 - **Tab 4D/5D** — **Gantt 4D** (38 aktivitas, klik bar untuk lompat hari + pilih elemen), **cash flow S-curve 5D** dengan marker hari aktif, **quantity takeoff** (luas lantai, dinding netto, bata 60/m², beton, baja, kayu, kaca, genteng, aspal, atap, jalan, pintu/jendela, tangga, furnitur) + confidence & review flags, dan **BOM / cut list**.
 - **Construction Sheets** — 6 lembar deterministik (A-001 Cover, A-101 Floor Plan, A-102 Roof Plan, A-201 Elevations, A-301 Takeoff & Cost, A-302 BOM/Cut List) dalam SVG + HTML siap print → PDF.
 
-Tool baru: `selm.parametric.update`, `selm.schedule.build`, `selm.schedule.state`, `selm.cost.rates`, `selm.element.update`, `selm.takeoff.build`, `selm.cashflow.build`, `selm.sheets.generate`, `selm.autocad.accoreconsole`.
+Tool baru: `selm.parametric.update`, `selm.schedule.build`, `selm.schedule.state`, `selm.cost.rates`, `selm.element.update`, `selm.polyhedron.generate`, `selm.takeoff.build`, `selm.cashflow.build`, `selm.sheets.generate`, `selm.autocad.accoreconsole`.
+
+**Polyhedron Archimedean** — `selm.polyhedron.generate` membangun great rhombicosidodecahedron (truncated icosidodecahedron) terverifikasi topologi: 120 vertex, 180 edge, 62 face (12 decagon + 20 hexagon + 30 square), Euler 2; opsi `addToDesign` menambah elemen layer `A-POLYHEDRON` (ikut schedule + DXF 3DFACE).
 Endpoint baru: `GET /api/schedule?day=`, `GET /api/takeoff`, `GET /api/cashflow`, `POST /api/parametric`, `POST /api/rates`, `POST /api/element/update`, `GET /api/export/{schedule.json,schedule.csv,takeoff.json,takeoff.csv,bom.csv,cashflow.csv,sheets.html,sheet-<id>.svg}`.
 
 **AutoCAD 2021**: DXF writer sekarang memakai format **R12 (AC1009, POLYLINE/VERTEX/SEQEND + 3DFACE)** yang sudah diuji dibuka, di-regenerate, di-zoom, dan di-quit bersih oleh `accoreconsole.exe` headless (exit 0). **SketchUp 2026**: sync 84 solids → 84 groups, 8 layer, 7 material, `set_shadow` timezone + screenshot terverifikasi.

@@ -29,6 +29,7 @@ import { floodAnalysis, RAINFALL_EVENTS } from "../core/flood.js";
 import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-import.js";
 import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
 import { briefingForRuntime, gatePassForRuntime } from "../core/driver-briefing.js";
+import { landingForRuntime, applyUpgradeForRuntime } from "../core/landing.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -770,6 +771,21 @@ export function buildTools(runtime) {
     type: "object",
     properties: {},
   }, async () => gatePassForRuntime(runtime));
+
+  add("selm.landing.build", "Build a deterministic property landing page (building, unit, used materials, upgrade packs with indicative pricing, step-inside anchor) from the current design, takeoff and schedule.", {
+    type: "object",
+    properties: { selected: { type: "array" } },
+  }, async (args = {}) => landingForRuntime(runtime, args));
+
+  add("selm.landing.apply", "Apply an upgrade pack by id (writes material via applyMaterial, rebuilds schedule, returns landing data).", {
+    type: "object",
+    properties: { id: { type: "string" } },
+    required: ["id"],
+  }, async (args = {}) => {
+    const result = applyUpgradeForRuntime(runtime, args.id);
+    if (!result.ok) return result;
+    return { ...result, landing: landingForRuntime(runtime, { selected: args.selected }) };
+  });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {
     const schedule = runtime.ensureSchedule();

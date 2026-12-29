@@ -7,7 +7,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 ## 0. Ringkasan eksekutif
 
 - **11 video referensi** ditonton ulang frame-by-frame: **1.354 frame**, **90 contact sheet** (1 frame / 4 detik, 4×4 berlabel timestamp). Semua 90 sheet diperiksa visual; temuan ada di `docs/research/videos.md`.
-- **SELM JS (root)**: 53/53 test lulus; 5D Model workspace (KPI, 18 packages, 3D, Drawings 10 sheet, Programme, Cash flow, Cost plan, Basis, right panel, timeline, Save copy/Undo/Reset all); 10 construction sheets; benchmark 752 High St diperbarui (38 schedule rows, 9 entry doors, vector 637.54 m² / -0.243%); CDP 5D Model **0 console error**.
+- **SELM JS (root)**: 56/56 test lulus; 5D Model workspace (KPI, 18 packages, 3D, Drawings 10 sheet, Programme, Cash flow, Cost plan, Basis, right panel, timeline, Save copy/Undo/Reset all); 10 construction sheets; benchmark 752 High St diperbarui (38 schedule rows, 9 entry doors, vector 637.54 m² / -0.243%); CDP 5D Model **0 console error**.
 - **SELM-3 Rust (`deterministic/`)**: v1.10.0 di `origin/main`; 6 crate, GUI 9 tab, path tracer PBR, walkthrough first-person, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section (potongan), vector benchmark 637.54 m² (-0.243%), 38 window rows, 9 entry doors, 153.104 m² frame, 115.93 m² glazed, 19.44 m² entry doors.
 - **Yang belum digantikan (jujur)**: MEP/services geometry, temporary works, stress test, flood/drainage simulation, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, first-person walkthrough di JS (Rust sudah), share link/multi-user, Excel/ProjectLibre import, glTF/IFC/PDF/STEP/3MF export di JS, Blender bridge, Poly Haven texture library, generator great rhombicosidodecahedron, Remotion-style data viz, brick-by-brick 18k piece model, drawing ref/cost plan ref di panel elemen.
 - **Model proprietary** (GPT-6.3 Astra, GPT-6.2 Astra, Claude Opus 5.6, Claude Fable 5.2, GPT-Ada) **tidak** direcovery/dicloning; tidak ada klaim ekuivalensi. Yang diukur hanya perilaku eksternal dari video/benchmark publik dan model lokal sendiri (SELM-Nano 109.219 params + Qwen2.5 lokal di Rust).
@@ -59,7 +59,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 | glTF/IFC/PDF/STEP/3MF export di JS | JS: DXF/SVG/JSON/CSV/HTML; Rust: PDF/GLB/IFC4/OBJ/STL/DAE/PNG | ⚠️ | Cross-link Rust; gap di JS |
 | MEP/services geometry | Toggle Services ada; belum ada elemen MEP (`type: mep`, layer `M-*`) | ❌ | UI menampilkan toast "No MEP/services elements in this model (gap)" |
 | Temporary works (scaffolding, crane, site cabins, hoarding) | Belum ada | ❌ | Gap |
-| Click element → drawing ref / cost plan ref | Selected panel: schedule/cost/spent/remaining; spesifikasi ref deterministik siap di [`element-refs.md`](element-refs.md) | ⚠️ | Spesifikasi + API `/api/element/refs` + mapping sheet/NRM1 + test; implementasi menunggu SELM-3 |
+| Click element → drawing ref / cost plan ref | Panel elemen (inspector + Selected 5D) menampilkan chip **Drawing ref** (A-101/A-402/A-401/A-102/A-103/A-202/A-001) dan **Cost plan ref** (`package · NRM1 code name`); klik chip membuka sheet di tab Drawings / baris NRM1 di Cost plan | ✅ | `src/core/element-refs.js` (`drawingRefsForElement`, `costPlanRefForElement`, `elementRefs`, `SHEET_LABELS`); API `GET /api/element/refs?id=` (200/404); handler `data-open-sheet` + `data-open-costplan`; `tests/element-refs.test.js` 3/3; tanpa klaim sheet lantai ganda |
 | Earned value PV/EV/AC | BAC/PV/EV/AC/SV/CV/SPI/CPI/EAC/ETC/VAC/TCPI di client + API; 2 kartu KPI (EV, SPI/CPI) + panel EVM + baris PV/EV/AC elemen | ✅ | `src/core/earned-value.js` (`plannedFraction`, `buildEarnedValue`, `earnedValueSeries`, `earnedValueToCSV`); API `GET /api/earned-value?day=N` + `/api/export/earned-value.csv`; override `progress`/`actualCost` via `POST /api/element/update`; `tests/earned-value.test.js` 5/5; catatan kejujuran CPI=1 by construction tampil di panel EVM + Basis |
 
 ## 4. Matriks takeoff & benchmark 752 High St
@@ -159,7 +159,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 
 ## 8. Bukti terukur SELM JS (root)
 
-- **Test**: `npm test` → **53/53 lulus** (agent, benchmark, control, core, dsl, dxf, model5d, nano, sunlight, takeoff, web + nrm1 4 + earned-value 5 + baseline 4).
+- **Test**: `npm test` → **56/56 lulus** (agent, benchmark, control, core, dsl, dxf, model5d, nano, sunlight, takeoff, web + nrm1 4 + earned-value 5 + baseline 4 + element-refs 3).
 - **5D Model CDP** (Edge headless 1440×900, 0 console error):
   - KPI: `Rp 103.5 jt`, `Rp 1.3 jt`, `2026-05-05`, `0.0 wks`, `Rp 87.0 jt` (80 m², 120 hari).
   - Packages: 18/18; toggle roofing → 17/18, planned to date `Rp 87.0 jt` → `Rp 73.8 jt`.
@@ -213,7 +213,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 | 18 | Brick-by-brick 18k piece model | Element graph + takeoff 62.044 bata | ⚠️ | Per-brick solids opsional (berat) |
 | 19 | Earned value PV/EV/AC | Planned/spent only | ✅ | [`earned-value.md`](earned-value.md) diimplementasikan: `src/core/earned-value.js`, API `/api/earned-value?day=N` + `/api/export/earned-value.csv`, kartu KPI EV & SPI/CPI, panel EVM (12 metrik + catatan CPI by construction), override `progress`/`actualCost` via `/api/element/update`, `tests/earned-value.test.js` 5/5 |
 | 20 | Baseline/current toggle | Baseline bars + time impact | ✅ | [`baseline-current.md`](baseline-current.md) diimplementasikan: `src/core/baseline.js` (`baselineDiff`, `baselineCashFlow`), API `POST /api/baseline` + `/api/baseline/reset` + `baseline` di `/api/state`, toggle Current/Baseline + Capture/Reset di Programme, cash flow baseline, ghost current di mode Baseline, drag terkunci, `tests/baseline.test.js` 4/4 |
-| 21 | Drawing ref / cost plan ref di panel elemen | Selected panel schedule/cost/spent | ⚠️ | Spesifikasi siap: [`element-refs.md`](element-refs.md) — `drawingRefsForElement`, `costPlanRefForElement`, API `/api/element/refs`, chip sheet + ref NRM1 di panel, test; implementasi oleh SELM-3 |
+| 21 | Drawing ref / cost plan ref di panel elemen | Selected panel schedule/cost/spent | ✅ | [`element-refs.md`](element-refs.md) diimplementasikan: `src/core/element-refs.js` (`drawingRefsForElement`, `costPlanRefForElement`, `elementRefs`), API `GET /api/element/refs?id=` (200/404), chip Drawing ref + Cost plan ref di `renderInspector` dan `renderSelected5D`, klik chip buka sheet/NRM1, `tests/element-refs.test.js` 3/3 |
 | 22 | Agree/Clear sheet review | 10 sheets ada; review checkbox belum | ⚠️ | Spesifikasi siap: [`sheet-review.md`](sheet-review.md) — `src/core/sheet-review.js`, API `/api/sheets/review` + CSV, tombol Agree/Clear/Reset + badge tab + ringkasan, test; implementasi oleh SELM-3 |
 | 23 | 5D Model "Services" toggle | Toast "No MEP/services elements" | ❌ | Sama dengan #1 |
 
@@ -224,7 +224,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 - 5D Model workspace: KPI, 18 packages, 3D, Drawings 10 sheet + overlay, Programme critical/baseline/float/drag, Cash flow, Cost plan editable, Basis/risks, timeline, Save copy/Undo/Reset.
 - Takeoff benchmark 752 High St: 639.1 m², 38 schedule rows, 9 entry doors, vector 637.54 m² (-0.243%), SELM 639.094 m² (-0.001%).
 - 10 construction sheets, DXF R12/R2000, SVG/PNG/PDF (Rust), GLB/OBJ/STL/IFC4/DAE (Rust), walkthrough Rust, path tracer Rust, active CAD editing Rust, SELM-Nano 109K, MCP, SketchUp/AutoCAD bridges.
-- 53/53 test root; 0 console error CDP 5D Model.
+- 56/56 test root; 0 console error CDP 5D Model.
 
 **Belum digantikan (jujur)**:
 - MEP/services geometry, temporary works, stress test, flood/drainage, driver briefing video, interactive bid proposal, pitch deck, landing page + upgrades, render critic per-room, JS first-person walk, share link/multi-user, Excel/ProjectLibre import, JS glTF/IFC/PDF/STEP/3MF, Blender bridge, Poly Haven textures, great rhombicosidodecahedron generator, Remotion-style data viz, brick-by-brick 18k model, drawing/cost plan refs, Agree/Clear review.

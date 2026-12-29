@@ -461,6 +461,8 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 .m5-evm { margin-top: 10px; }
 .m5-evm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
 .m5-evm-note { margin-top: 6px; font-size: 10px; line-height: 1.35; color: #8b9bb0; }
+.ref-chips { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.ref-chip { padding: 2px 6px; font-size: 10px; }
 .m5-costplan-head .panel-title { margin-bottom: 0; }
 .m5-costplan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .m5-costplan-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-width: 0; }

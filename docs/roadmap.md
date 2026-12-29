@@ -37,7 +37,7 @@
 - [x] Schedule override endpoint/tool (`selm.schedule.update`, `/api/schedule/update`) + undo
 - [x] Earned value PV/EV/AC — `src/core/earned-value.js`, API `/api/earned-value` + CSV, kartu KPI EV & SPI/CPI, panel EVM, override progress/actualCost, `tests/earned-value.test.js`
 - [x] Baseline/current toggle — `src/core/baseline.js`, API `/api/baseline` + `/api/baseline/reset`, toggle Current/Baseline + Capture/Reset, cash flow baseline, `tests/baseline.test.js` 4/4 (lihat [`baseline-current.md`](baseline-current.md))
-- [ ] Drawing ref/cost plan ref di panel elemen — spesifikasi siap di [`element-refs.md`](element-refs.md)
+- [x] Drawing ref / cost plan ref di panel elemen — `src/core/element-refs.js`, API `/api/element/refs`, chip Drawing ref + Cost plan ref di panel elemen, `tests/element-refs.test.js` 3/3 (lihat [`element-refs.md`](element-refs.md))
 - [ ] MEP/services geometry, temporary works (scaffolding, crane, site cabins, hoarding)
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js` (14 group element 0–13, mapping 18 package, on-cost 9/10/13), API `GET /api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1 di tab Cost plan, `tests/nrm1.test.js`; invariant jumlah cocok dengan KPI project cost
 - [ ] Excel/ProjectLibre import, share link/multi-user
@@ -81,5 +81,5 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] Brick-by-brick 18k piece model
 - [x] Earned value PV/EV/AC — `src/core/earned-value.js`, API `/api/earned-value` + `/api/export/earned-value.csv`, KPI EV & SPI/CPI, panel EVM, override progress/actualCost, `tests/earned-value.test.js` (lihat [`earned-value.md`](earned-value.md))
 - [x] Baseline/current toggle — `src/core/baseline.js`, API `/api/baseline` + `/api/baseline/reset`, toggle Current/Baseline + Capture/Reset, cash flow baseline, `tests/baseline.test.js` 4/4 (lihat [`baseline-current.md`](baseline-current.md))
-- [ ] Drawing ref / cost plan ref di panel elemen — spesifikasi siap di [`element-refs.md`](element-refs.md)
+- [x] Drawing ref / cost plan ref di panel elemen — `src/core/element-refs.js`, API `/api/element/refs`, chip Drawing ref + Cost plan ref di panel elemen, `tests/element-refs.test.js` 3/3 (lihat [`element-refs.md`](element-refs.md))
 - [ ] Agree/Clear sheet review — spesifikasi siap di [`sheet-review.md`](sheet-review.md)

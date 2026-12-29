@@ -1,6 +1,7 @@
 import { PACKAGES, packageIdForElement, buildNRM1CostPlan } from "/core/nrm1.js";
 import { buildEarnedValue, plannedFraction } from "/core/earned-value.js";
 import { baselineCashFlow, baselineDiff } from "/core/baseline.js";
+import { elementRefs } from "/core/element-refs.js";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -720,6 +721,7 @@ function renderInspector() {
         <div class="kv"><span>Budget (package)</span><b>${fmtIDR(pkgTotals.cost)}</b></div>
         <div class="kv"><span>Spent to date</span><b>${fmtIDR(spent)} · ${Math.round(progress * 100)}%</b></div>
         ${elementEvmRow(sched)}
+        ${elementRefsRows(el)}
         <div class="kv"><span>Remaining</span><b>${fmtIDR(remaining)}</b></div>
       </div>` : ""}
       <div class="insp-grid">
@@ -1799,6 +1801,30 @@ function elementEvmRow(sched) {
   return `<div class="kv"><span>PV / EV / AC</span><b>${fmtIDR(sched.cost * pvFrac)} / ${fmtIDR(sched.cost * evFrac)} / ${fmtIDR(sched.cost * acFrac)}</b></div>`;
 }
 
+function elementRefsRows(el) {
+  const refs = elementRefs(el);
+  const chips = refs.drawings.map((d) => `<button class="btn ghost small ref-chip" data-open-sheet="${esc(d.id)}" title="${esc(d.label)}">${esc(d.id)}</button>`).join("");
+  const cp = refs.costPlan;
+  return `<div class="kv"><span>Drawing ref</span><b class="ref-chips">${chips}</b></div>
+    <div class="kv"><span>Cost plan ref</span><b><button class="btn ghost small ref-chip" data-open-costplan="${esc(cp.nrm1Code)}" title="${esc(cp.rowKey)} / ${esc(cp.nrm1RowKey)}">${esc(cp.packageName)} · NRM1 ${esc(cp.nrm1Code)} ${esc(cp.nrm1Name)}</button></b></div>`;
+}
+
+function openSheetRef(id) {
+  state.sheetId = id;
+  state.sheetLoaded = null;
+  state.m5Tab = "drawings";
+  if (state.activeTab !== "model5d") switchTab("model5d");
+  renderModel5D();
+  renderDrawings();
+}
+
+function openCostPlanRef() {
+  state.m5Tab = "costplan";
+  state.costPlanMode = "nrm1";
+  if (state.activeTab !== "model5d") switchTab("model5d");
+  renderModel5D();
+}
+
 function renderSelected5D() {
   const host = $("m5-selected");
   if (!host) return;
@@ -1818,6 +1844,7 @@ function renderSelected5D() {
     <div class="kv"><span>Cost</span><b>${fmtIDR(sched.cost)}</b></div>
     <div class="kv"><span>Spent to date</span><b>${fmtIDR(spent)} · ${Math.round(progress * 100)}%</b></div>
     ${elementEvmRow(sched)}
+    ${elementRefsRows(sel)}
     <div class="kv"><span>Remaining</span><b>${fmtIDR(Math.max(0, sched.cost - spent))}</b></div>
     <div class="insp-actions"><button class="btn ghost small" id="m5-sel-clear">Deselect</button></div>`;
 }
@@ -2417,6 +2444,12 @@ function initModel5D() {
   $("m5-plus7").addEventListener("click", () => applyDay(state.day + 7));
   $("m5-full").addEventListener("click", () => applyDay(state.schedule?.durationDays || 0));
   $("m5-speed").addEventListener("change", (e) => { state.playSpeed = Number(e.target.value) || 1; });
+  document.addEventListener("click", (e) => {
+    const sh = e.target.closest?.("[data-open-sheet]");
+    if (sh) { openSheetRef(sh.dataset.openSheet); return; }
+    const cp = e.target.closest?.("[data-open-costplan]");
+    if (cp) openCostPlanRef();
+  });
 }
 
 /* ---------- Data loading ---------- */

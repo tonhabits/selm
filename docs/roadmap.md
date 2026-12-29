@@ -37,7 +37,7 @@
 - [x] Schedule override endpoint/tool (`selm.schedule.update`, `/api/schedule/update`) + undo
 - [ ] Baseline/current toggle, earned value PV/EV/AC, drawing ref/cost plan ref di panel elemen
 - [ ] MEP/services geometry, temporary works (scaffolding, crane, site cabins, hoarding)
-- [ ] NRM1 elemental cost plan mapping, Excel/ProjectLibre import, share link/multi-user
+- [ ] NRM1 elemental cost plan mapping — spesifikasi & mapping siap di [`nrm1-mapping.md`](nrm1-mapping.md) (implementasi menunggu SELM-3), Excel/ProjectLibre import, share link/multi-user
 
 ## Fase 4 — Agentic & Neural
 
@@ -68,7 +68,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] Render critic per-room (verdict/problems/rounds)
 - [ ] First-person walkthrough di JS (Rust sudah)
 - [ ] Share link / multi-user
-- [ ] NRM1 elemental cost plan mapping
+- [ ] NRM1 elemental cost plan mapping — spesifikasi & mapping siap di [`nrm1-mapping.md`](nrm1-mapping.md) (implementasi menunggu SELM-3)
 - [ ] Excel/ProjectLibre import
 - [ ] glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE)
 - [ ] Blender bridge

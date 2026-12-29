@@ -54,7 +54,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 | Save copy / Undo / Reset all | `#m5-save-copy` JSON download; `#m5-undo` stack 50; `#m5-reset-all` two-click confirm → reset + default parametric | ✅ | CDP: undo count `(1)`, undo restores; Save copy code path; Reset all two-click |
 | Baseline/current toggle | Baseline bars + time impact; belum ada tombol toggle eksplisit | ⚠️ | Baseline 38 bars, time impact 0.0 wks; gap: toggle Baseline/Current |
 | Share link / multi-user | Save copy JSON lokal; belum ada hosted share | ❌ | Gap: share artifact/link |
-| NRM1 elemental cost plan | Cost plan berbasis 18 packages; belum ada mapping NRM1 (1 Substructure … 13 VAT) | ⚠️ | Gap: NRM1 row mapping |
+| NRM1 elemental cost plan | Cost plan berbasis 18 packages; mapping NRM1 0–13 + spesifikasi implementasi siap di [`nrm1-mapping.md`](nrm1-mapping.md) | ⚠️ | Spesifikasi + mapping 18 package → NRM1 0–13 (bukti kode `app.js:119-171`, `schedule.js:10-23`); implementasi menunggu SELM-3 |
 | Excel/ProjectLibre import | CSV/JSON export; belum ada import Excel/ProjectLibre | ❌ | Gap |
 | glTF/IFC/PDF/STEP/3MF export di JS | JS: DXF/SVG/JSON/CSV/HTML; Rust: PDF/GLB/IFC4/OBJ/STL/DAE/PNG | ⚠️ | Cross-link Rust; gap di JS |
 | MEP/services geometry | Toggle Services ada; belum ada elemen MEP (`type: mep`, layer `M-*`) | ❌ | UI menampilkan toast "No MEP/services elements in this model (gap)" |
@@ -202,7 +202,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 | 8 | Render critic per-room (verdict/problems/rounds) | Video 4/8 tidak tergantikan | ❌ | Critic loop render di Rust (exposure critic sudah ada) + per-room |
 | 9 | First-person walkthrough di JS | JS hanya orbit; Rust sudah | ⚠️ 🔗 | Port walkthrough Rust atau WebGL walkthrough |
 | 10 | Share link / multi-user | Hanya Save copy JSON | ❌ | Hosted artifact / LAN share |
-| 11 | NRM1 elemental cost plan mapping | Cost plan package-based | ⚠️ | Mapping 18 package → NRM1 1–13 |
+| 11 | NRM1 elemental cost plan mapping | Cost plan package-based | ⚠️ | Spesifikasi siap: [`nrm1-mapping.md`](nrm1-mapping.md) — mapping 18 package → NRM1 0–13, modul `src/core/nrm1.js`, API `/api/nrm1` + `nrm1.csv`, toggle UI, test; implementasi oleh SELM-3 |
 | 12 | Excel/ProjectLibre import | Hanya CSV/JSON export | ❌ | Import XLSX/XML |
 | 13 | glTF/IFC/PDF/STEP/3MF export di JS | Rust punya PDF/GLB/IFC4/OBJ/STL/DAE/PNG | ⚠️ 🔗 | Panggil Rust CLI dari web atau exporter JS |
 | 14 | Blender bridge | MCP ada; Blender belum | ❌ | MCP tool Blender |

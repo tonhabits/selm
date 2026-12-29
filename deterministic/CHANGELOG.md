@@ -14,6 +14,10 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
   tools `selm.temp.add`/`selm.temp.auto`, takeoff `temp*`, NRM1 group 0, API `/api/temp-works` + CSV.
 - **Version bump 1.12.0** across JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock`; `selm-rs --version`
   → `1.12.0`; manifest `latest: 1.12.0` (dataSchema 2).
+- **Perbaikan artefak rilis (issue #17)**: workflow `release-archives.yml` pin `ubuntu-22.04` (glibc ≤ 2.35) +
+  smoke test `selm-rs --version`; wrapper `bin/selm`/`selm.cmd`/`selm.ps1` di arsip delegasi ke `selm-rs`;
+  skrip Node-only (butuh `src/` + `node_modules`) tidak dipaket lagi; zip Windows via Python `zipfile`
+  separator `/`; binary utama `selm-rs` + `selm-gui` di release diunggah ulang dari build `ubuntu-22.04`.
 - **Tests**: root `npm test` 85/85; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## 1.11.0 — release parity: Rust binaries 1.11.0 + cross-platform archives (Linux/Windows)

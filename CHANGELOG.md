@@ -27,6 +27,12 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   ringkasan Site logistics di tab Basis.
 - **Version bump 1.12.0** di `deterministic/package.json`, JS/MCP/CLI/web/recovery, GUI About,
   Rust workspace (6 crate) + `Cargo.lock`, manifest rilis.
+- **Perbaikan artefak rilis (issue #17)**: workflow `.github/workflows/release-archives.yml` di-pin ke
+  `ubuntu-22.04` (glibc ≤ 2.35, bukan 2.43) + smoke test `selm-rs --version` (Linux/Windows) sebelum upload;
+  `bin/selm` (Linux) / `bin/selm.cmd` + `bin/selm.ps1` (Windows) di arsip kini delegasi ke `selm-rs` dan
+  berfungsi; skrip Node-only yang butuh `src/`+`node_modules` tidak lagi dipaket (didokumentasikan di
+  `README-RELEASE.md`); zip Windows dibuat via Python `zipfile` dengan separator `/`; binary `selm-rs` +
+  `selm-gui` utama di release ikut di-upload ulang dari build `ubuntu-22.04`.
 - Tests: root `npm test` 85/85; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## 1.11.0 — release parity + Linux/Windows archives

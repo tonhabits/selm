@@ -8,6 +8,12 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.12.0 — perbaikan artefak rilis issue #17
+
+- Workflow `release-archives.yml`: runner Linux `ubuntu-22.04` (glibc ≤ 2.35) + smoke test `selm-rs --version` di kedua OS; wrapper arsip delegasi ke `selm-rs`; skrip Node-only dihapus dari arsip (didokumentasikan di `README-RELEASE.md`); zip Windows via Python `zipfile` (separator `/`); upload ulang binary utama `selm-rs`/`selm-gui` dari build `ubuntu-22.04`.
+- Verifikasi pasca-rebuild: arsip Linux diunduh & `./selm-rs --version` jalan di device (glibc 2.41), `objdump` max `GLIBC_2.35`; `./bin/selm --version` → `selm-rs 1.12.0`; zip Windows dicek `unzip -Z1` tanpa backslash; aset utama `selm-rs`/`selm-gui` glibc ≤ 2.35.
+- Catatan: versi tetap 1.12.0 (repackaging artefak, bukan perubahan kode); issue #17 diverifikasi ulang HOME-6.
+
 ## SELM Deterministic 1.12.0 — launcher manager + temporary works
 
 - Paket kerja: launcher gaya ArtCraft Launcher (`deterministic/src/core/launcher.js`, `launcher-ui.js`, `launcher/manifest.json`), CLI `launcher`, web `/launcher` + `/api/launcher/*`, `/api/health` di root + deterministic server; bump versi 1.12.0; root CHANGELOG + deterministic CHANGELOG; root JS gap #2 temporary works ikut dalam rilis.

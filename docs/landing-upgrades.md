@@ -118,7 +118,7 @@ Design kosong (tanpa elemen) → `ok:false`, `errors: ["No elements in design"]`
    → attachment `selm-landing.html` tanpa `http://`/`https://`/`<script src` dan ada `@media print`,
    `POST /api/landing/upgrade` id tak dikenal → 400.
 
-Root test bertambah 5 (`95 → 100/100` per 2026-12-29 setelah PR #21/#23; sesuaikan angka akhir
+Root test bertambah 5 (`100 → 105/105` per 2026-12-29 setelah PR #24; sesuaikan angka akhir
 saat implementasi).
 
 ## Contoh acuan terverifikasi (reviewer, `4e41bbe`, runtime segar)

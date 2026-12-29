@@ -3,6 +3,17 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run (pasca PR #24)
+
+- **Review PR #24 (Excel/ProjectLibre import, gap #12, v1.15.0)**: PASS — root `npm test` 100/100,
+  deterministic 56/56, `cargo test --workspace --offline` 17/17, `verify.sh` VERIFY_OK; angka contoh §6
+  cocok (Site clearance 0–5, Foundations 5–20, Steel frame 20–40, total 90 jt; `costDelta` 83.084.040
+  pada desain demo); rilis `v1.15.0-deterministic` 55 aset dengan arsip Linux/Windows terverifikasi
+  (glibc max 2.35, `bin/selm` delegasi, zip 9 entri separator `/`).
+- **Sinkron target test root di 4 spec antrean**: `docs/bid-proposal-deck.md`,
+  `docs/driver-briefing-video.md`, `docs/landing-upgrades.md`, `docs/render-critic.md` +
+  `docs/replace-all-matrix.md` baris #5/#8 → root **100 → 105/105** (root kini 100/100 setelah PR #24; docs-only).
+
 ## 1.15.0 — Excel / ProjectLibre import (gap #12)
 
 - **Gap #12 Excel/ProjectLibre/MS Project import** — `src/core/schedule-import.js` (murni JS stdlib,

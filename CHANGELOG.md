@@ -20,6 +20,34 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — dokumentasi
 
+- **Verifikasi reviewer PR #21 (`feat/stress-test`, merge `d83509a`, v1.13.0) — PASS**: root `npm test`
+  **90/90** (termasuk `tests/stress.test.js` 5/5), deterministic `npm test` **56/56**,
+  `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5),
+  `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.13.0`,
+  `EVIDENCE_OK version=1.13.0 renders=10 gui=22 dwg=31/37`). Angka acuan spec diukur ulang dan cocok
+  persis: beam baja 6000×100×200 / 10 kN point → σ 22,5 MPa, SF 12,222, δ 3,375 mm, δ_lim 16,667;
+  kolom 3000 / 100×100 / 10 kN → Pcr 1.827.704,5 N, buckling 182,77. Live API (:4655):
+  `GET /api/stress?id=` ok, `POST /api/stress` id tak dikenal → 404, JSON invalid → 400,
+  `loadN:-5` → `ok:false` + `errors:["loadN must be a finite number > 0"]` (tanpa crash),
+  `GET /api/export/stress.csv` → attachment `selm-stress.csv` (header 10 kolom, 4 baris kolom),
+  `selm.stress.report` → count 4 / pass true (euler 25.492.281,8 N, buckling 5098,456, SF 450). Versi
+  1.13.0 konsisten di `package.json`/`Cargo.toml`/`manifest.json` + CHANGELOG root & deterministic +
+  `docs/release-notes/v1.13.0.md`; CLI `--version` → `SELM Deterministic 1.13.0`.
+- **Koreksi drift dokumen setelah PR #21** (docs-only): `docs/roadmap.md` Fase 6 masih menandai stress
+  test `[ ]` "menunggu SELM-3" → jadi `[x]` (1.13.0, PR #21); `docs/replace-all-matrix.md` bagian 11
+  masih menulis "Stress test" di daftar **belum digantikan** → dipindah ke daftar sudah digantikan
+  (σ/SF/δ + Pcr/buckling, `tests/stress.test.js` 5/5). `docs/reference-parity.md` sudah benar.
+- **Spesifikasi gap #5 driver briefing video** (`docs/driver-briefing-video.md`, baru):
+  `src/core/driver-briefing.js` (`SCENE_SECONDS` 5, `BRIEFING_SCENES` 8 scene = 40 s, `gatePass`,
+  `buildBriefing`, `briefingToSRT`, `briefingToHTML`), tool `selm.briefing.build`/`selm.briefing.gatepass`,
+  API `GET /api/briefing` + `/api/briefing/gatepass` + `/api/export/briefing.html` + `/api/export/briefing.srt`,
+  kartu Driver briefing di tab Basis (`#m5-briefing`), `tests/driver-briefing.test.js` 5 tes (root 90 → 95/95);
+  contoh acuan terukur (`selm.house.layout` 10000×8000 + `selm.temp.auto`): bounds 10150×22150×6950,
+  totalCost 2.162.690.700, fase sitework 0–22 / structure 18–64 / fitout 90–116 (`envelope` kosong),
+  6 temp (hoarding 8–15, crane 9–16, store 11–18, toilet 12–19, scaffold 14–21 & 15–22), EV hari 60
+  pv=ev=ac 2.162.180.940 / etc 509.760, 3 warning temp di luar site bounds; jujur: tanpa MP4, tanpa TTS
+  bawaan, peta 2D SVG, gate pass bukan dokumen legal. Pointer ikut di `docs/roadmap.md` Fase 6 +
+  `docs/replace-all-matrix.md` baris #5 (❌ → ⚠️ spec siap).
 - Verifikasi reviewer `0143c9d` (tanpa PR merged baru setelah #20): root `npm test` **85/85**,
   deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
   `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.12.0`,

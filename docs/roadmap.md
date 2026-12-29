@@ -68,9 +68,9 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 
 - [x] MEP/services geometry (`type: mep`, layer `M-*`) + takeoff + cost — `src/core/mep.js`, tool `selm.mep.add`/`selm.mep.auto`, `tests/mep.test.js` 5/5 (lihat [`mep-services.md`](mep-services.md))
 - [x] Temporary works (scaffolding, crane, site cabins, hoarding) — `src/core/temporary-works.js` (`scaffoldRun`, `crane`, `siteCabin`, `hoardingRun`, `autoTempLayout`), tool `selm.temp.add`/`selm.temp.auto`, API `/api/temp-works` + CSV, `tests/temporary-works.test.js` 5/5 (lihat [`temporary-works.md`](temporary-works.md))
-- [ ] Stress test (load, deflection, safety factor, buckling) — spesifikasi siap di [`stress-test.md`](stress-test.md) (implementasi menunggu SELM-3)
+- [x] Stress test (load, deflection, safety factor, buckling) — **1.13.0** (PR #21): `src/core/stress.js`, tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + `/api/export/stress.csv`, `tests/stress.test.js` 5/5 (lihat [`stress-test.md`](stress-test.md))
 - [ ] Flood/drainage simulation — spesifikasi siap di [`flood-drainage.md`](flood-drainage.md) (implementasi menunggu SELM-3)
-- [ ] Driver briefing video (40 s, map, voiceover, gate pass)
+- [ ] Driver briefing video (40 s, map, voiceover, gate pass) — spesifikasi siap di [`driver-briefing-video.md`](driver-briefing-video.md): `src/core/driver-briefing.js` (`BRIEFING_SCENES` 8 scene × 5 s, `gatePass`, `buildBriefing`, `briefingToSRT`, `briefingToHTML`), tool `selm.briefing.build`/`selm.briefing.gatepass`, API `GET /api/briefing` + `/api/briefing/gatepass` + `/api/export/briefing.html` + `/api/export/briefing.srt`, kartu Driver briefing di tab Basis, `tests/driver-briefing.test.js` 5 tes (implementasi menunggu SELM-3)
 - [ ] Interactive bid proposal + pitch deck — spesifikasi siap di [`bid-proposal-deck.md`](bid-proposal-deck.md): `src/core/bid.js` (`DECK_SLIDES` 10 slide, `buildBidProposal`, `bidToHTML`, `bidToJSON`), tool `selm.bid.build` + `selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, `tests/bid.test.js` 5 tes (implementasi menunggu SELM-3)
 - [ ] Landing page + upgrades pricing/choices carry into tour
 - [ ] Render critic per-room (verdict/problems/rounds)

@@ -186,6 +186,7 @@ displacement, volumetrics, asset library, denoiser AI, dan timeline animasi.
 - Matriks replace-all terukur (11 video, 5D Model, benchmark 752 High St, AutoCAD/SketchUp, SUAPP, model AI; 23 gap jujur) ada di [`../../docs/replace-all-matrix.md`](../../docs/replace-all-matrix.md).
 - Panduan community feedback (form UI, CLI, API, inbox owner) ada di [`feedback.md`](feedback.md).
 
+| Release parity + arsip Linux/Windows | ✅ tercapai (1.11.0) | **1.11.0**: version bump di JS/MCP/CLI/web/recovery/GUI/Cargo, binary `selm-rs 1.11.0` + `selm-gui`, workflow GitHub Actions matrix `ubuntu-latest` + `windows-latest` → `selm-1.11.0-linux-x86_64.tar.gz` + `selm-1.11.0-windows-x86_64.zip` (CLI + GUI opsional + scripts + README/docs); verifikasi root 72/72, deterministic 56/56, cargo 17/17, verify.sh VERIFY_OK |
 | Community feedback | ✅ tercapai (1.10.0) | **1.10.0**: form tab Feedback di web UI, CLI `feedback add|list|inbox|status`, API `POST /api/feedback` + `GET /api/feedback?format=md` + `POST /api/feedback/status`; inbox owner `data/feedback/inbox.json`; `tests/feedback.test.js` 4/4; panduan `docs/feedback.md` |
 
 Semua angka di dokumen ini dapat direproduksi dengan:

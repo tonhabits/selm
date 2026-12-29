@@ -361,7 +361,7 @@ async function cmdFeedback() {
       contact: flags.contact || "",
       route: flags.route || "",
       source: "cli",
-    }, { edition: "SELM Deterministic 1.10.0", project: flags.project || "SELM CLI" });
+    }, { edition: "SELM Deterministic 1.11.0", project: flags.project || "SELM CLI" });
     if (!made.ok) { console.error("feedback rejected: " + made.errors.join("; ")); process.exit(1); }
     console.log(JSON.stringify(made.entry, null, 2));
     return;

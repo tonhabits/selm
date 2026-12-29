@@ -3,6 +3,25 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.11.0 — release parity: Rust binaries 1.11.0 + cross-platform archives (Linux/Windows)
+
+- **Version bump**: JS engine, MCP server, CLI edition, web edition, recovery info, GUI About,
+  Rust workspace (6 crates) and `Cargo.lock` now report **1.11.0**; `selm-rs --version` → `1.11.0`.
+- **Cross-platform release archives**: `.github/workflows/release-archives.yml` (GitHub Actions
+  matrix `ubuntu-latest` + `windows-latest`) builds `selm-1.11.0-linux-x86_64.tar.gz` and
+  `selm-1.11.0-windows-x86_64.zip` containing the native CLI (`selm-rs` / `selm-rs.exe`),
+  optional native GUI (`selm-gui` / `selm-gui.exe`), wrapper scripts, `scripts/`, README,
+  CHANGELOG and docs, and attaches both archives to the GitHub Release.
+- **Repo feature parity shipped in this release** (root JS workspace, PR #2–#11): PDF legend +
+  complete title block (kop) on every plot page; PDF drawing index sheet A-001; NRM1 elemental
+  cost plan (gap #11); earned value PV/EV/AC (gap #19); baseline/current toggle (gap #20);
+  drawing/cost-plan refs in the element panel (gap #21); Agree/Clear sheet review (gap #22);
+  great rhombicosidodecahedron generator + topology verifier (gap #16); MEP/services geometry
+  duct/pipe/conduit + auto layout (gap #1/#23); share link / multi-user LAN read-only snapshots
+  (gap #10).
+- **Verification**: root `npm test` 72/72; deterministic `npm test` 56/56;
+  `cargo test --workspace` 17/17 (core 3, formats 6, nano 3, render 5); `verify.sh` VERIFY_OK.
+
 ## 1.10.0 — community feedback, performance, interaction
 
 - **PDF drawing index sheet**: `--pages index,plan,axon,elev-front,section-a` prepends an

@@ -25,7 +25,7 @@ import { Model } from "../recovery/sketchup/model.js";
 import { PARAM_PRESETS, DEFAULT_PARAMS, buildParametricDesign } from "../core/parametric.js";
 import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown, feedbackToCSV } from "../core/feedback.js";
 
-const EDITION = "SELM Deterministic 1.10.0";
+const EDITION = "SELM Deterministic 1.11.0";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
 const MIME = {

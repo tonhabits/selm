@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-29T02:50:00Z",
-  "version": "1.10.0",
+  "generatedAt": "2026-12-29T14:48:17.152815+00:00",
+  "version": "1.11.0",
   "cargoTest": {
     "ok": true,
-    "passed": 12,
+    "passed": 17,
     "failed": 0,
     "suites": [
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s",
-      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
-      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s",
-      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s",
+      "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s",
+      "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
       "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
@@ -1060,24 +1060,24 @@
   },
   "autopilot": {
     "script": "scripts/instabox-autoloop.sh (systemd user timer selm-autoloop.timer)",
-    "updatedAt": "2026-12-28T12:20:17.855048Z",
-    "commit": "8503d77",
+    "updatedAt": "2026-12-29T14:35:24.787713Z",
+    "commit": "b3c1a9b",
     "verifyRc": 1,
     "benchmarkRc": null,
     "web": {
-      "edition": "SELM Deterministic 1.8.0"
+      "edition": "SELM Deterministic 1.11.0"
     },
     "npmTest": {
-      "pass": 50,
+      "pass": 57,
       "fail": 0
     },
-    "diskFreeGb": 5.83,
+    "diskFreeGb": 4.68,
     "bench": {
       "ok": true,
       "checks": 15,
-      "js_demo_takeoff_ms": 469.9,
-      "rust_bench752_ms": 121.4,
-      "rust_render_320x180_8spp_ms": 508.1,
+      "js_demo_takeoff_ms": 366.5,
+      "rust_bench752_ms": 80.1,
+      "rust_render_320x180_8spp_ms": 352.8,
       "rust": "ran"
     }
   },

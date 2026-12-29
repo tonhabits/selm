@@ -22,7 +22,7 @@ Dokumen ini adalah ringkasan paritas terkini. Matriks lengkap per fitur, per vid
 | DXF R12/R2000, SVG/PNG, PDF/GLB/IFC4/OBJ/STL/DAE (Rust) | ✅ | `deterministic/benchmarks/rust/rust-validation.md` |
 | SketchUp 2026 + AutoCAD 2021 bridge | ✅ | sync 84 solids → 84 groups, 8 layer, 7 material; DXF R12 dibuka `accoreconsole` exit 0 |
 | SELM-Nano 109.219 params | ✅ | held-out NLL 0,8694 / ppl 2,386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58; generateDSL 30/30 |
-| SELM-3 Rust v1.10.0 (GUI 9 tab, path tracer, walkthrough, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section potongan) | ✅ | `deterministic/docs/replacement-matrix.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf` |
+| SELM-3 Rust v1.11.0 (GUI 9 tab, path tracer, walkthrough, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section potongan; arsip rilis Linux `.tar.gz` + Windows `.zip`) | ✅ | `deterministic/docs/replacement-matrix.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf` |
 | Test root | ✅ | `npm test` 72/72 lulus |
 | Drawing ref / cost plan ref (gap #21) | ✅ | `src/core/element-refs.js` (`drawingRefsForElement`, `costPlanRefForElement`, `elementRefs`, `SHEET_LABELS`); `GET /api/element/refs?id=` 200/404; chip `data-open-sheet` + `data-open-costplan` di inspector + selected 5D; `tests/element-refs.test.js` 3/3 |
 | Baseline/current toggle (gap #20) | ✅ | `src/core/baseline.js` (`baselineDiff`, `baselineCashFlow`); API `POST /api/baseline` (38 aktivitas, cost per aktivitas) + `/api/baseline/reset` + `baseline` di `/api/state`; toggle Current/Baseline + Capture/Reset di Programme; `tests/baseline.test.js` 4/4 |

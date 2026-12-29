@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.10.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.11.0)
+
+Versi 1.11.0 adalah rilis paritas: workspace Rust (6 crate) dan binary native (`selm-rs`, `selm-gui`) dinaikkan ke 1.11.0, dengan arsip rilis Linux (`.tar.gz`) dan Windows (`.zip`) dibangun lewat workflow GitHub Actions matrix `.github/workflows/release-archives.yml`. `selm-rs --version` → `1.11.0`; `cargo test --workspace` 17/17; deterministic `npm test` 56/56; root `npm test` 72/72.
 
 SELM 1.10.0 adds **section (potongan) pages** (`section-a`, `section-b`) and a **legend +
 complete title block (kop)** on every PDF page: a bottom-left `LEGEND` box with 3-column

@@ -1,4 +1,11 @@
-# Roadmap & Status — SELM Deterministic 1.10.0
+# Roadmap & Status — SELM Deterministic 1.11.0
+
+## Selesai di 1.11.0 (release parity + arsip Linux/Windows)
+
+- [x] **Version bump 1.11.0** di JS engine, MCP, CLI, web edition, recovery, GUI About, Rust workspace (6 crate) + `Cargo.lock`; `selm-rs --version` → `1.11.0`.
+- [x] **Arsip rilis cross-platform**: `.github/workflows/release-archives.yml` matrix `ubuntu-latest` + `windows-latest` → `selm-1.11.0-linux-x86_64.tar.gz` dan `selm-1.11.0-windows-x86_64.zip` (binary native CLI + GUI opsional, wrapper scripts, `scripts/`, README, CHANGELOG, docs) dilampirkan ke GitHub Release.
+- [x] **Verifikasi rilis**: root `npm test` 72/72; deterministic `npm test` 56/56; `cargo test --workspace` 17/17; `scripts/verify.sh` VERIFY_OK; binary Linux `selm-rs 1.11.0` diuji `--version`.
+- [x] **Fitur repo yang ikut rilis** (root JS, PR #2–#11): legend+kop PDF, index sheet A-001, NRM1, EVM, baseline toggle, element refs, Agree/Clear sheet review, polyhedron Archimedean, MEP/services, share link lokal/LAN.
 
 ## Selesai di 1.10.0 (community feedback + performa)
 

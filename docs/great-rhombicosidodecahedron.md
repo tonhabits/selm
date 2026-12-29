@@ -26,7 +26,7 @@ Hasil verifikasi numerik reviewer (Node):
 
 - 120 vertex unik; setiap vertex berderajat 3; 180 edge; panjang edge = `2/φ` pada koordinat mentah.
 - Skala ke edge `a`: `s = a * φ / 2`.
-- Circumradius: `R = a * √(31 + 12√5) / 2 ≈ 3,8025 a` (cocok dengan `|p| * s`).
+- Circumradius: `R = a * √(31 + 12√5) / 2 ≈ 3,8023945 a` (cocok dengan `|p| * s`).
 - Face count: 12 decagon (10 sisi) + 20 hexagon (6 sisi) + 30 square (4 sisi) = 62 face; Euler `V − E + F = 120 − 180 + 62 = 2`.
 
 ## 3. Spesifikasi implementasi (untuk SELM-3)

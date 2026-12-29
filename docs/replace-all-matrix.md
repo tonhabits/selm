@@ -57,7 +57,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 | NRM1 elemental cost plan | Cost plan 18 packages + toggle **NRM1** 0–13 (14 group element, on-cost 9/10/13), API `GET /api/nrm1`, CSV `/api/export/nrm1.csv` | ✅ | `src/core/nrm1.js` (`NRM1_GROUPS`, `NRM1_BY_PACKAGE`, `packageIdForElement`, `buildNRM1CostPlan`, `nrm1ToCSV`); invariant `sum(rows 0–8) = baseCost`, `sum(rows 9,10,13) = onCosts.amount`, `projectCost = base + on-costs`; `tests/nrm1.test.js` 4/4; UI toggle Package/NRM1 di tab Cost plan; 18/18 package terpetakan tepat sekali |
 | Excel/ProjectLibre import | CSV/JSON export; belum ada import Excel/ProjectLibre | ❌ | Gap |
 | glTF/IFC/PDF/STEP/3MF export di JS | JS: DXF/SVG/JSON/CSV/HTML; Rust: PDF/GLB/IFC4/OBJ/STL/DAE/PNG | ⚠️ | Cross-link Rust; gap di JS |
-| MEP/services geometry | Toggle Services ada; belum ada elemen MEP (`type: mep`, layer `M-*`) | ❌ | UI menampilkan toast "No MEP/services elements in this model (gap)" |
+| MEP/services geometry | Toggle Services ada; spesifikasi generator duct/pipe/conduit + `autoMepLayout` siap di [`mep-services.md`](mep-services.md) | ⚠️ | Spesifikasi + tool `selm.mep.add`/`selm.mep.auto` + takeoff/cost/NRM1/test; implementasi menunggu SELM-3 |
 | Temporary works (scaffolding, crane, site cabins, hoarding) | Belum ada | ❌ | Gap |
 | Click element → drawing ref / cost plan ref | Panel elemen (inspector + Selected 5D) menampilkan chip **Drawing ref** (A-101/A-402/A-401/A-102/A-103/A-202/A-001) dan **Cost plan ref** (`package · NRM1 code name`); klik chip membuka sheet di tab Drawings / baris NRM1 di Cost plan | ✅ | `src/core/element-refs.js` (`drawingRefsForElement`, `costPlanRefForElement`, `elementRefs`, `SHEET_LABELS`); API `GET /api/element/refs?id=` (200/404); handler `data-open-sheet` + `data-open-costplan`; `tests/element-refs.test.js` 3/3; tanpa klaim sheet lantai ganda |
 | Earned value PV/EV/AC | BAC/PV/EV/AC/SV/CV/SPI/CPI/EAC/ETC/VAC/TCPI di client + API; 2 kartu KPI (EV, SPI/CPI) + panel EVM + baris PV/EV/AC elemen | ✅ | `src/core/earned-value.js` (`plannedFraction`, `buildEarnedValue`, `earnedValueSeries`, `earnedValueToCSV`); API `GET /api/earned-value?day=N` + `/api/export/earned-value.csv`; override `progress`/`actualCost` via `POST /api/element/update`; `tests/earned-value.test.js` 5/5; catatan kejujuran CPI=1 by construction tampil di panel EVM + Basis |
@@ -193,7 +193,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 
 | # | Gap | Dampak | Status | Rencana |
 | --- | --- | --- | --- | --- |
-| 1 | MEP/services geometry (`type: mep`, layer `M-*`) | Toggle Services ada tapi kosong; package MEP 0 | ❌ | Tambah generator conduit/pipe/duct deterministik + takeoff + cost |
+| 1 | MEP/services geometry (`type: mep`, layer `M-*`) | Toggle Services ada tapi kosong; package MEP 0 | ⚠️ | Spesifikasi siap: [`mep-services.md`](mep-services.md) — `src/core/mep.js` (`ductRun`, `pipeRun`, `conduitRun`, `autoMepLayout`), tool `selm.mep.add`/`selm.mep.auto`, takeoff `mep*`, package M-* (termasuk `M-LIFT`), test; implementasi oleh SELM-3 |
 | 2 | Temporary works (scaffolding, crane, site cabins, hoarding) | 3D model belum menampilkan site logistics | ❌ | Generator temporary works + package + schedule |
 | 3 | Stress test (load, deflection, safety factor, buckling) | Video 5 tidak tergantikan | ❌ | Modul beam/column stress sederhana + UI |
 | 4 | Flood/drainage simulation | Video 6 tidak tergantikan | ❌ | Grid rainfall/soak/runoff + drainase |
@@ -215,7 +215,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 | 20 | Baseline/current toggle | Baseline bars + time impact | ✅ | [`baseline-current.md`](baseline-current.md) diimplementasikan: `src/core/baseline.js` (`baselineDiff`, `baselineCashFlow`), API `POST /api/baseline` + `/api/baseline/reset` + `baseline` di `/api/state`, toggle Current/Baseline + Capture/Reset di Programme, cash flow baseline, ghost current di mode Baseline, drag terkunci, `tests/baseline.test.js` 4/4 |
 | 21 | Drawing ref / cost plan ref di panel elemen | Selected panel schedule/cost/spent | ✅ | [`element-refs.md`](element-refs.md) diimplementasikan: `src/core/element-refs.js` (`drawingRefsForElement`, `costPlanRefForElement`, `elementRefs`), API `GET /api/element/refs?id=` (200/404), chip Drawing ref + Cost plan ref di `renderInspector` dan `renderSelected5D`, klik chip buka sheet/NRM1, `tests/element-refs.test.js` 3/3 |
 | 22 | Agree/Clear sheet review | 10 sheets ada; review checkbox belum | ✅ | [`sheet-review.md`](sheet-review.md) diimplementasikan: `src/core/sheet-review.js` (`normalizeReview`, `setSheetReview`, `reviewSummary`, `sheetReviewToCSV`), API `GET/POST /api/sheets/review` + `/api/sheets/review/reset` + `/api/export/sheets-review.csv` + `sheetReview`/`sheetReviewSummary` di `/api/state`, tombol Agree/Clear/Reset + badge tab (`✓` agreed / `C` cleared) + ringkasan `#m5-review-summary`, `tests/sheet-review.test.js` 4/4 |
-| 23 | 5D Model "Services" toggle | Toast "No MEP/services elements" | ❌ | Sama dengan #1 |
+| 23 | 5D Model "Services" toggle | Toast "No MEP/services elements" | ⚠️ | Sama dengan #1 — setelah `selm.mep.auto` ada 4 elemen `type: mep` layer `M-*`; spesifikasi di [`mep-services.md`](mep-services.md) |
 
 ## 11. Kesimpulan
 

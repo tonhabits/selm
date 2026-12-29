@@ -23,6 +23,7 @@ import { designToDXF, parseDXF, designFromDXF } from "../core/dxf.js";
 import { solidsBounds } from "../core/solids.js";
 import { greatRhombicosidodecahedron, verifyArchimedeanSolid } from "../core/polyhedron.js";
 import { ductRun, pipeRun, conduitRun, autoMepLayout, ensureMepLayers } from "../core/mep.js";
+import { scaffoldRun, crane, siteCabin, hoardingRun, autoTempLayout, ensureTempLayers } from "../core/temporary-works.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -580,6 +581,64 @@ export function buildTools(runtime) {
   }, async (args = {}) => {
     const layout = autoMepLayout(runtime.project.design, { spacing: num(args.spacing, 600) });
     ensureMepLayers(runtime.project.design);
+    const added = layout.map((el) => addElement(runtime.project.design, el));
+    const schedule = runtime.rebuildSchedule();
+    const report = verifyDesign(runtime.project.design);
+    const ids = added.map((e) => e.id);
+    return {
+      ok: report.ok,
+      count: added.length,
+      elements: ids,
+      cost: schedule.elements.filter((e) => ids.includes(e.id)).reduce((s, e) => s + e.cost, 0),
+      report,
+    };
+  });
+
+  add("selm.temp.add", "Add temporary works (scaffold run, tower crane blockout, site cabin, or hoarding) to the design.", {
+    type: "object",
+    properties: {
+      kind: { type: "string", enum: ["scaffold", "crane", "cabin", "hoarding"] },
+      at: { type: "array", items: { type: "number" } },
+      length: { type: "number" }, height: { type: "number" }, bay: { type: "number" }, depth: { type: "number" },
+      jib: { type: "number" }, mast: { type: "number" }, w: { type: "number" }, d: { type: "number" }, h: { type: "number" },
+      thickness: { type: "number" }, cabinKind: { type: "string", enum: ["cabin", "toilet", "store", "office"] },
+      layer: { type: "string" }, material: { type: "string" }, name: { type: "string" },
+    },
+    required: ["kind"],
+  }, async (args = {}) => {
+    const kind = args.kind;
+    if (!["scaffold", "crane", "cabin", "hoarding"].includes(kind)) throw new Error(`Unknown temporary works kind: ${kind}`);
+    const at = Array.isArray(args.at) ? args.at : [0, 0, 0];
+    const material = args.material || (kind === "hoarding" ? "wood" : "steel");
+    let el;
+    if (kind === "scaffold") {
+      el = scaffoldRun({ at, length: num(args.length, 6000), height: num(args.height, 2000), bay: num(args.bay, 2000), depth: num(args.depth, 1000), material, layer: args.layer || "T-SCAF", name: args.name });
+    } else if (kind === "crane") {
+      el = crane({ at, height: num(args.height, 8000), jib: num(args.jib, 6000), mast: num(args.mast, 300), material, layer: args.layer || "T-CRANE", name: args.name });
+    } else if (kind === "cabin") {
+      el = siteCabin({ at, w: num(args.w, 2400), d: num(args.d, 6000), h: num(args.h, 2400), kind: args.cabinKind || "cabin", material, layer: args.layer || "T-CABIN", name: args.name });
+    } else {
+      el = hoardingRun({ at, length: num(args.length, 10000), height: num(args.height, 2000), thickness: num(args.thickness, 50), material, layer: args.layer || "T-HOARD", name: args.name });
+    }
+    ensureTempLayers(runtime.project.design);
+    const added = addElement(runtime.project.design, el);
+    const schedule = runtime.rebuildSchedule();
+    const report = verifyDesign(runtime.project.design);
+    const schedEl = schedule.elements.find((e) => e.id === added.id);
+    return {
+      ok: report.ok,
+      element: { id: added.id, type: added.type, name: added.name, layer: added.layer, material: added.material, params: added.params, solids: added.solids.length },
+      cost: schedEl?.cost ?? 0,
+      report,
+    };
+  });
+
+  add("selm.temp.auto", "Auto-layout temporary works around the design bounding box (hoarding, crane, store + toilet cabins, 2 scaffold runs).", {
+    type: "object",
+    properties: { bay: { type: "number" } },
+  }, async (args = {}) => {
+    const layout = autoTempLayout(runtime.project.design, { bay: num(args.bay, 2000) });
+    ensureTempLayers(runtime.project.design);
     const added = layout.map((el) => addElement(runtime.project.design, el));
     const schedule = runtime.rebuildSchedule();
     const report = verifyDesign(runtime.project.design);

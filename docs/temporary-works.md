@@ -1,6 +1,6 @@
 # Temporary Works (scaffolding, crane, site cabins, hoarding) — Spesifikasi & Bukti
 
-Status: **spesifikasi siap** (gap #2 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 6 "site logistics" tidak tergantikan).
+Status: **diimplementasikan** (gap #2 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 6 "site logistics" tidak tergantikan).
 Pemilik implementasi: builder SELM (selm-su(2)). Disusun reviewer (SELM-2) dari kode aktual `main` `6dd77b0`.
 
 ## 1. Kondisi saat ini (terukur)
@@ -71,12 +71,22 @@ Ekspor:
 
 ## 3. Kriteria penerimaan (verifikasi reviewer)
 
-- [ ] Test lulus semua: root 74/74 (69 + 5 baru), `deterministic/npm test` 56/56, `cargo test --workspace --offline` 17/17.
-- [ ] `selm.temp.auto` pada demo design menambah elemen `type: "temp"` di 4 layer `T-*`; `GET /api/temp-works` mengembalikan `count`/`byKind`/`volumeM3`/`cost` yang cocok dengan takeoff.
-- [ ] `phaseForElement` elemen `temp` → `sitework`; `packageIdForElement` elemen `temp` → `site` (NRM1 group 0 Facilitating works > 0 setelah tool dipanggil).
-- [ ] `verifyDesign` tidak pernah gagal karena elemen `temp` (warning non-blocking saja).
-- [ ] Tanpa memanggil tool `selm.temp.*`, angka default tidak berubah (totalCost 86.957.986 pada demo, NRM1 14 rows, schedule 38 aktivitas).
-- [ ] `docs/replace-all-matrix.md` (baris 61 & gap #2) + `docs/roadmap.md` diperbarui dengan bukti terukur (angka tes + jumlah elemen + volume).
+- [x] Test lulus semua: root 77/77 (72 + 5 baru), `deterministic/npm test` 56/56, `cargo test --workspace --offline` 17/17.
+- [x] `selm.temp.auto` pada demo design menambah elemen `type: "temp"` di 4 layer `T-*`; `GET /api/temp-works` mengembalikan `count`/`byKind`/`volumeM3`/`cost` yang cocok dengan takeoff.
+- [x] `phaseForElement` elemen `temp` → `sitework`; `packageIdForElement` elemen `temp` → `site` (NRM1 group 0 Facilitating works > 0 setelah tool dipanggil).
+- [x] `verifyDesign` tidak pernah gagal karena elemen `temp` (warning non-blocking saja).
+- [x] Tanpa memanggil tool `selm.temp.*`, angka default tidak berubah (totalCost 86.957.986 pada demo, NRM1 14 rows, schedule 38 aktivitas).
+- [x] `docs/replace-all-matrix.md` (baris 61 & gap #2) + `docs/roadmap.md` diperbarui dengan bukti terukur (angka tes + jumlah elemen + volume).
+
+## 5. Bukti implementasi
+
+- Modul `src/core/temporary-works.js`: `tempLayers`, `ensureTempLayers`, `scaffoldRun` (2 standar 50×50 + 1 ledger per bay; 6000/2000 → 3 bay, 9 solids), `crane` (mast + jib + counter-jib), `siteCabin` (box w×d×h; `kind` → `cabinKind`), `hoardingRun` (box length×thickness×height; 10000×2000×50 = 1,0 m³), `autoTempLayout` (hoarding → crane → 2 cabin store/toilet → 2 scaffold run; desain kosong → `[]`).
+- Tool `selm.temp.add` (`kind`, `at`, `length`, `height`, `bay`, `depth`, `jib`, `mast`, `w`, `d`, `h`, `thickness`, `cabinKind`, `layer`, `material`, `name`) validasi kind + angka positif; `selm.temp.auto` (`bay`); keduanya `ensureTempLayers` + `addElement` + `rebuildSchedule()` + `verifyDesign()`.
+- Integrasi: `packageIdForElement` `temp` → `site` (NRM1 group 0); `phaseForElement` `temp` → `sitework` (override `el.phase` dihormati); takeoff `tempCount`/`tempM3`/`tempByKind { scaffold, crane, cabin, hoarding }` (di `quantities` + top-level); verify warning non-blocking `Temporary works outside site bounds` (bbox non-temp + 3000 mm).
+- API/UI: `GET /api/temp-works` (`count`, `volumeM3`, `byKind`, `cost`), `GET /api/export/temp-works.csv` (header `kind,name,layer,volume_m3,cost_idr`, filename `selm-temp-works.csv`), kartu export "Temp works CSV", ringkasan **Site logistics** di tab Basis (`#m5-basis-temp`, "No temporary works" bila kosong).
+- Bukti live demo 10×8 m: sebelum `selm.temp.auto` totalCost Rp 86.957.986 / 38 aktivitas / NRM1 14 rows / group 0 = 0; sesudah → 6 elemen (44 elemen total), tempM3 71,932, tempCost Rp 2.127.494.100, NRM1 group 0 = Rp 2.127.494.100, totalCost Rp 2.214.452.086; byKind scaffold 2/0,414 m³, crane 1/1,129 m³, cabin 2/69,12 m³, hoarding 1/1,27 m³; layers `T-SCAF`/`T-CRANE`/`T-CABIN`/`T-HOARD`; `verifyDesign.ok true` dengan warning non-blocking untuk crane/store/toilet (di luar bbox + 3000 mm).
+- Catatan biaya: volume blockout × rate `steel` (Rp 30 jt/m³) membuat biaya temporary works besar (cabin 69,12 m³ → Rp 2,07 M); ini konsekuensi rate material existing tanpa rate khusus temporary works (sesuai spec).
+- Test: `tests/temporary-works.test.js` 5/5. Root `npm test` 77/77 pass.
 
 ## 4. Catatan kejujuran
 

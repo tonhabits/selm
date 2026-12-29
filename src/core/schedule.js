@@ -39,6 +39,8 @@ export function phaseForElement(el) {
       return "envelope";
     case "mep":
       return el.phase && PHASES.some((p) => p.id === el.phase) ? el.phase : "fitout";
+    case "temp":
+      return el.phase && PHASES.some((p) => p.id === el.phase) ? el.phase : "sitework";
     case "asset":
     case "label":
     case "polyline":

@@ -107,6 +107,27 @@ export function verifyDesign(design) {
       }
     }
   }
+  const tempElements = elements.filter((el) => el.type === "temp");
+  if (tempElements.length) {
+    const siteSolids = elements.filter((el) => el.type !== "temp").flatMap((el) => el.solids || []);
+    if (siteSolids.length) {
+      const sb = solidsBounds(siteSolids);
+      const margin = 3000;
+      for (const el of tempElements) {
+        let outside = false;
+        for (const s of el.solids || []) {
+          for (const v of s.vertices || []) {
+            if (v[0] < sb.min[0] - margin || v[0] > sb.max[0] + margin || v[1] < sb.min[1] - margin || v[1] > sb.max[1] + margin || v[2] < sb.min[2] - margin || v[2] > sb.max[2] + margin) {
+              outside = true;
+              break;
+            }
+          }
+          if (outside) break;
+        }
+        if (outside) warnings.push(`Temporary works outside site bounds: ${el.name || el.id}`);
+      }
+    }
+  }
   for (let i = 0; i < floors.length; i++) {
     for (let j = i + 1; j < floors.length; j++) {
       const a = floors[i], b = floors[j];

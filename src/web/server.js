@@ -13,7 +13,7 @@ import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { compileDSL } from "../core/dsl.js";
-import { scheduleAt, DEFAULT_RATES } from "../core/schedule.js";
+import { scheduleAt, DEFAULT_RATES, elementVolumeM3, elementCost } from "../core/schedule.js";
 import { DEFAULT_PARAMS } from "../core/parametric.js";
 import { buildTakeoff, buildBOM, takeoffToCSV, bomToCSV } from "../core/takeoff.js";
 import { buildCashFlow, buildGantt, cashflowToCSV } from "../core/cashflow.js";
@@ -142,6 +142,33 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const cashflow = buildCashFlow(schedule, { buckets });
         const gantt = buildGantt(schedule);
         return sendJson(res, 200, { ok: true, cashflow, gantt });
+      }
+
+      if (req.method === "GET" && path === "/api/temp-works") {
+        const schedule = runtime.ensureSchedule();
+        const costById = new Map(schedule.elements.map((e) => [e.id, e.cost]));
+        const byKind = {
+          scaffold: { count: 0, volumeM3: 0 },
+          crane: { count: 0, volumeM3: 0 },
+          cabin: { count: 0, volumeM3: 0 },
+          hoarding: { count: 0, volumeM3: 0 },
+        };
+        let count = 0, volumeM3 = 0, cost = 0;
+        for (const el of runtime.project.design.elements) {
+          if (el.type !== "temp") continue;
+          const vol = elementVolumeM3(el);
+          const c = costById.get(el.id) ?? elementCost(el, runtime.project.rates);
+          count++;
+          volumeM3 += vol;
+          cost += c;
+          const kind = el.params?.kind;
+          if (kind && byKind[kind]) {
+            byKind[kind].count++;
+            byKind[kind].volumeM3 += vol;
+          }
+        }
+        for (const k of Object.keys(byKind)) byKind[k].volumeM3 = Math.round(byKind[k].volumeM3 * 1000) / 1000;
+        return sendJson(res, 200, { ok: true, count, volumeM3: Math.round(volumeM3 * 1000) / 1000, byKind, cost });
       }
 
       if (req.method === "GET" && path === "/api/nrm1") {
@@ -349,6 +376,21 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         if (kind === "earned-value.csv") {
           const csv = earnedValueToCSV(runtime.ensureSchedule(), { baseline: runtime.project.baseline || null });
           res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-earned-value.csv"' });
+          return res.end(csv);
+        }
+        if (kind === "temp-works.csv") {
+          const schedule = runtime.ensureSchedule();
+          const costById = new Map(schedule.elements.map((e) => [e.id, e.cost]));
+          const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+          const rows = [];
+          for (const el of runtime.project.design.elements) {
+            if (el.type !== "temp") continue;
+            const vol = Math.round(elementVolumeM3(el) * 10000) / 10000;
+            const cost = costById.get(el.id) ?? elementCost(el, runtime.project.rates);
+            rows.push([el.params?.kind || "temp", el.name || "", el.layer || "", vol, cost]);
+          }
+          const csv = ["kind,name,layer,volume_m3,cost_idr", ...rows.map((r) => r.map(q).join(","))].join("\n");
+          res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-temp-works.csv"' });
           return res.end(csv);
         }
         if (kind === "sheets-review.csv") {

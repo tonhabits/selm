@@ -72,7 +72,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] Landing page + upgrades pricing/choices carry into tour
 - [ ] Render critic per-room (verdict/problems/rounds)
 - [ ] First-person walkthrough di JS (Rust sudah)
-- [ ] Share link / multi-user
+- [ ] Share link / multi-user — spesifikasi siap di [`share-link.md`](share-link.md) (implementasi menunggu SELM-3)
 - [x] NRM1 elemental cost plan mapping — `src/core/nrm1.js`, API `/api/nrm1` + `/api/export/nrm1.csv`, toggle Package/NRM1, `tests/nrm1.test.js` (lihat [`nrm1-mapping.md`](nrm1-mapping.md))
 - [ ] Excel/ProjectLibre import
 - [ ] glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE)

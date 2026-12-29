@@ -1,7 +1,7 @@
 # Generator Great Rhombicosidodecahedron — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #16 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 11 `qNoQXF2dKBs`).
-Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `f96444b`.
+Status: **diimplementasikan** (gap #16 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 11 `qNoQXF2dKBs`).
+Pemilik implementasi: builder SELM (selm-su(2)). Disusun reviewer (SELM-2) dari kode aktual `main` `f96444b`.
 
 ## 1. Kondisi saat ini (terukur)
 
@@ -60,8 +60,15 @@ Ekspor:
 
 ## 4. Kriteria penerimaan (verifikasi reviewer)
 
-- [ ] Test lulus semua (56 + test baru), deterministic 56/56, cargo 17/17.
-- [ ] `node -e` / CLI tool memanggil `selm.polyhedron.generate({ edge: 1000 })` → stats 120/180/62, faceSizes 30/20/12, edge 1000, circumradius 3802,5, volume > 0.
-- [ ] `addToDesign: true` → elemen ada di `/api/state` dan `/api/design`, `verifyDesign` ok, DXF export memuat 3DFACE untuk solid.
-- [ ] Tidak ada klaim "Archimedean" tanpa verifier topologi; angka face/edge/vertex terukur.
-- [ ] `docs/replace-all-matrix.md` baris #16 + tabel fitur video 11 diperbarui dengan bukti terukur.
+- [x] Test lulus semua (root 64/64, deterministic 56/56, cargo 17/17).
+- [x] Tool `selm.polyhedron.generate({ edge: 1000 })` → stats 120/180/62, faceSizes `{4:30, 6:20, 10:12}`, edge 1000, circumradius 3802.3945, volume 206.8034×10⁹ mm³, Euler 2.
+- [x] `addToDesign: true` → elemen `A-POLYHEDRON` ada di `/api/design` (dan ringkasan `/api/state`: `counts.asset 1`, `solids 1`, `report.ok`), `verifyDesign` ok, DXF export memuat 62 `3DFACE`.
+- [x] Tidak ada klaim "Archimedean" tanpa verifier topologi; angka face/edge/vertex terukur.
+- [x] `docs/replace-all-matrix.md` baris #16 + tabel fitur video 11 diperbarui dengan bukti terukur.
+
+## 5. Bukti implementasi
+
+- `src/core/polyhedron.js`: `greatRhombicosidodecahedron({ edge, center, rotateZ })` (hull bidang pendukung dari 5 keluarga koordinat, face poligon 4/6/10 sisi winding outward, stats terukur) dan `verifyArchimedeanSolid(solid, { edge })` (120/180/62, distribusi 30/20/12, panjang edge ±1e-6 relatif, tiap vertex 3 face, Euler 2, volume > 0).
+- Catatan numerik: circumradius eksak `√(31+12√5)/2 = 3.8023945` × edge (spec menulis 3,8025 — pembulatan; terukur 3802.3945 untuk edge 1000). Volume eksak `95 + 50√5 ≈ 206.8034` × edge³ (terukur 206.8034×10⁹ mm³ untuk edge 1000).
+- `src/agent/tools.js`: tool `selm.polyhedron.generate` (`edge`, `center`, `rotateZ`, `addToDesign`, `material`); `addToDesign` menambah elemen `{ type: "asset", name: "Great rhombicosidodecahedron", layer: "A-POLYHEDRON", material, params: { kind: "polyhedron", edge, center, rotateZ, stats }, solids: [solid] }` via `addElement`, lalu `rebuildSchedule()` + `verifyDesign()`; `rebuildElementGeometry` mengenali `params.kind === "polyhedron"` agar update parameter meregenerasi solid.
+- Test: `tests/polyhedron.test.js` 4/4 (metrik + determinisme hash + penolakan solid rusak + tool/design/schedule/DXF/web). Root `npm test` 64/64 pass.

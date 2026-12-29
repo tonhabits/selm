@@ -57,6 +57,28 @@ impl Canvas {
         self.ops.push_str("f\n/G0 gs\n");
     }
 
+    fn hatch(&mut self, pts: &[(f64, f64)], rgb: [f32; 3], spacing: f64, lw: f64) {
+        if pts.len() < 3 { return; }
+        let mut min_x = f64::INFINITY; let mut max_x = f64::NEG_INFINITY;
+        let mut min_y = f64::INFINITY; let mut max_y = f64::NEG_INFINITY;
+        for p in pts {
+            min_x = min_x.min(p.0); max_x = max_x.max(p.0);
+            min_y = min_y.min(p.1); max_y = max_y.max(p.1);
+        }
+        let h = (max_y - min_y).max(1.0);
+        self.ops.push_str("q\n");
+        self.path(pts, true);
+        self.ops.push_str("W n\n");
+        self.color_stroke(rgb);
+        self.ops.push_str(&format!("{} w\n[] 0 d\n", fmt(lw)));
+        let mut d = min_x - h;
+        while d < max_x {
+            self.ops.push_str(&format!("{} {} m\n{} {} l\nS\n", fmt(d), fmt(min_y), fmt(d + h), fmt(max_y)));
+            d += spacing;
+        }
+        self.ops.push_str("Q\n");
+    }
+
     fn stroke(&mut self, pts: &[(f64, f64)], rgb: [f32; 3], lw: f64, close: bool, dash: Option<(f64, f64)>) {
         self.color_stroke(rgb);
         self.ops.push_str(&format!("{} w\n", fmt(lw)));
@@ -417,7 +439,7 @@ fn build_axon_page(design: &Design, sheet: &str) -> (f64, f64, &'static str, Str
     let oy = draw_y0 + (draw_h - (max_y - min_y) * scale) / 2.0;
     faces.sort_by(|a, b| a.depth.partial_cmp(&b.depth).unwrap_or(std::cmp::Ordering::Equal));
     for f in &faces {
-        let scr: Vec<(f64, f64)> = f.pts.iter().map(|p| (ox + (p.0 - min_x) * scale, page_h - oy - (p.1 - min_y) * scale)).collect();
+        let scr: Vec<(f64, f64)> = f.pts.iter().map(|p| (ox + (p.0 - min_x) * scale, oy + (p.1 - min_y) * scale)).collect();
         c.fill(&scr, f.rgb);
         c.stroke(&scr, [0.10, 0.10, 0.10], 0.25, true, None);
     }
@@ -532,11 +554,11 @@ fn build_elev_page(design: &Design, sheet: &str, dir: &str) -> (f64, f64, &'stat
 
     let gi = margin + 30.0;
     let gw = page_w - gi - margin - 12.0;
-    let ground = (page_h - oy - (0.0 - min_y) * scale).clamp(margin + tb_h + 40.0, page_h - margin - 60.0);
+    let ground = (oy + (0.0 - min_y) * scale).clamp(margin + tb_h + 40.0, page_h - margin - 60.0);
 
     faces.sort_by(|a, b| a.depth.partial_cmp(&b.depth).unwrap_or(std::cmp::Ordering::Equal));
     for f in &faces {
-        let scr: Vec<(f64, f64)> = f.pts.iter().map(|p| (ox + (p.0 - min_x) * scale, page_h - oy - (p.1 - min_y) * scale)).collect();
+        let scr: Vec<(f64, f64)> = f.pts.iter().map(|p| (ox + (p.0 - min_x) * scale, oy + (p.1 - min_y) * scale)).collect();
         c.fill(&scr, f.rgb);
         c.stroke(&scr, [0.10, 0.10, 0.10], 0.2, true, None);
     }
@@ -547,15 +569,15 @@ fn build_elev_page(design: &Design, sheet: &str, dir: &str) -> (f64, f64, &'stat
         c.line(gx, ground, gx - 6.0, ground - 5.0, [0.62, 0.48, 0.34], 0.4, None);
     }
 
-    let draw_bottom = (page_h - oy).min(ground) - 12.0;
+    let draw_bottom = oy.min(ground) - 12.0;
     let dim_y = draw_bottom - 6.0;
     c.line(ox, dim_y, ox + (max_x - min_x) * scale, dim_y, muted, 0.5, None);
     c.line(ox, dim_y - 4.0, ox, dim_y + 4.0, muted, 0.5, None);
     c.line(ox + (max_x - min_x) * scale, dim_y - 4.0, ox + (max_x - min_x) * scale, dim_y + 4.0, muted, 0.5, None);
     c.text(ox + (max_x - min_x) * scale / 2.0, dim_y + 4.0, 8.0, muted, "F1", &format!("{:.2} m", (max_x - min_x) / 1000.0), 1);
     let dim_x = ox - 16.0;
-    let top_y = page_h - (oy + max_y * scale);
-    let base_y = page_h - (oy + min_y * scale);
+    let top_y = oy + (max_y - min_y) * scale;
+    let base_y = oy;
     c.line(dim_x, base_y, dim_x, top_y, muted, 0.5, None);
     c.line(dim_x - 4.0, base_y, dim_x + 4.0, base_y, muted, 0.5, None);
     c.line(dim_x - 4.0, top_y, dim_x + 4.0, top_y, muted, 0.5, None);
@@ -595,6 +617,249 @@ fn build_elev_page(design: &Design, sheet: &str, dir: &str) -> (f64, f64, &'stat
     c.text(rx, tb_y + tb_h - 54.0, 7.5, muted, "F2", &format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
     c.text(rx, tb_y + tb_h - 66.0, 7.5, muted, "F2", &format!("faces {}", faces.len()), 0);
     c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &format!("sheet {} · elev {}", sheet_name, label.to_lowercase()), 0);
+    (page_w, page_h, sheet_name, c.ops)
+}
+
+fn build_section_page(design: &Design, sheet: &str, axis: &str) -> (f64, f64, &'static str, String) {
+    let (page_w, page_h, sheet_name) = sheet_size(sheet);
+    let is_b = axis.to_lowercase().contains('b');
+    let (label, cut_axis, hv, viewer): (&str, [f64; 3], [f64; 3], [f64; 3]) = if is_b {
+        ("B-B", [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0])
+    } else {
+        ("A-A", [0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, -1.0, 0.0])
+    };
+    let margin = 28.0;
+    let tb_w = 330.0;
+    let tb_h = 104.0;
+    let ink = [0.12, 0.13, 0.15];
+    let muted = [0.42, 0.45, 0.50];
+    let paper = [1.0, 0.99, 0.97];
+    let mut c = Canvas::new();
+    c.rect_fill(0.0, 0.0, page_w, page_h, paper);
+    c.rect_stroke(margin, margin, page_w - 2.0 * margin, page_h - 2.0 * margin, ink, 1.2);
+    c.rect_stroke(margin + 4.0, margin + 4.0, page_w - 2.0 * margin - 8.0, page_h - 2.0 * margin - 8.0, muted, 0.4);
+
+    // cut plane at the middle of the building extent along the cut axis
+    let mut lo = f64::INFINITY; let mut hi = f64::NEG_INFINITY;
+    for el in &design.elements {
+        if el.kind == "label" || el.kind == "sunlight" { continue; }
+        if el.layer == "A-FURN" || el.layer == "C-ROAD" { continue; }
+        for s in &el.solids {
+            for v in &s.vertices {
+                let t = v[0] * cut_axis[0] + v[1] * cut_axis[1] + v[2] * cut_axis[2];
+                lo = lo.min(t); hi = hi.max(t);
+            }
+        }
+    }
+    if !lo.is_finite() { return (page_w, page_h, sheet_name, c.ops); }
+    // pick the cut position that slices the most structural faces (walls/floors/roof)
+    let mut cut = (lo + hi) / 2.0;
+    let mut best_hits = 0usize;
+    let steps = 48;
+    for i in 10..39 {
+        let cand = lo + (hi - lo) * (i as f64 / steps as f64);
+        let mut hits = 0usize;
+        for el in &design.elements {
+            if !matches!(el.kind.as_str(), "wall" | "floor" | "roof" | "column" | "beam") { continue; }
+            for s in &el.solids {
+                for f in &s.faces {
+                    if f.len() < 3 { continue; }
+                    let mut f_lo = f64::INFINITY; let mut f_hi = f64::NEG_INFINITY;
+                    for &vi in f {
+                        let vv = s.vertices[vi];
+                        let t = vv[0] * cut_axis[0] + vv[1] * cut_axis[1] + vv[2] * cut_axis[2];
+                        f_lo = f_lo.min(t); f_hi = f_hi.max(t);
+                    }
+                    if f_lo < cand && f_hi > cand { hits += 1; }
+                }
+            }
+        }
+        if hits > best_hits { best_hits = hits; cut = cand; }
+    }
+
+    let light = {
+        let l = [viewer[0] * 0.55 + 0.30, viewer[1] * 0.55 + 0.22, 0.72];
+        let n = (l[0] * l[0] + l[1] * l[1] + l[2] * l[2]).sqrt().max(1e-9);
+        [l[0] / n, l[1] / n, l[2] / n]
+    };
+    struct Face { pts: Vec<(f64, f64)>, depth: f64, rgb: [f32; 3], cut: bool }
+    let mut faces: Vec<Face> = Vec::new();
+    let mut min_x = f64::INFINITY; let mut min_y = f64::INFINITY;
+    let mut max_x = f64::NEG_INFINITY; let mut max_y = f64::NEG_INFINITY;
+    for el in &design.elements {
+        if el.kind == "label" || el.kind == "sunlight" { continue; }
+        if el.layer == "A-FURN" || el.layer == "C-ROAD" { continue; }
+        if !design.layers.get(&el.layer).map(|l| l.visible).unwrap_or(true) { continue; }
+        let mat = design.resolve_material(&el.material);
+        let base = hex_to_rgb(&mat.color);
+        for s in &el.solids {
+            // cross-section polygon: intersect the cut plane with the solid's edges
+            let mut sec: Vec<(f64, f64)> = Vec::new();
+            for f in &s.faces {
+                if f.len() < 3 { continue; }
+                for k in 0..f.len() {
+                    let va = s.vertices[f[k]];
+                    let vb = s.vertices[f[(k + 1) % f.len()]];
+                    let ta = va[0] * cut_axis[0] + va[1] * cut_axis[1] + va[2] * cut_axis[2] - cut;
+                    let tb = vb[0] * cut_axis[0] + vb[1] * cut_axis[1] + vb[2] * cut_axis[2] - cut;
+                    if (ta > 0.0 && tb < 0.0) || (ta < 0.0 && tb > 0.0) {
+                        let t = ta / (ta - tb);
+                        let px = va[0] + (vb[0] - va[0]) * t;
+                        let py = va[1] + (vb[1] - va[1]) * t;
+                        let pz = va[2] + (vb[2] - va[2]) * t;
+                        let sx = px * hv[0] + py * hv[1] + pz * hv[2];
+                        if !sec.iter().any(|q| (q.0 - sx).abs() < 0.5 && (q.1 - pz).abs() < 0.5) {
+                            sec.push((sx, pz));
+                        }
+                    }
+                }
+            }
+            if sec.len() >= 3 {
+                // convex hull (monotone chain) — robust against duplicate/unsorted edge hits
+                sec.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then(a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal)));
+                let cross = |o: (f64, f64), a: (f64, f64), b: (f64, f64)| (a.0 - o.0) * (b.1 - o.1) - (a.1 - o.1) * (b.0 - o.0);
+                let mut lower: Vec<(f64, f64)> = Vec::new();
+                for &q in &sec {
+                    while lower.len() >= 2 && cross(lower[lower.len() - 2], lower[lower.len() - 1], q) <= 0.0 { lower.pop(); }
+                    lower.push(q);
+                }
+                let mut upper: Vec<(f64, f64)> = Vec::new();
+                for &q in sec.iter().rev() {
+                    while upper.len() >= 2 && cross(upper[upper.len() - 2], upper[upper.len() - 1], q) <= 0.0 { upper.pop(); }
+                    upper.push(q);
+                }
+                lower.pop(); upper.pop();
+                lower.extend(upper);
+                sec = lower;
+                for q in &sec {
+                    if q.0 < min_x { min_x = q.0; } if q.1 < min_y { min_y = q.1; }
+                    if q.0 > max_x { max_x = q.0; } if q.1 > max_y { max_y = q.1; }
+                }
+                let bias = match el.kind.as_str() {
+                    "floor" | "road" => -1.0e6,
+                    "roof" => -5.0e5,
+                    _ => 0.0,
+                };
+                faces.push(Face { pts: sec, depth: -cut + bias + 1.0, rgb: [0.62, 0.60, 0.57], cut: true });
+            }
+            for f in &s.faces {
+                if f.len() < 3 { continue; }
+                let a = s.vertices[f[0]]; let b = s.vertices[f[1]]; let cc = s.vertices[f[2]];
+                let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+                let v = [cc[0] - a[0], cc[1] - a[1], cc[2] - a[2]];
+                let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+                let nl = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt().max(1e-9);
+                let mut f_lo = f64::INFINITY;
+                for &vi in f {
+                    let vv = s.vertices[vi];
+                    let t = vv[0] * cut_axis[0] + vv[1] * cut_axis[1] + vv[2] * cut_axis[2];
+                    f_lo = f_lo.min(t);
+                }
+                if f_lo < cut { continue; }
+                let facing = (n[0] * viewer[0] + n[1] * viewer[1] + n[2] * viewer[2]) / nl;
+                if facing <= 1e-6 { continue; }
+                let mut pts: Vec<(f64, f64)> = Vec::new();
+                let mut depth = 0.0;
+                for &vi in f {
+                    let vv = s.vertices[vi];
+                    let sx = vv[0] * hv[0] + vv[1] * hv[1] + vv[2] * hv[2];
+                    let sy = vv[2];
+                    pts.push((sx, sy));
+                    depth += vv[0] * viewer[0] + vv[1] * viewer[1] + vv[2] * viewer[2];
+                    if sx < min_x { min_x = sx; } if sy < min_y { min_y = sy; }
+                    if sx > max_x { max_x = sx; } if sy > max_y { max_y = sy; }
+                }
+                depth /= f.len() as f64;
+                let ndl = ((n[0] * light[0] + n[1] * light[1] + n[2] * light[2]) / nl).abs();
+                let k = 0.46 + 0.54 * ndl;
+                let rgb = [(base[0] as f64 * k).min(1.0) as f32, (base[1] as f64 * k).min(1.0) as f32, (base[2] as f64 * k).min(1.0) as f32];
+                let bias = match el.kind.as_str() {
+                    "floor" | "road" => -1.0e6,
+                    "roof" => -5.0e5,
+                    _ => 0.0,
+                };
+                faces.push(Face { pts, depth: depth + bias, rgb, cut: false });
+            }
+        }
+    }
+    if !min_x.is_finite() { return (page_w, page_h, sheet_name, c.ops); }
+    let draw_x0 = margin + 44.0;
+    let draw_y0 = margin + tb_h + 18.0 + 30.0;
+    let draw_w = page_w - draw_x0 - margin - 16.0;
+    let draw_h = page_h - draw_y0 - margin - 34.0;
+    let scale = (draw_w / (max_x - min_x).max(1.0)).min(draw_h / (max_y - min_y).max(1.0));
+    let ox = draw_x0 + (draw_w - (max_x - min_x) * scale) / 2.0;
+    let oy = draw_y0 + (draw_h - (max_y - min_y) * scale) / 2.0;
+    let ground = (oy + (0.0 - min_y) * scale).clamp(margin + tb_h + 40.0, page_h - margin - 60.0);
+
+    faces.sort_by(|a, b| a.depth.partial_cmp(&b.depth).unwrap_or(std::cmp::Ordering::Equal));
+    for f in &faces {
+        let scr: Vec<(f64, f64)> = f.pts.iter().map(|p| (ox + (p.0 - min_x) * scale, oy + (p.1 - min_y) * scale)).collect();
+        c.fill(&scr, f.rgb);
+        if f.cut {
+            c.hatch(&scr, [0.16, 0.16, 0.18], 4.0, 0.45);
+            c.stroke(&scr, [0.08, 0.08, 0.10], 0.6, true, None);
+        } else {
+            c.stroke(&scr, [0.10, 0.10, 0.10], 0.2, true, None);
+        }
+    }
+
+    let gi = margin + 30.0;
+    let gw = page_w - gi - margin - 12.0;
+    c.line(gi, ground, gi + gw, ground, [0.55, 0.40, 0.28], 1.4, None);
+    for i in 0..=40 {
+        let gx = gi + gw * (i as f64 / 40.0);
+        c.line(gx, ground, gx - 6.0, ground - 5.0, [0.62, 0.48, 0.34], 0.4, None);
+    }
+
+    let draw_bottom = oy.min(ground) - 12.0;
+    let dim_y = draw_bottom - 6.0;
+    c.line(ox, dim_y, ox + (max_x - min_x) * scale, dim_y, muted, 0.5, None);
+    c.line(ox, dim_y - 4.0, ox, dim_y + 4.0, muted, 0.5, None);
+    c.line(ox + (max_x - min_x) * scale, dim_y - 4.0, ox + (max_x - min_x) * scale, dim_y + 4.0, muted, 0.5, None);
+    c.text(ox + (max_x - min_x) * scale / 2.0, dim_y + 4.0, 8.0, muted, "F1", &format!("{:.2} m", (max_x - min_x) / 1000.0), 1);
+    let dim_x = ox - 16.0;
+    let top_y = oy + (max_y - min_y) * scale;
+    let base_y = oy;
+    c.line(dim_x, base_y, dim_x, top_y, muted, 0.5, None);
+    c.line(dim_x - 4.0, base_y, dim_x + 4.0, base_y, muted, 0.5, None);
+    c.line(dim_x - 4.0, top_y, dim_x + 4.0, top_y, muted, 0.5, None);
+    c.text(dim_x - 8.0, (base_y + top_y) / 2.0, 8.0, muted, "F1", &format!("{:.2} m", (max_y - min_y) / 1000.0), 1);
+
+    let one_m = 1000.0 * scale;
+    let bar_x = draw_x0;
+    let bar_y = (dim_y - 22.0).max(margin + 26.0);
+    for i in 0..5 {
+        let x = bar_x + i as f64 * one_m;
+        let col = if i % 2 == 0 { ink } else { [1.0, 1.0, 1.0] };
+        c.rect_fill(x, bar_y, one_m, 5.0, col);
+        c.rect_stroke(x, bar_y, one_m, 5.0, ink, 0.4);
+    }
+    c.text(bar_x, bar_y - 10.0, 7.5, muted, "F2", &format!("0   1   5 m  ·  plot 1:{:.0}", 25.4 / (72.0 * scale)), 0);
+
+    c.text(draw_x0, page_h - margin - 26.0, 15.0, ink, "F1", &design.name, 0);
+    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · section {} (cut at {:.2} m) · {} faces · 1 unit = 1 mm", sheet_name, label, cut / 1000.0, faces.len()), 0);
+
+    let tb_x = page_w - margin - tb_w;
+    let tb_y = margin;
+    c.rect_fill(tb_x, tb_y, tb_w, tb_h, [1.0, 1.0, 1.0]);
+    c.rect_stroke(tb_x, tb_y, tb_w, tb_h, ink, 1.0);
+    c.line(tb_x, tb_y + tb_h - 26.0, tb_x + tb_w, tb_y + tb_h - 26.0, ink, 0.6, None);
+    c.line(tb_x + tb_w * 0.62, tb_y, tb_x + tb_w * 0.62, tb_y + tb_h - 26.0, ink, 0.6, None);
+    c.line(tb_x, tb_y + 24.0, tb_x + tb_w * 0.62, tb_y + 24.0, ink, 0.4, None);
+    let tb_title: String = if design.name.chars().count() > 30 { format!("{}…", design.name.chars().take(29).collect::<String>()) } else { design.name.clone() };
+    c.text(tb_x + 8.0, tb_y + tb_h - 18.0, 10.0, ink, "F1", &tb_title, 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 38.0, 8.0, ink, "F1", &format!("SHEET: SECTION {}", label), 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 52.0, 8.0, muted, "F2", &format!("paper {}  ·  section", sheet_name), 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 66.0, 8.0, muted, "F2", &format!("cut {:.2} m  ·  {} faces", cut / 1000.0, faces.len()), 0);
+    c.text(tb_x + 8.0, tb_y + 8.0, 7.5, muted, "F2", &format!("hash {}  ·  v{}", design.hash().chars().take(10).collect::<String>(), design.version), 0);
+    let rx = tb_x + tb_w * 0.62 + 8.0;
+    c.text(rx, tb_y + tb_h - 17.0, 9.0, ink, "F1", "SELM Rust PDF plot", 0);
+    c.text(rx, tb_y + tb_h - 30.0, 7.5, muted, "F2", &format!("elements {}", design.elements.len()), 0);
+    c.text(rx, tb_y + tb_h - 42.0, 7.5, muted, "F2", &format!("layers {}", design.layers.len()), 0);
+    c.text(rx, tb_y + tb_h - 54.0, 7.5, muted, "F2", &format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
+    c.text(rx, tb_y + tb_h - 66.0, 7.5, muted, "F2", &format!("cut faces {}", faces.iter().filter(|f| f.cut).count()), 0);
+    c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &format!("sheet {} · section {}", sheet_name, label.to_lowercase()), 0);
     (page_w, page_h, sheet_name, c.ops)
 }
 
@@ -648,6 +913,8 @@ pub fn plot_pdf_pages(design: &Design, sheet: &str, pages: &[&str]) -> Result<Ve
             build_axon_page(design, sheet)
         } else if key.starts_with("elev") {
             build_elev_page(design, sheet, &key)
+        } else if key.starts_with("section") || key.starts_with("potongan") {
+            build_section_page(design, sheet, &key)
         } else {
             build_plan_page(design, sheet)
         };
@@ -697,6 +964,20 @@ mod tests {
         assert!(text.contains("SHEET: ELEVATION RIGHT"));
         assert!(all.len() > one.len());
         assert!(String::from_utf8_lossy(&one).contains("/Count 1"));
+    }
+
+    #[test]
+    fn section_pages_render_cut_and_hatch() {
+        let design = selm_core::parametric::demo_design();
+        let a = plot_pdf_pages(&design, "A3", &["section-a"]).expect("section a");
+        let text = String::from_utf8_lossy(&a).to_string();
+        assert!(text.contains("SHEET: SECTION A-A"));
+        assert!(text.contains("W n"), "hatch clip path missing");
+        assert!(text.contains("/Count 1"));
+        let b = plot_pdf_pages(&design, "A3", &["section-b"]).expect("section b");
+        assert!(String::from_utf8_lossy(&b).contains("SHEET: SECTION B-B"));
+        let set = plot_pdf_pages(&design, "A3", &["plan", "axon", "elev-front", "section-a"]).expect("set");
+        assert!(String::from_utf8_lossy(&set).contains("/Count 4"));
     }
 
     #[test]

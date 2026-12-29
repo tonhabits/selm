@@ -2,6 +2,10 @@
 
 ## Selesai di 1.10.0 (community feedback + performa)
 
+- [x] **Halaman section (potongan)** di `pdf.rs`: `build_section_page` — bidang potong dipilih otomatis (48 kandidat di 60% tengah bentang, memilih yang memotong face struktural terbanyak), poligon potongan tiap solid dihitung dari irisan bidang dengan edge lalu di-convex-hull, diisi abu-abu + hatch 45° (clip path `W n`) + outline 0.6 pt; geometri di belakang bidang potong digambar dengan shading; garis tanah, dimensi lebar/tinggi, scale bar, title block `SHEET: SECTION A-A` / `B-B`; CLI `--pages section-a|section-b`.
+- [x] **Perbaikan orientasi vertikal** elevasi + section: pemetaan sumbu z dibalik ke `oy + (z - min_z) * scale` sehingga atap di atas dan slab di bawah (sebelumnya terbalik); set elevasi diekspor ulang dan diukur ulang.
+- [x] Validasi PyMuPDF section: `section-demo-a3.pdf` 1 hal, 915 path, 343 karakter, 42.027 B, cut 1,85 m, 44 face; `section-752-a3.pdf` 1 hal, 689 path, 405 karakter, 35.412 B, cut 20,16 m, 40 face; preview 110 dpi non-blank (236/235 warna); set elevasi ulang: demo 108.076 B (158/280/122/122 path), 752 146.883 B (359/331/159/159 path).
+
 - [x] **North arrow** di halaman plan PDF (`build_plan_page`, segitiga hitam + label `N` pojok kanan atas), assertion `(N) Tj` di `plot_pdf_has_valid_structure`; diverifikasi PyMuPDF + render preview.
 
 - [x] **Inbox UI**: filter status/kind + tombol Resolve (`POST /api/feedback/status`), CSV export; assertion di `tests/feedback.test.js`.

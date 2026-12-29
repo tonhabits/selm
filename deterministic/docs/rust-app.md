@@ -215,7 +215,7 @@ the renderer itself writes PNG frames, not video.
 
 1.10.0 menambahkan kanal feedback komunitas di engine JS/web (bukan Rust): tab **Feedback** di web UI, CLI `node src/cli.js feedback add|list|inbox|status`, dan API `POST /api/feedback` + `GET /api/feedback?format=md` + `POST /api/feedback/status`; inbox owner di `data/feedback/inbox.json`. Detail: [`feedback.md`](feedback.md). `npm test` **54/54 pass** dan `cargo test --workspace` **14/14 pass**.
 
-## PDF plot exporter (1.7.0 + 1.8.0 + 1.9.0)
+## PDF plot exporter (1.7.0 + 1.8.0 + 1.9.0 + 1.10.0)
 
 `selm-formats/src/pdf.rs` writes a PDF 1.4 file from scratch (no PDF crate): catalog, pages,
 page with `MediaBox`, one content stream (path/circle-free operators `m`, `l`, `re`, `f`,
@@ -243,6 +243,8 @@ sorted far-to-near by centroid depth along the view axis and filled with the mat
 shaded by `0.42 + 0.58·|n·l|` against a fixed light, with a 0.25 pt outline. The plan page
 keeps its own layer order and dimensions. `plot_pdf()` returns plan + axon; `plot_pdf_pages()`
 accepts any subset.
+
+**Section page (1.10.0)** — `--pages section-a` (cut plane perpendicular to Y) or `section-b` (perpendicular to X): the cut position is chosen from 48 candidates in the middle 60% of the extent to slice the most structural faces; each solid's cross-section polygon is computed from plane/edge intersections, reduced to a convex hull, filled grey and hatched at 45° through a PDF clip path (`W n`), with the geometry behind the cut shaded normally. Title block `SHEET: SECTION A-A`. PyMuPDF: demo 915 paths / 42,027 B, 752 689 paths / 35,412 B.
 
 **Elevation page (1.9.0)** — `--pages elev-front,elev-right,elev-back,elev-left` projects every
 visible solid face orthographically (front looks along +Y, right along −X, back along −Y,

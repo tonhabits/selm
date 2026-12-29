@@ -5,6 +5,11 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 
 ## 1.10.0 — community feedback, performance, interaction
 
+- **Section (potongan) PDF**: `--pages section-a|section-b` — automatic cut-plane
+  selection, solid/plane intersection polygons (convex hull), 45° hatch via PDF clip
+  path, shaded geometry behind the cut, `SHEET: SECTION A-A` title block. Also fixed the
+  vertical axis orientation of elevation and section pages (roof now on top).
+
 - **Community feedback inbox**: `src/core/feedback.js` (validation, atomic store at
   `data/feedback/inbox.json`, stats, status notes, Markdown + CSV export).
   API `POST /api/feedback`, `GET /api/feedback` (`?status=&kind=&limit=&format=md|csv`),

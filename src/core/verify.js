@@ -94,6 +94,19 @@ export function verifyDesign(design) {
       for (const s of el.solids || []) concreteVolume += solidVolume(s);
     }
   }
+  const mepElements = elements.filter((el) => el.type === "mep");
+  if (mepElements.length) {
+    const buildingSolids = elements.filter((el) => el.type !== "mep").flatMap((el) => el.solids || []);
+    if (buildingSolids.length) {
+      const bb = solidsBounds(buildingSolids);
+      const margin = 1000;
+      for (const el of mepElements) {
+        const pts = el.params?.path || [];
+        const outside = pts.some((p) => Array.isArray(p) && (p[0] < bb.min[0] - margin || p[0] > bb.max[0] + margin || p[1] < bb.min[1] - margin || p[1] > bb.max[1] + margin || p[2] < bb.min[2] - margin || p[2] > bb.max[2] + margin));
+        if (outside) warnings.push(`MEP outside building bounds: ${el.name || el.id}`);
+      }
+    }
+  }
   for (let i = 0; i < floors.length; i++) {
     for (let j = i + 1; j < floors.length; j++) {
       const a = floors[i], b = floors[j];

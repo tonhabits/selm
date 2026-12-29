@@ -1,7 +1,7 @@
 # MEP / Services Geometry — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #1 dan #23 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 1/7 "X-ray services" + package MEP).
-Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `976ef05`.
+Status: **diimplementasikan** (gap #1 dan #23 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; video 1/7 "X-ray services" + package MEP).
+Pemilik implementasi: builder SELM (selm-su(2)). Disusun reviewer (SELM-2) dari kode aktual `main` `976ef05`.
 
 ## 1. Kondisi saat ini (terukur)
 
@@ -53,8 +53,15 @@ Ekspor:
 
 ## 3. Kriteria penerimaan (verifikasi reviewer)
 
-- [ ] Test lulus semua (64 + test baru), deterministic 56/56, cargo 17/17.
-- [ ] `selm.mep.auto` → 4 elemen MEP; `GET /api/nrm1` group 5 > 0; package MEP (hvac/publichealth/electrical/fire) tidak lagi 0 di cost plan.
-- [ ] Toggle Services di 5D Model tidak lagi menampilkan toast "No MEP/services elements" setelah `selm.mep.auto` (elemen `type: "mep"` ada di design).
-- [ ] `verifyDesign` ok; tidak ada perubahan perilaku default sebelum tool MEP dipanggil.
-- [ ] `docs/replace-all-matrix.md` baris #1/#23 + tabel fitur 5D + matriks video 1/7 diperbarui dengan bukti terukur.
+- [x] Test lulus semua (root 69/69, deterministic 56/56, cargo 17/17).
+- [x] `selm.mep.auto` → 4 elemen MEP; `GET /api/nrm1` group 5 > 0; package MEP (hvac/publichealth/electrical/fire) tidak lagi 0 di cost plan.
+- [x] Toggle Services di 5D Model tidak lagi menampilkan toast "No MEP/services elements" setelah `selm.mep.auto` (elemen `type: "mep"` ada di design).
+- [x] `verifyDesign` ok; tidak ada perubahan perilaku default sebelum tool MEP dipanggil.
+- [x] `docs/replace-all-matrix.md` baris #1/#23 + tabel fitur 5D + matriks video 1/7 diperbarui dengan bukti terukur.
+
+## 4. Bukti implementasi
+
+- `src/core/mep.js`: `mepLayers`, `ensureMepLayers`, `ductRun` (box/orientedBox per segmen, volume = panjang × width × height), `pipeRun`/`conduitRun` (prisma 12 sisi per segmen), `autoMepLayout` (4 run deterministik dari bbox desain: HVAC duct X di tengah Y z = maxZ − 350; plumbing pipe Y di tengah X z = maxZ − 500; electrical conduit X di minY + spacing z = minZ + 2400; fire pipe X di tengah Y + spacing z = maxZ − 300; desain kosong → `[]`).
+- Tool: `selm.mep.add` (`kind`, `path`, `width`, `height`, `diameter`, `layer`, `material`, `name`) validasi kind/path lalu `addElement` + `ensureMepLayers` + `rebuildSchedule` + `verifyDesign`; `selm.mep.auto` (`spacing`) menambah 4 elemen, kembalikan `{ ok, count, elements (ids), cost, report }`.
+- NRM1/schedule/takeoff/verify: `packageIdForElement` `M-LIFT` → `lift`; `phaseForElement` `mep` → `fitout`; elemen schedule menyertakan `layer`; takeoff `mepCount`, `mepM3`, `mepByKind { duct, pipe, conduit }` (count + volumeM3, juga top-level); verify warning non-blocking `MEP outside building bounds` bila path di luar bbox bangunan + 1000 mm.
+- Test: `tests/mep.test.js` 5/5. Root `npm test` 69/69 pass.

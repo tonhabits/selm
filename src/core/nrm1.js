@@ -41,6 +41,7 @@ export function packageIdForElement(el) {
     if (layer === "M-PLUMB") return "publichealth";
     if (layer === "M-HVAC") return "hvac";
     if (layer === "M-FIRE") return "fire";
+    if (layer === "M-LIFT") return "lift";
     return "electrical";
   }
   if (t === "label" || t === "polyline" || t === "sunlight") return "site";

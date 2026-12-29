@@ -22,6 +22,7 @@ import { renderPlanSVG, renderAxonSVG, renderConcept, animationHTML } from "../c
 import { designToDXF, parseDXF, designFromDXF } from "../core/dxf.js";
 import { solidsBounds } from "../core/solids.js";
 import { greatRhombicosidodecahedron, verifyArchimedeanSolid } from "../core/polyhedron.js";
+import { ductRun, pipeRun, conduitRun, autoMepLayout, ensureMepLayers } from "../core/mep.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -538,6 +539,58 @@ export function buildTools(runtime) {
       result.schedule = { totalCost: schedule.totalCost, elements: schedule.elements.length };
     }
     return result;
+  });
+
+  add("selm.mep.add", "Add an MEP service run (duct, pipe, or conduit) along a 3D path of [x, y, z] points (mm).", {
+    type: "object",
+    properties: {
+      kind: { type: "string", enum: ["duct", "pipe", "conduit"] },
+      path: { type: "array", items: { type: "array", items: { type: "number" } } },
+      width: { type: "number" }, height: { type: "number" }, diameter: { type: "number" },
+      layer: { type: "string" }, material: { type: "string" }, name: { type: "string" },
+    },
+    required: ["kind", "path"],
+  }, async (args = {}) => {
+    const kind = args.kind;
+    if (!["duct", "pipe", "conduit"].includes(kind)) throw new Error(`Unknown MEP kind: ${kind}`);
+    let el;
+    if (kind === "duct") {
+      el = ductRun({ path: args.path, width: num(args.width, 400), height: num(args.height, 300), layer: args.layer || "M-HVAC", material: args.material || "steel", name: args.name });
+    } else if (kind === "pipe") {
+      el = pipeRun({ path: args.path, diameter: num(args.diameter, 100), layer: args.layer || "M-PLUMB", material: args.material || "steel", name: args.name });
+    } else {
+      el = conduitRun({ path: args.path, diameter: num(args.diameter, 25), layer: args.layer || "M-ELEC", material: args.material || "steel", name: args.name });
+    }
+    ensureMepLayers(runtime.project.design);
+    const added = addElement(runtime.project.design, el);
+    const schedule = runtime.rebuildSchedule();
+    const report = verifyDesign(runtime.project.design);
+    const schedEl = schedule.elements.find((e) => e.id === added.id);
+    return {
+      ok: report.ok,
+      element: { id: added.id, type: added.type, name: added.name, layer: added.layer, material: added.material, params: added.params, solids: added.solids.length },
+      cost: schedEl?.cost ?? 0,
+      report,
+    };
+  });
+
+  add("selm.mep.auto", "Auto-route MEP services (HVAC duct, plumbing pipe, electrical conduit, fire main) through the current design bounding box.", {
+    type: "object",
+    properties: { spacing: { type: "number" } },
+  }, async (args = {}) => {
+    const layout = autoMepLayout(runtime.project.design, { spacing: num(args.spacing, 600) });
+    ensureMepLayers(runtime.project.design);
+    const added = layout.map((el) => addElement(runtime.project.design, el));
+    const schedule = runtime.rebuildSchedule();
+    const report = verifyDesign(runtime.project.design);
+    const ids = added.map((e) => e.id);
+    return {
+      ok: report.ok,
+      count: added.length,
+      elements: ids,
+      cost: schedule.elements.filter((e) => ids.includes(e.id)).reduce((s, e) => s + e.cost, 0),
+      report,
+    };
   });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {

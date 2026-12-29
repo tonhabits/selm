@@ -1,6 +1,6 @@
 # Baseline / Current Toggle — Spesifikasi & Bukti
 
-Status: **spesifikasi siap implementasi** (gap #20 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10).
+Status: **diimplementasikan** (gap #20 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10) — `src/core/baseline.js`, API `/api/baseline` + `/api/baseline/reset`, toggle Current/Baseline + Capture/Reset di Programme, cash flow baseline, `tests/baseline.test.js`.
 Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `6a0881b`.
 
 ## 1. Kondisi saat ini (terukur)

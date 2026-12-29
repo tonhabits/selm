@@ -222,12 +222,19 @@
               <div class="m5-view hidden" id="m5-view-programme">
                 <div class="m5-programme-head">
                   <div class="panel-title">Programme <span id="m5-programme-meta"></span></div>
+                  <div class="m5-cp-actions">
+                    <button class="btn ghost small active" data-m5-bmode="current">Current</button>
+                    <button class="btn ghost small" data-m5-bmode="baseline">Baseline</button>
+                    <button class="btn ghost small" id="m5-baseline-capture">Capture baseline</button>
+                    <button class="btn ghost small" id="m5-baseline-reset">Reset baseline</button>
+                  </div>
                   <div class="m5-programme-legend">
                     <span><i class="lg-crit"></i> Critical path</span>
                     <span><i class="lg-base"></i> Baseline</span>
                     <span><i class="lg-float"></i> Float</span>
                   </div>
                 </div>
+                <div class="m5-programme-summary" id="m5-programme-summary">—</div>
                 <div class="m5-gantt" id="m5-gantt"></div>
               </div>
               <div class="m5-view hidden" id="m5-view-cashflow">

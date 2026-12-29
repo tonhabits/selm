@@ -88,6 +88,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           report: verifyDesign(runtime.project.design),
           artifacts: runtime.project.artifacts,
           schedule,
+          baseline: runtime.project.baseline || null,
           params: runtime.project.params,
           rates: runtime.project.rates,
           defaults: { params: DEFAULT_PARAMS, rates: DEFAULT_RATES },
@@ -147,6 +148,17 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const day = dayParam !== null && dayParam !== "" ? Number(dayParam) : (runtime.project.day ?? schedule.durationDays);
         const ev = buildEarnedValue(schedule, { day, baseline: runtime.project.baseline || null });
         return sendJson(res, 200, { ok: true, ...ev });
+      }
+
+      if (req.method === "POST" && path === "/api/baseline") {
+        const baseline = runtime.captureBaseline();
+        return sendJson(res, 200, { ok: true, baseline });
+      }
+
+      if (req.method === "POST" && path === "/api/baseline/reset") {
+        runtime.project.baseline = null;
+        runtime.emit({ type: "baseline:reset" });
+        return sendJson(res, 200, { ok: true, baseline: null });
       }
 
       if (req.method === "POST" && path === "/api/parametric") {

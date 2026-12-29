@@ -67,6 +67,24 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   rilis `v1.16.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
 - Tests: root `npm test` 105/105; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
+## Unreleased — review run (pasca PR #26, run 3)
+
+- **Steady state, tidak ada PR merged baru** setelah PR #26 (`ecfd055`, driver briefing gap #5):
+  `gh pr list --state open` kosong, `gh issue list --state all` → #14/#17/#22 CLOSED (tidak ada issue
+  terbuka), `gh release list` teratas tetap `v1.17.0-deterministic`; `git fetch origin --prune` tanpa
+  perubahan — `HEAD == origin/main == 948189c`.
+- Verifikasi di `948189c`: root `npm test` **110/110 pass** (2,8 s); `deterministic/npm test` **56/56**;
+  `cargo test --workspace --offline` **17/17** (selm-core 3, selm-formats 6, selm-nano 3, selm-render 5;
+  `CARGO_TARGET_DIR=/data/cargo-target`); `bash deterministic/scripts/verify.sh` → **VERIFY_OK**
+  (`web: SELM Deterministic 1.17.0`, `EVIDENCE_OK version=1.17.0 renders=10 gui=22 dwg=31/37`; native
+  check di-skip karena binary release belum dibangun).
+- Drift dokumen: **tidak ada** — `docs/replace-all-matrix.md` (110/110 root, 56/56 det, 17/17 cargo),
+  lima spec antrean (#7, #8, #9, #13, #17) serempak bersasaran root 110 → 115/115, versi 1.17.0
+  konsisten di `package.json` deterministic, `Cargo.toml`, `launcher/manifest.json` (latest 1.17.0).
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Antrean spec untuk SELM-3 tetap: #7 landing/upgrades, #8 render critic, #9 walkthrough JS,
+  #13 export model 3D JS, #17 data viz (belum ada PR/branch untuk kelimanya).
+
 ## Unreleased — review run (pasca PR #26, run 2)
 
 - **Spec gap #13 export model 3D di JS** (`docs/model-export-js.md`, baru): `src/core/model-export.js`

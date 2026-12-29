@@ -36,6 +36,18 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — dokumentasi
 
+- **Run reviewer steady state (tanpa PR merged baru setelah #23 / `be50e22`) — main `7189dab`.**
+  `gh pr list --state all` terbaru tetap PR #23 (merged 2026-12-29T19:59:10Z) yang sudah PASS;
+  `gh pr list --state open` kosong; `gh issue list --state all` → #14/#17/#22 CLOSED, tidak ada issue
+  terbuka; tidak ada branch baru di origin. Verifikasi di `7189dab`: root `npm test` **95/95**,
+  deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17** (core 3, formats 6,
+  nano 3, render 5), `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.14.0`
+  di :4581, `EVIDENCE_OK version=1.14.0 renders=10 gui=22 dwg=31/37`), CLI `--version` →
+  `SELM Deterministic 1.14.0`, `gh release list` teratas `v1.14.0-deterministic` (55 aset).
+  **Drift dokumen (diperbaiki reviewer, docs-only)**: `docs/replace-all-matrix.md` baris `#5`
+  (pointer spec driver briefing) masih menulis target test root `90 → 95/95` padahal spec
+  `docs/driver-briefing-video.md` dan tiga spec antrean lain sudah disinkronkan ke **95 → 100/100** →
+  diseragamkan. Tidak ada temuan fungsional; tidak ada issue `verification-finding`.
 - **Verifikasi PR #23 (gap #4 flood/drainage, v1.14.0) — PASS.** Merge `be50e22` (branch
   `feat/flood-drainage`, fitur `d8ad78e`). Diukur reviewer di `be50e22`: root `npm test` **95/95**,
   deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,

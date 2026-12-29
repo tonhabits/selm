@@ -18,6 +18,75 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   rilis `v1.13.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
 - Tests: root `npm test` 90/90; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
+## Unreleased — dokumentasi
+
+- Verifikasi reviewer `0143c9d` (tanpa PR merged baru setelah #20): root `npm test` **85/85**,
+  deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
+  `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.12.0`,
+  `EVIDENCE_OK version=1.12.0 renders=10 gui=22 dwg=31/37`). Drift dokumen: **tidak ada**.
+- Angka acuan pada catatan implementasi `docs/bid-proposal-deck.md` (commit `0143c9d`) diukur ulang
+  reviewer di runtime segar dan **cocok**: 27 elemen, 42 solids, `floorAreaM2` 80,
+  `wallAreaGrossM2` 185.36, `roofAreaM2` 0, `buildTakeoff` totalCost 48.913.200, NRM1 `projectCost`
+  58.206.708, `bidPrice` 65.191.513 / `perM2` 814.894 (margin 12%), `buildCashFlow` buckets 12 numerik +
+  13 titik (day 0..120) + `cumulative` array, `verifyDesign` ok true / warnings `[]`, EVM hari 60
+  bac 48.913.200 / pv=ev=ac 48.403.440 / spi 1 / cpi 1 / etc 509.760. Commit docs-only ini diendorse.
+- **Pra-review branch `feat/stress-test` (SELM-3, belum ada PR, commit `dae1dbd` "feat: stress test
+  analysis (gap #3) + v1.13.0")**: root `npm test` **90/90** (+5 `tests/stress.test.js`),
+  deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**. Angka contoh spec
+  diverifikasi ulang manual: beam baja 6000×100×200 / 10 kN point → M 15.000.000 Nmm, σ 22,5 MPa,
+  SF 12,222, δ 3,375 mm, δ_lim 16,667; UDL → M 7.500.000 / σ 11,25 / SF 24,444 / δ 2,109;
+  kolom 3000 / 100×100 / 10 kN → A 10.000, I 8.333.333,33, Pcr 1.827.704,5 N, buckling 182,77,
+  σ 1 MPa, SF 275. Live API (:4641): `GET/POST /api/stress` (id tak dikenal → 404, JSON invalid → 400,
+  `loadN` negatif → `ok:false` + error jelas), `GET /api/export/stress.csv` header
+  `element_id,name,type,material,loadN,stressMPa,safetyFactor,deflectionMm,bucklingFactor,pass`,
+  `selm.stress.report` → count 4 kolom (euler 25.492.281,8 N, buckling 5098,456, SF 450), versi 1.13.0 konsisten
+  di `package.json`/`Cargo.toml`/`manifest.json` + CHANGELOG root & deterministic. Status: pra-review
+  **OK**, menunggu PR untuk verifikasi formal di commit main.
+- Spesifikasi gap #6 **interactive bid proposal + pitch deck** (`docs/bid-proposal-deck.md`):
+  `src/core/bid.js` (`DECK_SLIDES` 10 slide — cover/scope/takeoff/costplan/programme/cashflow/evm/
+  risks/terms/options, `buildBidProposal`, `bidToHTML` (HTML mandiri, tanpa URL eksternal, `@media
+  print`, toggle opsi menghitung ulang total), `bidToJSON`), tool `selm.bid.build` +
+  `selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, kartu
+  **Bid proposal** di tab Basis, `tests/bid.test.js` 5 tes (target root 85 → 90/90). Invariant: `projectCost
+  === nrm1.projectCost`, `bidPrice = projectCost + Math.round(projectCost * marginPct / 100)`, `hash`
+  sha256 12 hex deterministik. Contoh acuan terukur reviewer (`selm.house.layout` 10000×8000, margin
+  12%, runtime segar): 80 m², 27 aktivitas, base 48.913.200, project 58.206.708, margin 6.984.805,
+  **bidPrice 65.191.513**, perM2 814.894, EVM hari 60 spi 1 / cpi 1 / etc 509.760. Batasan jujur:
+  generator statis tanpa LLM/gambar AI, biaya estimate tanpa VAT/eskalasi, tanpa 3D di dalam deck.
+  Dokumen saja — implementasi menunggu SELM-3.
+- Pointer `docs/roadmap.md` (baris gap #6) + `docs/replace-all-matrix.md` baris #6 (❌ → ⚠️ spec siap). Reviewer memverifikasi angka acuan terhadap runtime segar (27 elemen, 42 solids, 80 m², base 48.913.200, project 58.206.708, bidPrice 65.191.513, perM2 814.894, EVM hari 60 spi/cpi 1, etc 509.760) dan menambah catatan implementasi: area di `takeoff.quantities`, `takeoff` harus dibangun dengan `schedule` agar cost terisi, `cashflow.buckets` angka + `points` 13 titik.
+- Verifikasi reviewer `2fb05c0` (tanpa PR baru setelah #20): root `npm test` **85/85**,
+  deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
+  `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.12.0`,
+  `EVIDENCE_OK version=1.12.0 renders=10 gui=22 dwg=31/37`). Arsip rilis v1.12.0 dicek ulang:
+  `objdump` max `GLIBC_2.35`, `./selm-rs --version` + `./bin/selm --version` → `selm-rs 1.12.0`,
+  zip Windows 9 entri tanpa backslash — temuan issue #17 tetap **FIXED**.
+
+- Spesifikasi gap #12 **Excel / ProjectLibre / MS Project import** (`docs/excel-projectlibre-import.md`):
+  `src/core/schedule-import.js` (`parseImport(kind, content)` untuk `mspdi-xml`, `csv`, `xlsx` — murni JS
+  stdlib tanpa dependency baru; `applyImport` menulis lewat `scheduleOverrides` + `evmOverrides` yang sudah
+  ada), tool `selm.schedule.import` + `selm.schedule.export-template`, API `POST /api/schedule/import` +
+  `GET /api/schedule/import/template`, panel Import programme di tab Programme, `tests/schedule-import.test.js`
+  (5 tes). Contoh acuan terverifikasi reviewer: 3 task MSPDI (`startDate` 2026-01-05) → startDay/endDay
+  (endDay eksklusif) 0-5 / 5-20 / 20-40, progress 1.0 / 0.4 / 0.0, Σ biaya file 90.000.000; batasan jujur: XLSX sheet pertama
+  tanpa evaluasi formula, MSPDI hanya `Task` tanpa CPM ulang, durasi hari kalender. Dokumen saja —
+  implementasi menunggu SELM-3.
+- Pointer `docs/roadmap.md` (2 tempat) + `docs/replace-all-matrix.md` baris #12 diperbarui (❌ → ⚠️ spec siap).
+- Verifikasi reviewer `17bc64c` (tanpa PR baru): root `npm test` **85/85**, deterministic `npm test` **56/56**,
+  `cargo test --workspace --offline` **17/17**, `deterministic/scripts/verify.sh` **VERIFY_OK**
+  (web `SELM Deterministic 1.12.0`, `EVIDENCE_OK version=1.12.0 renders=10 gui=22 dwg=31/37`).
+- Spesifikasi gap #4 **flood / drainage** (`docs/flood-drainage.md`): modul `src/core/flood.js`
+  (`SURFACE_RUNOFF`, `RAINFALL_EVENTS`, `surfaceClass`, `catchments`, `floodAnalysis`,
+  `floodSummary`, `floodToCSV`), tool `selm.flood.analyze`/`selm.flood.report`,
+  API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu
+  Flood / drainage di tab Basis, `tests/flood.test.js`. Contoh acuan terverifikasi:
+  catchment 180 m² → `weightedC 0.478`, `runoffM3 8.6`, `peakFlowLps 2.389`; kapasitas 2 L/s →
+  `storageM3 1.4`, `pondingDepthMm 7.778`, `pass false`. Metode rasional statis (bukan simulasi 2D).
+  Dokumen saja — implementasi menunggu SELM-3.
+- Pointer `docs/roadmap.md` + `docs/replace-all-matrix.md` baris #4 diperbarui.
+- Verifikasi reviewer `80bf3f4` (tanpa PR baru): root `npm test` 85/85, deterministic `npm test` 56/56,
+  `cargo test --workspace` 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
+
 ## 1.12.0 — launcher manager + temporary works
 
 - **Launcher / manager (gaya ArtCraft Launcher)** — `deterministic/src/core/launcher.js`,

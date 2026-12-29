@@ -68,7 +68,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [x] MEP/services geometry (`type: mep`, layer `M-*`) + takeoff + cost — `src/core/mep.js`, tool `selm.mep.add`/`selm.mep.auto`, `tests/mep.test.js` 5/5 (lihat [`mep-services.md`](mep-services.md))
 - [x] Temporary works (scaffolding, crane, site cabins, hoarding) — `src/core/temporary-works.js` (`scaffoldRun`, `crane`, `siteCabin`, `hoardingRun`, `autoTempLayout`), tool `selm.temp.add`/`selm.temp.auto`, API `/api/temp-works` + CSV, `tests/temporary-works.test.js` 5/5 (lihat [`temporary-works.md`](temporary-works.md))
 - [ ] Stress test (load, deflection, safety factor, buckling) — spesifikasi siap di [`stress-test.md`](stress-test.md) (implementasi menunggu SELM-3)
-- [ ] Flood/drainage simulation
+- [ ] Flood/drainage simulation — spesifikasi siap di [`flood-drainage.md`](flood-drainage.md) (implementasi menunggu SELM-3)
 - [ ] Driver briefing video (40 s, map, voiceover, gate pass)
 - [ ] Interactive bid proposal + pitch deck
 - [ ] Landing page + upgrades pricing/choices carry into tour

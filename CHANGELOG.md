@@ -3,6 +3,20 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — dokumentasi
+
+- Spesifikasi gap #4 **flood / drainage** (`docs/flood-drainage.md`): modul `src/core/flood.js`
+  (`SURFACE_RUNOFF`, `RAINFALL_EVENTS`, `surfaceClass`, `catchments`, `floodAnalysis`,
+  `floodSummary`, `floodToCSV`), tool `selm.flood.analyze`/`selm.flood.report`,
+  API `GET /api/flood` + `/api/flood/summary` + `/api/export/flood.csv`, kartu
+  Flood / drainage di tab Basis, `tests/flood.test.js`. Contoh acuan terverifikasi:
+  catchment 180 m² → `weightedC 0.478`, `runoffM3 8.6`, `peakFlowLps 2.389`; kapasitas 2 L/s →
+  `storageM3 1.4`, `pondingDepthMm 7.778`, `pass false`. Metode rasional statis (bukan simulasi 2D).
+  Dokumen saja — implementasi menunggu SELM-3.
+- Pointer `docs/roadmap.md` + `docs/replace-all-matrix.md` baris #4 diperbarui.
+- Verifikasi reviewer `80bf3f4` (tanpa PR baru): root `npm test` 85/85, deterministic `npm test` 56/56,
+  `cargo test --workspace` 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
+
 ## 1.12.0 — launcher manager + temporary works
 
 - **Launcher / manager (gaya ArtCraft Launcher)** — `deterministic/src/core/launcher.js`,

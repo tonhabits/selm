@@ -5,6 +5,19 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 
 ## Unreleased — dokumentasi
 
+- Spesifikasi gap #12 **Excel / ProjectLibre / MS Project import** (`docs/excel-projectlibre-import.md`):
+  `src/core/schedule-import.js` (`parseImport(kind, content)` untuk `mspdi-xml`, `csv`, `xlsx` — murni JS
+  stdlib tanpa dependency baru; `applyImport` menulis lewat `scheduleOverrides` + `evmOverrides` yang sudah
+  ada), tool `selm.schedule.import` + `selm.schedule.export-template`, API `POST /api/schedule/import` +
+  `GET /api/schedule/import/template`, panel Import programme di tab Programme, `tests/schedule-import.test.js`
+  (5 tes). Contoh acuan terverifikasi reviewer: 3 task MSPDI (`startDate` 2026-01-05) → startDay/endDay
+  0-4 / 5-19 / 20-39, progress 1.0 / 0.4 / 0.0, Σ biaya file 90.000.000; batasan jujur: XLSX sheet pertama
+  tanpa evaluasi formula, MSPDI hanya `Task` tanpa CPM ulang, durasi hari kalender. Dokumen saja —
+  implementasi menunggu SELM-3.
+- Pointer `docs/roadmap.md` (2 tempat) + `docs/replace-all-matrix.md` baris #12 diperbarui (❌ → ⚠️ spec siap).
+- Verifikasi reviewer `17bc64c` (tanpa PR baru): root `npm test` **85/85**, deterministic `npm test` **56/56**,
+  `cargo test --workspace --offline` **17/17**, `deterministic/scripts/verify.sh` **VERIFY_OK**
+  (web `SELM Deterministic 1.12.0`, `EVIDENCE_OK version=1.12.0 renders=10 gui=22 dwg=31/37`).
 - Spesifikasi gap #4 **flood / drainage** (`docs/flood-drainage.md`): modul `src/core/flood.js`
   (`SURFACE_RUNOFF`, `RAINFALL_EVENTS`, `surfaceClass`, `catchments`, `floodAnalysis`,
   `floodSummary`, `floodToCSV`), tool `selm.flood.analyze`/`selm.flood.report`,

@@ -44,6 +44,7 @@ export function packageIdForElement(el) {
     if (layer === "M-LIFT") return "lift";
     return "electrical";
   }
+  if (t === "temp") return "site";
   if (t === "label" || t === "polyline" || t === "sunlight") return "site";
   return "external";
 }

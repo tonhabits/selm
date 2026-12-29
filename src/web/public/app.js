@@ -339,6 +339,7 @@ function renderFiles(data) {
   add("NRM1 CSV", "NRM1 elemental cost plan", "/api/export/nrm1.csv", "Download ↓");
   add("Earned value CSV", "EVM daily PV/EV/AC/SPI/CPI", "/api/export/earned-value.csv", "Download ↓");
   add("Sheets review CSV", "Agree/Clear status per sheet", "/api/export/sheets-review.csv", "Download ↓");
+  add("Temp works CSV", "Temporary works volume & cost", "/api/export/temp-works.csv", "Download ↓");
   add("Construction Sheets", "6-sheet SVG/HTML pack (print → PDF)", "/api/export/sheets.html", "Open ↗");
   if (data.artifacts?.animation) add("Animation HTML", `AIA · ${data.artifacts.animation.bytes} bytes`, "/api/export/animation.html", "Open ↗");
   if (data.artifacts?.concepts?.variants) {
@@ -2163,7 +2164,7 @@ function renderBasis() {
     "Preliminaries, overheads, dan risk adalah on-cost scenario di UI; tidak mengubah base schedule sampai disepakati.",
     "Earned value: tanpa input progres aktual terpisah, CPI = 1,0 dan CV = 0 by construction; SPI ≠ 1 hanya bila jadwal aktif bergeser dari baseline.",
     "Critical path dihitung dari zero float dalam fase (belum ada dependency graph antar aktivitas).",
-    "MEP/services belum dimodelkan sebagai geometri; toggle Services tersedia untuk model yang punya layer M-*.",
+    "MEP/services dan temporary works (scaffold, crane, cabin, hoarding) adalah blockout volumetrik untuk biaya/site logistics — bukan analisis struktur atau clash detection.",
   ];
   $("m5-basis-assumptions").innerHTML = `<div class="m5-basis-list">${assumptions.map((a) => `<div class="b-item">${esc(a)}</div>`).join("")}</div>`;
   const flags = tk?.flags || [];
@@ -2174,6 +2175,23 @@ function renderBasis() {
   const flagHtml = flags.length ? flags.slice(0, 8).map((f) => `<div class="m5-flag ${f.severity === "error" ? "error" : "warn"}">[${esc(String(f.severity).toUpperCase())}] ${esc(f.message)}</div>`).join("") : `<div class="m5-flag ok">Tidak ada flag takeoff — semua angka punya sumber geometri &amp; rate.</div>`;
   $("m5-basis-risks").innerHTML = `<div class="m5-risk-row head"><span>Risk</span><span class="num">Prob</span><span class="num">Impact</span><span class="num">Expected</span></div>${riskRows}<div class="panel-title" style="margin-top:12px">Takeoff flags <span>${flags.length}</span></div>${flagHtml}`;
   $("m5-basis-flags-meta").textContent = `${flags.length} flags · ${RISKS.length} risks`;
+  const tempHost = $("m5-basis-temp");
+  if (tempHost) {
+    api("/api/temp-works").then((tw) => {
+      const h = $("m5-basis-temp");
+      if (!h) return;
+      const meta = $("m5-basis-temp-meta");
+      if (!tw || !tw.count) {
+        h.innerHTML = `<div class="m5-basis-list"><div class="b-item">No temporary works</div></div>`;
+        if (meta) meta.textContent = "0 elemen";
+        return;
+      }
+      const kinds = ["scaffold", "crane", "cabin", "hoarding"].filter((k) => tw.byKind?.[k]?.count);
+      const rows = kinds.map((k) => `<div class="b-item">${esc(k)}: ${tw.byKind[k].count} elemen · ${Number(tw.byKind[k].volumeM3).toFixed(2)} m³</div>`).join("");
+      h.innerHTML = `<div class="m5-basis-list">${rows}<div class="b-item">Total ${tw.count} elemen · ${Number(tw.volumeM3).toFixed(2)} m³ · ${fmtIDR(tw.cost)}</div></div>`;
+      if (meta) meta.textContent = `${tw.count} elemen · ${Number(tw.volumeM3).toFixed(2)} m³`;
+    }).catch(() => {});
+  }
 }
 
 function updateModel5DDayUI() {

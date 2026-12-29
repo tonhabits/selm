@@ -23,6 +23,8 @@ export function buildTakeoff(design, schedule = null) {
     roofAreaM2: 0, roadAreaM2: 0, stairSteps: 0, columns: 0, beams: 0, assets: 0,
     mepCount: 0, mepM3: 0,
     mepByKind: { duct: { count: 0, volumeM3: 0 }, pipe: { count: 0, volumeM3: 0 }, conduit: { count: 0, volumeM3: 0 } },
+    tempCount: 0, tempM3: 0,
+    tempByKind: { scaffold: { count: 0, volumeM3: 0 }, crane: { count: 0, volumeM3: 0 }, cabin: { count: 0, volumeM3: 0 }, hoarding: { count: 0, volumeM3: 0 } },
   };
   const byType = {};
   const byMaterial = {};
@@ -100,6 +102,16 @@ export function buildTakeoff(design, schedule = null) {
         }
         break;
       }
+      case "temp": {
+        q.tempCount++;
+        q.tempM3 += vol;
+        const kind = el.params?.kind;
+        if (kind && q.tempByKind[kind]) {
+          q.tempByKind[kind].count++;
+          q.tempByKind[kind].volumeM3 += vol;
+        }
+        break;
+      }
       case "door": q.doors++; break;
       case "window": q.windows++; break;
       default: break;
@@ -124,6 +136,9 @@ export function buildTakeoff(design, schedule = null) {
     mepCount: quantities.mepCount,
     mepM3: quantities.mepM3,
     mepByKind: quantities.mepByKind,
+    tempCount: quantities.tempCount,
+    tempM3: quantities.tempM3,
+    tempByKind: quantities.tempByKind,
     byType,
     byMaterial,
     totalCost,

@@ -60,7 +60,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 | MEP/services geometry | Toggle Services ada; belum ada elemen MEP (`type: mep`, layer `M-*`) | ❌ | UI menampilkan toast "No MEP/services elements in this model (gap)" |
 | Temporary works (scaffolding, crane, site cabins, hoarding) | Belum ada | ❌ | Gap |
 | Click element → drawing ref / cost plan ref | Selected panel: schedule/cost/spent/remaining; belum ada drawing ref/cost plan ref | ⚠️ | Gap: tambah ref |
-| Earned value PV/EV/AC | Planned/spent to date; belum ada EV/AC/SPI/CPI | ❌ | Gap |
+| Earned value PV/EV/AC | Planned/spent to date; spesifikasi EVM (PV/EV/AC, SPI/CPI, EAC/ETC/VAC/TCPI) siap di [`earned-value.md`](earned-value.md) | ⚠️ | Spesifikasi + formula + API/UI/test; implementasi menunggu SELM-3 |
 
 ## 4. Matriks takeoff & benchmark 752 High St
 
@@ -211,7 +211,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 | 16 | Generator great rhombicosidodecahedron | Kernel solid eksak ada; generator khusus belum | ⚠️ | Generator Archimedean polyhedron + verifier |
 | 17 | Remotion-style data viz video | AIA HTML + SVG | ⚠️ | Timeline/data-driven video generator |
 | 18 | Brick-by-brick 18k piece model | Element graph + takeoff 62.044 bata | ⚠️ | Per-brick solids opsional (berat) |
-| 19 | Earned value PV/EV/AC | Planned/spent only | ❌ | Tambah EV/AC/SPI/CPI di right panel |
+| 19 | Earned value PV/EV/AC | Planned/spent only | ⚠️ | Spesifikasi siap: [`earned-value.md`](earned-value.md) — modul `src/core/earned-value.js`, API `/api/earned-value` + CSV, kartu KPI EV & SPI/CPI, override progress/actualCost, test; implementasi oleh SELM-3 |
 | 20 | Baseline/current toggle | Baseline bars + time impact | ⚠️ | Toggle Baseline/Current + summary |
 | 21 | Drawing ref / cost plan ref di panel elemen | Selected panel schedule/cost/spent | ⚠️ | Tambah drawing ref + cost plan ref |
 | 22 | Agree/Clear sheet review | 10 sheets ada; review checkbox belum | ❌ | Tambah status review per sheet |

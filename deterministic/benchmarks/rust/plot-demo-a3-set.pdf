@@ -31,7 +31,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 1190.55 841.89] /Contents 11 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /G0 8 0 R /GA22 5 0 R /GA88 6 0 R /GA75 7 0 R >> >> >>
 endobj
 11 0 obj
-<< /Length 21362 >>
+<< /Length 23323 >>
 stream
 1 0.99 0.97 rg
 0 0 1190.55 841.89 re f
@@ -1806,7 +1806,104 @@ BT /F1 9 Tf 1086.30 747.89 Td (N) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 15 Tf 58 787.89 Td (Test House) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 58 773.89 Td (SELM Deterministic Rust plot   sheet A3 landscape   1 unit = 1 mm   asset 4   column 4   floor 5   label 5   road 1   roof 1   stair 1   wall 17) Tj ET
+BT /F2 8 Tf 58 773.89 Td (SELM Deterministic Rust plot   sheet A3 landscape   page 1/4   1 unit = 1 mm   asset 4   column 4   floor 5   label 5   road 1   roof 1   stair 1   wall 17) Tj ET
+1 1 1 rg
+38 36 300 88 re f
+0.12 0.13 0.15 RG
+0.60 w
+38 36 300 88 re S
+0.12 0.13 0.15 rg
+BT /F1 7.50 Tf 46 112 Td (LEGEND   LAYERS \(12\)) Tj ET
+0.42 0.45 0.50 RG
+0.40 w
+[] 0 d
+46 107 m
+330 107 l
+S
+0.80 0.80 0.80 rg
+46 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 96.50 Td (0 0) Tj ET
+1 1 1 rg
+46 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 86 Td (A-ANNO 5) Tj ET
+0.42 0.48 0.54 rg
+46 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 75.50 Td (A-BEAM 0) Tj ET
+0.42 0.48 0.54 rg
+46 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 65 Td (A-COLS 4) Tj ET
+0.55 0.35 0.17 rg
+46 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 54.50 Td (A-DOOR 0) Tj ET
+0.60 0.60 0.60 rg
+140.67 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 96.50 Td (A-FLOOR 5) Tj ET
+0.36 0.42 0.56 rg
+140.67 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 86 Td (A-FURN 4) Tj ET
+0.79 0.44 0.29 rg
+140.67 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 75.50 Td (A-ROOF 1) Tj ET
+0.69 0.66 0.60 rg
+140.67 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 65 Td (A-STAIR 1) Tj ET
+0.85 0.82 0.77 rg
+140.67 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 54.50 Td (A-WALL 17) Tj ET
+0.50 0.70 0.84 rg
+235.33 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 96.50 Td (A-WINDOW 0) Tj ET
+0.23 0.23 0.23 rg
+235.33 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 86 Td (C-ROAD 1) Tj ET
 1 1 1 rg
 832.55 28 330 104 re f
 0.12 0.13 0.15 RG
@@ -1835,11 +1932,11 @@ BT /F1 10 Tf 840.55 114 Td (Test House) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 8 Tf 840.55 94 Td (SHEET: PLAN) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 840.55 80 Td (paper A3     1:8) Tj ET
+BT /F2 8 Tf 840.55 80 Td (paper A3     1:8     rev v39) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 840.55 66 Td (size 16.00 x 14.45 m) Tj ET
+BT /F2 8 Tf 840.55 66 Td (size 16.00 x 14.45 m     page 1/4) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 7.50 Tf 840.55 36 Td (hash e4b7fa15e6     v39) Tj ET
+BT /F2 7.50 Tf 840.55 36 Td (hash e4b7fa15e6     units mm     north up) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 9 Tf 1045.15 115 Td (SELM Rust PDF plot) Tj ET
 0.42 0.45 0.50 rg
@@ -1861,7 +1958,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 1190.55 841.89] /Contents 13 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /G0 8 0 R /GA22 5 0 R /GA88 6 0 R /GA75 7 0 R >> >> >>
 endobj
 13 0 obj
-<< /Length 51084 >>
+<< /Length 53032 >>
 stream
 1 0.99 0.97 rg
 0 0 1190.55 841.89 re f
@@ -6186,7 +6283,104 @@ S
 0.12 0.13 0.15 rg
 BT /F1 15 Tf 58 787.89 Td (Test House) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 58 773.89 Td (SELM Deterministic Rust plot   sheet A3 landscape   isometric axon \(30 \)   273 faces   1 unit = 1 mm) Tj ET
+BT /F2 8 Tf 58 773.89 Td (SELM Deterministic Rust plot   sheet A3 landscape   page 2/4   isometric axon \(30 \)   273 faces   1 unit = 1 mm) Tj ET
+1 1 1 rg
+38 36 300 88 re f
+0.12 0.13 0.15 RG
+0.60 w
+38 36 300 88 re S
+0.12 0.13 0.15 rg
+BT /F1 7.50 Tf 46 112 Td (LEGEND   LAYERS \(12\)) Tj ET
+0.42 0.45 0.50 RG
+0.40 w
+[] 0 d
+46 107 m
+330 107 l
+S
+0.80 0.80 0.80 rg
+46 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 96.50 Td (0 0) Tj ET
+1 1 1 rg
+46 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 86 Td (A-ANNO 5) Tj ET
+0.42 0.48 0.54 rg
+46 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 75.50 Td (A-BEAM 0) Tj ET
+0.42 0.48 0.54 rg
+46 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 65 Td (A-COLS 4) Tj ET
+0.55 0.35 0.17 rg
+46 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 54.50 Td (A-DOOR 0) Tj ET
+0.60 0.60 0.60 rg
+140.67 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 96.50 Td (A-FLOOR 5) Tj ET
+0.36 0.42 0.56 rg
+140.67 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 86 Td (A-FURN 4) Tj ET
+0.79 0.44 0.29 rg
+140.67 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 75.50 Td (A-ROOF 1) Tj ET
+0.69 0.66 0.60 rg
+140.67 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 65 Td (A-STAIR 1) Tj ET
+0.85 0.82 0.77 rg
+140.67 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 54.50 Td (A-WALL 17) Tj ET
+0.50 0.70 0.84 rg
+235.33 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 96.50 Td (A-WINDOW 0) Tj ET
+0.23 0.23 0.23 rg
+235.33 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 86 Td (C-ROAD 1) Tj ET
 1 1 1 rg
 832.55 28 330 104 re f
 0.12 0.13 0.15 RG
@@ -6215,11 +6409,11 @@ BT /F1 10 Tf 840.55 114 Td (Test House) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 8 Tf 840.55 94 Td (SHEET: AXONOMETRIC) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 840.55 80 Td (paper A3     isometric) Tj ET
+BT /F2 8 Tf 840.55 80 Td (paper A3     isometric     rev v39) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 840.55 66 Td (faces 273     solids 84) Tj ET
+BT /F2 8 Tf 840.55 66 Td (faces 273     solids 84     page 2/4) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 7.50 Tf 840.55 36 Td (hash e4b7fa15e6     v39) Tj ET
+BT /F2 7.50 Tf 840.55 36 Td (hash e4b7fa15e6     units mm) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 9 Tf 1045.15 115 Td (SELM Rust PDF plot) Tj ET
 0.42 0.45 0.50 rg
@@ -6239,7 +6433,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 1190.55 841.89] /Contents 15 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /G0 8 0 R /GA22 5 0 R /GA88 6 0 R /GA75 7 0 R >> >> >>
 endobj
 15 0 obj
-<< /Length 16792 >>
+<< /Length 18753 >>
 stream
 1 0.99 0.97 rg
 0 0 1190.55 841.89 re f
@@ -7563,7 +7757,104 @@ BT /F2 7.50 Tf 72 154.59 Td (0   1   5 m     plot 1:3) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 15 Tf 72 787.89 Td (Test House) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 72 773.89 Td (SELM Deterministic Rust plot   sheet A3 landscape   FRONT elevation \(orthographic\)   62 faces   1 unit = 1 mm) Tj ET
+BT /F2 8 Tf 72 773.89 Td (SELM Deterministic Rust plot   sheet A3 landscape   page 3/4   FRONT elevation \(orthographic\)   62 faces   1 unit = 1 mm) Tj ET
+1 1 1 rg
+38 36 300 88 re f
+0.12 0.13 0.15 RG
+0.60 w
+38 36 300 88 re S
+0.12 0.13 0.15 rg
+BT /F1 7.50 Tf 46 112 Td (LEGEND   LAYERS \(12\)) Tj ET
+0.42 0.45 0.50 RG
+0.40 w
+[] 0 d
+46 107 m
+330 107 l
+S
+0.80 0.80 0.80 rg
+46 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 96.50 Td (0 0) Tj ET
+1 1 1 rg
+46 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 86 Td (A-ANNO 5) Tj ET
+0.42 0.48 0.54 rg
+46 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 75.50 Td (A-BEAM 0) Tj ET
+0.42 0.48 0.54 rg
+46 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 65 Td (A-COLS 4) Tj ET
+0.55 0.35 0.17 rg
+46 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 54.50 Td (A-DOOR 0) Tj ET
+0.60 0.60 0.60 rg
+140.67 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 96.50 Td (A-FLOOR 5) Tj ET
+0.36 0.42 0.56 rg
+140.67 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 86 Td (A-FURN 4) Tj ET
+0.79 0.44 0.29 rg
+140.67 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 75.50 Td (A-ROOF 1) Tj ET
+0.69 0.66 0.60 rg
+140.67 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 65 Td (A-STAIR 1) Tj ET
+0.85 0.82 0.77 rg
+140.67 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 54.50 Td (A-WALL 17) Tj ET
+0.50 0.70 0.84 rg
+235.33 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 96.50 Td (A-WINDOW 0) Tj ET
+0.23 0.23 0.23 rg
+235.33 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 86 Td (C-ROAD 1) Tj ET
 1 1 1 rg
 832.55 28 330 104 re f
 0.12 0.13 0.15 RG
@@ -7592,11 +7883,11 @@ BT /F1 10 Tf 840.55 114 Td (Test House) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 8 Tf 840.55 94 Td (SHEET: ELEVATION FRONT) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 840.55 80 Td (paper A3     ortho) Tj ET
+BT /F2 8 Tf 840.55 80 Td (paper A3     ortho     rev v39) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 840.55 66 Td (width 10.60 m     height 5.43 m) Tj ET
+BT /F2 8 Tf 840.55 66 Td (width 10.60 m     height 5.43 m     page 3/4) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 7.50 Tf 840.55 36 Td (hash e4b7fa15e6     v39) Tj ET
+BT /F2 7.50 Tf 840.55 36 Td (hash e4b7fa15e6     units mm     north up) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 9 Tf 1045.15 115 Td (SELM Rust PDF plot) Tj ET
 0.42 0.45 0.50 rg
@@ -7616,7 +7907,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 1190.55 841.89] /Contents 17 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /G0 8 0 R /GA22 5 0 R /GA88 6 0 R /GA75 7 0 R >> >> >>
 endobj
 17 0 obj
-<< /Length 16712 >>
+<< /Length 18673 >>
 stream
 1 0.99 0.97 rg
 0 0 1190.55 841.89 re f
@@ -8938,7 +9229,104 @@ BT /F2 7.50 Tf 72 130 Td (0   1   5 m     plot 1:3) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 15 Tf 72 787.89 Td (Test House) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 72 773.89 Td (SELM Deterministic Rust plot   sheet A3 landscape   RIGHT elevation \(orthographic\)   62 faces   1 unit = 1 mm) Tj ET
+BT /F2 8 Tf 72 773.89 Td (SELM Deterministic Rust plot   sheet A3 landscape   page 4/4   RIGHT elevation \(orthographic\)   62 faces   1 unit = 1 mm) Tj ET
+1 1 1 rg
+38 36 300 88 re f
+0.12 0.13 0.15 RG
+0.60 w
+38 36 300 88 re S
+0.12 0.13 0.15 rg
+BT /F1 7.50 Tf 46 112 Td (LEGEND   LAYERS \(12\)) Tj ET
+0.42 0.45 0.50 RG
+0.40 w
+[] 0 d
+46 107 m
+330 107 l
+S
+0.80 0.80 0.80 rg
+46 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 96.50 Td (0 0) Tj ET
+1 1 1 rg
+46 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 86 Td (A-ANNO 5) Tj ET
+0.42 0.48 0.54 rg
+46 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 75.50 Td (A-BEAM 0) Tj ET
+0.42 0.48 0.54 rg
+46 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 65 Td (A-COLS 4) Tj ET
+0.55 0.35 0.17 rg
+46 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 54.50 Td (A-DOOR 0) Tj ET
+0.60 0.60 0.60 rg
+140.67 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 96.50 Td (A-FLOOR 5) Tj ET
+0.36 0.42 0.56 rg
+140.67 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 86 Td (A-FURN 4) Tj ET
+0.79 0.44 0.29 rg
+140.67 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 75.50 Td (A-ROOF 1) Tj ET
+0.69 0.66 0.60 rg
+140.67 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 65 Td (A-STAIR 1) Tj ET
+0.85 0.82 0.77 rg
+140.67 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 54.50 Td (A-WALL 17) Tj ET
+0.50 0.70 0.84 rg
+235.33 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 96.50 Td (A-WINDOW 0) Tj ET
+0.23 0.23 0.23 rg
+235.33 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 86 Td (C-ROAD 1) Tj ET
 1 1 1 rg
 832.55 28 330 104 re f
 0.12 0.13 0.15 RG
@@ -8967,11 +9355,11 @@ BT /F1 10 Tf 840.55 114 Td (Test House) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 8 Tf 840.55 94 Td (SHEET: ELEVATION RIGHT) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 840.55 80 Td (paper A3     ortho) Tj ET
+BT /F2 8 Tf 840.55 80 Td (paper A3     ortho     rev v39) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 840.55 66 Td (width 8.60 m     height 5.43 m) Tj ET
+BT /F2 8 Tf 840.55 66 Td (width 8.60 m     height 5.43 m     page 4/4) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 7.50 Tf 840.55 36 Td (hash e4b7fa15e6     v39) Tj ET
+BT /F2 7.50 Tf 840.55 36 Td (hash e4b7fa15e6     units mm     north up) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 9 Tf 1045.15 115 Td (SELM Rust PDF plot) Tj ET
 0.42 0.45 0.50 rg
@@ -9001,14 +9389,14 @@ xref
 0000000553 00000 n 
 0000000638 00000 n 
 0000000846 00000 n 
-0000022262 00000 n 
-0000022470 00000 n 
-0000073608 00000 n 
-0000073816 00000 n 
-0000090662 00000 n 
-0000090870 00000 n 
+0000024223 00000 n 
+0000024431 00000 n 
+0000077517 00000 n 
+0000077725 00000 n 
+0000096532 00000 n 
+0000096740 00000 n 
 trailer
 << /Size 18 /Root 1 0 R /Info 9 0 R >>
 startxref
-107636
+115467
 %%EOF

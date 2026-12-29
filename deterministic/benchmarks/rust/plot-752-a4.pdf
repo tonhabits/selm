@@ -31,7 +31,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 841.89 595.28] /Contents 11 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /G0 8 0 R /GA22 5 0 R /GA88 6 0 R /GA75 7 0 R >> >> >>
 endobj
 11 0 obj
-<< /Length 37464 >>
+<< /Length 39716 >>
 stream
 1 0.99 0.97 rg
 0 0 841.89 595.28 re f
@@ -3258,9 +3258,122 @@ BT /F1 8 Tf 20 234.64 Td (27.86 m) Tj ET
 0.42 0.45 0.50 rg
 BT /F2 7.50 Tf 58 152 Td (0   1   5 m     plot 1:32) Tj ET
 0.12 0.13 0.15 rg
+739.89 533.28 m
+730.89 515.28 l
+739.89 521.28 l
+748.89 515.28 l
+h
+f
+0.12 0.13 0.15 rg
+BT /F1 9 Tf 737.64 501.28 Td (N) Tj ET
+0.12 0.13 0.15 rg
 BT /F1 15 Tf 58 541.28 Td (752 High St   9 Apartments \(SELM Deterministic\)) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 58 527.28 Td (SELM Deterministic Rust plot   sheet A4 landscape   1 unit = 1 mm   column 36   floor 18   label 9   roof 9   wall 36) Tj ET
+BT /F2 8 Tf 58 527.28 Td (SELM Deterministic Rust plot   sheet A4 landscape   page 1/1   1 unit = 1 mm   column 36   floor 18   label 9   roof 9   wall 36) Tj ET
+1 1 1 rg
+38 36 300 88 re f
+0.12 0.13 0.15 RG
+0.60 w
+38 36 300 88 re S
+0.12 0.13 0.15 rg
+BT /F1 7.50 Tf 46 112 Td (LEGEND   LAYERS \(13\)) Tj ET
+0.42 0.45 0.50 RG
+0.40 w
+[] 0 d
+46 107 m
+330 107 l
+S
+0.80 0.80 0.80 rg
+46 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 96.50 Td (0 0) Tj ET
+1 1 1 rg
+46 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 86 Td (A-ANNO 9) Tj ET
+0.42 0.48 0.54 rg
+46 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 75.50 Td (A-BEAM 0) Tj ET
+0.42 0.48 0.54 rg
+46 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 65 Td (A-COLS 36) Tj ET
+0.55 0.35 0.17 rg
+46 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+46 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 59 54.50 Td (A-DOOR 0) Tj ET
+0.60 0.60 0.60 rg
+140.67 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 96.50 Td (A-FLOOR 9) Tj ET
+0.36 0.42 0.56 rg
+140.67 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 86 Td (A-FURN 0) Tj ET
+0.79 0.44 0.29 rg
+140.67 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 75.50 Td (A-ROOF 9) Tj ET
+0.69 0.66 0.60 rg
+140.67 64.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 64.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 65 Td (A-STAIR 0) Tj ET
+0.85 0.82 0.77 rg
+140.67 54 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+140.67 54 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 153.67 54.50 Td (A-WALL 36) Tj ET
+0.50 0.70 0.84 rg
+235.33 96 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 96 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 96.50 Td (A-WINDOW 0) Tj ET
+0.23 0.23 0.23 rg
+235.33 85.50 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 85.50 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 86 Td (C-ROAD 0) Tj ET
+0.60 0.64 0.69 rg
+235.33 75 9 6 re f
+0.12 0.13 0.15 RG
+0.30 w
+235.33 75 9 6 re S
+0.12 0.13 0.15 rg
+BT /F2 6.50 Tf 248.33 75.50 Td (A-DECK 9) Tj ET
 1 1 1 rg
 483.89 28 330 104 re f
 0.12 0.13 0.15 RG
@@ -3289,11 +3402,11 @@ BT /F1 10 Tf 491.89 114 Td (752 High St   9 Apartments \(S ) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 8 Tf 491.89 94 Td (SHEET: PLAN) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 491.89 80 Td (paper A4     1:32) Tj ET
+BT /F2 8 Tf 491.89 80 Td (paper A4     1:32     rev v109) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 8 Tf 491.89 66 Td (size 67.94 x 27.86 m) Tj ET
+BT /F2 8 Tf 491.89 66 Td (size 67.94 x 27.86 m     page 1/1) Tj ET
 0.42 0.45 0.50 rg
-BT /F2 7.50 Tf 491.89 36 Td (hash f9c4c2f866     v109) Tj ET
+BT /F2 7.50 Tf 491.89 36 Td (hash f9c4c2f866     units mm     north up) Tj ET
 0.12 0.13 0.15 rg
 BT /F1 9 Tf 696.49 115 Td (SELM Rust PDF plot) Tj ET
 0.42 0.45 0.50 rg
@@ -3328,5 +3441,5 @@ xref
 trailer
 << /Size 12 /Root 1 0 R /Info 9 0 R >>
 startxref
-38342
+40594
 %%EOF

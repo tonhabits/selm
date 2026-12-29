@@ -1,4 +1,5 @@
 //! Native vector PDF plot export (paperspace-style sheet with title block).
+use std::collections::BTreeMap;
 use selm_core::design::*;
 use selm_core::math::*;
 use selm_core::takeoff::compute_takeoff;
@@ -152,10 +153,105 @@ fn sheet_size(sheet: &str) -> (f64, f64, &'static str) {
     }
 }
 
+#[derive(Clone, Copy)]
+struct SheetMeta { page: usize, total: usize }
+
+impl SheetMeta {
+    fn single() -> Self { SheetMeta { page: 1, total: 1 } }
+    fn label(&self) -> String { format!("page {}/{}", self.page, self.total) }
+}
+
+fn truncate_chars(s: &str, max: usize) -> String {
+    if s.chars().count() > max { format!("{}…", s.chars().take(max - 1).collect::<String>()) } else { s.to_string() }
+}
+
+/// Legend box (bottom-left): visible layer swatches with element counts, 3 columns.
+fn draw_legend(c: &mut Canvas, design: &Design, x: f64, y: f64, w: f64, h: f64, ink: [f32; 3], muted: [f32; 3]) -> usize {
+    c.rect_fill(x, y, w, h, [1.0, 1.0, 1.0]);
+    c.rect_stroke(x, y, w, h, ink, 0.6);
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for el in &design.elements { *counts.entry(el.layer.as_str()).or_insert(0) += 1; }
+    let mut rows: Vec<(String, String, usize, bool)> = Vec::new();
+    for (name, layer) in &design.layers {
+        let n = counts.get(name.as_str()).copied().unwrap_or(0);
+        rows.push((name.clone(), layer.color.clone(), n, layer.visible));
+    }
+    for (name, n) in &counts {
+        if !design.layers.contains_key(*name) {
+            rows.push((name.to_string(), "#9aa4b0".into(), *n, true));
+        }
+    }
+    c.text(x + 8.0, y + h - 12.0, 7.5, ink, "F1", &format!("LEGEND · LAYERS ({})", rows.len()), 0);
+    c.line(x + 8.0, y + h - 17.0, x + w - 8.0, y + h - 17.0, muted, 0.4, None);
+    let cols = 3usize;
+    let col_w = (w - 16.0) / cols as f64;
+    let row_h = 10.5;
+    let per_col = (((h - 26.0) / row_h).floor() as usize).max(1);
+    let cap = per_col * cols;
+    let shown = rows.len().min(cap);
+    for (i, (name, color, n, visible)) in rows.iter().take(shown).enumerate() {
+        let col = i / per_col;
+        let row = i % per_col;
+        let rx = x + 8.0 + col as f64 * col_w;
+        let ry = y + h - 28.0 - row as f64 * row_h;
+        let rgb = hex_to_rgb(color);
+        if *visible {
+            c.rect_fill(rx, ry, 9.0, 6.0, rgb);
+            c.rect_stroke(rx, ry, 9.0, 6.0, ink, 0.3);
+        } else {
+            c.rect_stroke(rx, ry, 9.0, 6.0, muted, 0.3);
+            c.line(rx, ry, rx + 9.0, ry + 6.0, muted, 0.3, None);
+        }
+        let label = truncate_chars(name, 12);
+        let suffix = if *visible { format!(" {}", n) } else { format!(" {} off", n) };
+        c.text(rx + 13.0, ry + 0.5, 6.5, if *visible { ink } else { muted }, "F2", &format!("{}{}", label, suffix), 0);
+    }
+    if rows.len() > shown {
+        c.text(x + w - 8.0, y + 5.0, 6.5, muted, "F2", &format!("+{} more", rows.len() - shown), 2);
+    }
+    shown
+}
+
+struct TitleBlock<'a> {
+    sheet_title: &'a str,
+    paper: &'a str,
+    scale_line: String,
+    info_line: String,
+    hash_line: String,
+    right_lines: Vec<String>,
+    footer_right: String,
+}
+
+fn draw_title_block(c: &mut Canvas, page_w: f64, margin: f64, design: &Design, ink: [f32; 3], muted: [f32; 3], tb: &TitleBlock) {
+    let tb_w = 330.0;
+    let tb_h = 104.0;
+    let tb_x = page_w - margin - tb_w;
+    let tb_y = margin;
+    c.rect_fill(tb_x, tb_y, tb_w, tb_h, [1.0, 1.0, 1.0]);
+    c.rect_stroke(tb_x, tb_y, tb_w, tb_h, ink, 1.0);
+    c.line(tb_x, tb_y + tb_h - 26.0, tb_x + tb_w, tb_y + tb_h - 26.0, ink, 0.6, None);
+    c.line(tb_x + tb_w * 0.62, tb_y, tb_x + tb_w * 0.62, tb_y + tb_h - 26.0, ink, 0.6, None);
+    c.line(tb_x, tb_y + 24.0, tb_x + tb_w * 0.62, tb_y + 24.0, ink, 0.4, None);
+    c.text(tb_x + 8.0, tb_y + tb_h - 18.0, 10.0, ink, "F1", &truncate_chars(&design.name, 30), 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 38.0, 8.0, ink, "F1", tb.sheet_title, 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 52.0, 8.0, muted, "F2", &format!("paper {}  ·  {}", tb.paper, tb.scale_line), 0);
+    c.text(tb_x + 8.0, tb_y + tb_h - 66.0, 8.0, muted, "F2", &tb.info_line, 0);
+    c.text(tb_x + 8.0, tb_y + 8.0, 7.5, muted, "F2", &tb.hash_line, 0);
+    let rx = tb_x + tb_w * 0.62 + 8.0;
+    c.text(rx, tb_y + tb_h - 17.0, 9.0, ink, "F1", "SELM Rust PDF plot", 0);
+    for (i, line) in tb.right_lines.iter().take(5).enumerate() {
+        c.text(rx, tb_y + tb_h - 30.0 - i as f64 * 12.0, 7.5, muted, "F2", line, 0);
+    }
+    c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &tb.footer_right, 0);
+}
+
 fn build_plan_page(design: &Design, sheet: &str) -> (f64, f64, &'static str, String) {
+    build_plan_page_meta(design, sheet, SheetMeta::single())
+}
+
+fn build_plan_page_meta(design: &Design, sheet: &str, meta: SheetMeta) -> (f64, f64, &'static str, String) {
     let (page_w, page_h, sheet_name) = sheet_size(sheet);
     let margin = 28.0;
-    let tb_w = 330.0;
     let tb_h = 104.0;
     let gap = 18.0;
     let draw_x0 = margin + 30.0;
@@ -337,39 +433,33 @@ fn build_plan_page(design: &Design, sheet: &str) -> (f64, f64, &'static str, Str
         m
     };
     let counts_str: Vec<String> = counts.iter().map(|(k, n)| format!("{} {}", k, n)).collect();
-    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · 1 unit = 1 mm · {}", sheet_name, counts_str.join(" · ")), 0);
+    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · {} · 1 unit = 1 mm · {}", sheet_name, meta.label(), counts_str.join(" · ")), 0);
 
-    // title block (bottom right)
-    let tb_x = page_w - margin - tb_w;
-    let tb_y = margin;
-    c.rect_fill(tb_x, tb_y, tb_w, tb_h, [1.0, 1.0, 1.0]);
-    c.rect_stroke(tb_x, tb_y, tb_w, tb_h, ink, 1.0);
-    c.line(tb_x, tb_y + tb_h - 26.0, tb_x + tb_w, tb_y + tb_h - 26.0, ink, 0.6, None);
-    c.line(tb_x + tb_w * 0.62, tb_y, tb_x + tb_w * 0.62, tb_y + tb_h - 26.0, ink, 0.6, None);
-    c.line(tb_x, tb_y + 24.0, tb_x + tb_w * 0.62, tb_y + 24.0, ink, 0.4, None);
-    let tb_title: String = if design.name.chars().count() > 30 { format!("{}…", design.name.chars().take(29).collect::<String>()) } else { design.name.clone() };
-    c.text(tb_x + 8.0, tb_y + tb_h - 18.0, 10.0, ink, "F1", &tb_title, 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 38.0, 8.0, ink, "F1", "SHEET: PLAN", 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 52.0, 8.0, muted, "F2", &format!("paper {}  ·  1:{:.0}", sheet_name, 25.4 / (72.0 * scale)), 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 66.0, 8.0, muted, "F2", &format!("size {:.2} x {:.2} m", b.w / 1000.0, b.d / 1000.0), 0);
-    c.text(tb_x + 8.0, tb_y + 8.0, 7.5, muted, "F2", &format!("hash {}  ·  v{}", design.hash().chars().take(10).collect::<String>(), design.version), 0);
+    // legend (bottom-left) + title block (bottom-right)
+    draw_legend(&mut c, design, margin + 10.0, margin + 8.0, 300.0, tb_h - 16.0, ink, muted);
     let tk = compute_takeoff(design);
-    let rx = tb_x + tb_w * 0.62 + 8.0;
-    c.text(rx, tb_y + tb_h - 17.0, 9.0, ink, "F1", "SELM Rust PDF plot", 0);
-    c.text(rx, tb_y + tb_h - 30.0, 7.5, muted, "F2", &format!("elements {}", design.elements.len()), 0);
-    c.text(rx, tb_y + tb_h - 42.0, 7.5, muted, "F2", &format!("layers {}", design.layers.len()), 0);
-    c.text(rx, tb_y + tb_h - 54.0, 7.5, muted, "F2", &format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
-    c.text(rx, tb_y + tb_h - 66.0, 7.5, muted, "F2", &format!("floor {:.2} m2", tk.totals.floor_area_m2), 0);
-    c.text(rx, tb_y + tb_h - 78.0, 7.5, muted, "F2", &format!("wall {:.1} m2", tk.totals.wall_area_m2), 0);
-    c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &format!("sheet {} · plan", sheet_name), 0);
+    draw_title_block(&mut c, page_w, margin, design, ink, muted, &TitleBlock {
+        sheet_title: "SHEET: PLAN",
+        paper: sheet_name,
+        scale_line: format!("1:{:.0}  ·  rev v{}", 25.4 / (72.0 * scale), design.version),
+        info_line: format!("size {:.2} x {:.2} m  ·  {}", b.w / 1000.0, b.d / 1000.0, meta.label()),
+        hash_line: format!("hash {}  ·  units mm  ·  north up", design.hash().chars().take(10).collect::<String>()),
+        right_lines: vec![
+            format!("elements {}", design.elements.len()),
+            format!("layers {}", design.layers.len()),
+            format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()),
+            format!("floor {:.2} m2", tk.totals.floor_area_m2),
+            format!("wall {:.1} m2", tk.totals.wall_area_m2),
+        ],
+        footer_right: format!("sheet {} · plan", sheet_name),
+    });
 
     (page_w, page_h, sheet_name, c.ops)
 }
 
-fn build_axon_page(design: &Design, sheet: &str) -> (f64, f64, &'static str, String) {
+fn build_axon_page_meta(design: &Design, sheet: &str, meta: SheetMeta) -> (f64, f64, &'static str, String) {
     let (page_w, page_h, sheet_name) = sheet_size(sheet);
     let margin = 28.0;
-    let tb_w = 330.0;
     let tb_h = 104.0;
     let ink = [0.12, 0.13, 0.15];
     let muted = [0.42, 0.45, 0.50];
@@ -444,28 +534,22 @@ fn build_axon_page(design: &Design, sheet: &str) -> (f64, f64, &'static str, Str
         c.stroke(&scr, [0.10, 0.10, 0.10], 0.25, true, None);
     }
     c.text(draw_x0, page_h - margin - 26.0, 15.0, ink, "F1", &design.name, 0);
-    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · isometric axon (30°) · {} faces · 1 unit = 1 mm", sheet_name, faces.len()), 0);
-    let tb_x = page_w - margin - tb_w;
-    let tb_y = margin;
-    c.rect_fill(tb_x, tb_y, tb_w, tb_h, [1.0, 1.0, 1.0]);
-    c.rect_stroke(tb_x, tb_y, tb_w, tb_h, ink, 1.0);
-    c.line(tb_x, tb_y + tb_h - 26.0, tb_x + tb_w, tb_y + tb_h - 26.0, ink, 0.6, None);
-    c.line(tb_x + tb_w * 0.62, tb_y, tb_x + tb_w * 0.62, tb_y + tb_h - 26.0, ink, 0.6, None);
-    c.line(tb_x, tb_y + 24.0, tb_x + tb_w * 0.62, tb_y + 24.0, ink, 0.4, None);
-    let tb_title: String = if design.name.chars().count() > 30 { format!("{}…", design.name.chars().take(29).collect::<String>()) } else { design.name.clone() };
-    c.text(tb_x + 8.0, tb_y + tb_h - 18.0, 10.0, ink, "F1", &tb_title, 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 38.0, 8.0, ink, "F1", "SHEET: AXONOMETRIC", 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 52.0, 8.0, muted, "F2", &format!("paper {}  ·  isometric", sheet_name), 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 66.0, 8.0, muted, "F2", &format!("faces {}  ·  solids {}", faces.len(), design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
-    c.text(tb_x + 8.0, tb_y + 8.0, 7.5, muted, "F2", &format!("hash {}  ·  v{}", design.hash().chars().take(10).collect::<String>(), design.version), 0);
-    let rx = tb_x + tb_w * 0.62 + 8.0;
-    c.text(rx, tb_y + tb_h - 17.0, 9.0, ink, "F1", "SELM Rust PDF plot", 0);
-    c.text(rx, tb_y + tb_h - 30.0, 7.5, muted, "F2", &format!("elements {}", design.elements.len()), 0);
-    c.text(rx, tb_y + tb_h - 42.0, 7.5, muted, "F2", &format!("layers {}", design.layers.len()), 0);
-    c.text(rx, tb_y + tb_h - 54.0, 7.5, muted, "F2", &format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
-    c.text(rx, tb_y + tb_h - 66.0, 7.5, muted, "F2", &format!("floor {:.2} m2", compute_takeoff(design).totals.floor_area_m2), 0);
-    c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &format!("sheet {} · axon", sheet_name), 0);
-    let _ = ink;
+    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · {} · isometric axon (30°) · {} faces · 1 unit = 1 mm", sheet_name, meta.label(), faces.len()), 0);
+    draw_legend(&mut c, design, margin + 10.0, margin + 8.0, 300.0, tb_h - 16.0, ink, muted);
+    draw_title_block(&mut c, page_w, margin, design, ink, muted, &TitleBlock {
+        sheet_title: "SHEET: AXONOMETRIC",
+        paper: sheet_name,
+        scale_line: format!("isometric  ·  rev v{}", design.version),
+        info_line: format!("faces {}  ·  solids {}  ·  {}", faces.len(), design.elements.iter().map(|e| e.solids.len()).sum::<usize>(), meta.label()),
+        hash_line: format!("hash {}  ·  units mm", design.hash().chars().take(10).collect::<String>()),
+        right_lines: vec![
+            format!("elements {}", design.elements.len()),
+            format!("layers {}", design.layers.len()),
+            format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()),
+            format!("floor {:.2} m2", compute_takeoff(design).totals.floor_area_m2),
+        ],
+        footer_right: format!("sheet {} · axon", sheet_name),
+    });
     (page_w, page_h, sheet_name, c.ops)
 }
 
@@ -478,11 +562,10 @@ fn elev_dirs(dir: &str) -> ([f64; 3], [f64; 3], &'static str) {
     }
 }
 
-fn build_elev_page(design: &Design, sheet: &str, dir: &str) -> (f64, f64, &'static str, String) {
+fn build_elev_page_meta(design: &Design, sheet: &str, dir: &str, meta: SheetMeta) -> (f64, f64, &'static str, String) {
     let (page_w, page_h, sheet_name) = sheet_size(sheet);
     let (fwd, hv, label) = elev_dirs(dir);
     let margin = 28.0;
-    let tb_w = 330.0;
     let tb_h = 104.0;
     let ink = [0.12, 0.13, 0.15];
     let muted = [0.42, 0.45, 0.50];
@@ -595,32 +678,27 @@ fn build_elev_page(design: &Design, sheet: &str, dir: &str) -> (f64, f64, &'stat
     c.text(bar_x, bar_y - 10.0, 7.5, muted, "F2", &format!("0   1   5 m  ·  plot 1:{:.0}", 25.4 / (72.0 * scale)), 0);
 
     c.text(draw_x0, page_h - margin - 26.0, 15.0, ink, "F1", &design.name, 0);
-    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · {} elevation (orthographic) · {} faces · 1 unit = 1 mm", sheet_name, label, faces.len()), 0);
+    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · {} · {} elevation (orthographic) · {} faces · 1 unit = 1 mm", sheet_name, meta.label(), label, faces.len()), 0);
 
-    let tb_x = page_w - margin - tb_w;
-    let tb_y = margin;
-    c.rect_fill(tb_x, tb_y, tb_w, tb_h, [1.0, 1.0, 1.0]);
-    c.rect_stroke(tb_x, tb_y, tb_w, tb_h, ink, 1.0);
-    c.line(tb_x, tb_y + tb_h - 26.0, tb_x + tb_w, tb_y + tb_h - 26.0, ink, 0.6, None);
-    c.line(tb_x + tb_w * 0.62, tb_y, tb_x + tb_w * 0.62, tb_y + tb_h - 26.0, ink, 0.6, None);
-    c.line(tb_x, tb_y + 24.0, tb_x + tb_w * 0.62, tb_y + 24.0, ink, 0.4, None);
-    let tb_title: String = if design.name.chars().count() > 30 { format!("{}…", design.name.chars().take(29).collect::<String>()) } else { design.name.clone() };
-    c.text(tb_x + 8.0, tb_y + tb_h - 18.0, 10.0, ink, "F1", &tb_title, 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 38.0, 8.0, ink, "F1", &format!("SHEET: ELEVATION {}", label), 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 52.0, 8.0, muted, "F2", &format!("paper {}  ·  ortho", sheet_name), 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 66.0, 8.0, muted, "F2", &format!("width {:.2} m  ·  height {:.2} m", (max_x - min_x) / 1000.0, (max_y - min_y) / 1000.0), 0);
-    c.text(tb_x + 8.0, tb_y + 8.0, 7.5, muted, "F2", &format!("hash {}  ·  v{}", design.hash().chars().take(10).collect::<String>(), design.version), 0);
-    let rx = tb_x + tb_w * 0.62 + 8.0;
-    c.text(rx, tb_y + tb_h - 17.0, 9.0, ink, "F1", "SELM Rust PDF plot", 0);
-    c.text(rx, tb_y + tb_h - 30.0, 7.5, muted, "F2", &format!("elements {}", design.elements.len()), 0);
-    c.text(rx, tb_y + tb_h - 42.0, 7.5, muted, "F2", &format!("layers {}", design.layers.len()), 0);
-    c.text(rx, tb_y + tb_h - 54.0, 7.5, muted, "F2", &format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
-    c.text(rx, tb_y + tb_h - 66.0, 7.5, muted, "F2", &format!("faces {}", faces.len()), 0);
-    c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &format!("sheet {} · elev {}", sheet_name, label.to_lowercase()), 0);
+    draw_legend(&mut c, design, margin + 10.0, margin + 8.0, 300.0, tb_h - 16.0, ink, muted);
+    draw_title_block(&mut c, page_w, margin, design, ink, muted, &TitleBlock {
+        sheet_title: &format!("SHEET: ELEVATION {}", label),
+        paper: sheet_name,
+        scale_line: format!("ortho  ·  rev v{}", design.version),
+        info_line: format!("width {:.2} m  ·  height {:.2} m  ·  {}", (max_x - min_x) / 1000.0, (max_y - min_y) / 1000.0, meta.label()),
+        hash_line: format!("hash {}  ·  units mm  ·  north up", design.hash().chars().take(10).collect::<String>()),
+        right_lines: vec![
+            format!("elements {}", design.elements.len()),
+            format!("layers {}", design.layers.len()),
+            format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()),
+            format!("faces {}", faces.len()),
+        ],
+        footer_right: format!("sheet {} · elev {}", sheet_name, label.to_lowercase()),
+    });
     (page_w, page_h, sheet_name, c.ops)
 }
 
-fn build_section_page(design: &Design, sheet: &str, axis: &str) -> (f64, f64, &'static str, String) {
+fn build_section_page_meta(design: &Design, sheet: &str, axis: &str, meta: SheetMeta) -> (f64, f64, &'static str, String) {
     let (page_w, page_h, sheet_name) = sheet_size(sheet);
     let is_b = axis.to_lowercase().contains('b');
     let (label, cut_axis, hv, viewer): (&str, [f64; 3], [f64; 3], [f64; 3]) = if is_b {
@@ -629,7 +707,6 @@ fn build_section_page(design: &Design, sheet: &str, axis: &str) -> (f64, f64, &'
         ("A-A", [0.0, 1.0, 0.0], [1.0, 0.0, 0.0], [0.0, -1.0, 0.0])
     };
     let margin = 28.0;
-    let tb_w = 330.0;
     let tb_h = 104.0;
     let ink = [0.12, 0.13, 0.15];
     let muted = [0.42, 0.45, 0.50];
@@ -838,28 +915,23 @@ fn build_section_page(design: &Design, sheet: &str, axis: &str) -> (f64, f64, &'
     c.text(bar_x, bar_y - 10.0, 7.5, muted, "F2", &format!("0   1   5 m  ·  plot 1:{:.0}", 25.4 / (72.0 * scale)), 0);
 
     c.text(draw_x0, page_h - margin - 26.0, 15.0, ink, "F1", &design.name, 0);
-    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · section {} (cut at {:.2} m) · {} faces · 1 unit = 1 mm", sheet_name, label, cut / 1000.0, faces.len()), 0);
+    c.text(draw_x0, page_h - margin - 40.0, 8.0, muted, "F2", &format!("SELM Deterministic Rust plot · sheet {} landscape · {} · section {} (cut at {:.2} m) · {} faces · 1 unit = 1 mm", sheet_name, meta.label(), label, cut / 1000.0, faces.len()), 0);
 
-    let tb_x = page_w - margin - tb_w;
-    let tb_y = margin;
-    c.rect_fill(tb_x, tb_y, tb_w, tb_h, [1.0, 1.0, 1.0]);
-    c.rect_stroke(tb_x, tb_y, tb_w, tb_h, ink, 1.0);
-    c.line(tb_x, tb_y + tb_h - 26.0, tb_x + tb_w, tb_y + tb_h - 26.0, ink, 0.6, None);
-    c.line(tb_x + tb_w * 0.62, tb_y, tb_x + tb_w * 0.62, tb_y + tb_h - 26.0, ink, 0.6, None);
-    c.line(tb_x, tb_y + 24.0, tb_x + tb_w * 0.62, tb_y + 24.0, ink, 0.4, None);
-    let tb_title: String = if design.name.chars().count() > 30 { format!("{}…", design.name.chars().take(29).collect::<String>()) } else { design.name.clone() };
-    c.text(tb_x + 8.0, tb_y + tb_h - 18.0, 10.0, ink, "F1", &tb_title, 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 38.0, 8.0, ink, "F1", &format!("SHEET: SECTION {}", label), 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 52.0, 8.0, muted, "F2", &format!("paper {}  ·  section", sheet_name), 0);
-    c.text(tb_x + 8.0, tb_y + tb_h - 66.0, 8.0, muted, "F2", &format!("cut {:.2} m  ·  {} faces", cut / 1000.0, faces.len()), 0);
-    c.text(tb_x + 8.0, tb_y + 8.0, 7.5, muted, "F2", &format!("hash {}  ·  v{}", design.hash().chars().take(10).collect::<String>(), design.version), 0);
-    let rx = tb_x + tb_w * 0.62 + 8.0;
-    c.text(rx, tb_y + tb_h - 17.0, 9.0, ink, "F1", "SELM Rust PDF plot", 0);
-    c.text(rx, tb_y + tb_h - 30.0, 7.5, muted, "F2", &format!("elements {}", design.elements.len()), 0);
-    c.text(rx, tb_y + tb_h - 42.0, 7.5, muted, "F2", &format!("layers {}", design.layers.len()), 0);
-    c.text(rx, tb_y + tb_h - 54.0, 7.5, muted, "F2", &format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()), 0);
-    c.text(rx, tb_y + tb_h - 66.0, 7.5, muted, "F2", &format!("cut faces {}", faces.iter().filter(|f| f.cut).count()), 0);
-    c.text(rx, tb_y + 8.0, 7.5, muted, "F2", &format!("sheet {} · section {}", sheet_name, label.to_lowercase()), 0);
+    draw_legend(&mut c, design, margin + 10.0, margin + 8.0, 300.0, tb_h - 16.0, ink, muted);
+    draw_title_block(&mut c, page_w, margin, design, ink, muted, &TitleBlock {
+        sheet_title: &format!("SHEET: SECTION {}", label),
+        paper: sheet_name,
+        scale_line: format!("section  ·  rev v{}", design.version),
+        info_line: format!("cut {:.2} m  ·  {} faces  ·  {}", cut / 1000.0, faces.len(), meta.label()),
+        hash_line: format!("hash {}  ·  units mm  ·  north up", design.hash().chars().take(10).collect::<String>()),
+        right_lines: vec![
+            format!("elements {}", design.elements.len()),
+            format!("layers {}", design.layers.len()),
+            format!("solids {}", design.elements.iter().map(|e| e.solids.len()).sum::<usize>()),
+            format!("cut faces {}", faces.iter().filter(|f| f.cut).count()),
+        ],
+        footer_right: format!("sheet {} · section {}", sheet_name, label.to_lowercase()),
+    });
     (page_w, page_h, sheet_name, c.ops)
 }
 
@@ -907,16 +979,18 @@ fn write_pdf_pages(pages: &[(f64, f64, String)]) -> Vec<u8> {
 
 pub fn plot_pdf_pages(design: &Design, sheet: &str, pages: &[&str]) -> Result<Vec<u8>, String> {
     let mut out_pages: Vec<(f64, f64, String)> = Vec::new();
-    for p in pages {
+    let total = pages.len().max(1);
+    for (i, p) in pages.iter().enumerate() {
         let key = p.to_lowercase();
+        let meta = SheetMeta { page: i + 1, total };
         let (w, h, _, content) = if key == "axon" || key == "iso" {
-            build_axon_page(design, sheet)
+            build_axon_page_meta(design, sheet, meta)
         } else if key.starts_with("elev") {
-            build_elev_page(design, sheet, &key)
+            build_elev_page_meta(design, sheet, &key, meta)
         } else if key.starts_with("section") || key.starts_with("potongan") {
-            build_section_page(design, sheet, &key)
+            build_section_page_meta(design, sheet, &key, meta)
         } else {
-            build_plan_page(design, sheet)
+            build_plan_page_meta(design, sheet, meta)
         };
         out_pages.push((w, h, content));
     }
@@ -981,16 +1055,41 @@ mod tests {
     }
 
     #[test]
+    fn pdf_legend_and_title_block_kop() {
+        let design = selm_core::parametric::demo_design();
+        let set = plot_pdf_pages(&design, "A3", &["plan", "axon", "elev-front", "section-a"]).expect("set");
+        let text = String::from_utf8_lossy(&set).to_string();
+        assert!(text.contains("/Count 4"));
+        assert_eq!(text.matches("LEGEND").count(), 4, "legend must be on every page");
+        assert_eq!(text.matches("LAYERS").count(), 4);
+        assert!(text.contains("A-WALL"), "layer swatch label missing");
+        assert!(text.contains("A-ROOF"));
+        assert!(text.contains("C-ROAD"));
+        assert!(text.contains(&format!("rev v{}", design.version)), "revision in title block");
+        assert!(text.contains("units mm"));
+        assert!(text.contains("north up"));
+        assert!(text.contains("page 1/4"));
+        assert!(text.contains("page 4/4"));
+        let single = plot_pdf_pages(&design, "A3", &["plan"]).expect("plan");
+        let one = String::from_utf8_lossy(&single).to_string();
+        assert!(one.contains("page 1/1"));
+        assert!(one.contains("LEGEND"));
+        let (_, _, _, ops) = build_elev_page_meta(&design, "A3", "elev-front", SheetMeta::single());
+        assert!(ops.contains("LEGEND"));
+        assert!(ops.contains("SHEET: ELEVATION FRONT"));
+    }
+
+    #[test]
     fn elevation_ground_line_spans_sheet() {
         let design = selm_core::parametric::demo_design();
-        let (_, _page_h, _, ops) = build_elev_page(&design, "A3", "elev-front");
+        let (_, _page_h, _, ops) = build_elev_page_meta(&design, "A3", "elev-front", SheetMeta::single());
         let marker = "0.55 0.40 0.28 RG";
         let at = ops.find(marker).expect("ground stroke missing");
         let after = &ops[at + marker.len()..];
         let first_line = after.lines().find(|l| l.ends_with(" m")).expect("ground move op");
         let x: f64 = first_line.split_whitespace().next().unwrap().parse().unwrap();
         assert!(x > 0.0 && x < 1200.0, "ground line starts at x={:.1} inside the sheet", x);
-        let (_, _ph, _, back) = build_elev_page(&design, "A3", "elev-back");
+        let (_, _ph, _, back) = build_elev_page_meta(&design, "A3", "elev-back", SheetMeta::single());
         let bat = back.find(marker).expect("back ground missing");
         let bx: f64 = back[bat + marker.len()..].lines().find(|l| l.ends_with(" m")).unwrap()
             .split_whitespace().next().unwrap().parse().unwrap();

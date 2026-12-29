@@ -159,7 +159,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 
 ## 8. Bukti terukur SELM JS (root)
 
-- **Test**: `npm test` → **53/53 lulus** (agent, benchmark, control, core, dsl, dxf, model5d, nano, sunlight, takeoff, web + nrm1 4 + earned-value 5 + baseline 4).
+- **Test**: `npm test` → **56/56 lulus** (agent, benchmark, control, core, dsl, dxf, model5d, nano, sunlight, takeoff, web + nrm1 4 + earned-value 5 + baseline 4 + element-refs 3).
 - **5D Model CDP** (Edge headless 1440×900, 0 console error):
   - KPI: `Rp 103.5 jt`, `Rp 1.3 jt`, `2026-05-05`, `0.0 wks`, `Rp 87.0 jt` (80 m², 120 hari).
   - Packages: 18/18; toggle roofing → 17/18, planned to date `Rp 87.0 jt` → `Rp 73.8 jt`.

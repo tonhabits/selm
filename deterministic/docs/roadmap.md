@@ -1,4 +1,11 @@
-# Roadmap & Status — SELM Deterministic 1.11.0
+# Roadmap & Status — SELM Deterministic 1.12.0
+
+## Selesai di 1.12.0 (launcher manager + temporary works)
+
+- [x] **Launcher / manager gaya ArtCraft Launcher**: `src/core/launcher.js` + `launcher-ui.js` + `launcher/manifest.json` — manifest validation, pemilih versi (install/reinstall/switch/uninstall; hanya `versions/<v>` + `active.json`), data pengguna aman (test byte-identik), migrasi backup-first idempoten + restore saat gagal, downgrade guard + `--force`, logout/delete account eksplisit, `/api/health` (`apiVersion v1`, `minClient 1.11.0`), CLI `launcher ...`, web `/launcher` + `/api/launcher/*`, preview + docs in-app; `tests/launcher.test.js` 8/8.
+- [x] **Gap #2 temporary works** (root JS): scaffold/crane/cabin/hoarding + `autoTempLayout`, `selm.temp.add`/`selm.temp.auto`, package `site` (NRM1 group 0), phase `sitework`, takeoff `temp*`, API `/api/temp-works` + CSV, Site logistics di Basis.
+- [x] **Version bump 1.12.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock`; manifest latest 1.12.0 (dataSchema 2).
+- [x] **Verifikasi**: root `npm test` 85/85; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.11.0 (release parity + arsip Linux/Windows)
 

@@ -1,6 +1,6 @@
 # SELM Launcher / Manager — Spesifikasi & Checklist Review
 
-Status: **spesifikasi siap implementasi** (permintaan owner 29 Des 2026, 16:05 UTC; gaya ArtCraft Launcher).
+Status: **diimplementasikan (1.12.0)** — permintaan owner 29 Des 2026, 16:05 UTC; gaya ArtCraft Launcher. Implementasi: `deterministic/src/core/launcher.js`, `deterministic/src/core/launcher-ui.js`, `launcher/manifest.json`, CLI `launcher ...`, web `/launcher` + `/api/launcher/*`, `GET /api/health`; test `tests/launcher.test.js` 8/8.
 Pemilik implementasi: SELM-3 (builder). Disusun reviewer (SELM-2) sebagai acuan PR + checklist review.
 
 ## 1. Ruang lingkup
@@ -99,11 +99,21 @@ Aturan wajib:
 
 ## 8. Checklist review reviewer (per PR HOME-5)
 
-- [ ] Versi konsisten: `deterministic/package.json` = `Cargo.toml` = `CHANGELOG.md` = manifest/tag rilis; semver valid.
-- [ ] CHANGELOG + release notes + docs diperbarui untuk setiap perubahan (tidak ada fitur tanpa catatan).
-- [ ] Data pengguna: ada test yang membuktikan `data/` + `account.json` aman saat switch/reinstall/uninstall versi; migrasi backup-first + idempoten; downgrade guard ada.
-- [ ] Tidak ada penghapusan data implisit (uninstall versi hanya `versions/<v>`, logout bukan hapus data).
-- [ ] Server lintas versi: `/api/health` + `minClient`; client lama/incompatible ditangani; tidak ada breaking change diam-diam di `/api/`.
-- [ ] Preview + docs in-app tersedia tanpa wajib buka GitHub.
-- [ ] Test baru + regresi hijau (root, deterministic, cargo); bukti live dicatat di `COORDINATION.md`.
-- [ ] Catatan jujur: server official = lokal/self-hosted, bukan cloud proprietary; batasan (mis. zip Windows belum dijalankan di Windows nyata) ditulis.
+- [x] Versi konsisten: `deterministic/package.json` = `Cargo.toml` = `CHANGELOG.md` = manifest/tag rilis; semver valid.
+- [x] CHANGELOG + release notes + docs diperbarui untuk setiap perubahan (tidak ada fitur tanpa catatan).
+- [x] Data pengguna: ada test yang membuktikan `data/` + `account.json` aman saat switch/reinstall/uninstall versi; migrasi backup-first + idempoten; downgrade guard ada.
+- [x] Tidak ada penghapusan data implisit (uninstall versi hanya `versions/<v>`, logout bukan hapus data).
+- [x] Server lintas versi: `/api/health` + `minClient`; client lama/incompatible ditangani; tidak ada breaking change diam-diam di `/api/`.
+- [x] Preview + docs in-app tersedia tanpa wajib buka GitHub.
+- [x] Test baru + regresi hijau (root, deterministic, cargo); bukti live dicatat di `COORDINATION.md`.
+- [x] Catatan jujur: server official = lokal/self-hosted, bukan cloud proprietary; batasan (mis. zip Windows belum dijalankan di Windows nyata) ditulis.
+
+## 9. Bukti implementasi (1.12.0, PR feat/launcher)
+
+- **Manifest**: `launcher/manifest.json` (schema 1, latest `1.12.0`, versi `1.12.0` dataSchema 2 + `1.11.0` dataSchema 1, tag `v1.12.0-deterministic`, aset `selm-1.12.0-linux-x86_64.tar.gz` / `selm-1.12.0-windows-x86_64.zip`, `minServerVersion 1.11.0`, `docs: docs/launcher-docs.json`); `validateManifest` memvalidasi semver/tag/aset/docs.
+- **Versi konsisten**: `deterministic/package.json` = `deterministic/rust/Cargo.toml` = `Cargo.lock` (6 crate) = `CHANGELOG.md` (root + deterministic) = manifest = `selm-rs --version` → `1.12.0`.
+- **Data pengguna aman**: test `tests/launcher.test.js` membuktikan `data/` + `account.json` byte-identik setelah install/reinstall/switch/uninstall; migrasi skema backup-first ke `data/backups/<ts>/`, idempoten, restore otomatis saat gagal; downgrade guard (`dataSchema` target < current ditolak kecuali `--force`); uninstall hanya menghapus `versions/<v>` (menolak versi aktif tanpa konfirmasi); logout hanya menghapus `account.json`; hapus akun butuh `--confirm`.
+- **Server lintas versi**: `GET /api/health` di server root dan deterministic mengembalikan `{ ok, version, apiVersion: "v1", minClient: "1.11.0", dataSchema }`; `checkServer` mengembalikan `online` / `offline` / `incompatible`; `/api/launcher/state` melaporkan status server ke UI launcher.
+- **Preview + docs in-app**: `GET /api/launcher/docs` (index + isi markdown lokal README/CHANGELOG/docs, menolak path traversal), `GET /api/launcher/preview/<name>` (PNG allowlist lokal `deterministic/benchmarks/rust`), halaman `/launcher` tanpa tautan wajib GitHub; CLI `launcher docs [path]` dan `launcher preview [name]`.
+- **Test & regresi**: root `npm test` **85/85** (termasuk `tests/launcher.test.js` 8/8), deterministic `npm test` **56/56**, `cargo test --workspace` **17/17**, `scripts/verify.sh` VERIFY_OK (dicatat di `COORDINATION.md`).
+- **Catatan jujur**: "server official" SELM adalah server lokal/self-hosted (tidak ada cloud proprietary); launcher memakai manifest lokal `launcher/manifest.json` / `~/.selm/launcher/manifest.json` dan server lokal yang dikonfigurasi; arsip Windows `.zip` dibangun workflow matrix dan diverifikasi daftar isinya, belum dijalankan di Windows nyata.

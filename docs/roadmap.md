@@ -77,7 +77,7 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [ ] Generator great rhombicosidodecahedron (Archimedean polyhedron)
 - [ ] Remotion-style data viz video
 - [ ] Brick-by-brick 18k piece model
-- [ ] Earned value PV/EV/AC
+- [ ] Earned value PV/EV/AC — spesifikasi & formula siap di [`earned-value.md`](earned-value.md) (implementasi menunggu SELM-3)
 - [ ] Baseline/current toggle
 - [ ] Drawing ref / cost plan ref di panel elemen
 - [ ] Agree/Clear sheet review

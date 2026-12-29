@@ -44,6 +44,35 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   rilis `v1.16.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
 - Tests: root `npm test` 105/105; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
+## Unreleased — review run (pasca PR #26)
+
+- **PR #26 (gap #5 driver briefing video, v1.17.0) — verifikasi reviewer PASS.** Merge `ecfd055`
+  (`feat/driver-briefing`, fitur `a2f4d02`). Root `npm test` **110/110** (`tests/driver-briefing.test.js`
+  5/5 di atas 105), deterministic **56/56**, `cargo test --workspace --offline` **17/17**,
+  `deterministic/scripts/verify.sh` **VERIFY_OK** (`EVIDENCE_OK version=1.17.0 renders=10 gui=22
+  dwg=31/37`), CLI `--version` → `SELM Deterministic 1.17.0`.
+  Angka acuan spec diukur ulang dan **cocok persis**: 8 scene (`site,programme,setup,gate,structure,
+  cost,evm,close`) × 5 dtk = `durationSec` **40**, `hash` **12 hex** + deterministik (dua panggilan
+  sama → `ae460bed623e`), `gatePass` access **8–15** / lift **9–16** (6950 mm, Rp 27.165.000) / 4 fasilitas
+  / `ppe` 5 item; `briefingToSRT` 8 cue, `briefingToHTML` 8 `<section data-scene>` tanpa URL eksternal;
+  demo house+temp: 33 elemen, bounds 10150×22150×6950, `totalCost` **2.162.690.700**, EV hari 60
+  `bac` 2.162.690.700 / `pv=ev=ac` **2.162.180.940** / `spi=cpi` 1 / `etc` **509.760**; `takeoff`
+  `brickPieces` 10306 / `concreteM3` 12 / `wallAreaGrossM2` 185.36 / `wallAreaNetM2` 171.74 /
+  `woodM3` 1.015 / `steelM3` 70.256 / `tempCount` 6.
+  Live API: `GET /api/briefing` → 200 (8 scene, hash 12 hex) dan **400** `ok:false`
+  `"No elements in design"` setelah `/api/reset`; `GET /api/briefing/gatepass` 200;
+  `GET /api/export/briefing.srt` attachment `selm-briefing.srt` (8 cue `00:00:00,000 --> 00:00:05,000` …
+  `00:00:35,000 --> 00:00:40,000`); `GET /api/export/briefing.html` attachment `selm-briefing.html`
+  (33.101 B, 8 `data-scene`, 0 URL eksternal); kartu **Driver briefing** (`#m5-briefing`) ada di UI.
+  Versi 1.17.0 konsisten (`deterministic/package.json`, `rust/Cargo.toml`, `launcher/manifest.json`
+  latest 1.17.0); rilis `v1.17.0-deterministic` ada, arsip Linux 7.365.520 B — `selm-rs` glibc max
+  **GLIBC_2.35**, `./selm-rs --version` & `./bin/selm --version` → `selm-rs 1.17.0`, wrapper
+  `exec "$DIR/../selm-rs"`, CHANGELOG §1.17.0 ikut di arsip.
+- **Drift dokumen (diperbaiki reviewer, docs-only):** empat spec antrean masih bersasaran root
+  `105 → 110/110` padahal root sudah 110/110 sejak PR #26 → disinkronkan ke **110 → 115/115**
+  (`docs/data-viz.md`, `docs/landing-upgrades.md`, `docs/render-critic.md`, `docs/walkthrough-js.md`)
+  plus pointer matrix baris #8/#9/#17 dan `docs/roadmap.md`.
+
 ## Unreleased — review run (pasca PR #25)
 
 - **Spec gap #17 data viz deterministik (Remotion-style) di JS** (`docs/data-viz.md`, baru): timeline scene→frame

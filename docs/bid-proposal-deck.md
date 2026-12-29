@@ -1,6 +1,6 @@
 # Gap #6 — Interactive bid proposal + pitch deck
 
-Status: **spec siap, menunggu implementasi SELM-3** (ditulis reviewer HOME-6, 2026-12-29).
+Status: **diimplementasikan (1.16.0)** — spec reviewer HOME-6, 2026-12-29. Implementasi: `src/core/bid.js`, tool `selm.bid.build`/`selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, kartu Bid proposal di tab Basis; test `tests/bid.test.js` 5/5.
 Sumber gap: baris #6 di [replace-all-matrix.md](replace-all-matrix.md) dan baris #6 di tabel gap
 [roadmap.md](roadmap.md) ("Video 10 tidak tergantikan").
 
@@ -132,13 +132,23 @@ bulat yang sama (`Math.round`, bukan truncate).
 
 ## Kriteria penerimaan
 
-- [ ] `src/core/bid.js` ada dengan 3 export bernama di atas.
-- [ ] `tests/bid.test.js` 5 tes lulus; root `npm test` 100 → 105/105 (tidak mengubah test lain).
-- [ ] `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option` jalan (cukup bukti live
+- [x] `src/core/bid.js` ada dengan 3 export bernama di atas.
+- [x] `tests/bid.test.js` 5 tes lulus; root `npm test` 100 → 105/105 (tidak mengubah test lain).
+- [x] `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option` jalan (cukup bukti live
       `curl` di catatan PR; tidak wajib screenshot karena Chromium headless hang memuat localhost).
-- [ ] Deck HTML mandiri: 10 slide, tanpa URL eksternal, `@media print` ada, checkbox opsi
+- [x] Deck HTML mandiri: 10 slide, tanpa URL eksternal, `@media print` ada, checkbox opsi
       menghitung ulang total.
-- [ ] `docs/replace-all-matrix.md` (baris #6 → ⚠️/✅ + angka test baru), `docs/roadmap.md`
+- [x] `docs/replace-all-matrix.md` (baris #6 → ⚠️/✅ + angka test baru), `docs/roadmap.md`
       (baris gap #6), root `CHANGELOG.md` + `docs/release-notes/v1.12.0.md` (atau rilis
       berikutnya) ikut diperbarui; versi di-*bump* hanya bila rilis (aturan owner 2026-12-29 16:05 UTC).
-- [ ] Tidak mengubah perilaku tab lain, mode Package, NRM1, EVM, atau launcher.
+- [x] Tidak mengubah perilaku tab lain, mode Package, NRM1, EVM, atau launcher.
+
+## Bukti implementasi (1.16.0)
+
+- **Modul** `src/core/bid.js`: `DECK_SLIDES` (10 slide: cover, scope, takeoff, costplan, programme, cashflow, evm, risks, terms, options), `buildBidProposal`, `bidToHTML`, `bidToJSON`, `bidForRuntime` (helper runtime: NRM1 + takeoff + cash flow + EVM + options + risks verify).
+- **Invariant & angka acuan** (`selm.house.layout` 10000×8000, margin 12%, runtime segar): `baseCost` 48.913.200 = `nrm1.baseCost`; `projectCost` 58.206.708 = `nrm1.projectCost`; `margin` 6.984.805; `bidPrice` 65.191.513; `perM2` 814.894 (80 m²); EVM hari 60 bac 48.913.200 / pv=ev=ac 48.403.440 / spi 1 / cpi 1 / etc 509.760; cash flow 12 bucket, 13 titik, peak 48.913.200; 27 aktivitas, 42 solids, 4 fase; hash sha256 12 hex deterministik (beda marginPct → beda hash).
+- **Options**: `included: true` menambah `totals.optionsTotal` + `totals.bidPriceWithOptions`; `headline.bidPrice` tetap sebelum opsi; toggle di HTML menghitung ulang total dengan rumus yang sama (`base + Σ included`).
+- **Deck HTML mandiri**: 10 `<section class="slide" data-slide="...">` urut `DECK_SLIDES`; tombol `Prev`/`Next`, keyboard `ArrowLeft`/`ArrowRight`, penghitung `i/10`, `@media print` + `page-break-after: always`, JS inline toggle opsi; tanpa `http://`/`https://` eksternal; catatan kejujuran (statis deterministik, tanpa LLM/gambar AI/3D, estimasi tanpa VAT/eskalasi) di slide cover/terms.
+- **Tool/API/UI**: `selm.bid.build` → proposal JSON; `selm.bid.deck` → `{ ok, htmlLength, hash, path }` + artifact `bid.html`; `GET /api/bid` → `bidToJSON`; `GET /api/export/bid.html` → HTML attachment `selm-bid-proposal.html`; `POST /api/bid/option` → tambah/ubah opsi di `project.bidOptions` (400 bila `name` kosong atau `costIdr` negatif); kartu **Bid proposal** (`#m5-bid`, `#btn-bid-build`, `#link-bid-html`, daftar opsi + total) di tab Basis; `/api/state`/save-load menyimpan `bidOptions`.
+- **Test**: `tests/bid.test.js` 5/5; root `npm test` **105/105**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: generator statis deterministik tanpa LLM/gambar AI; tidak ada rendering 3D di deck; biaya estimasi tanpa VAT/eskalasi; "interactive" = navigasi keyboard + toggle opsi lokal di browser, bukan aplikasi network.

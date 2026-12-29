@@ -27,6 +27,7 @@ export class SelmRuntime {
       baseline: null,
       sheetReview: {},
       externalActivities: [],
+      bidOptions: [],
       createdAt: new Date().toISOString(),
     };
     this.listeners = new Set();
@@ -76,6 +77,7 @@ export class SelmRuntime {
     this.project.evmOverrides = {};
     this.project.sheetReview = {};
     this.project.externalActivities = [];
+    this.project.bidOptions = [];
     this.project.params = { ...DEFAULT_PARAMS };
     this.emit({ type: "project:reset", name });
     return this.project.design;
@@ -204,6 +206,7 @@ export class SelmRuntime {
       baseline: this.project.baseline || null,
       sheetReview: this.project.sheetReview || {},
       externalActivities: this.project.externalActivities || [],
+      bidOptions: this.project.bidOptions || [],
       artifacts: Object.keys(this.project.artifacts),
     };
     const path = join(dir, `${slug}.json`);
@@ -226,6 +229,7 @@ export class SelmRuntime {
     this.project.baseline = payload.baseline || null;
     this.project.sheetReview = payload.sheetReview || {};
     this.project.externalActivities = payload.externalActivities || [];
+    this.project.bidOptions = payload.bidOptions || [];
     this.project.schedule = null;
     this.project.scheduleFingerprint = null;
     this.project.artifacts = {};

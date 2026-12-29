@@ -27,6 +27,7 @@ import { scaffoldRun, crane, siteCabin, hoardingRun, autoTempLayout, ensureTempL
 import { analyzeElement, stressReport } from "../core/stress.js";
 import { floodAnalysis, RAINFALL_EVENTS } from "../core/flood.js";
 import { parseImport, applyImport, scheduleTemplateCSV } from "../core/schedule-import.js";
+import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -741,6 +742,22 @@ export function buildTools(runtime) {
   }, async (args = {}) => {
     const schedule = runtime.ensureSchedule();
     return { ok: true, filename: "selm-schedule-template.csv", csv: scheduleTemplateCSV(schedule, num(args.limit, 5)) };
+  });
+
+  add("selm.bid.build", "Build a deterministic bid proposal / pitch deck data from the current schedule, takeoff, NRM1, cash flow and EVM.", {
+    type: "object",
+    properties: { marginPct: { type: "number" }, options: { type: "array" }, projectName: { type: "string" }, evmDay: { type: "number" } },
+  }, async (args = {}) => bidToJSON(bidForRuntime(runtime, args)));
+
+  add("selm.bid.deck", "Generate the standalone interactive HTML bid proposal / pitch deck (10 slides) and save it as an artifact.", {
+    type: "object",
+    properties: { marginPct: { type: "number" }, options: { type: "array" }, projectName: { type: "string" }, evmDay: { type: "number" } },
+  }, async (args = {}) => {
+    const proposal = bidForRuntime(runtime, args);
+    const html = bidToHTML(proposal, { title: `${proposal.headline.projectName} — Bid Proposal` });
+    const path = await writeArtifact(runtime, "bid", html, "html");
+    runtime.setArtifact("bid.html", { path, bytes: Buffer.byteLength(html), ext: "html", hash: proposal.hash });
+    return { ok: true, htmlLength: html.length, hash: proposal.hash, path };
   });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {

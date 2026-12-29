@@ -1513,9 +1513,14 @@ function initInspector() {
     else if (e.target.closest?.("#btn-insp-focus")) { switchTab("view3d"); setCamera("iso"); }
     else if (e.target.closest?.("#btn-insp-clear")) selectElement(null);
   });
+  document.addEventListener("change", (e) => {
+    const cb = e.target.closest?.(".bid-opt-toggle");
+    if (cb) toggleBidOption(cb);
+  });
   document.addEventListener("click", (e) => {
     if (e.target.closest?.("#btn-flood-analyze")) { runFloodAnalysis(); return; }
     if (e.target.closest?.("#btn-import-schedule")) { runScheduleImport(); return; }
+    if (e.target.closest?.("#btn-bid-build")) { buildBidDeck(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2245,6 +2250,7 @@ function renderBasis() {
   $("m5-basis-risks").innerHTML = `<div class="m5-risk-row head"><span>Risk</span><span class="num">Prob</span><span class="num">Impact</span><span class="num">Expected</span></div>${riskRows}<div class="panel-title" style="margin-top:12px">Takeoff flags <span>${flags.length}</span></div>${flagHtml}`;
   $("m5-basis-flags-meta").textContent = `${flags.length} flags · ${RISKS.length} risks`;
   renderFloodCard();
+  loadBidCard();
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2338,6 +2344,59 @@ async function runScheduleImport() {
   } catch (e) {
     if (host) host.innerHTML = `<div class="hint stress-fail">Import: ${esc(e.message)}</div>`;
     toast(`Import: ${e.message}`, "err");
+  }
+}
+
+async function loadBidCard() {
+  const host = $("m5-bid-summary");
+  if (!host) return;
+  try {
+    const b = await api("/api/bid");
+    const h = b.headline || {};
+    const t = b.totals || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">Bid price <b>${fmtIDR(h.bidPrice)}</b> · ${fmtIDR(h.perM2)} / m² · project cost ${fmtIDR(t.projectCost)} (margin ${t.marginPct}% = ${fmtIDR(t.margin)})</div>
+      <div class="b-item">Dengan opsi: ${fmtIDR(t.bidPriceWithOptions)} · ${b.programme?.activities ?? 0} aktivitas · hash ${esc(b.hash)}</div>
+    </div>`;
+    const meta = $("bid-meta");
+    if (meta) meta.textContent = `${fmtIDR(h.bidPrice)} · ${fmtIDR(h.perM2)}/m²`;
+    const optHost = $("m5-bid-options");
+    if (optHost) {
+      const opts = b.options || [];
+      optHost.innerHTML = opts.length ? `<div class="panel-title" style="margin-top:10px">Options / allowance <span>${opts.length}</span></div>` + opts.map((o) => `<label class="b-item"><input type="checkbox" class="bid-opt-toggle" data-bid-id="${esc(o.id)}" data-bid-name="${esc(o.name)}" data-bid-cost="${Number(o.costIdr) || 0}" ${o.included ? "checked" : ""}> ${esc(o.name)} — ${fmtIDR(o.costIdr)}</label>`).join("") : `<div class="hint">Belum ada opsi — tambah via POST /api/bid/option atau tool selm.bid.build.</div>`;
+    }
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Bid: ${esc(e.message)}</div>`;
+  }
+}
+async function toggleBidOption(input) {
+  try {
+    const res = await api("/api/bid/option", {
+      method: "POST",
+      body: JSON.stringify({
+        id: input.dataset.bidId,
+        name: input.dataset.bidName,
+        costIdr: Number(input.dataset.bidCost) || 0,
+        included: Boolean(input.checked),
+      }),
+    });
+    if (!res.ok) throw new Error(res.error || "Gagal update opsi");
+    await loadBidCard();
+  } catch (e) {
+    toast(`Bid option: ${e.message}`, "err");
+  }
+}
+async function buildBidDeck() {
+  setStatus("Building bid deck…");
+  try {
+    const res = await api("/api/tool", { method: "POST", body: JSON.stringify({ name: "selm.bid.deck", args: {} }) });
+    if (!res.ok) throw new Error(res.error || "Gagal build deck");
+    toast(`Bid deck siap: ${res.result.htmlLength} byte · hash ${res.result.hash}`, "ok");
+    setStatus(`Bid deck: ${res.result.hash}`);
+    await loadBidCard();
+  } catch (e) {
+    toast(`Bid deck: ${e.message}`, "err");
+    setStatus("Bid deck gagal");
   }
 }
 

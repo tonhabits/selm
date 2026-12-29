@@ -6,7 +6,7 @@ Rilis `1.10.0` menambahkan **community feedback**: form di tab **Feedback** web 
 
 | Bukti Rust 1.9.0 | Hasil |
 | --- | --- |
-| `cargo test --workspace` | **15/15 pass** (selm-core 3/3, selm-nano 3/3, selm-render 5/5, selm-formats 4/4) |
+| `cargo test --workspace` | **16/16 pass** (selm-core 3/3, selm-nano 3/3, selm-render 5/5, selm-formats 5/5) |
 | Render PBR asli | 4 render final 1.3.0 (demo & 752, exterior & interior) + JSON statistik; deterministik per seed; 33,8–134,8 s di 4 core; **1.4.0**: env map 960×540 9,84 s, sunset 7,77 s, turntable 24 frame 640×360 22,04 s → MP4 2,0 s; **1.5.0**: critic loop exterior 1,000→0,852 (mean 0,466, 3 iterasi), interior 1,000→0,705 (mean 0,499, 4 iterasi); tab Render di GUI |
 | LLM lokal nyata | Qwen2.5-0.5B-Instruct ONNX q4 di CPU instabox (24,3 tok/s): 9/30 valid, 9 unik, 9 command, 3 compile error, 4 elemen; Qwen2.5-1.5B-Instruct (6,75 tok/s): 34/35 valid (97,1%), 31 unik, 7 command, 0 compile error, 0 verify error, 33 elemen, 133,3 s; SELM-Nano-1: 30/30 valid, 27 unik, 12 command, 0 error, 27 elemen, < 1 s; tanpa repetition penalty Qwen 0.5B 29/30 valid tapi 5 unik (loop DOOR) |
 | Paritas core vs JS | demo 38 elemen / 84 solids / 80 m² / 66,2 m dinding; takeoff beton 17,488 m³, bata 14.882, bekisting 201,705 m², rebar 1.748,8 kg, cat 423,48 m², biaya Rp 569.399.811; 752: 108 elemen / 99 solids / 639,094 m² / 70,7 m² deck / 38 jendela / 153,104 m² frame / 9 pintu; beton 104,612 m³, bata 62.044, bekisting 1.189,555 m², rebar 10.461,2 kg, cat 2.142,619 m², biaya Rp 678.898.347 |

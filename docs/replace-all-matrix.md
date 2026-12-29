@@ -179,7 +179,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 ## 9. Bukti terukur SELM-3 Rust (`deterministic/`)
 
 - **Versi**: v1.10.0 di `origin/main`, 6 crate (`selm-cli`/binary `selm-rs`, `selm-core`, `selm-formats`, `selm-gui`, `selm-nano`, `selm-render`).
-- **Test (validasi 2026-12-29)**: `deterministic/npm test` 56/56 pass (butuh `npm install` di `deterministic/`), `cargo test --workspace` 15/15 pass; benchmark takeoff 639.1 m² (error 0%), vector 637.54 m² (-0.243%), 9 entry doors.
+- **Test (validasi 2026-12-29)**: `deterministic/npm test` 56/56 pass (butuh `npm install` di `deterministic/`), `cargo test --workspace` 16/16 pass; benchmark takeoff 639.1 m² (error 0%), vector 637.54 m² (-0.243%), 9 entry doors.
 - **GUI**: 9 tab (2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export); menu File/Edit/View/Tools/Help; shortcut `1`–`9`, `Ctrl+S`, `Ctrl+Z/Y`, `Ctrl+D`, `Del`, panah.
 - **Render**: path tracer PBR CPU; env map equirect; sky sunset; soft shadow 1°; turntable 24 frame → MP4; **1.7.0** PDF plot A4/A3/A2 + title block + scale bar; **1.8.0** multi-page PDF (plan + isometric axonometric); **1.9.0** elevasi ortografis (front/right/back/left) dengan garis tanah, dimensi, scale bar; **1.10.0** section (potongan) PDF dengan auto cut plane + hatch + perbaikan orientasi vertikal.
 - **Walkthrough**: WASD, mouse look, collision, pintu berengsel, auto-tour, minimap, HUD, crosshair; 2 video native.

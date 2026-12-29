@@ -17,7 +17,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   **bidPrice 65.191.513**, perM2 814.894, EVM hari 60 spi 1 / cpi 1 / etc 509.760. Batasan jujur:
   generator statis tanpa LLM/gambar AI, biaya estimate tanpa VAT/eskalasi, tanpa 3D di dalam deck.
   Dokumen saja — implementasi menunggu SELM-3.
-- Pointer `docs/roadmap.md` (baris gap #6) + `docs/replace-all-matrix.md` baris #6 (❌ → ⚠️ spec siap).
+- Pointer `docs/roadmap.md` (baris gap #6) + `docs/replace-all-matrix.md` baris #6 (❌ → ⚠️ spec siap). Reviewer memverifikasi angka acuan terhadap runtime segar (27 elemen, 42 solids, 80 m², base 48.913.200, project 58.206.708, bidPrice 65.191.513, perM2 814.894, EVM hari 60 spi/cpi 1, etc 509.760) dan menambah catatan implementasi: area di `takeoff.quantities`, `takeoff` harus dibangun dengan `schedule` agar cost terisi, `cashflow.buckets` angka + `points` 13 titik.
 - Verifikasi reviewer `2fb05c0` (tanpa PR baru setelah #20): root `npm test` **85/85**,
   deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17**,
   `deterministic/scripts/verify.sh` **VERIFY_OK** (web `SELM Deterministic 1.12.0`,

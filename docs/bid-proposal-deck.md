@@ -57,6 +57,12 @@ Aturan hitung (wajib, dipakai test):
 5. `hash` = sha256 dari `JSON.stringify(headline)` → 12 hex char; deterministik antar run.
 6. Angka skrip (tidak ada `Date.now()` selain `startDate`/`endDate` dari schedule).
 
+### Catatan implementasi (diverifikasi reviewer atas kode `2fb05c0`)
+
+- `takeoff` yang diberikan ke `buildBidProposal` adalah hasil `buildTakeoff(design, schedule)`; tanpa argumen `schedule`, `takeoff.totalCost` = 0 dan `byType[].cost` = 0 (cost diambil dari activity schedule). Angka area ada di `takeoff.quantities`: `floorAreaM2` 80, `wallAreaGrossM2` 185.36, `roofAreaM2` 0 (house layout tanpa roof) — bukan field top-level.
+- `cashflow` dari `buildCashFlow(schedule)`: `buckets` adalah angka (`12`), `points` berisi 13 titik (`day` 0..120), `cumulative` array per hari; `peak` = max `cumulative` dihitung di `bid.js`.
+- `verifyDesign` pada house layout segar: `ok true`, `warnings []` (slide risks menampilkan "no warnings").
+
 ## Tool, API, UI
 
 - Tool baru: `selm.bid.build` (arg `{ marginPct, options, projectName }` → proposal JSON) dan

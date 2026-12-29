@@ -2,6 +2,7 @@ import { PACKAGES, packageIdForElement, buildNRM1CostPlan } from "/core/nrm1.js"
 import { buildEarnedValue, plannedFraction } from "/core/earned-value.js";
 import { baselineCashFlow, baselineDiff } from "/core/baseline.js";
 import { elementRefs } from "/core/element-refs.js";
+import { normalizeReview, reviewSummary } from "/core/sheet-review.js";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -60,6 +61,7 @@ const state = {
   baselineMode: "current",
   sheetId: "A-101",
   sheetLoaded: null,
+  sheetReview: null,
   resetArmed: false,
   resetTimer: null,
   lastM5Paint: 0,
@@ -336,6 +338,7 @@ function renderFiles(data) {
   add("Cash flow CSV", "5D S-curve data", "/api/export/cashflow.csv", "Download ↓");
   add("NRM1 CSV", "NRM1 elemental cost plan", "/api/export/nrm1.csv", "Download ↓");
   add("Earned value CSV", "EVM daily PV/EV/AC/SPI/CPI", "/api/export/earned-value.csv", "Download ↓");
+  add("Sheets review CSV", "Agree/Clear status per sheet", "/api/export/sheets-review.csv", "Download ↓");
   add("Construction Sheets", "6-sheet SVG/HTML pack (print → PDF)", "/api/export/sheets.html", "Open ↗");
   if (data.artifacts?.animation) add("Animation HTML", `AIA · ${data.artifacts.animation.bytes} bytes`, "/api/export/animation.html", "Open ↗");
   if (data.artifacts?.concepts?.variants) {
@@ -1904,9 +1907,23 @@ function populateLevelSelect() {
   state.levelFilter = sel.value;
 }
 
+function renderSheetReviewUI() {
+  const review = normalizeReview(state.sheetReview);
+  const sum = reviewSummary(review);
+  const active = review[state.sheetId]?.status || "pending";
+  for (const b of $$("[data-sheet-review]")) b.classList.toggle("active", b.dataset.sheetReview === active);
+  const el = $("m5-review-summary");
+  if (el) el.textContent = `${sum.agreed}/${sum.total} agreed · ${sum.cleared} cleared · ${sum.pending} pending`;
+}
+
 function renderDrawings() {
   const tabs = $("m5-sheet-tabs");
-  if (tabs) tabs.innerHTML = SHEETS.map((s) => `<button class="btn ghost small ${s.id === state.sheetId ? "active" : ""}" data-sheet="${s.id}">${esc(s.label)}</button>`).join("");
+  const review = normalizeReview(state.sheetReview);
+  if (tabs) tabs.innerHTML = SHEETS.map((s) => {
+    const st = review[s.id]?.status || "pending";
+    const badge = st === "agreed" ? `<span class="sheet-badge agreed" data-sheet-badge="${s.id}">✓</span>` : st === "cleared" ? `<span class="sheet-badge cleared" data-sheet-badge="${s.id}">C</span>` : `<span class="sheet-badge" data-sheet-badge="${s.id}"></span>`;
+    return `<button class="btn ghost small ${s.id === state.sheetId ? "active" : ""}" data-sheet="${s.id}">${esc(s.label)} ${badge}</button>`;
+  }).join("");
   if (state.sheetLoaded !== state.sheetId) loadSheet(state.sheetId);
   renderDrawingsProgress();
 }
@@ -1938,6 +1955,7 @@ function renderDrawingsProgress() {
   overlay.style.setProperty("--live", `${livePct.toFixed(1)}%`);
   const sheet = SHEETS.find((s) => s.id === state.sheetId) || SHEETS[0];
   $("m5-sheet-title").textContent = `${sheet.label} (${sheet.id}), progress at ${scheduleStateAt(state.day).date}`;
+  renderSheetReviewUI();
 }
 
 function activityFloat(a) {
@@ -2353,6 +2371,18 @@ function initModel5D() {
     renderDrawings();
   });
   $("m5-sheet-full").addEventListener("click", () => window.open(`/api/export/sheet-${encodeURIComponent(state.sheetId)}.svg`, "_blank"));
+  for (const b of $$("[data-sheet-review]")) {
+    b.addEventListener("click", async () => {
+      const status = b.dataset.sheetReview;
+      try {
+        const res = await api("/api/sheets/review", { method: "POST", body: JSON.stringify({ id: state.sheetId, status }) });
+        if (!res.ok) throw new Error(res.error || "Review failed");
+        state.sheetReview = normalizeReview(res.review);
+        renderDrawings();
+        toast(`Sheet ${state.sheetId}: ${status}`, "ok");
+      } catch (e) { toast(`Review: ${e.message}`, "err"); }
+    });
+  }
   $("m5-gantt").addEventListener("pointerdown", (e) => {
     const bar = e.target.closest?.("[data-gantt-bar]");
     if (!bar || state.baselineMode === "baseline") return;
@@ -2474,6 +2504,7 @@ async function refreshState() {
   state.rates = { ...data.rates };
   state.lastAppliedRates = { ...data.rates };
   state.lastAppliedParams = { ...data.params };
+  state.sheetReview = normalizeReview(data.sheetReview);
   if (data.baseline?.activities) {
     state.baseline = data.baseline;
   } else if (!state.baseline && data.schedule?.elements?.length) {

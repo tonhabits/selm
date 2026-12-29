@@ -82,4 +82,4 @@ Lihat [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10 untuk bukt
 - [x] Earned value PV/EV/AC — `src/core/earned-value.js`, API `/api/earned-value` + `/api/export/earned-value.csv`, KPI EV & SPI/CPI, panel EVM, override progress/actualCost, `tests/earned-value.test.js` (lihat [`earned-value.md`](earned-value.md))
 - [x] Baseline/current toggle — `src/core/baseline.js`, API `/api/baseline` + `/api/baseline/reset`, toggle Current/Baseline + Capture/Reset, cash flow baseline, `tests/baseline.test.js` 4/4 (lihat [`baseline-current.md`](baseline-current.md))
 - [x] Drawing ref / cost plan ref di panel elemen — `src/core/element-refs.js`, API `/api/element/refs`, chip Drawing ref + Cost plan ref di panel elemen, `tests/element-refs.test.js` 3/3 (lihat [`element-refs.md`](element-refs.md))
-- [ ] Agree/Clear sheet review — spesifikasi siap di [`sheet-review.md`](sheet-review.md)
+- [x] Agree/Clear sheet review — `src/core/sheet-review.js`, API `/api/sheets/review` + `/api/sheets/review/reset` + `/api/export/sheets-review.csv`, tombol Agree/Clear/Reset + badge tab + ringkasan, `tests/sheet-review.test.js` 4/4 (lihat [`sheet-review.md`](sheet-review.md))

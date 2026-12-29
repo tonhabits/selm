@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.16.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.17.0)
+
+Versi 1.17.0 menambahkan **gap #5 driver briefing video (40 s, map, gate pass)** (root JS: `src/core/driver-briefing.js`, tool `selm.briefing.build`/`selm.briefing.gatepass`, API `GET /api/briefing` + `/api/briefing/gatepass` + `/api/export/briefing.html` + `/api/export/briefing.srt`, kartu Driver briefing di tab Basis) dan bump versi 1.17.0 di seluruh crate/binary (`selm-rs --version` → `1.17.0`). Verifikasi: root `npm test` 110/110; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.16.0 menambahkan **gap #6 interactive bid proposal + pitch deck** (root JS: `src/core/bid.js`, tool `selm.bid.build`/`selm.bid.deck`, API `GET /api/bid` + `/api/export/bid.html` + `POST /api/bid/option`, kartu Bid proposal di tab Basis) dan bump versi 1.16.0 di seluruh crate/binary (`selm-rs --version` → `1.16.0`). Verifikasi: root `npm test` 105/105; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

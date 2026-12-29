@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.16.0
+# Roadmap & Status — SELM Deterministic 1.17.0
+
+## Selesai di 1.17.0 (driver briefing video gap #5)
+
+- [x] **Gap #5 driver briefing video (40 s, map, gate pass)** (root JS): `src/core/driver-briefing.js` (`SCENE_SECONDS` 5, `BRIEFING_SCENES` 8 scene, `gatePass`, `buildBriefing`, `briefingForRuntime`, `gatePassForRuntime`, `briefingToSRT`, `briefingToHTML`), tool `selm.briefing.build`/`selm.briefing.gatepass`, API `GET /api/briefing` + `/api/briefing/gatepass` + `/api/export/briefing.html` + `/api/export/briefing.srt`, kartu Driver briefing di tab Basis; `tests/driver-briefing.test.js` 5/5.
+- [x] **Version bump 1.17.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.17.0.
+- [x] **Verifikasi**: root `npm test` 110/110; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.16.0 (bid proposal / pitch deck gap #6)
 

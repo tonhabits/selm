@@ -1521,6 +1521,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-flood-analyze")) { runFloodAnalysis(); return; }
     if (e.target.closest?.("#btn-import-schedule")) { runScheduleImport(); return; }
     if (e.target.closest?.("#btn-bid-build")) { buildBidDeck(); return; }
+    if (e.target.closest?.("#btn-briefing-build")) { buildBriefing(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2251,6 +2252,7 @@ function renderBasis() {
   $("m5-basis-flags-meta").textContent = `${flags.length} flags · ${RISKS.length} risks`;
   renderFloodCard();
   loadBidCard();
+  loadBriefingCard();
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2344,6 +2346,42 @@ async function runScheduleImport() {
   } catch (e) {
     if (host) host.innerHTML = `<div class="hint stress-fail">Import: ${esc(e.message)}</div>`;
     toast(`Import: ${e.message}`, "err");
+  }
+}
+
+async function loadBriefingCard() {
+  const host = $("m5-briefing-summary");
+  if (!host) return;
+  try {
+    const b = await api("/api/briefing");
+    if (!b.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc((b.errors || ["Briefing gagal"]).join("; "))}</div>`;
+      return;
+    }
+    const gp = b.gatePass || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">Durasi <b>${esc(b.durationSec)} dtk</b> · ${esc((b.scenes || []).length)} scene × ${esc(b.sceneSeconds)} dtk · hash ${esc(b.hash)}</div>
+      <div class="b-item">Gate pass ${esc(gp.ref || "—")} · akses hari ${esc(gp.access?.startDay ?? "—")}–${esc(gp.access?.endDay ?? "—")} · lift hari ${esc(gp.lift?.startDay ?? "—")}–${esc(gp.lift?.endDay ?? "—")}</div>
+      <div class="b-item">${esc((b.warnings || []).length)} catatan (${esc((b.verifyWarnings || []).length)} warning verify + catatan jujur)</div>
+    </div>`;
+    const meta = $("briefing-meta");
+    if (meta) meta.textContent = `${b.durationSec} dtk · ${b.hash}`;
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Briefing: ${esc(e.message)}</div>`;
+  }
+}
+async function buildBriefing() {
+  setStatus("Building driver briefing…");
+  try {
+    const res = await api("/api/tool", { method: "POST", body: JSON.stringify({ name: "selm.briefing.build", args: {} }) });
+    if (!res.ok) throw new Error(res.error || "Gagal build briefing");
+    const b = res.result || {};
+    toast(`Driver briefing siap: ${b.durationSec} dtk · ${(b.scenes || []).length} scene · hash ${b.hash}`, "ok");
+    setStatus(`Briefing: ${b.hash}`);
+    await loadBriefingCard();
+  } catch (e) {
+    toast(`Briefing: ${e.message}`, "err");
+    setStatus("Briefing gagal");
   }
 }
 

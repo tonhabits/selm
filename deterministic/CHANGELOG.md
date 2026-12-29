@@ -3,6 +3,17 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.17.0 — driver briefing video (gap #5) + rilis
+
+- **Gap #5 driver briefing video** (root JS): `src/core/driver-briefing.js` (`SCENE_SECONDS` 5,
+  `BRIEFING_SCENES` 8 scene, `gatePass`, `buildBriefing`, `briefingForRuntime`, `gatePassForRuntime`,
+  `briefingToSRT`, `briefingToHTML`), tool `selm.briefing.build`/`selm.briefing.gatepass`, API
+  `GET /api/briefing` + `GET /api/briefing/gatepass` + `GET /api/export/briefing.html` +
+  `GET /api/export/briefing.srt`, kartu Driver briefing di tab Basis; `tests/driver-briefing.test.js` 5/5.
+- **Version bump 1.17.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.17.0 (dataSchema 2); `selm-rs --version` → `1.17.0`.
+- **Verifikasi**: root `npm test` 110/110; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.16.0 — bid proposal + pitch deck (gap #6) + rilis
 
 - **Gap #6 interactive bid proposal + pitch deck** (root JS): `src/core/bid.js` (`DECK_SLIDES` 10 slide,

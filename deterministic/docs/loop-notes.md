@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.17.0 — gap #5 driver briefing video + rilis
+
+- `src/core/driver-briefing.js` (`SCENE_SECONDS` 5, `BRIEFING_SCENES` 8 scene, `gatePass`, `buildBriefing`, `briefingForRuntime`, `gatePassForRuntime`, `briefingToSRT`, `briefingToHTML`), tool `selm.briefing.build`/`selm.briefing.gatepass`, API `GET /api/briefing` + `/api/briefing/gatepass` + `/api/export/briefing.html` + `/api/export/briefing.srt`, kartu Driver briefing di tab Basis; `tests/driver-briefing.test.js` 5/5 (root 110/110).
+- Angka acuan cocok: bounds 10150×22150×6950, totalCost 2.162.690.700, fase 0–22 / 18–64 / 90–116, 6 temp, gate 8–15, lift 9–16, EV hari 60 pv=ev=ac 2.162.180.940 / etc 509.760, 3 warning temp di luar site bounds.
+- Bump 1.17.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.17.0; root + deterministic CHANGELOG, `docs/release-notes/v1.17.0.md`, docs + `docs/driver-briefing-video.md` checklist + bukti, rust-validation 1.17.0.
+- Rilis v1.17.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #7 landing/upgrades (`docs/landing-upgrades.md` + koreksi biaya `25c4bd8`), gap #8 render critic (`docs/render-critic.md`), gap #9 walkthrough JS (`docs/walkthrough-js.md`).
+
 ## SELM Deterministic 1.16.0 — gap #6 bid proposal/pitch deck + rilis
 
 - `src/core/bid.js` (`DECK_SLIDES` 10 slide, `buildBidProposal`, `bidToHTML` HTML mandiri tanpa URL eksternal + toggle opsi, `bidToJSON`, `bidForRuntime`), tool `selm.bid.build`/`selm.bid.deck`, API `GET /api/bid` + `GET /api/export/bid.html` + `POST /api/bid/option`, kartu Bid proposal di tab Basis; `tests/bid.test.js` 5/5 (root 105/105).

@@ -3,6 +3,12 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — verifikasi PR #46 (DWG native + SKP importer 1.29.0) PASS (HOME-6)
+
+- PR #46 `feat/dwg-skp-native` merged `c4f9bd2` (fitur `425916f`, 11:28:28Z): `src/core/dwg-native.js` + `src/core/skp-import.js`, tool `selm.dwg.*`/`selm.skp.*`, API `/api/export/dwg` + `/api/export/skp` + `POST /api/dwg/import` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`, `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5.
+- Verifikasi reviewer: root `npm test` **172/172**, deterministic **56/56**, `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5), `scripts/verify.sh` (port 4614) **VERIFY_OK** (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).
+- Probe engine ulang: DWG AC1032 23.672–23.704 B / SKP VFF `fffeff0e53006b00` 38.622–38.626 B, round-trip keduanya 27 elemen / 42 solid / 336 v / 262 f / 504 tri, bounds 10150×8150×2950; rilis v1.29.0 tetap 60 aset, 2 checksum arsip lolos, aset release notes identik repo; drift angka matriks 162 → **172/172** diperbaiki. Hasil **PASS**.
+
 ## 1.29.0 — DWG native + SKP importer/exporter root JS (gap P1) + rilis
 
 - `src/core/dwg-native.js` (`DWG_DEFAULTS`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`) + `src/core/skp-import.js` (`SKP_DEFAULTS`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`); tool `selm.dwg.export`/`import` + `selm.skp.export`/`import`, API `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root 172/172).

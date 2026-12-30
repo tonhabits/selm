@@ -3,6 +3,16 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi PR #46 (DWG native + SKP importer 1.29.0) PASS + sinkron angka matriks (HOME-6)
+
+- **PR #46** `feat/dwg-skp-native` merged sebagai `c4f9bd2` (fitur `425916f`, merged 11:28:28Z) — scope PR #45 (spec P1) kini terimplementasi: `src/core/dwg-native.js`, `src/core/skp-import.js`, tool `selm.dwg.*`/`selm.skp.*`, API `/api/export/dwg` + `/api/export/skp` + `POST /api/dwg/import` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`, `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root **172/172**), versi 1.29.0.
+- **Verifikasi reviewer (independen)**: root `npm test` **172/172 pass**; `deterministic/npm test` **56/56 pass**; `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5); `deterministic/scripts/verify.sh` (port 4614) → **VERIFY_OK** (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).
+- **Probe angka ulang (demo house 10000×8000 bedrooms 2)**: DWG AC1032 **23.672–23.704 B** (klaim 23.609–23.704), round-trip 27 elemen (17 wall + 5 floor + 5 label) / 42 solid / 336 v / 262 f / 504 tri, bounds 10150×8150×2950 mm, wall `Wall 1` A-WALL/brick; SKP VFF `fffeff0e53006b00` **38.622–38.626 B** (klaim 38.621–38.637), round-trip identik; byte acak → `{ok:false,error:"Unsupported DWG file"|"Unsupported SKP file"}`.
+- **Live API (port 4620)**: `/api/health` 1.29.0; `GET /api/export/dwg` 200 `image/vnd.dwg` attachment `selm-design.dwg` header `AC1032`; `GET /api/export/skp` 200 `application/vnd.sketchup.skp` attachment `selm-design.skp` header `fffeff0e53006b00`; `POST /api/dwg/import` + `/api/skp/import` 200 round-trip 38 elemen / 84 solid / 691 v / 545 f / 1044 tri; byte tidak valid → 400.
+- **Rilis `v1.29.0-deterministic`** (11:44:11Z): **60 aset**; `sha256sum -c` **OK** untuk tar.gz (7.379.053 B) + zip (6.991.603 B); sidecar native basename 74/75 B; aset `release-notes-v1.29.0.md` 4.996 B sha256 `d2c46944…` **identik** `docs/release-notes/v1.29.0.md` repo.
+- **Drift dokumen diperbaiki**: `docs/replace-all-matrix.md` §8 (baris 164) masih menulis "npm test → **162/162 lulus**" padahal daftar tes di baris itu sudah memuat `dwg-native 5 + skp-import 5` (hasil ukur 172/172) → disinkronkan jadi **172/172**.
+- **Hasil: PASS**, tidak ada temuan fungsional; tidak ada issue `verification-finding`.
+
 ## 1.28.0 — BIM authoring native + IFC4 PSet + round-trip impor IFC (gap P0) + rilis
 
 - **Modul `src/core/bim-native.js`**: `BIM_IFC_VERSION` "IFC4", `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`.

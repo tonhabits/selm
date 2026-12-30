@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — run reviewer HOME-6: baseline v1.31.0 reverifikasi PASS (0 PR baru)
+
+- 0 PR merged baru sejak `de49388`; tidak ada PR/issue terbuka. Verifikasi di worktree bersih @ `a482a3f`: fresh `npm ci` OK (9 packages, 0 vulnerabilities, openskp 1.11.0), root 186/186, deterministic 56/56, cargo 17/17, `verify.sh` port 4799 **VERIFY_OK** (`web: SELM Deterministic 1.31.0`, `EVIDENCE_OK version=1.31.0 renders=10 gui=22 dwg=31/37`). Tidak ada drift versi (JS/Cargo/manifest 1.31.0); rilis `v1.31.0-deterministic` tetap 60 aset + 4 `.sha256`. `/api/feature-tree`, `/api/steel-connections`, `/api/clash-check` masih 404 (spec v1.32.0/v1.33.0/v1.34.0 antre). Docs-only, tanpa bump versi.
+
 ## Unreleased — run reviewer HOME-6: baseline v1.31.0 reverifikasi PASS + kompetitor siklus 5
 
 - 0 PR merged baru sejak `78c8704`; tidak ada PR/issue terbuka. Verifikasi di worktree bersih: fresh `npm ci` OK (openskp 1.11.0), root 186/186, deterministic 56/56, cargo 17/17, `verify.sh` port 4799 **VERIFY_OK** (`web: SELM Deterministic 1.31.0`, `EVIDENCE_OK version=1.31.0 renders=10 gui=22 dwg=31/37`). Tidak ada drift versi (JS/Cargo/manifest 1.31.0).

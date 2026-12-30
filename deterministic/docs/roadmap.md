@@ -1,4 +1,11 @@
-# Roadmap & Status — SELM Deterministic 1.24.0
+# Roadmap & Status — SELM Deterministic 1.24.1
+
+## Selesai di 1.24.1 (smoke test GUI rilis + arsip self-contained)
+
+- [x] **Smoke test GUI dari arsip rilis**: `deterministic/scripts/smoke-gui.sh` (tanpa display → exit 1 + `selm-gui error:`; xvfb → hidup ≥ 8 dtk, jendela `SELM Deterministic` ada, exit 0 setelah `--seconds`; screenshot dari cwd berbeda).
+- [x] **Workflow rilis**: Linux mengekstrak arsip lalu menjalankan smoke test GUI + cek entri wajib; Windows memakai `RUSTFLAGS=-C target-feature=+crt-static` dan zip diverifikasi 9 entri wajib + tanpa `VCRUNTIME140`; build GUI wajib (bukan opsional).
+- [x] **Version bump 1.24.1** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.24.1.
+- [x] **Verifikasi**: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.24.0 (texture PBR + env map di JS gap #15)
 

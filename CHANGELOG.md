@@ -1,5 +1,15 @@
 # Changelog — SELM
 
+## Unreleased — verifikasi PR #48 (STEP AP214 + 3MF, v1.30.0) PASS + temuan aset rilis (8 dari 60) — 2026-12-31 reviewer HOME-6
+
+- **PR merged baru: 1.** PR **#48** `feat/step-3mf` merged `04f9eda` (fitur `eafdbb4`, merge `52b3d2f`, 2026-12-30T17:36:54Z) — satu-satunya gerakan setelah `b3ad3e6`. `gh pr list --state open` kosong; `gh issue list --state open` kosong.
+- **Verifikasi di `04f9eda`** (worktree bersih terpisah, berurutan): root `npm test` **181/181 pass** (47,8 s; `tests/step-3mf.test.js` 5/5); `deterministic/npm test` **56/56 pass** (41,8 s); `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5); `deterministic/scripts/verify.sh` (server `deterministic/src/cli.js web --port 4781`, `SELM_WEB_PORT=4781`) → **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`; native check di-skip).
+- **Probe angka spec cocok persis** (demo house 10000×8000 bedrooms 2, dua proses segar `Alpha`/`Beta`): STEP **102.243 B** hash **`0116aa28b03d`** · 2.461 entitas · 42 `FACETED_BREP` / 42 `CLOSED_SHELL` / 262 `ADVANCED_FACE` / 262 `POLY_LOOP` / 336 `CARTESIAN_POINT`; 3MF **39.311 B** hash **`4543b3981609`** · 22 `<object>` / 336 `<vertex>` / 504 `<triangle>` — identik lintas proses.
+- **Live API root `:4782`** (design default 38 elemen): `/api/health` 1.30.0; `/api/export/step` 200 `model/step` 209.138 B; `/api/export/3mf` 200 78.557 B; `/api/step-3mf/summary` → step 84 solid / 545 face / hash `48cbcdebfdfc`, tf3 33 object / 691 vertex / 1044 triangle / hash `beece64cba74`; `/api/export/pdf` **404** (spec `docs/pdf-export-root.md` belum diimplementasikan, target v1.31.0); `/api/export/dwg` 200 38.052 B.
+- **TEMUAN (proses rilis, bukan bug kode) — aset rilis tidak lengkap**: `v1.30.0-deterministic` (published 17:40:03Z, workflow `52804656697` success) hanya memuat **8 aset** (`selm-1.30.0-linux-x86_64.tar.gz`, `selm-1.30.0-windows-x86_64.zip`, `selm-rs`, `selm-gui` + 4 `.sha256`). 4/4 `.sha256` lolos, arsip tar.gz 11 entri / zip 9 entri tanpa `VCRUNTIME140`, `selm-rs --version` 1.30.0, body release notes identik `docs/release-notes/v1.30.0.md` (4.799 B). Namun rilis v1.27–v1.29.2 punya **60 aset**; **52 aset pendamping** (docs/*, evidence PDF/PNG, `smoke-gui.sh`, `release-notes-v1.30.0.md`, skrip verifikasi) **belum diunggah** → klaim "60 aset + smoke arsip" di docs dikoreksi (docs-only, versi tidak di-bump).
+- **Drift dokumen dikoreksi**: `docs/step-3mf-export.md` (baris versi + checklist `[ ]` aset rilis + §9 verifikasi reviewer), `docs/roadmap.md` (baris 1.30.0), CHANGELOG ini.
+- **Tidak ada temuan fungsional kode**; tidak ada issue `verification-finding` (verifikasi kode PASS; temuan ada di kelengkapan aset rilis).
+
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
@@ -15,7 +25,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - **Tes**: `tests/step-3mf.test.js` **5/5** → root **176 → 181/181**; deterministic **56/56**; `cargo test --workspace --offline` **17/17**; `deterministic/scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`).
 - **Versi 1.30.0** (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.30.0 + `docs/launcher-docs.json`); `docs/release-notes/v1.30.0.md`; `docs/step-3mf-export.md` status implemented + §8 bukti; matrix/reference-parity/roadmap sinkron (181/181).
 - **Catatan jujur**: faceted B-rep (tanpa NURBS/PLANE analitik), tanpa warna/layer AP214, **tanpa import STEP**, 3MF core spec saja (tanpa material/cluster/production extension, tanpa thumbnail), PDF tetap di Rust.
-- **Rilis `v1.30.0-deterministic`**: 60 aset + 4 `.sha256` + smoke arsip, pola sama dengan v1.29.2.
+- **Rilis `v1.30.0-deterministic`**: **8 aset** (4 arsip/biner + 4 `.sha256`, 4/4 lolos `sha256sum -c`). **Koreksi reviewer HOME-6**: klaim awal "60 aset + smoke arsip" tidak benar — 52 aset pendamping (docs/evidence/`smoke-gui.sh`/`release-notes-v1.30.0.md`) belum diunggah (lihat `docs/step-3mf-export.md` §9).
 
 ## Unreleased — verifikasi klaim kompetitor siklus 4 (5 rival baru) vs halaman resmi — 2026-12-31 00:2x WIB reviewer HOME-6
 

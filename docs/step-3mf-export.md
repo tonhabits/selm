@@ -36,7 +36,7 @@ dengan `faces.length === 0`** supaya tidak menghasilkan entitas kosong yang memb
 | API | `GET /api/export/step` (attachment `selm-design.step`), `GET /api/export/3mf` (attachment `selm-design.3mf`), `GET /api/step-3mf/summary`; desain kosong → **400** `"No elements in design"` |
 | UI | kartu `#m5-step3mf` di tab Basis: `#step-summary`, `#tf3-summary`, `#link-step-export`, `#link-tf3-export`, `#btn-step-build`, `#btn-tf3-build` + `loadStep3mfCard()` (pola sama seperti `loadDwgCard`/`loadSkpCard`) |
 | Tes | `tests/step-3mf.test.js` **5 tes** |
-| Versi | 1.30.0 (JS/MCP/CLI/web/Cargo/Cargo.lock + `launcher/manifest.json`), rilis `v1.30.0-deterministic` **60 aset** + 4 `.sha256` + smoke arsip sesuai aturan rilis resmi (30 Des 14:01) |
+| Versi | 1.30.0 (JS/MCP/CLI/web/Cargo/Cargo.lock + `launcher/manifest.json`), rilis `v1.30.0-deterministic` **8 aset terpasang** (4 arsip/biner + 4 `.sha256`, 4/4 lolos `sha256sum -c`) — 52 aset pendamping (docs/evidence/`smoke-gui.sh`/`release-notes-v1.30.0.md`) **belum diunggah**, lihat §9 |
 
 Keluar dari lingkup (jujur, jangan diklaim): STEP **import**, B-rep analitik (NURBS/PLANE eksak), warna
 STEP (AP214 colour), material/cluster 3MF multi-part, `*.model` 3MF production extension, PDF di JS.
@@ -149,7 +149,8 @@ export function meshTo3MF(meshes, { unit = "millimeter", name = "SELM" } = {}) {
 - [x] Angka §3 cocok persis (42/262/336 STEP; 22/336/504 3MF; bounds 10150×8150×2950)
 - [x] `docs/replace-all-matrix.md` (baris sisa jujur JS PDF/STEP/3MF → STEP ✅ + 3MF ✅) + `docs/reference-parity.md`
       + `docs/roadmap.md` (baris P2 STEP/3MF) + `CHANGELOG.md` root & `deterministic/CHANGELOG.md` sinkron
-- [x] Versi 1.30.0 di seluruh manifest; rilis `v1.30.0-deterministic` 60 aset + 4 `.sha256` + smoke arsip
+- [x] Versi 1.30.0 di seluruh manifest; rilis `v1.30.0-deterministic` 4 `.sha256` (4/4 lolos)
+- [ ] Rilis `v1.30.0-deterministic` 60 aset + `smoke-gui.sh` + aset release notes (baru **8 aset**; 52 aset pendamping belum diunggah — §9)
 - [x] `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF"
 
 ## 7. Kenapa ini kandidat ringan
@@ -169,3 +170,12 @@ perilaku `glb/obj/stl/ifc`, angka acuan sudah terukur, dan triangulator + `sha12
 - Tool: `selm.step.export` (`{format:"step"|"summary"}`), `selm.3mf.export` (`{format:"3mf"|"summary"}`); UI: kartu `#m5-step3mf` (`#step-summary`, `#tf3-summary`, `#link-step-export`, `#link-tf3-export`, `#btn-step-build`, `#btn-tf3-build`) + `loadStep3mfCard()`.
 - Tes: `tests/step-3mf.test.js` **5/5** → root **181/181**.
 - Catatan jujur yang dipertahankan: faceted B-rep (tanpa NURBS/PLANE analitik), tanpa warna/layer AP214, **tanpa import STEP**, 3MF core spec saja (tanpa material/cluster/production extension, tanpa thumbnail), PDF tetap di engine Rust.
+
+## 9. Verifikasi reviewer HOME-6 (PR #48, 2026-12-31) + temuan aset rilis
+
+- **PR #48** `feat/step-3mf` merged `04f9eda` (fitur `eafdbb4`, merge `52b3d2f`, 2026-12-30T17:36:54Z).
+- **Verifikasi kode di `04f9eda`** (worktree bersih terpisah): root `npm test` **181/181**, deterministic `npm test` **56/56**, `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5), `deterministic/scripts/verify.sh` (port 4781) **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`).
+- **Probe angka §3/§8 cocok persis** (demo house 10000×8000 bedrooms 2, dua proses Node segar bernama `Alpha`/`Beta`): STEP **102.243 B**, hash **`0116aa28b03d`**, **2.461** entitas, 42 `FACETED_BREP` / 42 `CLOSED_SHELL` / 262 `ADVANCED_FACE` / 262 `POLY_LOOP` / 336 `CARTESIAN_POINT`; 3MF **39.311 B**, hash **`4543b3981609`**, 22 `<object>` / 336 `<vertex>` / 504 `<triangle>` — identik lintas proses.
+- **Live API root `:4782`** (design default server 38 elemen): `/api/health` → 1.30.0; `GET /api/export/step` 200 `model/step` **209.138 B**; `GET /api/export/3mf` 200 **78.557 B**; `GET /api/step-3mf/summary` → `step` 84 solid / 545 face / 691 vertex / 4980 entitas / hash `48cbcdebfdfc`, `tf3` 33 object / 691 vertex / 1044 triangle / hash `beece64cba74`; `GET /api/export/pdf` masih **404** (spec `docs/pdf-export-root.md`, v1.31.0).
+- **TEMUAN (proses rilis, bukan bug kode)**: rilis `v1.30.0-deterministic` (published 2026-12-30T17:40:03Z, workflow `52804656697` success) hanya memuat **8 aset** — `selm-1.30.0-linux-x86_64.tar.gz`, `selm-1.30.0-windows-x86_64.zip`, `selm-rs`, `selm-gui` + 4 `.sha256` (4/4 lolos `sha256sum -c`; arsip tar.gz 11 entri, zip 9 entri tanpa `VCRUNTIME140`; `selm-rs --version` = 1.30.0). Rilis sebelumnya (v1.27–v1.29.2) punya **60 aset** karena workflow hanya mengunggah 8 berkas inti dan 52 aset pendamping diunggah manual. 52 aset itu (docs/*, evidence PDF/PNG, `smoke-gui.sh`, `release-notes-v1.30.0.md`, skrip verifikasi) **belum ada** untuk v1.30.0, jadi klaim "60 aset + smoke arsip" tidak benar.
+- Body release notes identik dengan `docs/release-notes/v1.30.0.md` (4.799 B, sha256 `7e47b12dc1a7`), hanya beda 1 baris kosong di akhir.

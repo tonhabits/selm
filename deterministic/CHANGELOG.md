@@ -1,5 +1,11 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — verifikasi PR #48 (STEP AP214 + 3MF, v1.30.0) PASS + temuan aset rilis (8 dari 60)
+
+- PR **#48** `feat/step-3mf` merged `04f9eda` (fitur `eafdbb4`, 2026-12-30T17:36:54Z); 0 issue/PR terbuka. Diverifikasi di worktree bersih terpisah: root `npm test` **181/181**; deterministic **56/56**; cargo **17/17** (core 3, formats 6, nano 3, render 5); `scripts/verify.sh` (port 4781) **VERIFY_OK** — `web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`.
+- Probe angka cocok persis (dua proses segar): STEP 102.243 B hash `0116aa28b03d` (42 FACETED_BREP / 262 ADVANCED_FACE / 336 CARTESIAN_POINT, 2.461 entitas); 3MF 39.311 B hash `4543b3981609` (22 object / 336 vertex / 504 triangle). Live API: `/api/export/step` 200 209.138 B, `/api/export/3mf` 200 78.557 B, `/api/export/pdf` 404 (spec v1.31.0 belum diimplementasikan).
+- Temuan proses rilis: `v1.30.0-deterministic` hanya **8 aset** (4 arsip/biner + 4 `.sha256`, 4/4 lolos); 52 aset pendamping (docs/evidence/`smoke-gui.sh`/release notes) belum diunggah — klaim "60 aset" dikoreksi di docs. Docs-only, versi tidak di-bump.
+
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 

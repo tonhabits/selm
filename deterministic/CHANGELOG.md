@@ -3,6 +3,19 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.24.1 — smoke test GUI rilis + arsip self-contained
+
+- **Smoke test GUI dari arsip rilis**: `deterministic/scripts/smoke-gui.sh` — tanpa display harus exit ≠ 0
+  dengan pesan `selm-gui error:`; di bawah `xvfb-run` proses hidup ≥ 8 dtk, jendela `SELM Deterministic` ada,
+  exit 0 setelah `--seconds`, screenshot 1280×800 dari cwd berbeda.
+- **Workflow rilis** `.github/workflows/release-archives.yml`: Linux mengekstrak `tar.gz` lalu cek entri wajib
+  + menjalankan smoke test GUI; Windows build dengan `RUSTFLAGS=-C target-feature=+crt-static` (tanpa
+  `VCRUNTIME140.dll`), zip diverifikasi 9 entri wajib + tanpa `VCRUNTIME140`; build GUI tidak lagi opsional.
+  Menutup issue #34 (temuan reviewer HOME-6).
+- **Version bump 1.24.1** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.24.1 (dataSchema 2); `selm-rs --version` → `1.24.1`.
+- **Verifikasi**: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.24.0 — texture PBR + env map di JS (gap #15) + rilis
 
 - **Gap #15 texture PBR + env map** (root JS): `src/core/texture-pbr.js` (`PBR_MATERIALS` 11 material,

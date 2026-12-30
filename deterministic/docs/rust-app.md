@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.24.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.24.1)
+
+Versi 1.24.1 memperkuat rilis: **smoke test GUI dari arsip rilis** (`deterministic/scripts/smoke-gui.sh`: di bawah `xvfb-run`, `selm-gui` harus hidup ≥ 8 dtk dengan jendela `SELM Deterministic`, exit bersih, screenshot 1280×800; tanpa display harus exit 1 dengan pesan `selm-gui error:`) dan **arsip self-contained** (Windows build `+crt-static` sehingga tidak butuh `VCRUNTIME140.dll`; Linux/Windows zip diverifikasi memuat semua entri wajib; build GUI tidak lagi opsional). Verifikasi: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.24.0 menambahkan **gap #15 texture PBR + env map di JS** (root JS: `src/core/texture-pbr.js`, tool `selm.texture.pbr`, API `GET /api/texture-pbr/summary` + `/api/textures` + `/api/textures/{name}.png` + `/api/env/{preset}.png` + `/api/export/materials.mtl`, kartu Textures & PBR di tab Basis) dan bump versi 1.24.0 di seluruh crate/binary (`selm-rs --version` → `1.24.0`). Verifikasi: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

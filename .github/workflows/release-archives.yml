@@ -26,9 +26,11 @@ jobs:
           - os: ubuntu-22.04
             platform: linux-x86_64
             archive: tar.gz
+            rustflags: ""
           - os: windows-latest
             platform: windows-x86_64
             archive: zip
+            rustflags: "-C target-feature=+crt-static"
     runs-on: ${{ matrix.os }}
     steps:
       - name: Download source archive (SHA-256 repo safe, no actions/checkout)
@@ -46,17 +48,20 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y pkg-config libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev libxinerama-dev libgl1-mesa-dev libwayland-dev
+          sudo apt-get install -y pkg-config libxkbcommon-dev libxkbcommon-x11-dev libx11-dev libxi-dev libxcursor-dev libxrandr-dev libxinerama-dev libgl1-mesa-dev libwayland-dev xvfb x11-utils libgl1-mesa-dri
 
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Build CLI (selm-rs)
         working-directory: deterministic/rust
+        env:
+          RUSTFLAGS: ${{ matrix.rustflags }}
         run: cargo build --release -p selm-cli
 
-      - name: Build GUI (selm-gui, optional)
+      - name: Build GUI (selm-gui)
         working-directory: deterministic/rust
-        continue-on-error: true
+        env:
+          RUSTFLAGS: ${{ matrix.rustflags }}
         run: cargo build --release -p selm-gui
 
       - name: Smoke test native CLI (Linux)
@@ -65,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           ./deterministic/rust/target/release/selm-rs --version
-          if [ -f deterministic/rust/target/release/selm-gui ]; then ls -lh deterministic/rust/target/release/selm-gui; fi
+          ls -lh deterministic/rust/target/release/selm-gui
           max_glibc=$(objdump -T deterministic/rust/target/release/selm-rs | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1 || true)
           echo "max glibc symbol: ${max_glibc}"
 
@@ -75,6 +80,7 @@ jobs:
         run: |
           set -euo pipefail
           ./deterministic/rust/target/release/selm-rs.exe --version
+          ls -lh deterministic/rust/target/release/selm-gui.exe
 
       - name: Read version
         id: ver
@@ -94,7 +100,8 @@ jobs:
           mkdir -p "$STAGE/bin" "$STAGE/docs"
           cp deterministic/rust/target/release/selm-rs "$STAGE/selm-rs"
           chmod +x "$STAGE/selm-rs"
-          if [ -f deterministic/rust/target/release/selm-gui ]; then cp deterministic/rust/target/release/selm-gui "$STAGE/selm-gui"; chmod +x "$STAGE/selm-gui"; fi
+          cp deterministic/rust/target/release/selm-gui "$STAGE/selm-gui"
+          chmod +x "$STAGE/selm-gui"
           cat > "$STAGE/bin/selm" <<'EOF'
           #!/usr/bin/env sh
           DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -108,7 +115,7 @@ jobs:
           # SELM ${VERSION} — Linux x86_64
 
           - \`selm-rs\` — native Rust CLI (export, plot PDF, takeoff, nano, verify, demo)
-          - \`selm-gui\` — native Rust GUI (jika tersedia di arsip ini)
+          - \`selm-gui\` — native Rust GUI (egui/eframe, self-contained; sudah smoke test xvfb: jendela hidup ≥ 8 dtk + screenshot)
           - \`bin/selm\` — delegasi ke \`selm-rs\` (kompatibilitas perintah native)
 
           Verifikasi: \`./selm-rs --version\` → \`selm-rs ${VERSION}\`.
@@ -118,6 +125,14 @@ jobs:
           ./"$STAGE/selm-rs" --version
           ./"$STAGE/bin/selm" --version
           tar -C dist -czf "dist/${NAME}.tar.gz" "$NAME"
+          TMP="$(mktemp -d)"
+          tar -xzf "dist/${NAME}.tar.gz" -C "$TMP"
+          for f in selm-rs selm-gui bin/selm README-RELEASE.md README.md CHANGELOG.md docs/architecture.md docs/rust-app.md; do
+            test -e "$TMP/$NAME/$f" || { echo "missing in archive: $f" >&2; exit 1; }
+          done
+          "$TMP/$NAME/bin/selm" --version | grep -q "selm-rs ${VERSION}"
+          bash deterministic/scripts/smoke-gui.sh "$TMP/$NAME/selm-gui"
+          rm -rf "$TMP"
           ls -lh "dist/${NAME}.tar.gz"
 
       - name: Package Windows archive
@@ -129,7 +144,7 @@ jobs:
           STAGE="dist/${NAME}"
           mkdir -p "$STAGE/bin" "$STAGE/docs"
           cp deterministic/rust/target/release/selm-rs.exe "$STAGE/selm-rs.exe"
-          if [ -f deterministic/rust/target/release/selm-gui.exe ]; then cp deterministic/rust/target/release/selm-gui.exe "$STAGE/selm-gui.exe"; fi
+          cp deterministic/rust/target/release/selm-gui.exe "$STAGE/selm-gui.exe"
           cat > "$STAGE/bin/selm.cmd" <<'EOF'
           @echo off
           "%~dp0..\selm-rs.exe" %*
@@ -145,7 +160,7 @@ jobs:
           # SELM ${VERSION} — Windows x86_64
 
           - \`selm-rs.exe\` — native Rust CLI (export, plot PDF, takeoff, nano, verify, demo)
-          - \`selm-gui.exe\` — native Rust GUI (jika tersedia di arsip ini)
+          - \`selm-gui.exe\` — native Rust GUI (egui/eframe, self-contained, CRT statis; tidak butuh VC++ Redistributable / VCRUNTIME140.dll)
           - \`bin/selm.cmd\` / \`bin/selm.ps1\` — delegasi ke \`selm-rs.exe\` (kompatibilitas perintah native)
 
           Verifikasi (PowerShell): \`.\\selm-rs.exe --version\` → \`selm-rs ${VERSION}\`.
@@ -165,7 +180,15 @@ jobs:
           with zipfile.ZipFile(out) as z:
               names = z.namelist()
               assert names and all("\\" not in n for n in names), "zip entries must use forward slashes"
-              print("zip entries:", len(names), names[:5])
+              required = {"selm-rs.exe", "selm-gui.exe", "bin/selm.cmd", "bin/selm.ps1", "README-RELEASE.md", "README.md", "CHANGELOG.md", "docs/architecture.md", "docs/rust-app.md"}
+              present = {n.split("/", 1)[1] for n in names if n.startswith(name + "/")}
+              missing = required - present
+              assert not missing, f"missing in Windows zip: {sorted(missing)}"
+              for exe in ("selm-rs.exe", "selm-gui.exe"):
+                  data = z.read(f"{name}/{exe}")
+                  assert len(data) > 1_000_000, f"{exe} too small: {len(data)}"
+                  assert b"VCRUNTIME140" not in data, f"{exe} still imports VCRUNTIME140 (CRT not static)"
+              print("zip entries:", len(names), "self-contained CRT OK", names[:5])
           PY
           ls -lh "dist/${NAME}.zip"
 
@@ -183,8 +206,7 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -euo pipefail
-          FILES=(deterministic/rust/target/release/selm-rs)
-          if [ -f deterministic/rust/target/release/selm-gui ]; then FILES+=(deterministic/rust/target/release/selm-gui); fi
+          FILES=(deterministic/rust/target/release/selm-rs deterministic/rust/target/release/selm-gui)
           gh release upload "$TAG" "${FILES[@]}" --clobber --repo "${{ github.repository }}"
 
       - name: Attach archive to GitHub Release

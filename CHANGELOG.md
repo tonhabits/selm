@@ -202,6 +202,19 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 - **Verifikasi independen reviewer HOME-6 (`cd73eb9`)**: klaim steady state cocok — HEAD `cdb00ba`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0; target antrean #18 sudah 136 → 141/141. Tidak ada drift.
 
+## 1.24.1 — smoke test GUI rilis + arsip self-contained
+
+- **Smoke test GUI dari arsip rilis**: `deterministic/scripts/smoke-gui.sh` menguji `selm-gui` hasil ekstrak arsip
+  Linux di bawah `xvfb-run` (tanpa display → exit ≠ 0 + pesan `selm-gui error:`; hidup ≥ 8 dtk; jendela
+  `SELM Deterministic` ada; exit bersih setelah `--seconds`; screenshot 1280×800 dari cwd berbeda).
+  Diuji pada arsip rilis v1.23.0 dan v1.24.0: keduanya PASS (jendela 1280×800 hidup, exit 0, stderr kosong).
+- **Workflow rilis**: Linux mengekstrak arsip lalu menjalankan smoke test + cek entri wajib; Windows build
+  `RUSTFLAGS=-C target-feature=+crt-static` sehingga `selm-rs.exe`/`selm-gui.exe` tidak butuh `VCRUNTIME140.dll`;
+  zip diverifikasi 9 entri wajib; build GUI tidak lagi opsional. Menutup **issue #34** (VCRUNTIME140.dll).
+- **Version bump 1.24.1** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock (selm-* saja)/manifest latest 1.24.1;
+  release notes `docs/release-notes/v1.24.1.md`; docs/roadmap/portfolio/rust-app/reference-parity/matrix sinkron.
+- **Verifikasi**: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.24.0 — texture PBR + env map di JS (gap #15) + track kompetitor + rilis
 
 

@@ -3,6 +3,10 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — audit arsip rilis resmi v1.27.0 + v1.28.0 + v1.29.0 PASS (60 aset, 4/4 .sha256)
+
+- Unduh ulang dari GitHub: masing-masing 60 aset, 4/4 `.sha256` lolos (tar.gz, zip, selm-rs, selm-gui); versi arsip 1.29.0/1.28.0/1.27.0; release notes identik `docs/release-notes/` di main; tar.gz 11 entri, zip 9 entri `unzip -t` OK tanpa VCRUNTIME140; tag ada. Tidak ada temuan; docs-only.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK), WIP v1.30.0 stagnan
 
 - 0 PR merged baru sejak `bec73c4` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` + `gh issue list --state open` kosong; tidak ada branch `feat/step-3mf*` / `feat/pdf-*` di origin.

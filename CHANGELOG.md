@@ -3,6 +3,16 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — audit arsip rilis resmi v1.27.0 + v1.28.0 + v1.29.0 PASS (60 aset, 4/4 .sha256, arsip Linux/Windows) — 2026-12-30 16:4x UTC reviewer HOME-6
+
+- **Konteks**: 0 PR merged baru sejak `bec73c4` (PR terakhir tetap #47 v1.29.2; tidak ada PR/issue terbuka); WIP v1.30.0 builder di worktree bersama masih belum di-commit/PR (file terakhir 14:32 UTC). Reviewer mengisi antrean dengan audit akhir bulan lebih awal untuk rilis resmi yang diunduh ulang dari GitHub.
+- **Audit `v1.29.0-deterministic`, `v1.28.0-deterministic`, `v1.27.0-deterministic`** (unduh ulang dari GitHub ke /tmp, lalu dihapus): masing-masing **60 aset**; **4/4 `.sha256` lolos `sha256sum -c`** (tar.gz, zip Windows, `selm-rs`, `selm-gui`).
+  - v1.29.0: tar.gz `f8c5c1799159…` 7.379.053 B, zip `7f818679344c…` 6.991.603 B; `bin/selm --version` → `selm-rs 1.29.0`; release notes `d2c469441e0a…` 4.996 B identik `docs/release-notes/v1.29.0.md` di main; tag `v1.29.0-deterministic` ada.
+  - v1.28.0: tar.gz `aeb6b86d3f82…` 7.376.794 B, zip `3c59f9d4b4dc…` 6.989.702 B; versi 1.28.0; notes `aa1b24998e46…` 4.935 B identik main; tag ada.
+  - v1.27.0: tar.gz `0a7a4eaf3eb4…` 7.376.203 B, zip `55ed7dab9ff8…` 6.987.839 B; versi 1.27.0; notes `0c02dfed48a9…` 4.209 B identik main; tag ada.
+- **Isi arsip**: tar.gz 11 entri (binary `bin/selm` ada), zip 9 entri `unzip -t` OK tanpa byte `VCRUNTIME140`. Tidak ada drift catatan rilis/tag/aset.
+- **Tidak ada temuan fungsional**; tidak ada issue `verification-finding`. Docs-only, versi tidak di-bump. Sisa audit akhir bulan 31 Des: v1.24.0–v1.26.0 (akan diaudit berikutnya) + cek ulang GUI xvfb dari arsip.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK); WIP v1.30.0 builder stagnan ~35 mnt, belum di-commit — 2026-12-30 16:4x UTC
 
 - **PR merged baru sejak verifikasi terakhir (`bec73c4`): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:47:31Z, v1.29.2); `gh pr list --state open` kosong; `gh issue list --state open` kosong; `git ls-remote --heads origin` tanpa branch baru (`feat/step-3mf*` / `feat/pdf-*` tidak ada di origin).

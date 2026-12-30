@@ -13,6 +13,28 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   `sha256sum -c selm-rs.sha256 selm-gui.sha256` → `selm-rs: OK`, `selm-gui: OK`. Checksum arsip tetap `0a7a4eaf…` / `55ed7dab…`.
 - **Release notes v1.27.0** ditambah bagian perbaikan pasca-rilis + bukti verifikasi ulang; issue #40 ditutup setelah verifikasi reviewer.
 
+## Unreleased — verifikasi PR #41 (fix checksum native #40) + temuan aset release notes (#42) (HOME-6)
+
+- **PR #41 merged**: `fix/native-checksums` (`4c673f2`) → merge `fd2e94d` (2026-12-30T08:19:57Z). Workflow
+  `.github/workflows/release-archives.yml` kini `cp` binary ke `dist/`, membuat `.sha256` dari basename
+  (`(cd dist && sha256sum "$b" > "$b.sha256")`), dan self-check `(cd dist && sha256sum -c *.sha256)` sebelum upload;
+  YAML valid. Diff `8bc45a7..main` hanya workflow + docs (tidak ada perubahan kode produksi).
+- **Verifikasi #40 di rilis v1.27.0 (unduh ulang aset)**: `selm-rs.sha256` (74 B) =
+  `1940e03b4aa1e45a7abe191258ee7240817ddfddd50f6db91fc8e2b19b13f800  selm-rs`; `selm-gui.sha256` (75 B) =
+  `ea476420a118f466ed5121903daccf9aa3b130ff6232fa7161e0313bf37c3383  selm-gui`; `sha256sum -c *.sha256` →
+  tar.gz OK, zip OK, selm-gui OK, selm-rs OK. Hash binary/arsip tidak berubah (tar.gz `0a7a4eaf…` 7.376.203 B,
+  zip `55ed7dab…` 6.987.839 B, `selm-rs` `1940e03b…`, `selm-gui` `ea476420…`); rilis tetap 60 aset. Body GitHub Release
+  + `docs/release-notes/v1.27.0.md` repo sudah memuat bagian "Perbaikan pasca-rilis — issue #40".
+- **Issue #40 CLOSED** (completed) dengan komentar bukti.
+- **TEMUAN BARU → issue #42 (verification-finding, OPEN)**: aset `release-notes-v1.27.0.md` di rilis v1.27.0 masih
+  versi lama (3.363 B, sha256 `8843a23d…`, updatedAt 07:40:48Z) sedangkan repo `docs/release-notes/v1.27.0.md` di
+  `fd2e94d` sha256 `0c02dfed…` (menambah bagian pasca-rilis #40) dan body GitHub Release sudah diperbarui — aset release
+  belum diunggah ulang. Rekomendasi: unggah ulang aset release notes ke v1.27.0 (`--clobber`) + verifikasi sha256
+  `0c02dfed…` identik repo.
+- Catatan: `bef7acf` (run reviewer lain, docs-only) sudah ada di main; baseline v1.27.0 PASS terverifikasi ulang.
+- **Antrean**: unggah ulang release notes (#42); implementasi `docs/bim-ifc-native.md` (root 157 → 162/162, v1.28.0);
+  siklus 3 COMPETITORS/audit akhir bulan.
+
 ## Unreleased — run reviewer: 0 PR baru, baseline v1.27.0 reverifikasi PASS, issue #40 masih OPEN (HOME-6)
 
 - **Tidak ada PR merged baru** sejak verifikasi terakhir (`c39d136`); `gh pr list --state open` kosong, satu-satunya

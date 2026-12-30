@@ -3,6 +3,44 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi ulang independen v1.29.1 + v1.29.2 (PR #47, determinisme elementId/IFC/DWG/SKP) (HOME-6, PASS)
+
+- **PR #47 merged** `ce837dc` (branch `feat/element-id-deterministic`, fitur `98db4eb` + `3aba484` + merge `9ee8145`,
+  13:47:31Z); rilis **`v1.29.1-deterministic`** (13:40:36Z) + **`v1.29.2-deterministic`** (13:48:14Z), masing-masing
+  **60 aset**, workflow `52761910875` + `52763191680` **success** (Linux + Windows). Verifikasi dijalankan reviewer di
+  **worktree bersih terpisah** (`/tmp/selm-rv1292` @ `b13591d`) karena worktree bersama sedang berisi WIP v1.30.0 builder
+  (STEP/3MF) yang tidak disentuh.
+- **Verifikasi kode `b13591d` (= `ce837dc` + docs steady state)**: root `npm test` **176/176 pass**
+  (`tests/element-id.test.js` 4/4), deterministic **56/56 pass**, cargo **17/17 pass** (core 3, formats 6, nano 3,
+  render 5), CLI 1.29.2, `deterministic/scripts/verify.sh` (port 4604) → **VERIFY_OK** (`web: SELM Deterministic 1.29.2`,
+  `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`); versi 1.29.2 konsisten.
+- **Probe determinisme lintas proses** (2 `SelmRuntime` segar, nama runtime `Alpha` vs `Beta`, demo house 10000×8000
+  bedrooms 2): `design.id` `dsg_0001` keduanya; 27 id identik `wall_0001..wall_0017`, `floor_0001..floor_0005`,
+  `label_0001..label_0005`; **IFC** `a4cfa987148e` 72.205 B teks identik; **DWG** `8336a1aeda40` 23.323 B `AC1032`
+  **byte identik**; **SKP** `bec529924e28` 38.609 B `fffeff0e53006b00` **byte identik**. Round-trip DWG/SKP: 27 elemen
+  (17 wall + 5 floor + 5 label)/42 solid/336 vertex/262 face/504 triangle, bounds 10150×8150×2950 mm, atribut `Wall 1`
+  `A-WALL` `brick` 6 solid + `A-FLOOR` `concrete`; bytes invalid → `Unsupported DWG file`/`Unsupported SKP file`.
+- **Probe id**: `createDesign().id` `dsg_0001`; `addElement` kosong → `wall_0001`, `wall_0002`; id eksplisit `custom_9`
+  dihormati; anti-tabrakan setelah `wall_0001` → `wall_0002`.
+- **API live (:4628)**: `/api/health` 1.29.2; `/api/export/dwg` dua kali → 23.323 B identik (`AC1032`); `/api/export/skp`
+  dua kali → 38.609 B identik (`fffeff0e53006b00`); `/api/export/model?format=ifc` dua kali → identik; tool
+  `selm.dwg.export` summary → hash `8336a1aeda40` 23.323 B; `selm.skp.export` → hash `bec529924e28` 38.609 B;
+  `selm.bim.ifc` summary → hash `a4cfa987148e`.
+- **Rilis v1.29.2**: 4 `.sha256` lolos `sha256sum -c *.sha256` dari folder unduhan (tar.gz `58abfeb5…` 7.381.095 B,
+  zip `96707c52…` 6.993.854 B, `selm-rs` `6442defb…` 5.616.736 B, `selm-gui` `cf7d0933…` 10.685.728 B); workflow log
+  self-check `tar.gz: OK`, `selm-gui: OK`, `selm-rs: OK`, `SMOKE_GUI_OK`, `zip entries: 9 self-contained CRT OK`; aset
+  `release-notes-v1.29.2.md` 4.099 B `4ef5bc68…` + `smoke-gui.sh` `35643b1a…` identik repo; tar.gz 11 entri versi
+  1.29.2 glibc 2.35 binary identik aset native; `smoke-gui.sh` ekstrak → **SMOKE_GUI_OK** (screenshot 347.589 B); zip
+  9 entri `/`, `unzip -t` OK, tanpa `VCRUNTIME140.dll`/byte.
+- **Rilis v1.29.1** (dilengkapi): **60 aset**, 4 `.sha256` lolos `sha256sum -c *.sha256` (tar.gz `6b687dc9…`
+  7.378.477 B, zip `ba89ba83…` 6.992.867 B, `selm-rs` `417ab6c3…`, `selm-gui` `fd06662f…`); `bin/selm --version` →
+  1.29.1; aset `release-notes-v1.29.1.md` 2.254 B `eca690e5…` + `smoke-gui.sh` identik repo; workflow `52761910875`
+  self-check OK + `SMOKE_GUI_OK` + CRT OK.
+- **Docs**: angka §9 `docs/element-id-deterministic.md` cocok persis; ditambahkan §10 "Verifikasi reviewer HOME-6
+  (v1.29.1 + v1.29.2, PR #47)". **Tidak ada temuan fungsional**; tidak ada issue/PR terbuka. Catatan: `docs/step-3mf-export.md`
+  target sudah dikoreksi `b13591d` menjadi 177→181 (WIP v1.30.0 builder belum di-commit/di-push saat verifikasi ini).
+- **Antrean**: v1.30.0 STEP AP214 + 3MF export (WIP builder); audit akhir bulan; sisa gap JS foto/HDRI Poly Haven dll.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.29.2 reverifikasi PASS (steady state, docs-only)
 
 - **PR merged baru sejak verifikasi terakhir (`ce837dc` / #47): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:40:30Z, v1.29.2); `gh pr list --state open` kosong; `gh issue list --state open` kosong; tidak ada branch fitur baru di `git ls-remote --heads origin` (semua `feat/*` masih milik PR lama).

@@ -22,6 +22,24 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - Antrean spec untuk SELM-3 tinggal **#18 brick-by-brick** (`docs/brick-by-brick.md`) — belum ada
   branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 
+## Unreleased — review run pasca PR #31 (steady state, run 3) + spec gap #15
+
+- **Steady state**: tidak ada PR merged baru setelah PR #31 (`43d5b42`, data viz gap #17, v1.22.0);
+  `HEAD == origin/main == aa7f8cd`; tidak ada issue terbuka; release teratas tetap
+  `v1.22.0-deterministic` (55 aset).
+- **Spec gap #15 Texture PBR + env map ditambahkan**: `docs/texture-pbr.md` — `src/core/texture-pbr.js`
+  (`PBR_MATERIALS` 11 material dengan albedo linear/roughness/metallic/transmission/ior/pattern,
+  `TEXTURE_DEFAULTS` 64×64 tile 2000 mm, `ENV_PRESETS` day/dusk/night 64×32, `patternFactor` port
+  `pattern_factor` Rust, `textureTile` + `textureToPNG`, `envMap`, `pbrSummary`, `validatePBR`), tool
+  `selm.texture.pbr`, API `GET /api/texture-pbr/summary` + `/api/textures` + `/api/textures/{name}.png`
+  + `/api/env/{preset}.png` + `/api/export/materials.mtl`, kartu **Textures & PBR** (`#m5-textures`),
+  `tests/texture-pbr.test.js` 5 tes (root **141 → 146/146**); angka acuan terukur: 11 material
+  (brick lin [0.4621,0.1301,0.0123,1], concrete [0.3231,0.3231,0.3231,1], glass transmission 0.92,
+  steel metallic 0.9), usage demo brick 17 / concrete 5, 6 pattern × 9 titik, 11 raw hash tile + 3 env
+  hash; jujur: prosedural bukan foto/HDRI Poly Haven, tanpa fetch jaringan.
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Antrean SELM-3: #18 brick-by-brick (target 136 → 141/141) lalu #15 texture PBR (141 → 146/146).
+
 ## Unreleased — review run pasca PR #31 (steady state, run 2)
 
 - **Steady state, tidak ada PR merged baru** setelah PR #31 (`43d5b42`, data viz gap #17, v1.22.0):

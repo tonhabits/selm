@@ -1,0 +1,140 @@
+# Gap P2 — PDF export di root JS (drawing set deterministik)
+
+Status: **spec siap, belum diimplementasikan** (ditulis reviewer HOME-6 2026-12-30 15:2x UTC, opsi rekomendasi
+yang dilanjutkan setelah email pilihan tanpa balasan owner dalam 5 menit).
+Gap: catatan kejujuran `MODEL_HONESTY_NOTES` di `src/core/model-export.js` masih berakhir "PDF tetap Rust",
+dan baris sisa jujur `docs/replace-all-matrix.md` §akhir masih menulis "JS PDF/STEP/3MF" (STEP + 3MF sedang
+dikerjakan builder di v1.30.0, `docs/step-3mf-export.md`). Root JS sudah bisa GLB/OBJ/STL/IFC4/STEP/3MF,
+tetapi **tidak bisa PDF**: satu-satunya pencetak lembar adalah Rust (`deterministic/rust/crates/selm-formats/src/pdf.rs`,
+1.211 baris: `build_plan_page_meta`, `build_axon_page_meta`, `build_elev_page_meta`, `build_section_page_meta`,
+`build_index_page_meta`, `draw_legend`, `draw_title_block`, `plot_pdf_pages`).
+Akibat nyata: instalasi JS-only (server LAN, share link, edge worker tanpa `selm-rs`) tidak bisa mengeluarkan
+lembar cetak sama sekali — hanya SVG layar dari `src/core/sheets.js` (`renderPlanSVG`) yang bukan berkas PDF.
+
+Baseline root saat spec ditulis: **181/181** (setelah v1.30.0 STEP/3MF) → target setelah implementasi **186/186**
+(5 tes baru `tests/pdf-js.test.js`).
+
+## 1. Kenapa gap ini nyata (terukur, 2026-12-30)
+
+`grep -rn "pdf" src/core/*.js src/web/server.js src/agent/tools.js` → **tidak ada satu pun** penulis PDF di root JS.
+`MODEL_FORMATS` root = `glb, obj, stl, ifc, step, 3mf` (6 format, tanpa PDF). 10 lembar yang dipakai alur review
+sudah baku di dua tempat root: `SHEET_IDS` (`src/core/sheet-review.js`) dan `SHEET_LABELS`
+(`src/core/element-refs.js`) — kode lembar yang harus dipakai PDF JS sama dengan kode di Rust `sheet_entry`
+(`plan` → A-101 FLOOR PLAN, `elev-*` → A-201..A-204, `section-*` → A-301/A-302, index → A-001).
+
+Probe reviewer pada demo house (`selm.house.layout {w:10000,d:8000,bedrooms:2}`) di baseline `2daacdd`:
+
+| Ukuran | Nilai |
+| --- | --- |
+| elemen / mesh | 27 (17 wall, 5 floor, 5 label) |
+| solid | 42 |
+| vertex | 336 |
+| face | 262 |
+| layer | `A-WALL` 17, `A-FLOOR` 5, `A-ANNO` 5 |
+| bounds | 10150×8150×2950 mm |
+
+Label (`A-ANNO`, 5 elemen) tidak punya geometri → hanya 22 elemen ber-geometri yang digambar;
+nama label digambar sebagai teks di centroid footprint-nya (bukan mesh).
+
+## 2. Ruang lingkup
+
+| Bagian | Isi |
+| --- | --- |
+| `src/core/pdf-js.js` (baru) | `PDF_DEFAULTS`, `PDF_HONESTY_NOTES`, `PAGE_KEYS`, `pdfPagesFor(design, {sheet, pages})`, `designToPDF(design, opts)`, `pdfSummary(design, opts)`, `validatePdf(design, opts)` |
+| `src/core/model-export.js` | `MODEL_FORMATS` → `+ "pdf"`; `MODEL_CONTENT_TYPES.pdf = "application/pdf"`; `MODEL_HONESTY_NOTES` diganti: PDF JS = **lembar garis skematik** (bukan paritas visual Rust), tetap tanpa raster/bayangan |
+| Tool | `selm.pdf.export` (`{format:"pdf"\|"summary", sheet?, pages?}`) |
+| API | `GET /api/export/pdf?sheet=A3&pages=index,plan` → 200 `application/pdf`, attachment `selm-design.pdf`; `GET /api/pdf-js/summary`; desain kosong → **400** `"No elements in design"` |
+| UI | kartu `#m5-pdfjs` di tab Basis: `#pdf-summary`, `#pdf-meta`, `#link-pdf-export`, `#btn-pdf-build` + `loadPdfJsCard()` (pola sama `loadStep3mfCard`) |
+| Tes | `tests/pdf-js.test.js` **5 tes** |
+| Versi | 1.31.0 (JS/MCP/CLI/web/Cargo/Cargo.lock + `launcher/manifest.json`), rilis `v1.31.0-deterministic` **60 aset** + 4 `.sha256` + smoke arsip sesuai aturan rilis resmi (30 Des 14:01) |
+
+Keluar dari lingkup (jujur, jangan diklaim): **axon/isometrik shaded**, raster/gambar, warna isi solid,
+hatch/linetype, dimensi otomatis, font selain Helvetica standar (Type1 base-14), PDF/A, tanda tangan digital,
+multi-sheet per lantai. Paritas visual dengan `pdf.rs` **tidak** diklaim — ini lembar garis (wireframe) skematik.
+
+## 3. Angka acuan (harus terkunci setelah implementasi)
+
+`designToPDF(design, {sheet:"A3", pages:["index","plan"]})` (demo house 10000×8000 bedrooms 2):
+
+- bytes mulai `%PDF-1.4` dan berakhir `%%EOF`; **2 halaman** (`/Count 2`); tiap `/MediaBox [0 0 1190.55 841.89]` (A3 landscape)
+- teks memuat `DRAWING INDEX` (halaman 1), `LEGEND`, `LEGEND` 3 kolom swatch: `A-WALL` 17, `A-FLOOR` 5, `A-ANNO` 5
+- title block tiap halaman: `SHEET: DRAWING INDEX` / `SHEET: FLOOR PLAN`, `rev v1`, `page 1/2` … `page 2/2`, `units mm`, `north up`, hash 12 hex
+- `pages:["plan"]` → **1 halaman**; `pages:["elev-front","section-a"]` → **2 halaman** (A-201, A-301)
+- `pdfSummary()` → `{ok:true, pages, bytesLength, hash}`; `hash` = sha256 12 hex dari bytes **identik** pada dua panggilan berturut-turut
+- `sheet:"A4"` → `/MediaBox [0 0 841.89 595.28]`; `sheet:"A2"` → `[0 0 1683.78 1190.55]`
+
+Catatan angka byte: rentang byte PDF JS dilaporkan builder di PR (seperti STEP/3MF); yang **dikunci tes** hanya
+struktur + jumlah halaman + token teks + `hash`/`bytesLength` identik antar panggilan, bukan konstanta byte global
+(byte bergantung jumlah halaman). Jangan menulis angka byte global di docs sebelum diukur ulang.
+
+## 4. Spesifikasi implementasi
+
+### 4.1 `PDF_DEFAULTS` / `PDF_HONESTY_NOTES`
+
+```js
+export const PDF_DEFAULTS = { VERSION: "%PDF-1.4", MIME: "application/pdf", FILENAME: "selm-design.pdf", SHEET: "A3", PAGES: ["index","plan"] };
+export const PAGE_KEYS = ["index","plan","elev-front","elev-right","elev-back","elev-left","section-a","section-b"];
+```
+
+`PDF_HONESTY_NOTES` minimal 3 poin: (1) lembar garis skematik, bukan paritas visual `pdf.rs`; (2) tanpa raster/bayangan/hatch;
+(3) footprint memakai **bbox mesh** per elemen, bukan potongan dinding offset.
+
+### 4.2 Penulis PDF (tanpa dependensi)
+
+- Tulis sendiri, tanpa paket npm: objek 1 Catalog, 2 Pages, lalu per halaman `/Page` + content stream; font
+  `/F1 /Helvetica`, `/F2 /Helvetica-Bold` sebagai objek Type1 (base-14, tanpa embed).
+- Content stream tidak dikompres (`/Length N`); operasi: `q … Q`, `m/l/S` (`w` 0.6), `re S`, `BT /F2 10 Tf x y Td (…) Tj ET`.
+- **xref tabel nyata**: satu entri per objek, offset 10 digit `%010d 00000 n \n`, `trailer << /Size n /Root 1 0 R >>`,
+  `startxref` = offset tabel. Escape teks: `(`,`)`,`\` di-escape; non-ASCII dibuang (Helvetica standar).
+- **Determinisme**: tanpa `/CreationDate`, `/Producer` konstan `SELM JS PDF`, `/ID` dari sha256 isi (atau tanpa `/ID`)
+  → dua panggilan berturut-turut menghasilkan bytes **identik** (`hash` sama).
+
+### 4.3 Halaman
+
+| Key | Kode / judul | Isi |
+| --- | --- | --- |
+| `index` | `A-001 DRAWING INDEX` | tabel `SHEET / TITLE / PAPER / PAGE` untuk `PAGE_KEYS` (8 baris) + `LEGEND` + title block |
+| `plan` | `A-101 FLOOR PLAN` | proyeksi XY tiap elemen ber-geometri (bbox mesh → persegi/dinding footprint), garis tapak 5 floor, teks nama 5 label di centroid, `north up` |
+| `elev-*` | `A-201…A-204 ELEVATION …` | proyeksi XZ (`front`) / YZ (`right`) / XZ balik (`back`) / YZ balik (`left`) dari bbox mesh |
+| `section-a/-b` | `A-301/A-302 SECTION A-A / B-B` | garis potong horizontal pada sumbu Z tengah (a) dan pada tengah bentang pendek (b) + label |
+
+Skala: bounds = gabungan bbox elemen; area gambar = halaman − margin 28 pt − title block 104 pt; `scale = min(areaW/boundsW, areaH/boundsH)`;
+semua koordinat Y dibalik ke ruang halaman (`y_page = pageH - y`), nilai dibulatkan 2 desimal (`fmt`).
+
+Title block kiri-bawah high 104 pt: `SHEET`, `rev v1`, `scale 1:N`, `page i/n`, `units mm`, `north up`, `hash <12 hex>`,
+`elems 27 / layers 3 / solids 42 / area <m²>` — angka diambil dari design (`buildTakeoff` untuk luas).
+
+### 4.4 Error & validasi
+
+- Desain tanpa elemen → `{ok:false,error:"No elements in design"}` (API 400, sama seperti DWG/SKP/STEP/3MF).
+- `pages` kosong / key tak dikenal → `{ok:false,error:"Unknown page key: <x>"}`; `sheet` tak dikenal → `{ok:false,error:"Unknown sheet: <x>"}`.
+- `validatePdf(design, opts)` → 3 cek: `structure` (`%PDF-1.4` … `%%EOF`, `/Size` cocok jumlah objek), `pages` (jumlah
+  `/Type /Page` = jumlah key yang diminta), `determinism` (dua panggilan → `hash` sama) — pola `validateStep`/`validate3mf`.
+
+## 5. Kriteria penerimaan
+
+1. root `npm test` **181 → 186/186**; 5 tes `tests/pdf-js.test.js`; deterministic `npm test` 56/56 tidak berubah.
+2. `designToPDF` demo house `{pages:["index","plan"]}` → 2 halaman, token `DRAWING INDEX`, `LEGEND`, `A-WALL`, `FLOOR PLAN`,
+   `page 2/2`, `units mm`, `north up`; `hash` + `bytesLength` identik dua panggilan.
+3. API `GET /api/export/pdf` → 200 `application/pdf` attachment `selm-design.pdf`; desain kosong 400; `?sheet=A4` → `/MediaBox [0 0 841.89 595.28]`.
+4. `MODEL_FORMATS` memuat `pdf`; `MODEL_HONESTY_NOTES` tidak lagi menyebut PDF tidak ada di JS (tapi menyebut keterbatasan lembar garis).
+5. `Cargo.toml`/`Cargo.lock selm-*` + `launcher/manifest.json` 1.31.0; `cargo test --workspace --offline` 17/17 tetap lulus;
+   `deterministic/scripts/verify.sh` → VERIFY_OK (web 1.31.0, `EVIDENCE_OK version=1.31.0`); rilis `v1.31.0-deterministic` **60 aset**
+   + 4 `.sha256` + `smoke-gui.sh` arsip.
+6. Docs dihonestkan: `docs/pdf-export-root.md` (status implemented + bukti), `docs/replace-all-matrix.md` §akhir (PDF JS ✅ 1.31.0),
+   `docs/roadmap.md`, `docs/reference-parity.md` (186/186), CHANGELOG root + deterministic, `docs/release-notes/v1.31.0.md`.
+
+## 6. Langkah implementasi (1 turn builder)
+
+1. `src/core/pdf-js.js` (§4) + 5 tes `tests/pdf-js.test.js`.
+2. `src/core/model-export.js`: `MODEL_FORMATS` + `pdf`, `MODEL_CONTENT_TYPES.pdf`, `MODEL_HONESTY_NOTES`.
+3. Tool `selm.pdf.export` di `src/agent/tools.js`; route `GET /api/export/pdf` + `GET /api/pdf-js/summary` di `src/web/server.js`.
+4. Kartu `#m5-pdfjs` di `src/web/public/index.html` + `loadPdfJsCard()` di `src/web/public/app.js` (pola `loadStep3mfCard`).
+5. Bump 1.31.0 (6 tempat + manifest), rilis 60 aset + 4 `.sha256` + smoke arsip, lalu docs sinkron (§5.6).
+
+## 7. Catatan jujur untuk docs
+
+- Ini **bukan** pengganti `pdf.rs`: tanpa axon, tanpa warna/hatch, tanpa dimensi, font base-14 saja. Paritas visual tidak diklaim.
+- Klaim determinisme: bytes identik untuk design + opsi sama pada proses apa pun (karena id sudah deterministik 1.29.1 dan
+  PDF JS tidak memakai timestamp) — ini lebih kuat dari DWG/SKP/STEP yang byte-nya bergantung metadata engine.
+- `README`/matrix tidak boleh menulis angka byte PDF global sebelum diukur ulang di commit rilis.

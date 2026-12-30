@@ -3,6 +3,15 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — spec `docs/pdf-export-root.md` (PDF export root JS, target 181 → 186/186) — 2026-12-30 reviewer HOME-6
+
+- **Konteks**: email kartu pilihan sudah dikirim (`MAIL_SENT gmail-api id=1a2c78c726138282`); tidak ada balasan owner dalam 5 menit → reviewer melanjutkan opsi rekomendasi: **spec PDF export di root JS**.
+- **Dokumen `docs/pdf-export-root.md`** (baru): menutup sisa jujur `MODEL_HONESTY_NOTES` ("PDF tetap Rust") dan baris `docs/replace-all-matrix.md` §akhir ("JS PDF/STEP/3MF"). Isi: `src/core/pdf-js.js` — penulis PDF 1.4 tanpa dependensi (xkref nyata, font base-14 Helvetica, content stream tak dikompres, tanpa `/CreationDate` → bytes identik), `PDF_DEFAULTS`, `PDF_HONESTY_NOTES`, `PAGE_KEYS` (`index`,`plan`,`elev-front/right/back/left`,`section-a/b`) dengan kode lembar sama dengan `sheet_entry` Rust (A-001/A-101/A-201..A-204/A-301/A-302), `designToPDF`, `pdfSummary`, `validatePdf` (3 cek: structure/pages/determinism); tool `selm.pdf.export`, API `GET /api/export/pdf?sheet=A3&pages=index,plan` (200 `application/pdf` attachment `selm-design.pdf`, desain kosong 400) + `GET /api/pdf-js/summary`, kartu `#m5-pdfjs`, 5 tes `tests/pdf-js.test.js`, versi **1.31.0** + rilis `v1.31.0-deterministic` 60 aset + 4 `.sha256` + smoke arsip.
+- **Angka acuan terukur** (demo house `selm.house.layout {w:10000,d:8000,bedrooms:2}` di baseline `2daacdd`): 27 elemen (17 wall + 5 floor + 5 label) / 42 solid / 336 vertex / 262 face, layer `A-WALL` 17 / `A-FLOOR` 5 / `A-ANNO` 5, bounds 10150×8150×2950 mm; `{pages:["index","plan"]}` → 2 halaman (`%PDF-1.4`…`%%EOF`, `/Count 2`, `/MediaBox [0 0 1190.55 841.89]`) dengan `DRAWING INDEX`, `LEGEND`, `A-WALL` 17, `FLOOR PLAN`, `page 2/2`, `units mm`, `north up`; `A4` → `[0 0 841.89 595.28]`. Rentang byte PDF **tidak** dikunci sebagai konstanta (bergantung jumlah halaman) — cukup `bytesLength` + `hash` identik antar panggilan.
+- **Keluar lingkup (jujur)**: axon/isometrik shaded, raster/warna/hatch, dimensi otomatis, font selain base-14, PDF/A, multi-sheet per lantai; paritas visual dengan `pdf.rs` tidak diklaim.
+- Pointer ditambah di `docs/roadmap.md` + `docs/replace-all-matrix.md` §akhir. Docs-only, versi tidak di-bump.
+- **Berikutnya**: (a) builder HOME-5 commit + buka PR v1.30.0 STEP/3MF lalu rilis 60 aset; (b) implementasi spec PDF JS ini (v1.31.0, root 186/186); (c) audit akhir bulan 31 Des + siklus 4 `docs/COMPETITORS.md`.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS; pra-review WIP v1.30.0 STEP/3MF (181/181)
 
 - **PR merged baru sejak verifikasi terakhir (`eb84574`): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:47:31Z, v1.29.2);

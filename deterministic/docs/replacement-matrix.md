@@ -209,3 +209,4 @@ cargo build --release -p selm-cli -p selm-gui
 ./target/release/selm-rs nano eval --model ../models/selm-nano.json
 ./target/release/selm-gui --tab plan --screenshot plan.png --frames 20
 ```
+| Model export 3D di JS (GLB / OBJ+MTL / STL / IFC4) | ✅ tercapai (1.21.0) | **1.21.0**: `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc, `modelMeshes`, `exportSummary`, `meshToGLB` mm→m, `meshToOBJ` + MTL, `meshToSTL` ASCII/binary, `meshToIFC` IFC4 SPF lite, `validateModelExport`); tool `selm.export.model`; API `GET /api/export/model.{glb,obj,mtl,stl,ifc}` + `/api/export/model/summary` + `?format=`; kartu Model export di tab Basis; demo house 10000×8000 → 27 elemen / 42 solid / 336 vertex / 262 face / 504 triangle, GLB buffer 10.080 B, STL binary 25.284 B, IFC4 27 proxy / 42 brep / 262 face; `tests/model-export.test.js` 5/5; root 130/130; jujur: tanpa NORMAL/UV/tekstur, IFC-lite tanpa PSet, tanpa STEP/3MF/PDF di JS (PDF tetap Rust) |

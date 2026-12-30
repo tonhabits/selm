@@ -374,6 +374,19 @@
                       <div class="hint">Raycaster 2D kamera orang pertama di browser (tanpa WebGL): WASD/panah, mouse-drag, E pintu, Auto tour, minimap + HUD. Bukan path tracer PBR; tanpa tekstur/bayangan/collision 3D.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-modelexport">
+                    <div class="panel-title">Model export <span id="model-export-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="model-export-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <a class="btn ghost small" id="link-model-glb" href="/api/export/model.glb" download>selm-model.glb</a>
+                        <a class="btn ghost small" id="link-model-obj" href="/api/export/model.obj" download>selm-model.obj</a>
+                        <a class="btn ghost small" id="link-model-stl" href="/api/export/model.stl" download>selm-model.stl</a>
+                        <a class="btn ghost small" id="link-model-ifc" href="/api/export/model.ifc" download>selm-model.ifc</a>
+                      </div>
+                      <div class="hint">GLB (mm→m, material baseColorFactor) / OBJ+MTL (mm, quad) / STL ASCII+binary (mm) / IFC4 SPF lite (IfcBuildingElementProxy + IfcFacetedBrep). Tanpa NORMAL/UV/tekstur/PSet; tanpa STEP/3MF/PDF (PDF tetap Rust).</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

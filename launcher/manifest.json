@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.20.0",
+  "latest": "1.21.0",
   "versions": [
+    {
+      "version": "1.21.0",
+      "tag": "v1.21.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T01:30:00Z",
+      "notes": "## SELM 1.21.0\n\n- **Gap #13 model export di JS**: `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc, `modelMeshes`, `meshTriangles`, `exportSummary`, `meshToGLB` mm→m, `meshToOBJ` + MTL, `meshToSTL` ASCII/binary, `meshToIFC` IFC4 SPF lite, `validateModelExport`), tool `selm.export.model`, API `GET /api/export/model.{glb,obj,mtl,stl,ifc}` + `/api/export/model/summary` + `/api/export/model?format=`, kartu Model export di tab Basis; `tests/model-export.test.js` 5/5.\n- Verifikasi: root `npm test` 130/130; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.21.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.21.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.20.0",
       "tag": "v1.20.0-deterministic",

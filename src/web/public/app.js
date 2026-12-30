@@ -2259,6 +2259,7 @@ function renderBasis() {
   loadLandingCard();
   loadCriticCard();
   loadWalkCard(false);
+  loadModelExportCard();
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2374,6 +2375,29 @@ async function loadWalkCard(report) {
     if (report) toast(`Walkthrough: ${sc.wall} wall · ${sc.door} door · ${sc.window} window · hash ${w.hash}`, "ok");
   } catch (e) {
     host.innerHTML = `<div class="hint stress-fail">Walkthrough: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadModelExportCard() {
+  const host = $("model-export-summary");
+  if (!host) return;
+  try {
+    const s = await api("/api/export/model/summary");
+    if (!s.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc(s.error || "Model export gagal")}</div>`;
+      return;
+    }
+    const glbBytes = (Number(s.vertices) || 0) * 12 + (Number(s.triangles) || 0) * 12;
+    const fmtBytes = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.elements)}</b> elemen · ${esc(s.meshes)} mesh · ${esc(s.triangles)} triangle · ${fmtBytes(glbBytes)} B GLB</div>
+      <div class="b-item">${esc(s.vertices)} vertex · ${esc(s.faces)} face · bounds ${esc(s.bounds?.w)}×${esc(s.bounds?.d)}×${esc(s.bounds?.h)} mm · hash ${esc(s.hash)}</div>
+      <div class="b-item">Material: ${Object.entries(s.trisByMaterial || {}).map(([k, v]) => `${esc(k)} ${esc(v)} tri`).join(" · ")} · layer: ${Object.entries(s.trisByLayer || {}).map(([k, v]) => `${esc(k)} ${esc(v)} tri`).join(" · ")}</div>
+    </div>`;
+    const meta = $("model-export-meta");
+    if (meta) meta.textContent = `${esc(s.elements)}/${esc(s.meshes)} · ${esc(s.hash)}`;
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Model export: ${esc(e.message)}</div>`;
   }
 }
 

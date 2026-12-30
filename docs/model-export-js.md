@@ -1,6 +1,6 @@
 # Gap #13 — Model export di JS: GLB / OBJ+MTL / STL / IFC4
 
-Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis reviewer HOME-6, 2026-12-30 UTC).
+Status: **diimplementasikan (1.21.0)** — gap #13 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10 (ditulis reviewer HOME-6, 2026-12-30 UTC).
 Gap: baris #13 `docs/replace-all-matrix.md` — "Rust punya PDF/GLB/IFC4/OBJ/STL/DAE/PNG, JS hanya DXF/SVG/JSON/CSV/HTML".
 
 ## 1. Kenapa gap ini nyata
@@ -152,13 +152,13 @@ UI (tab Basis): kartu **Model export** (`#m5-modelexport`) berisi 4 link unduh (
 
 ## 7. Kriteria penerimaan
 
-- root `npm test` **120 → 125/125** (5 tes baru), `deterministic/npm test` 56/56, `cargo test
+- [x] root `npm test` **125 → 130/130** (5 tes baru `tests/model-export.test.js`), `deterministic/npm test` 56/56, `cargo test
   --workspace` 17/17 tidak berubah, `deterministic/scripts/verify.sh` VERIFY_OK.
-- Tanpa dependency baru; tanpa mengubah keluaran export yang sudah ada (DXF/SVG/JSON/CSV/HTML).
-- Keluaran byte-identik antar panggilan; `hash` 12 hex ada di `/api/export/model/summary`.
-- PR wajib membawa: CHANGELOG root + deterministic, `docs/model-export-js.md` (status → diimplementasikan
-  + checklist [x] + bukti), baris #13 matrix → ✅, `docs/roadmap.md`, release notes, versi **1.18.0**,
-  tag + rilis `v1.18.0-deterministic`, arsip Linux `.tar.gz` + Windows `.zip` di hari yang sama.
+- [x] Tanpa dependency baru; tanpa mengubah keluaran export yang sudah ada (DXF/SVG/JSON/CSV/HTML).
+- [x] Keluaran byte-identik antar panggilan; `hash` 12 hex ada di `/api/export/model/summary`.
+- [x] PR wajib membawa: CHANGELOG root + deterministic, `docs/model-export-js.md` (status → diimplementasikan
+  + checklist [x] + bukti), baris #13 matrix → ✅, `docs/roadmap.md`, release notes, versi **1.21.0**,
+  tag + rilis `v1.21.0-deterministic`, arsip Linux `.tar.gz` + Windows `.zip` di hari yang sama.
 
 ## 8. Catatan jujur (tulis di CHANGELOG / release notes)
 
@@ -179,3 +179,15 @@ Diukur ulang dengan `designToSolids` pada runtime segar (`selm.house.layout` 100
 dipakai sebagai angka kunci test.
 
 Diverifikasi ulang reviewer HOME-6 di `b6aaafc` (runtime segar): semua angka cocok persis — 27 elemen / 42 solids / 336 vertex / 262 face (20 segitiga + 242 segi empat) / 504 triangle; bounds min [-75,-75,-150] max [10075,8075,2800]; brick 37 solid 444 tri, concrete 5 solid 60 tri; layer A-WALL 444 / A-FLOOR 60 dari 12 layer; GLB BIN 10.080 B; STL binary 25.284 B; warna linear brick [0.4621,0.1301,0.0123,1], concrete [0.3231,0.3231,0.3231,1].
+
+## Bukti implementasi (1.21.0)
+
+- **Modul** `src/core/model-export.js`: `MODEL_FORMATS` `["glb","obj","stl","ifc"]`, `MODEL_CONTENT_TYPES`, `MODEL_HONESTY_NOTES`, `modelMeshes` (27 entri per elemen, tiap entri membawa `solids` + `vertices`/`faces` gabungan; label tanpa solid tetap jadi node/mesh/proxy kosong), `meshTriangles`, `exportSummary`, `meshToGLB`, `meshToOBJ`, `meshToSTL`, `meshToIFC`, `validateModelExport`.
+- **Angka demo house 10000×8000 bedrooms 2** (runtime segar, cocok persis dengan spec): 27 elemen / 42 solid / 336 vertex / 262 face (20 segitiga + 242 segi empat) / **504 triangle** (brick 444, concrete 60; A-WALL 444, A-FLOOR 60); bounds min `[-75,-75,-150]` max `[10075,8075,2800]` → 10150×8150×2950.
+- **GLB**: magic `glTF`, version 2, 27 node, 27 mesh, 42 primitive, 84 accessor, 84 bufferView, buffer BIN **10.080 B** (posisi 4032 + indeks 6048); material 2 (`brick` baseColorFactor `[0.4621,0.1301,0.0123,1]`, `concrete` `[0.3231,0.3231,0.3231,1]`); posisi pertama dalam meter (≤ 10.075); hash deterministik.
+- **OBJ/MTL**: 336 `v`, 262 `f`, 27 `o`, `mtllib selm-model.mtl`, `usemtl brick`/`concrete`, MTL `Kd 0.7098 0.3961 0.1137` (brick) dan `Kd 0.6039 0.6039 0.6039` (concrete).
+- **STL**: ASCII 504 `facet normal`; binary **25.284 B** (84 + 50×504), header count 504.
+- **IFC4**: `FILE_SCHEMA(('IFC4'))`, `IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.)`, 27 `IFCBUILDINGELEMENTPROXY`, 42 `IFCFACETEDBREP`, 262 `IFCFACE`, 262 `IFCPOLYLOOP`, 368 `IFCCARTESIANPOINT`, 3 `IFCRELAGGREGATES`, 1 `IFCRELCONTAINEDINSPATIALSTRUCTURE`, ditutup `ENDSEC;` + `END-ISO-10303-21;`.
+- **Tool/API/UI**: `selm.export.model` (tanpa format → summary; glb/obj/stl/ifc/mtl; binary → base64 + `bytesLength`); `GET /api/export/model.{glb,obj,mtl,stl,ifc}` (attachment `selm-model.*`, content-type sesuai; `?binary=1` untuk STL binary; `?scale=` untuk GLB), `GET /api/export/model/summary` (JSON + hash), `GET /api/export/model?format=<f>` (400 format tak dikenal), desain kosong → 400 `"No elements in design"`; kartu **Model export** (`#m5-modelexport`, `#link-model-glb`, `#link-model-obj`, `#link-model-stl`, `#link-model-ifc`, `#model-export-summary`) di tab Basis + `loadModelExportCard`.
+- **Test**: `tests/model-export.test.js` 5/5; root `npm test` **130/130**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: tanpa NORMAL/UV/tekstur (viewer flat shading); IFC-lite tanpa PSet/klasifikasi IfcWall/IfcSlab/validasi buildingSMART; STL tanpa satuan (konvensi SELM mm); tanpa STEP AP214/3MF/PDF di JS (PDF tetap Rust); ekspor memuat seluruh solid tanpa filter layer/selection.

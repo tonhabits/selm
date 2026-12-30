@@ -3,6 +3,47 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run pasca PR #33 (steady state, pre-review branch `feat/release-smoke` v1.24.1)
+
+- **Tidak ada PR merged baru.** PR merged terakhir tetap **PR #33** (`feat/texture-pbr`, merge `45c7126`, merged
+  2026-12-30T04:36:26Z, v1.24.0) yang sudah diverifikasi PASS; `gh pr list --state open` kosong; `gh issue list
+  --state all` → **#34 OPEN** (verification-finding VCRUNTIME140, dibuka reviewer pada run sebelumnya), #14/#17/#22
+  CLOSED; `gh release list` teratas tetap `v1.24.0-deterministic` (2026-12-30T04:38:11Z).
+- Sync main: `git fetch origin --prune` tanpa perubahan; `HEAD == origin/main == 678727b`; `git merge --ff-only
+  origin/main` → *Already up to date*.
+- Verifikasi di `678727b`: root `npm test` **146/146 pass** (32,8 s); `deterministic/npm test` **56/56 pass**;
+  `cargo test --workspace --offline` **17/17 pass** (selm-core 3, selm-formats 6, selm-nano 3, selm-render 5,
+  `CARGO_TARGET_DIR=/data/cargo-target`); `deterministic/scripts/verify.sh` dengan `SELM_WEB_PORT=4593` →
+  **VERIFY_OK** (`web: SELM Deterministic 1.24.0`, `EVIDENCE_OK version=1.24.0 renders=10 gui=22 dwg=31/37`,
+  `node --check scripts` OK; native check di-skip karena binary release belum dibangun). Versi 1.24.0 konsisten
+  (`deterministic/package.json`, `deterministic/rust/Cargo.toml`, `launcher/manifest.json` latest 1.24.0,
+  `node deterministic/src/cli.js --version`). Drift dokumen: **tidak ada**.
+- **Branch baru di origin: `feat/release-smoke` = `e8b295d`** "fix(release): smoke test selm-gui from release archive
+  + static CRT Windows (v1.24.1, closes #34)" (di-push 05:17:43 UTC, **belum ada PR**). Reviewer pre-review isi branch
+  (bukan PR): 29 file, +278/-54.
+  - `deterministic/scripts/smoke-gui.sh` baru (95 baris): (1) tanpa display harus exit ≠ 0 + pesan `selm-gui error`,
+    (2) di bawah `xvfb-run` + `LIBGL_ALWAYS_SOFTWARE=1` hidup ≥ 8 dtk, jendela `SELM Deterministic` lewat
+    `xwininfo`/`xdotool`, exit 0 setelah `--seconds 11`, stderr tanpa error/panic, (3) screenshot dari cwd `/` ≥ 10 KB;
+    output akhir `SMOKE_GUI_OK`. Logika `set -u` (bukan `-e`) di dalam `xvfb-run bash -c` → `wait … ; rc=$?` aman.
+  - `.github/workflows/release-archives.yml`: Linux install `xvfb x11-utils libgl1-mesa-dri`; setelah `tar.gz` dibuat
+    arsip diekstrak, 8 entri wajib dicek, `bin/selm --version` dicocokkan, lalu `smoke-gui.sh` dijalankan pada binary
+    hasil ekstrak; Windows `RUSTFLAGS=-C target-feature=+crt-static`, zip diverifikasi 9 entri wajib + exe > 1 MB +
+    byte `VCRUNTIME140` tidak ada di `selm-rs.exe`/`selm-gui.exe`; `continue-on-error` GUI dihapus dan `selm-gui`
+    (Linux) / `selm-gui.exe` (Windows) wajib ikut `gh release upload`. → **alamat akar issue #34**.
+  - Version bump 1.24.1 konsisten di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest latest 1.24.1;
+    `docs/release-notes/v1.24.1.md` baru; `deterministic/tests/deterministic.test.js` + `tests/launcher.test.js` update.
+  - Tes branch (worktree terpisah `/tmp/selm-prereview`, detached `origin/feat/release-smoke`): root **146/146 pass**,
+    deterministic **56/56 pass**, `node deterministic/src/cli.js --version` → `SELM Deterministic 1.24.1`.
+  - **Tidak ada defect fungsional.** 2 catatan editorial untuk diperbaiki setelah merge: (a) `docs/replace-all-matrix.md`
+    baris SELM-3 Rust mengulang frasa "texture PBR + env map JS gap #15" dua kali; (b) baris itu menulis "v1.24.1 di
+    `origin/main`" padahal branch belum merged — jadi benar hanya setelah PR merge (klaim dini, bukan defect kode).
+  - Catatan: v1.24.1 belum punya tag/rilis; `launcher/manifest.json` sudah menunjuk aset 1.24.1 → dangling sampai
+    workflow rilis jalan (pola yang sama dengan rilis 1.21.0–1.24.0 sebelumnya).
+- Perubahan run ini (repo): entri CHANGELOG ini (docs-only, versi tidak di-bump).
+- **Antrean**: verifikasi PR v1.24.1 / `feat/release-smoke` begitu PR dibuka + merged (fokus: `SMOKE_GUI_OK` di log
+  workflow, zip Windows tanpa `VCRUNTIME140`, 55 aset, tag `v1.24.1-deterministic`); lalu **gap #14 Blender bridge**
+  (`docs/blender-bridge.md`, root 146 → 151/151).
+
 ## Unreleased — smoke test arsip rilis v1.23.0/v1.24.0 (HOME-6)
 
 - **Uji dari ARSIP RILIS** (bukan build lokal, 2026-12-30 UTC): ekstrak `selm-1.23.0-linux-x86_64.tar.gz` + `selm-1.24.0-linux-x86_64.tar.gz`; `bin/selm --version` & `selm-rs --version` → `selm-rs 1.23.0` / `1.24.0`; `verify.sh` aset rilis identik (`sha256 3fd8640b…`) dengan `deterministic/scripts/verify.sh` repo-level (sudah `VERIFY_OK` di 9417749 dan 45c7126); `selm-gui` di `xvfb-run`/Xvfb: proses hidup ≥15 dtk (timeout exit 124), jendela **SELM Deterministic — Rust CAD/BIM** 1280×800 tampil + merespons (38 elemen / 12 layer / 84 solids, status Ready, v1.24.0 Rust + eframe, 37 fps).

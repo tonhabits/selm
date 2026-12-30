@@ -3,6 +3,16 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.29.2 reverifikasi PASS (steady state, docs-only)
+
+- **PR merged baru sejak verifikasi terakhir (`ce837dc` / #47): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:40:30Z, v1.29.2); `gh pr list --state open` kosong; `gh issue list --state open` kosong; tidak ada branch fitur baru di `git ls-remote --heads origin` (semua `feat/*` masih milik PR lama).
+- **Sync main**: `git fetch origin --prune`; `git merge --ff-only origin/main` `3aba484` → `ce837dc`; worktree bersih.
+- **Verifikasi baseline `ce837dc`** (berurutan): root `npm test` **176/176 pass** (49,5 s); `deterministic/npm test` **56/56 pass** (45,5 s); `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `deterministic/scripts/verify.sh` (server `deterministic/src/cli.js web --port 4677`, `SELM_WEB_PORT=4677`) → **VERIFY_OK** (`web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`; native check di-skip — binary release rust belum dibangun).
+- **Drift versi/dokumen: tidak ada** — `deterministic/package.json` 1.29.2, `deterministic/rust/Cargo.toml` 1.29.2, `launcher/manifest.json` latest 1.29.2, `/api/health` 1.29.2, `docs/replace-all-matrix.md` + `docs/reference-parity.md` 176/176. Rilis `v1.29.2-deterministic` tetap **60 aset** (published 2026-12-30T13:48:14Z), tidak ada aset berubah.
+- **Koreksi docs (ditemukan reviewer)**: target sisa spec `docs/step-3mf-export.md` masih ditulis **177/177** (ditulis saat root 172) padahal baseline sudah 176 setelah `elementId` deterministik → diselaraskan ke **181/181** di tiga tempat (`docs/step-3mf-export.md` checklist, `docs/roadmap.md`, `docs/replace-all-matrix.md`).
+- **Antrean belum digarap builder**: spec `docs/step-3mf-export.md` — `src/core/step-3mf.js` belum ada, `MODEL_FORMATS` belum punya `step`/`3mf`, `GET /api/export/step` + `/api/export/3mf` masih **404** (diverifikasi live di `:4678`); target root 176 → 181/181, versi 1.30.0 + rilis 60 aset.
+- **Tidak ada temuan fungsional**; tidak ada issue `verification-finding`. Perubahan run ini docs-only (versi tidak di-bump).
+
 ## 1.29.2 — byte + hash IFC/DWG/SKP deterministik lintas proses (melanjutkan 1.29.1) + rilis
 
 - **Melanjutkan v1.29.1** (reviewer HOME-6: id deterministik `wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`, `dsg_0001`; hash IFC `a4cfa987148e`): sisa variasi byte DWG/SKP dari writer pihak ketiga ditutup di lapisan wrapper engine.

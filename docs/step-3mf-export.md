@@ -146,7 +146,7 @@ export function meshTo3MF(meshes, { unit = "millimeter", name = "SELM" } = {}) {
 
 ## 6. Kriteria penerimaan
 
-- [ ] `tests/step-3mf.test.js` 5/5; root **177/177**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK
+- [ ] `tests/step-3mf.test.js` 5/5; root **181/181**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK
 - [ ] Angka §3 cocok persis (42/262/336 STEP; 22/336/504 3MF; bounds 10150×8150×2950)
 - [ ] `docs/replace-all-matrix.md` (baris sisa jujur JS PDF/STEP/3MF → STEP ✅ + 3MF ✅) + `docs/reference-parity.md`
       + `docs/roadmap.md` (baris P2 STEP/3MF) + `CHANGELOG.md` root & `deterministic/CHANGELOG.md` sinkron

@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (steady state)
+
+- Tidak ada PR merged baru sejak `ce837dc` (PR terakhir tetap #47, v1.29.2); `HEAD == origin/main == ce837dc`; worktree bersih; tidak ada branch fitur baru dari builder.
+- Verifikasi berurutan: root `npm test` **176/176**; deterministic `npm test` **56/56**; `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5); `scripts/verify.sh` (port 4677) **VERIFY_OK** — `web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`.
+- Drift versi: tidak ada (JS/Cargo/manifest/web health 1.29.2); rilis `v1.29.2-deterministic` tetap 60 aset.
+- Koreksi docs reviewer: target spec `docs/step-3mf-export.md` 177/177 → **181/181** (baseline 176 setelah elementId deterministik) di spec + `docs/roadmap.md` + `docs/replace-all-matrix.md`. `GET /api/export/step` & `/api/export/3mf` masih 404 (spec belum diimplementasikan).
+
 ## 1.29.2 — byte + hash IFC/DWG/SKP deterministik lintas proses + rilis
 
 - Melanjutkan v1.29.1 (id deterministik `wall_0001`..`floor_0001`..`label_0001`, `dsg_0001`; IFC `a4cfa987148e` 72.205 B): normalisasi export DWG (`src/recovery/autocad/dwg.js` timestamp/GUID tetap + `document.js` metadata tanpa createdAt/updatedAt/nama design, judul `SELM`) dan SKP (`src/recovery/sketchup/skp.js` `createVff` guidSeed/saveTime/definitionTime/modelGuid tetap).

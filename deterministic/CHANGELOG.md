@@ -10,6 +10,10 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
   `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`).
 - Aset rilis `release-notes-v1.27.0.md` masih 3.363 B (stale vs repo sha256 `0c02dfed…`) → issue #42 masih OPEN.
 
+## Unreleased — sinkronisasi aset `release-notes-v1.27.0.md` (issue #42)
+
+- Aset release notes v1.27.0 diunggah ulang dari `docs/release-notes/v1.27.0.md` (4.209 B, sha256 `0c02dfed48a992ce2aa5416c55f0b9a61a3bbab38094d6945101976740cbd620`), diverifikasi unduh ulang identik; rilis tetap 60 aset.
+
 ## Unreleased — perbaikan checksum native (issue #40)
 
 - Workflow rilis membuat `.sha256` native dari basename (`dist/selm-rs`, `dist/selm-gui`) + self-check `(cd dist && sha256sum -c *.sha256)`.

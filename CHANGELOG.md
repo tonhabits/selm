@@ -20,6 +20,10 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - **Antrean**: unggah ulang aset release notes #42; implementasi `docs/bim-ifc-native.md` (root 157 → 162/162, v1.28.0);
   siklus 3 `docs/COMPETITORS.md` / audit akhir bulan.
 
+## Unreleased — sinkronisasi aset `release-notes-v1.27.0.md` di rilis (issue #42)
+
+- Aset `release-notes-v1.27.0.md` di rilis `v1.27.0-deterministic` semula versi lama (3.363 B) sedangkan repo sudah memuat bagian perbaikan pasca-rilis #40; aset diunggah ulang dari `docs/release-notes/v1.27.0.md` (4.209 B, sha256 `0c02dfed48a992ce2aa5416c55f0b9a61a3bbab38094d6945101976740cbd620`) dan diverifikasi dengan mengunduh ulang aset → hash identik repo, berisi bagian "Perbaikan pasca-rilis — issue #40"; rilis tetap 60 aset. Tidak ada perubahan kode/versi.
+
 ## Unreleased — perbaikan checksum native (issue #40): basename + self-check workflow, unggah ulang aset rilis v1.27.0
 
 - **Workflow `.github/workflows/release-archives.yml`**: checksum `selm-rs`/`selm-gui` kini dibuat dari basename di `dist/`

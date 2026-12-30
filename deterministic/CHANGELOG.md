@@ -9,6 +9,10 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — verifikasi reviewer HOME-6 PR #48 + rilis v1.30.0-deterministic PASS
+
+- PR #48 merge `04f9eda`, rilis v1.30.0-deterministic 60 aset + workflow success; root 181/181 (step-3mf 5/5), det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.30.0; probe lintas proses STEP hash 0116aa28b03d 102.243 B & 3MF hash 4543b3981609 39.311 B identik; API step/3mf/summary deterministik; arsip 4/4 .sha256, smoke-gui SMOKE_GUI_OK, zip tanpa VCRUNTIME140. Tidak ada temuan.
+
 ## 1.30.0 — STEP AP214 + 3MF export di root JS + rilis
 
 - `src/core/step-3mf.js` baru: `meshToSTEP` (faceted B-rep, timestamp header konstan `1970-01-01T00:00:00`) + `meshTo3MF` (zip OPC store-only + CRC32 lokal, waktu fisktur 1980-01-01), `stepFromDesign`/`tf3FromDesign`/`stepSummary`/`tf3Summary`/`validateStep`/`validate3mf`; `MODEL_FORMATS` + `MODEL_CONTENT_TYPES` memuat `step`/`3mf`; `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF".

@@ -13,6 +13,15 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi reviewer HOME-6 PR #48 + rilis v1.30.0-deterministic (STEP AP214 + 3MF) PASS — 2026-12-31 01:0x WIB
+
+- **PR #48** `feat/step-3mf` (`eafdbb4`, merge `04f9eda`, 17:36:54Z) merged; rilis **`v1.30.0-deterministic`** (17:40:03Z, Latest) **60 aset**, workflow `52804656697` success. Verifikasi independen di worktree bersih terpisah @ `04f9eda`.
+- **Tes**: root **181/181** (`tests/step-3mf.test.js` 5/5), deterministic **56/56**, cargo **17/17**, CLI `1.30.0`, `verify.sh` port 4610 **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`).
+- **Probe determinisme lintas proses** (2 runtime segar `Alpha` vs `Beta`, demo house 10000×8000 bedrooms 2): STEP 102.243 B hash `0116aa28b03d` identik keduanya (42 `FACETED_BREP`/42 `CLOSED_SHELL`/262 `ADVANCED_FACE`/262 `FACE_OUTER_BOUND`/262 `POLY_LOOP`/336 `CARTESIAN_POINT`/22 `PRODUCT(`, `AUTOMOTIVE_DESIGN`, `.MILLI.`, timestamp `1970-01-01T00:00:00`); 3MF 39.311 B hash `4543b3981609` byte identik, zip store `504b0304`, 4 entri, 22 object/336 vertex/504 triangle, `unit="millimeter"`.
+- **Live API :4620**: health 1.30.0; `/api/export/step` 200 `model/step` attachment `selm-design.step` 209.138 B dua panggilan identik `48cbcdebfdfc`; `/api/export/3mf` 200 attachment `selm-design.3mf` 78.557 B dua panggilan identik `beece64cba74`; `/api/step-3mf/summary` 200. UI `#m5-step3mf` + `loadStep3mfCard` di `app.js`; tool `selm.step.export`/`selm.3mf.export` ada.
+- **Rilis v1.30.0**: 4/4 `.sha256` lolos (tar.gz `9e103db8626d…` 7.385.194 B, zip `f950963eaa97…` 6.997.323 B, selm-rs `5a3ac767a2cc…`, selm-gui `5782c21e3e8a…`); aset notes `7e47b12dc1a7…` 4.799 B & smoke-gui.sh `35643b1aa2b3…` identik repo; tar.gz 11 entri versi 1.30.0 glibc 2.35 binary identik aset native; `smoke-gui.sh` ekstrak → `SMOKE_GUI_OK` (screenshot 347.638 B); zip 9 entri `unzip -t` OK tanpa `VCRUNTIME140`.
+- **Drift**: tidak ada (versi 1.30.0 konsisten; reference-parity/matrix 181/181; roadmap 1.30.0 ✅). Ditambahkan §9 Verifikasi reviewer di `docs/step-3mf-export.md`. Tidak ada temuan; tidak ada issue `verification-finding`. Antrean: PDF JS v1.31.0 (spec `docs/pdf-export-root.md`, target 186/186), sisa audit rilis v1.24–v1.26, siklus 5 kompetitor.
+
 ## 1.30.0 — STEP AP214 + 3MF export di root JS (gap P2) + rilis
 
 - **Modul baru `src/core/step-3mf.js`**: `STEP_DEFAULTS`, `TF3_DEFAULTS`, `STEP_HONESTY_NOTES`, `TF3_HONESTY_NOTES`, `meshToSTEP`, `meshTo3MF`, `stepFromDesign`, `tf3FromDesign`, `stepSummary`, `tf3Summary`, `validateStep`, `validate3mf`.

@@ -49,6 +49,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   akun builder/owner (`dxsevaulten`, co-authored capy-ai[bot]) di luar sesi reviewer — atribusi dan
   angka "diukur reviewer di `aa7f8cd`" tidak diversifikasi ulang oleh reviewer, jadi dicatat sebagai
   klaim penulis spec. Tidak ada temuan fungsional.
+- **Klarifikasi reviewer HOME-6**: commit `fed4bce` (spec #15) memang ditulis reviewer HOME-6 di sesi reviewer; identitas git perangkat kebetulan `dxsevaulten` + trailer `capy-ai[bot]` — bukan commit builder. Verifikasi `8422a2a`/`2789ada`: docs-only, klaim 136/136, 56/56, 17/17, VERIFY_OK 1.22.0, matrix #15 & target 141 → 146/146 benar; tidak ada temuan.
 
 ## Unreleased — review run pasca PR #31 (steady state, run 2)
 

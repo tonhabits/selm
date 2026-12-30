@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6 (09:27 UTC): 0 PR baru, baseline 1.27.0 PASS, tanpa issue terbuka
+
+- Tidak ada PR merged baru (terbaru tetap #43 `75641d0`); `origin/main` == `d8556b2`; tidak ada issue terbuka (#40, #42 CLOSED).
+- `npm test` **56/56 pass**; `cargo test --workspace --offline` **17/17 pass**; `scripts/verify.sh` (port 4605) → **VERIFY_OK**
+  (`web: SELM Deterministic 1.27.0`, `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`).
+- Versi 1.27.0 konsisten (`package.json`, `rust/Cargo.toml`, `launcher/manifest.json`, web/CLI); tidak ada drift, tidak ada temuan baru.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.27.0 PASS, issue #42 masih OPEN
 
 - Tidak ada PR merged baru (terbaru tetap #41 `fd2e94d`); `origin/main` == `fc2f554`.

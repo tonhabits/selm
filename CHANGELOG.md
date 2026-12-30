@@ -3,6 +3,28 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer HOME-6 (09:27 UTC): 0 PR baru, baseline v1.27.0 reverifikasi PASS penuh
+
+- **PR merged baru sejak verifikasi terakhir (`d8556b2`, 09:2x UTC): 0.** PR merged terbaru tetap **#43** (`75641d0`,
+  08:56:03Z); `gh pr list --state open` kosong; `gh issue list --state open` kosong — **#40 dan #42 sudah CLOSED**.
+- **Sync main**: `git fetch origin --prune` → `HEAD == origin/main == d8556b2`; `git merge --ff-only origin/main` no-op,
+  working tree bersih (branch label `docs/nrm1-mapping`, isi = main).
+- **Verifikasi baseline `d8556b2` (independen, dijalankan ulang)**: root `npm test` **157/157 pass**;
+  `deterministic/npm test` **56/56 pass**; `cargo test --workspace --offline` **17/17 pass** (selm-core parity 3,
+  selm-formats 6, selm-nano parity 3, selm-render 5; `CARGO_TARGET_DIR=/data/cargo-target`);
+  `deterministic/scripts/verify.sh` (server `node src/cli.js web --port 4605`, `SELM_WEB_PORT=4605`) → **VERIFY_OK**
+  (`web: SELM Deterministic 1.27.0`, `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`;
+  native check di-skip karena `rust/target/release` belum dibangun).
+- **Rilis `v1.27.0-deterministic`**: tetap **60 aset**, published 07:40:51Z; tidak ada unggahan/aset yang berubah sejak
+  verifikasi #42 (checksum `.sha256` sudah basename & self-check).
+- **Drift versi/dokumen: tidak ada** — `deterministic/package.json` 1.27.0, `deterministic/rust/Cargo.toml` 1.27.0,
+  `launcher/manifest.json` latest 1.27.0, web `/api/state` → `SELM Deterministic 1.27.0`, CLI `--version` 1.27.0.
+  (root `package.json` 0.2.1 = versi toolkit JS lama, bukan drift — sudah begitu sejak v0.2.1.)
+- **Tidak ada temuan baru**, tidak ada issue `verification-finding` baru. Perubahan run ini murni dokumentasi.
+- **Antrean**: (a) implementasi `docs/bim-ifc-native.md` (BIM native IfcWall/IfcSlab + PSet + round-trip, root
+  **157 → 162/162**, v1.28.0) — spec masih `menunggu implementasi SELM-3`; (b) siklus 3 `docs/COMPETITORS.md` /
+  audit akhir bulan; (c) gap JS tersisa: PDF/STEP/3MF export + foto/HDRI Poly Haven asli.
+
 ## Unreleased — verifikasi PR #43 (sinkronisasi aset release notes #42) (HOME-6)
 
 - **PR #43 merged**: `fix/release-notes-asset` (`ac30d17`) → merge `75641d0` (2026-12-30T08:56:03Z), docs-only

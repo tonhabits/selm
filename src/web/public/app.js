@@ -1530,6 +1530,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-textures-build")) { loadTexturesCard(true); return; }
     if (e.target.closest?.("#btn-blender-script")) { loadBlenderCard(true); return; }
     if (e.target.closest?.("#btn-nodegraph-eval")) { loadNodegraphCard(true); return; }
+    if (e.target.closest?.("#btn-bim-build")) { loadBimCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2270,6 +2271,7 @@ function renderBasis() {
   loadTexturesCard(false);
   loadBlenderCard(false);
   loadNodegraphCard(false);
+  loadBimCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2432,6 +2434,29 @@ async function loadNodegraphCard(report) {
     if (report) toast(`Node graph: ${c.nodes} node · ${c.elements} elemen · hash ${e.hash}`, "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">Node graph: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadBimCard(report) {
+  const host = $("bim-summary");
+  if (!host) return;
+  try {
+    const r = await api("/api/bim/summary");
+    if (!r || !r.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc((r && r.error) || "BIM summary gagal")}</div>`;
+      return;
+    }
+    const classes = Object.entries(r.classes || {}).map(([k, v]) => `${esc(k)} ${esc(v)}`).join(" · ");
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(r.products)}</b> produk IFC · ${esc(r.total)} elemen · ${esc(r.skippedLabels)} label dilewati</div>
+      <div class="b-item">${classes || "—"}</div>
+      <div class="b-item">${esc(r.psets)} PSet · ${esc(r.props)} properti · hash ${esc(r.hash)}</div>
+    </div>`;
+    const meta = $("bim-meta");
+    if (meta) meta.textContent = `${r.products} produk · ${r.psets} PSet · ${r.hash}`;
+    if (report) toast(`BIM native: ${r.products} produk · ${r.psets} PSet · hash ${r.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">BIM native: ${esc(err.message)}</div>`;
   }
 }
 

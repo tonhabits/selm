@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.27.0",
+  "latest": "1.28.0",
   "versions": [
+    {
+      "version": "1.28.0",
+      "tag": "v1.28.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T10:05:00Z",
+      "notes": "## SELM 1.28.0\\n\\n- **Gap P0 BIM authoring native + IFC4 PSet + round-trip impor IFC**: `src/core/bim-native.js` (`BIM_IFC_VERSION`, `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`) — demo house 27 elemen → 22 produk = 17 `IfcWall` + 5 `IfcSlab` (5 label dilewati), 42 `IfcFacetedBrep`, 262 face, 44 PSet = 17 `Pset_WallCommon` + 5 `Pset_SlabCommon` + 22 `Pset_SELMCommon`, 22 rel, 220 properti; round-trip 22 elemen / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm; tool `selm.bim.summary`/`selm.bim.ifc`/`selm.bim.import`, API `GET /api/bim/summary`, `GET /api/export/bim.ifc` (`?psets=0`), `POST /api/bim/import`, kartu `#m5-bim` di tab Basis; `tests/bim-ifc-native.test.js` 5/5 (root 162/162). Jujur: bukan .rvt/.pln, belum sertifikasi buildingSMART, impor hanya subset SELM.",
+      "assets": {
+        "linux-x86_64": "selm-1.28.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.28.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.27.0",
       "tag": "v1.27.0-deterministic",

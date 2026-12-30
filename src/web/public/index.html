@@ -436,6 +436,17 @@
                       <div class="hint">Evaluator node-graph deterministik (10 tipe node: number, slider, vector, math, wall, floor, grid, material, merge, output; graph contoh 14 node / 29 edge → 4 wall + 1 floor). <b>Belum</b> ada kanvas drag-and-drop, plugin ecosystem, atau sinkronisasi Grasshopper/Dynamo.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-bim">
+                    <div class="panel-title">BIM native <span id="bim-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="bim-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-bim-build">Build BIM summary</button>
+                        <a class="btn ghost small" id="link-bim-ifc" href="/api/export/bim.ifc" download>selm-bim.ifc</a>
+                      </div>
+                      <div class="hint">IFC4 bertipe (IfcWall/IfcSlab + IfcFacetedBrep) + PSet umum (Pset_WallCommon/Pset_SlabCommon/Pset_SELMCommon) + relasi + round-trip impor subset SELM. <b>Bukan</b> .rvt/.pln, belum sertifikasi buildingSMART, bukan family editor/worksharing.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

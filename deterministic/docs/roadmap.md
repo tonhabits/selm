@@ -1,3 +1,11 @@
+## Selesai di 1.28.0 (BIM authoring native + IFC4 PSet + round-trip impor IFC gap P0)
+
+- [x] **Modul BIM native** (`src/core/bim-native.js`): `BIM_IFC_VERSION` "IFC4", `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`.
+- [x] **Angka terkunci**: 22 produk (17 `IfcWall` + 5 `IfcSlab`, 5 label dilewati), 42 `IfcFacetedBrep`, 262 face, 44 PSet (17 `Pset_WallCommon` + 5 `Pset_SlabCommon` + 22 `Pset_SELMCommon`), 22 rel, 220 properti, 368 titik, hash `5b390e240c77`; `psets:false` → 0 PSet; round-trip 22 elemen / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm, hash `fc251ac57101`.
+- [x] **Tool/API/UI**: `selm.bim.summary`/`ifc`/`import`; `GET /api/bim/summary`, `GET /api/export/bim.ifc` (`application/x-step`, `?psets=0`), `POST /api/bim/import`; kartu `#m5-bim`; `tests/bim-ifc-native.test.js` 5/5.
+- [x] **Version bump 1.28.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.28.0.
+- [x] **Verifikasi**: root `npm test` 162/162; deterministic `npm test` 56/56.
+
 ## Selesai di 1.27.0 (visual programming node-graph gap P0)
 
 - [x] **Node-graph deterministik** (`src/core/nodegraph.js`): 10 tipe node, `validateNodeGraph`, `evalNodeGraph`, `exampleNodeGraph` 14 node/29 edge/5 elemen (4 wall + 1 floor), bounds [-75,-75,-150]–[10075,8075,2800], hash `a0e05b5fa702`; tool `selm.nodegraph.example`/`eval`, API `GET /api/nodegraph/example` + `POST /api/nodegraph/eval`, kartu `#m5-nodegraph`; `tests/visual-programming.test.js` 5/5.

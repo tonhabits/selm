@@ -1,6 +1,6 @@
 # Gap P0 — BIM authoring native + IFC4 PSet + IFC import round-trip (padanan Revit/Archicad)
 
-Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis builder SELM-3, siklus 2 kompetitor, 2026-12-30 UTC).
+Status: **diimplementasikan 1.28.0** (spec ditulis builder SELM-3 siklus 2 kompetitor 2026-12-30 UTC; implementasi `src/core/bim-native.js` + tes + rilis v1.28.0-deterministic).
 Gap: baris prioritas P0 `docs/COMPETITORS.md` — Revit, Archicad, Allplan, Vectorworks, BricsCAD, Tekla, Bentley
 MicroStation, DraftSight Premium adalah BIM/CAD native dengan IFC + PSet; SELM baru punya IFC4 lite
 (`IfcBuildingElementProxy` + `IfcFacetedBrep`) dan sejak 1.26.0 opsi `psets=true` (`Pset_SELMCommon`) di
@@ -128,3 +128,22 @@ sertifikasi buildingSMART. `app.js`: `loadBimCard(report)` + handler klik.
 - Belum ada sertifikasi buildingSMART IFC2x3 CV2.0/IFC4 RV1.2; PSet yang ditulis adalah subset properti umum
   (`Pset_WallCommon`/`Pset_SlabCommon`/`Pset_SELMCommon`), bukan seluruh skema IFC4.
 - `modelMeshes`/`modelToIFC` default tetap `IfcBuildingElementProxy`; BIM native adalah modul baru terpisah.
+
+## 7. Checklist implementasi (1.28.0)
+
+- [x] `src/core/bim-native.js`: `BIM_IFC_VERSION`, `BIM_CLASS_MAP` (10 tipe; label → skip), `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC` (IFC4 SPF bertipe + `IfcFacetedBrep` + PSet + relasi; `psets:false`), `ifcToDesign` (round-trip subset SELM), `bimSummary`, `validateBIM`.
+- [x] Tool `selm.bim.summary`, `selm.bim.ifc` (`{format:"ifc"|"summary", psets?}`, artifact `selm-bim.ifc`), `selm.bim.import`.
+- [x] API `GET /api/bim/summary`, `GET /api/export/bim.ifc` (`application/x-step`, attachment `selm-bim.ifc`, `?psets=0`, desain kosong 400 `"No elements in design"`), `POST /api/bim/import` (200 `{ok:true,summary,hash}` / 400 `{ok:false,error:"Unsupported IFC subset"}`).
+- [x] UI kartu `#m5-bim` (`#btn-bim-build`, `#link-bim-ifc`, `#bim-summary`, `#bim-meta`) + `loadBimCard` + handler klik; teks jujur bukan `.rvt`, belum sertifikasi buildingSMART.
+- [x] `tests/bim-ifc-native.test.js` 5/5; root `npm test` **162/162**; deterministic `npm test` **56/56**; `verify.sh` VERIFY_OK (web 1.28.0).
+- [x] Tanpa dependency baru; keluaran default `meshToIFC`/`/api/export/model.ifc` tidak berubah (opsi `psets=true` 1.26.0 tetap ada).
+- [x] Versi 1.28.0 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.28.0), CHANGELOG root + deterministic, release notes, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity sinkron.
+
+## 8. Bukti terukur (1.28.0, 2026-12-30)
+
+- **Modul**: `src/core/bim-native.js`; tes `tests/bim-ifc-native.test.js` 5/5.
+- **Klasifikasi demo house**: 27 elemen → 22 produk (`IfcWall` 17 + `IfcSlab` 5), 5 label dilewati; `byType` `{wall:17, floor:5, label:5}`.
+- **PSet**: 44 PSet (17 `Pset_WallCommon` + 5 `Pset_SlabCommon` + 22 `Pset_SELMCommon`), 22 `IfcRelDefinesByProperties`, 220 properti; brick roughness 0.9/opacity 1, concrete roughness 0.85.
+- **IFC**: 22 produk, 42 `IfcFacetedBrep`, 262 `IfcFace`, 262 `IfcPolyLoop`, 368 `IfcCartesianPoint` (336 vertex + 5 titik header/spatial + 27 placement elemen — placement dibuat untuk tiap elemen sebelum label dilewati), hash deterministik `5b390e240c77`; `psets:false` → 0 PSet/rel/prop.
+- **Round-trip** `ifcToDesign(bimToIFC(demo))`: 22 elemen (17 wall + 5 floor), 42 solid, 336 vertex, 262 face, 504 triangle, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` (10150×8150×2950 mm), hash `fc251ac57101`; label tidak dipulihkan; teks acak/bukan subset → `{ok:false,error:"Unsupported IFC subset"}`.
+- **Verifikasi**: root `npm test` 162/162; deterministic `npm test` 56/56; `deterministic/scripts/verify.sh` VERIFY_OK (`web: SELM Deterministic 1.28.0`, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`).

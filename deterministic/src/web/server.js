@@ -26,7 +26,7 @@ import { PARAM_PRESETS, DEFAULT_PARAMS, buildParametricDesign } from "../core/pa
 import { addFeedback, listFeedback, updateFeedbackStatus, feedbackStats, feedbackToMarkdown, feedbackToCSV } from "../core/feedback.js";
 import { healthPayload } from "../core/launcher.js";
 
-const EDITION = "SELM Deterministic 1.27.0";
+const EDITION = "SELM Deterministic 1.28.0";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC_DIR = join(__dirname, "public");
 const MIME = {

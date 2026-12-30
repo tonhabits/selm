@@ -3,6 +3,15 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.28.0 — BIM authoring native + IFC4 PSet + round-trip impor IFC (gap P0) + rilis
+
+- **Modul `src/core/bim-native.js`**: `BIM_IFC_VERSION` "IFC4", `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`.
+- **Angka terkunci**: demo house 27 elemen → 22 produk (17 `IfcWall` + 5 `IfcSlab`, 5 label dilewati), 42 `IfcFacetedBrep`, 262 face, 262 loop, 368 titik, 44 PSet (17 `Pset_WallCommon` + 5 `Pset_SlabCommon` + 22 `Pset_SELMCommon`), 22 rel, 220 properti, hash `5b390e240c77`; `psets:false` → 0 PSet; round-trip 22 elemen / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm, hash `fc251ac57101`.
+- **Tool/API/UI**: `selm.bim.summary`/`selm.bim.ifc`/`selm.bim.import`; `GET /api/bim/summary`, `GET /api/export/bim.ifc` (`application/x-step`, attachment `selm-bim.ifc`, `?psets=0`), `POST /api/bim/import` (200/400); kartu `#m5-bim` (`#btn-bim-build`, `#link-bim-ifc`, `#bim-summary`) + `loadBimCard`; `tests/bim-ifc-native.test.js` 5/5 (root **162/162**).
+- **Versi 1.28.0** (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.28.0); CHANGELOG deterministic, `docs/release-notes/v1.28.0.md`, `docs/bim-ifc-native.md` status/checklist/bukti, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root docs replace-all-matrix **162/162**.
+- **Verifikasi**: root `npm test` **162/162**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; Rust non-GUI tidak berubah selain string versi.
+- **Catatan jujur**: bukan `.rvt`/`.pln`, belum IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), belum family editor/worksharing, belum sertifikasi buildingSMART; `meshToIFC` default tetap `IfcBuildingElementProxy`.
+
 ## Unreleased — run reviewer HOME-6 (09:27 UTC): 0 PR baru, baseline v1.27.0 reverifikasi PASS penuh
 
 - **PR merged baru sejak verifikasi terakhir (`d8556b2`, 09:2x UTC): 0.** PR merged terbaru tetap **#43** (`75641d0`,

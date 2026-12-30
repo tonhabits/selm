@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.0 reverifikasi PASS (steady state)
+
+- Tidak ada PR merged baru sejak `65f90f2` (PR terakhir tetap #46 `c4f9bd2`); `HEAD == origin/main == 65f90f2`; worktree bersih. Tidak ada branch fitur baru dari builder.
+- Verifikasi ulang di `65f90f2` (berurutan): root `npm test` **172/172**, deterministic **56/56**, `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5), `scripts/verify.sh` (server `deterministic/src/cli.js web --port 4671`) **VERIFY_OK** (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).
+- Rilis `v1.29.0-deterministic` tetap 60 aset (published 11:44:11Z), Latest, tanpa drift versi/dokumen. Engine Rust tidak berubah → tidak ada bump versi di sini.
+- Spec siap tapi belum diimplementasikan: `docs/element-id-deterministic.md` (172 → 176) dan `docs/step-3mf-export.md` (172 → 177). Docs-only, versi tidak di-bump.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.0 reverifikasi PASS (+ spec STEP AP214/3MF root JS)
 
 - Tidak ada PR merged baru sejak `f556bb7` (PR terakhir tetap #46 `c4f9bd2`); `git merge --ff-only origin/main` → *Already up to date*; tidak ada branch fitur baru dari builder.

@@ -3,6 +3,29 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.29.0 reverifikasi PASS (steady state, docs-only)
+
+- **PR merged baru sejak verifikasi terakhir (`65f90f2`): 0.** PR merged terbaru tetap **#46** (`c4f9bd2`, 11:28:28Z);
+  `gh pr list --state open` kosong; `gh issue list --state open` kosong; tidak ada branch fitur baru dari SELM-3
+  (tidak ada `feat/element-id*`, `feat/step-3mf*` di `git ls-remote --heads origin`).
+- **Sync main**: `git fetch origin --prune`; `HEAD == origin/main == 65f90f2`; worktree bersih — tidak ada yang perlu di-pull.
+- **Verifikasi baseline `65f90f2`** (dijalankan berurutan): root `npm test` **172/172 pass** (43,7 s);
+  `deterministic/npm test` **56/56 pass** (48,9 s); `cargo test --workspace --offline` **17/17 pass**
+  (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`);
+  `deterministic/scripts/verify.sh` (server `deterministic/src/cli.js web --port 4671`, `SELM_WEB_PORT=4671`) →
+  **VERIFY_OK** (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`,
+  `scripts syntax OK`; native check di-skip, binary rust belum dibangun).
+- **Probe root API :4672**: `/api/health` → 1.29.0; `GET /api/export/dwg` 200, 38.372 B, header `AC1032`;
+  `GET /api/export/step` → **404** (sesuai spec `docs/step-3mf-export.md` yang belum diimplementasikan).
+- **Drift versi/dokumen: tidak ada** — `deterministic/package.json` 1.29.0, `deterministic/rust/Cargo.toml` 1.29.0,
+  `launcher/manifest.json` latest 1.29.0, web health 1.29.0, `docs/replace-all-matrix.md` + `docs/reference-parity.md`
+  172/172. Rilis `v1.29.0-deterministic` tetap **60 aset** (published 11:44:11Z), Latest, tidak ada aset berubah.
+- **Antrean belum digarap builder**: dua spec siap — `docs/element-id-deterministic.md` (`976e568`, target root 172 → 176/176,
+  v1.29.1) dan `docs/step-3mf-export.md` (`65f90f2`, target root 172 → 177/177, v1.30.0).
+  Kode belum ada: `src/core/element-id*` tidak ada, `src/core/step-3mf.js` tidak ada; `nextId` di
+  `src/core/design-graph.js` masih `Date.now().toString(36)` (baris 5–8).
+- **Tidak ada temuan fungsional**; tidak ada issue `verification-finding`. Perubahan run ini docs-only (versi tidak di-bump).
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.29.0 reverifikasi PASS + spec Step AP214/3MF (docs-only)
 
 - **PR merged baru sejak verifikasi terakhir (`f556bb7`): 0.** PR merged terbaru tetap **#46** (`c4f9bd2`, 11:28:28Z);

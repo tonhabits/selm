@@ -43,8 +43,8 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Format file:** `.3dm` native, import/export STEP/IGES/OBJ/STL/DXF/DWG/IFC (via plugin/opsi), glTF.
 - **Fitur kunci:** NURBS surfaces/solids, SubD, Grasshopper canvas + solver, scripting Python/C#/VB, rendering (Cycles/Rhino Render).
 - **SELM sudah setara:** deterministik mm + hash, DSL teks + compiler/verifier, parametric generator (rumah, dinding, atap, jalan, kolom/balok/tangga), **visual programming node-graph ✅ 1.27.0** (`src/core/nodegraph.js`: 10 tipe node, evaluator deterministik, graph contoh 14 node/29 edge → 4 wall + 1 floor, hash `a0e05b5fa702`, tool/API/kartu `#m5-nodegraph`), model export GLB/OBJ/STL/IFC4, texture PBR + env map prosedural (1.24.0), CLI/MCP/agent.
-- **SELM belum:** NURBS/SubD modeling, kanvas node-graph drag-and-drop + plugin ecosystem, render Cycles penuh, STEP/3MF.
-- **Gap + prioritas:** **P0** visual programming node-graph ✅ 1.27.0 (lanjutan: kanvas drag-and-drop, P1); **P1** NURBS/SubD lite (kurva/surface dasar + evaluasi); **P2** STEP AP214 export.
+- **SELM belum:** NURBS/SubD modeling, kanvas node-graph drag-and-drop + plugin ecosystem, render Cycles penuh, STEP import (export STEP AP214 + 3MF ✅ 1.30.0).
+- **Gap + prioritas:** **P0** visual programming node-graph ✅ 1.27.0 (lanjutan: kanvas drag-and-drop, P1); **P1** NURBS/SubD lite (kurva/surface dasar + evaluasi); **P2** STEP AP214 export ✅ 1.30.0, STEP import belum.
 - **Sumber:** https://www.rhino3d.com/en/9/ · https://www.rhino3d.com/en/sales/north-america/United_States/ · https://www.rhino3d.com/features/grasshopper/ (diakses 2026-12-30; diverifikasi ulang via web search 2026-12-30: $995 perpetual, upgrade $595/$395 promo s/d 1-Mar-2027, trial 90 hari).
 
 ### 2.2 Revit (Autodesk) — prioritas #1 BIM authoring
@@ -86,8 +86,8 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Kekuatan:** parametric history, BIM Workbench IFC, TechDraw, Python API, gratis LGPL-2.1-or-later.
 - **Format:** FCStd, IFC, STEP, IGES, DXF/DWG, SVG, PDF.
 - **SELM sudah setara:** parametric generator + DSL, DXF/SVG/PDF, GLB/OBJ/STL/IFC4, CLI/MCP/agent, gratis/open.
-- **SELM belum:** parametric feature tree interaktif (sketch→pad→pocket), IFC import BIM Workbench, STEP/IGES.
-- **Gap + prioritas:** **P1** feature tree deterministik (sketch/constraint → solid) — `docs/feature-tree.md`; **P2** STEP import/export.
+- **SELM belum:** parametric feature tree interaktif (sketch→pad→pocket), IFC import BIM Workbench, STEP/IGES import (export STEP AP214 + 3MF ✅ 1.30.0).
+- **Gap + prioritas:** **P1** feature tree deterministik (sketch/constraint → solid) — `docs/feature-tree.md`; **P2** STEP import/export (export ✅ 1.30.0; import belum).
 - **Sumber:** https://wiki.freecad.org/License · https://wiki.freecad.org/BIM_Workbench (diakses 2026-12-30).
 
 ### 2.7 Blender (Blender Foundation)
@@ -136,8 +136,8 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Kekuatan:** cloud kolaborasi, CAM/CAE/PCB/PDM, parametric, ekosistem Autodesk.
 - **Format:** native Fusion, STEP/IGES/OBJ/STL/3MF, DXF.
 - **SELM sudah setara:** local-first, 5D cost/EVM, agent/CLI/MCP, GLB/OBJ/STL, deterministic geometry.
-- **SELM belum:** cloud collaboration, CAM/CAE, PCB/PDM, 3MF/STEP.
-- **Gap + prioritas:** **P2** 3MF/STEP export; **P2** cloud sync opsional (tetap local-first); **P3** CAM/CAE di luar fokus.
+- **SELM belum:** cloud collaboration, CAM/CAE, PCB/PDM (3MF/STEP export ✅ 1.30.0).
+- **Gap + prioritas:** **P2** 3MF/STEP export ✅ 1.30.0; **P2** cloud sync opsional (tetap local-first); **P3** CAM/CAE di luar fokus.
 - **Sumber:** https://www.autodesk.com/products/fusion-360/buy (diakses 2026-12-30).
 
 ### 2.14 Bentley MicroStation (Bentley Systems) — infrastruktur
@@ -154,13 +154,13 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Format:** DWG, DXF, DGN (export di Premium), STEP import (Premium), PDF.
 - **SELM sudah setara:** DXF R12/R2000 baca/tulis, **DWG native root JS ✅ 1.29.0** (AC1032), IFC4 + PSet opsional (1.26.0), 5D cost/EVM, 10 sheets, CLI/MCP/agent.
 - **SELM belum:** AutoLISP subset, DGN, STEP import.
-- **Gap + prioritas:** **P1** DWG native selesai 1.29.0 (`docs/dwg-native.md`); **P1** AutoLISP subset; **P2** STEP/3MF.
+- **Gap + prioritas:** **P1** DWG native selesai 1.29.0 (`docs/dwg-native.md`); **P1** AutoLISP subset; **P2** STEP/3MF export ✅ 1.30.0, STEP import belum.
 - **Harga:** Professional **$299/yr**; Premium **$599/yr**; Enterprise (network) from **$399/yr**; trial 30 hari; tidak ada versi gratis lagi (promo 15% off di cart).
 - **Sumber:** https://www.draftsight.com/how-to-buy (diakses 2026-12-30; diverifikasi via web fetch 2026-12-30).
 
 ### 2.16 SELM — posisi jujur
-- **Unggul:** determinisme mm + hash, local-first tanpa langganan, DSL teks + verifier + critic loop, **visual programming node-graph deterministik** (evaluator + graph contoh, gap P0 ✅ 1.27.0), **BIM authoring native IFC4 + PSet + round-trip impor subset SELM** (gap P0 ✅ 1.28.0: 22 produk/44 PSet/220 properti), **DWG native AC1032 + SKP VFF importer/exporter di root JS** (gap P1 ✅ 1.29.0), **elementId deterministik + hash/byte IFC/DWG/SKP stabil lintas proses** (✅ 1.29.2), 5D Model (cost/EVM/NRM1/takeoff/BOM), CLI/MCP/agent, Rust path tracer PBR, walkthrough/critic/data-viz/brick-by-brick/texture PBR di JS, rilis Linux `.tar.gz` + Windows `.zip` tiap versi, launcher manager.
-- **Belum:** NURBS/SubD, kanvas node-graph drag-and-drop + plugin ecosystem, IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), family editor/worksharing/cloud, sertifikasi buildingSMART, render Cycles, AutoLISP/ObjectARX, fitur SketchUp native lanjutan (tekstur/dynamic components/LayOut/Ruby API penuh), STEP/3MF, foto/HDRI Poly Haven asli.
+- **Unggul:** determinisme mm + hash, local-first tanpa langganan, DSL teks + verifier + critic loop, **visual programming node-graph deterministik** (evaluator + graph contoh, gap P0 ✅ 1.27.0), **BIM authoring native IFC4 + PSet + round-trip impor subset SELM** (gap P0 ✅ 1.28.0: 22 produk/44 PSet/220 properti), **DWG native AC1032 + SKP VFF importer/exporter di root JS** (gap P1 ✅ 1.29.0), **elementId deterministik + hash/byte IFC/DWG/SKP stabil lintas proses** (✅ 1.29.2), **STEP AP214 + 3MF export root JS** (gap P2 ✅ 1.30.0), 5D Model (cost/EVM/NRM1/takeoff/BOM), CLI/MCP/agent, Rust path tracer PBR, walkthrough/critic/data-viz/brick-by-brick/texture PBR di JS, rilis Linux `.tar.gz` + Windows `.zip` tiap versi, launcher manager.
+- **Belum:** NURBS/SubD, kanvas node-graph drag-and-drop + plugin ecosystem, IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), family editor/worksharing/cloud, sertifikasi buildingSMART, render Cycles, AutoLISP/ObjectARX, fitur SketchUp native lanjutan (tekstur/dynamic components/LayOut/Ruby API penuh), STEP import (export AP214 + 3MF ✅ 1.30.0), foto/HDRI Poly Haven asli.
 
 ### 2.17 Bonsai Studio (Blender add-on, IfcOpenShell) — BIM IFC native gratis
 - **Kekuatan:** authoring IFC native di dalam Blender (setiap objek, properti, dan relasi ditulis sebagai IFC asli), dibangun di atas IfcOpenShell, Python API untuk otomasi, drawings/schedules/reports dari model hidup, audit & analisis, structural analysis, MEP systems, costing & scheduling 4D/5D, COBie/FM, Windows/macOS/Linux.
@@ -233,13 +233,12 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P1 | Steel connection lite + NC/DSTV (`docs/steel-connections.md`) | Tekla | belum ada spec |
 | P1 | IFC import round-trip + PSet | Revit, Archicad, Tekla, Vectorworks | **✅ 1.28.0** subset SELM (IfcWall/IfcSlab/… + IfcFacetedBrep + PSet); IFC umum belum |
 | P2 | NURBS/SubD lite | Rhino | belum ada spec |
-| P2 | STEP AP214 + 3MF export | Rhino, Fusion, FreeCAD, Blender, GstarCAD, DraftSight | **spec siap** `docs/step-3mf-export.md` (target root 181/181, v1.30.0; WIP builder belum di-commit/PR) |
+| P2 | STEP AP214 + 3MF export | Rhino, Fusion, FreeCAD, Blender, GstarCAD, DraftSight | **✅ 1.30.0** (`docs/step-3mf-export.md`: `src/core/step-3mf.js`, `tests/step-3mf.test.js` 5/5, root 181/181; STEP 42 `FACETED_BREP`/262 `ADVANCED_FACE`/336 `CARTESIAN_POINT`, 2.461 entitas, hash `0116aa28b03d`; 3MF 22 object/336 vertex/504 triangle, hash `4543b3981609`) |
 | P2 | Framing/roof generator (truss/stick) | Chief Architect | kandidat (siklus 4) |
-| P2 | Library furnitur prosedural lite | Sweet Home 3D | kandidat (siklus 4) |
-| P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
+| P2 | Library furnitur prosedural lite | Sweet Home 3D | kandidat (siklus 4) || P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
 | P2 | Cloud sync opsional (tetap local-first) | Fusion, Revit/BIMcloud, Archicad | belum ada spec |
 | P2 | DGN reader/export lite + geospatial opsional | Bentley MicroStation | belum ada spec |
-| P2 | STEP/3MF export + AutoLISP subset | DraftSight, Fusion, FreeCAD | belum ada spec |
+| P2 | STEP/3MF export + AutoLISP subset | DraftSight, Fusion, FreeCAD | STEP/3MF export **✅ 1.30.0**; AutoLISP subset belum ada spec |
 | P3 | CAM/CAE/PCB/PDM | Fusion | di luar fokus |
 
 ## 4. Log siklus (sumber nyata + peningkatan nyata)

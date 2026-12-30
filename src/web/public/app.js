@@ -1533,6 +1533,8 @@ function initInspector() {
     if (e.target.closest?.("#btn-bim-build")) { loadBimCard(true); return; }
     if (e.target.closest?.("#btn-dwg-build")) { loadDwgCard(true); return; }
     if (e.target.closest?.("#btn-skp-build")) { loadSkpCard(true); return; }
+    if (e.target.closest?.("#btn-step-build")) { loadStep3mfCard(true); return; }
+    if (e.target.closest?.("#btn-tf3-build")) { loadStep3mfCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2276,6 +2278,7 @@ function renderBasis() {
   loadBimCard(false);
   loadDwgCard(false);
   loadSkpCard(false);
+  loadStep3mfCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2515,6 +2518,30 @@ async function loadSkpCard(report) {
     if (report) toast(`SKP importer: VFF · ${s.elements} elemen / ${s.solids} solid · ${arr.length} B`, "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">SKP importer: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadStep3mfCard(report) {
+  const hostStep = $("step-summary");
+  const hostTf3 = $("tf3-summary");
+  if (!hostStep || !hostTf3) return;
+  try {
+    const sum = await api("/api/step-3mf/summary");
+    if (!sum || !sum.ok) throw new Error((sum && sum.error) || "STEP/3MF summary gagal");
+    const s = sum.step || {};
+    const t = sum.tf3 || {};
+    hostStep.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">STEP AP214 · tersimpan ${esc(s.products)} produk faceted B-rep</div>
+      <div class="b-item"><b>${esc(s.solids)}</b> solid · ${esc(s.faces)} face · ${esc(s.vertices)} vertex · ${esc(s.entities)} entitas · ${esc(s.bytesLength)} B · hash ${esc(s.hash)}</div>
+    </div>`;
+    hostTf3.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">3MF core spec (zip store) · <b>${esc(t.objects)}</b> object · ${esc(t.vertices)} vertex · ${esc(t.triangles)} triangle · ${esc(t.bytesLength)} B · hash ${esc(t.hash)}</div>
+    </div>`;
+    const meta = $("step3mf-meta");
+    if (meta) meta.textContent = `STEP ${s.solids} solid / 3MF ${t.objects} object`;
+    if (report) toast(`STEP: ${s.solids} solid / ${s.faces} face · 3MF: ${t.objects} object / ${t.triangles} triangle`, "ok");
+  } catch (err) {
+    hostStep.innerHTML = `<div class="hint stress-fail">STEP/3MF: ${esc(err.message)}</div>`;
   }
 }
 

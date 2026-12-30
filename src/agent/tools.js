@@ -43,6 +43,7 @@ import { exampleNodeGraph, evalNodeGraph } from "../core/nodegraph.js";
 import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
 import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.js";
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
+import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -491,6 +492,34 @@ export function buildTools(runtime) {
     const bytes = Buffer.from(String(args.bytesBase64 || ""), "base64");
     const res = designFromSkp(bytes);
     return res.ok ? res : { ok: false, error: res.error, errors: [res.error] };
+  });
+
+  add("selm.step.export", "Export the design as STEP AP214 (faceted B-rep) in root JS, or return a summary; format=step returns the STEP text.", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["step", "summary"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (format !== "step" && format !== "summary") return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["step", "summary"] };
+    const res = stepFromDesign(runtime.project.design);
+    if (!res.ok) return { ok: false, error: res.error, errors: [res.error] };
+    if (format === "summary") {
+      return { ok: true, format: "summary", solids: res.solids, faces: res.faces, vertices: res.vertices, entities: res.entities, bytesLength: res.bytesLength, hash: res.hash };
+    }
+    return { ok: true, format: "step", text: res.text, solids: res.solids, faces: res.faces, vertices: res.vertices, entities: res.entities, bytesLength: res.bytesLength, hash: res.hash, filename: STEP_DEFAULTS.FILENAME, defaults: { ...STEP_DEFAULTS } };
+  });
+
+  add("selm.3mf.export", "Export the design as 3MF (OPC zip, mesh core spec) in root JS, or return a summary; format=3mf returns base64 bytes.", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["3mf", "summary"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (format !== "3mf" && format !== "summary") return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["3mf", "summary"] };
+    const res = tf3FromDesign(runtime.project.design);
+    if (!res.ok) return { ok: false, error: res.error, errors: [res.error] };
+    if (format === "summary") {
+      return { ok: true, format: "summary", objects: res.objects, vertices: res.vertices, triangles: res.triangles, bytesLength: res.bytesLength, hash: res.hash };
+    }
+    return { ok: true, format: "3mf", bytes: Buffer.from(res.bytes).toString("base64"), objects: res.objects, vertices: res.vertices, triangles: res.triangles, bytesLength: res.bytesLength, hash: res.hash, filename: TF3_DEFAULTS.FILENAME, defaults: { ...TF3_DEFAULTS } };
   });
 
   add("selm.blender.status", "Check whether Blender is installed for the headless bridge (script-only when absent).", { type: "object", properties: {} }, async () => blenderStatus());
@@ -1102,7 +1131,7 @@ export function buildTools(runtime) {
     return { ok: true, frame, scene: map.scene, localFrame: map.localFrame, t: map.t, svg, bytes: svg.length, hash: viz.meta.hash, defaults: { ...VIZ_DEFAULTS } };
   });
 
-  add("selm.export.model", "Export the design as a 3D model in JS: glb, obj (+mtl), stl (ascii or binary) or ifc4; without format returns the export summary only.", {
+  add("selm.export.model", "Export the design as a 3D model in JS: glb, obj (+mtl), stl (ascii or binary), ifc4, step (AP214 faceted) or 3mf; without format returns the export summary only.", {
     type: "object",
     properties: { format: { type: "string", enum: [...MODEL_FORMATS, "mtl"] }, scale: { type: "number" }, binary: { type: "boolean" }, psets: { type: "boolean" }, summary: { type: "boolean" } },
   }, async (args = {}) => {
@@ -1130,6 +1159,14 @@ export function buildTools(runtime) {
       const stl = meshToSTL(meshes, { binary });
       if (binary) return { ok: true, format, binary: true, bytes: Buffer.from(stl.bytes).toString("base64"), bytesLength: stl.bytes.length, triangles: stl.triangles, summary, hash: stl.hash };
       return { ok: true, format, binary: false, text: stl.text, triangles: stl.triangles, summary, hash: stl.hash };
+    }
+    if (format === "step") {
+      const step = meshToSTEP(meshes);
+      return { ok: true, format, text: step.text, solids: step.solids, faces: step.faces, vertices: step.vertices, entities: step.entities, bytesLength: Buffer.byteLength(step.text, "utf8"), summary, hash: step.hash };
+    }
+    if (format === "3mf") {
+      const tf3 = meshTo3MF(meshes);
+      return { ok: true, format, bytes: Buffer.from(tf3.bytes).toString("base64"), bytesLength: tf3.bytes.length, objects: tf3.objects, vertices: tf3.vertices, triangles: tf3.triangles, summary, hash: tf3.hash };
     }
     const ifc = meshToIFC(meshes, { psets: args.psets === true });
     return { ok: true, format, text: ifc.text, counts: ifc.counts, summary, hash: ifc.hash };

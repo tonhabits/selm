@@ -1,3 +1,11 @@
+## Selesai di 1.30.0 (STEP AP214 + 3MF export di root JS)
+
+- [x] `src/core/step-3mf.js`: `meshToSTEP` (42 FACETED_BREP / 42 CLOSED_SHELL / 262 ADVANCED_FACE / 262 FACE_OUTER_BOUND / 262 POLY_LOOP / 336 CARTESIAN_POINT, timestamp header konstan `1970-01-01T00:00:00`) + `meshTo3MF` (zip store-only + CRC32, 22 object / 336 vertex / 504 triangle, `unit="millimeter"`); `MODEL_FORMATS` + `MODEL_CONTENT_TYPES` memuat `step`/`3mf`.
+- [x] API `GET /api/export/step` + `GET /api/export/3mf` + `GET /api/step-3mf/summary`; tool `selm.step.export`/`selm.3mf.export`; kartu Basis `#m5-step3mf` + `loadStep3mfCard`.
+- [x] `tests/step-3mf.test.js` 5/5 → root **181/181**; deterministic 56/56; cargo 17/17.
+- [x] **Version bump 1.30.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.30.0.
+- [x] Jujur: tanpa B-rep analitik, tanpa warna/layer AP214, tanpa import STEP, 3MF core spec saja, PDF tetap Rust.
+
 ## Selesai di 1.29.2 (byte + hash IFC/DWG/SKP deterministik gap P1 kecil)
 
 - [x] **Normalisasi DWG**: `deterministic/src/recovery/autocad/dwg.js` timestamp header/summary + `fingerPrintGuid`/`versionGuid` tetap; `document.js` `SELM-META` tanpa `meta.createdAt/updatedAt`/nama design, judul `SELM`.

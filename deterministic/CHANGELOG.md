@@ -3,6 +3,14 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.30.0 — STEP AP214 + 3MF export di root JS + rilis
+
+- `src/core/step-3mf.js` baru: `meshToSTEP` (faceted B-rep, timestamp header konstan `1970-01-01T00:00:00`) + `meshTo3MF` (zip OPC store-only + CRC32 lokal, waktu fisktur 1980-01-01), `stepFromDesign`/`tf3FromDesign`/`stepSummary`/`tf3Summary`/`validateStep`/`validate3mf`; `MODEL_FORMATS` + `MODEL_CONTENT_TYPES` memuat `step`/`3mf`; `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF".
+- Angka acuan demo house 10000x8000 bedrooms 2: STEP 42 FACETED_BREP / 42 CLOSED_SHELL / 262 ADVANCED_FACE / 262 FACE_OUTER_BOUND / 262 POLY_LOOP / 336 CARTESIAN_POINT / 22 PRODUCT( / **2.461 entitas**, teks **102.243 B**, hash **`0116aa28b03d`**; 3MF 22 object / 336 vertex / 504 triangle, zip **39.311 B**, hash **`4543b3981609`**; dua panggilan -> hash + bytesLength identik. Finalisasi builder: 0/284 AXIS2_PLACEMENT_3D sejajar (sebelumnya 47), REAL STEP bertitik desimal, `[Content_Types].xml` + `json`, tes parse zip + CRC32.
+- API `GET /api/export/step` + `GET /api/export/3mf` + `GET /api/step-3mf/summary`; tool `selm.step.export`/`selm.3mf.export`; kartu Basis `#m5-step3mf` + `loadStep3mfCard`.
+- `tests/step-3mf.test.js` 5/5 -> root **181/181**; deterministic 56/56; cargo 17/17; `scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`).
+- Versi 1.30.0 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.30.0); `docs/release-notes/v1.30.0.md`; `docs/step-3mf-export.md` status implemented + §8 bukti; roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron. Jujur: tanpa B-rep analitik/import STEP, 3MF core spec saja, PDF tetap Rust.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK); WIP v1.30.0 builder aktif kembali
 
 - 0 PR merged baru sejak `0d6610b` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` + `gh issue list --state open` kosong; tidak ada branch `feat/step-3mf*` / `feat/pdf-*` di origin.
@@ -42,7 +50,6 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 ## Unreleased — koreksi fakta spec `docs/pdf-export-root.md` (main 176/176, 4 format; 181/186 bersyarat v1.30.0)
 
 - Verifikasi spec PDF JS: `main` `be25e5f` masih `MODEL_FORMATS` 4 format (glb/obj/stl/ifc) dan root 176/176; STEP/3MF hanya di WIP v1.30.0 builder. Spec dikoreksi agar baseline 181/181 + target 186/186 bersyarat PR v1.30.0 merged. Klaim `pdf.rs` (1.211 baris, fungsi, `sheet_entry`) terverifikasi akurat. Docs-only, tanpa bump versi.
-
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK)
 
 - Tidak ada PR merged baru sejak `ce837dc` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` dan `gh issue list --state open` kosong; `origin/main == 6beddc6`.

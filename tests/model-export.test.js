@@ -223,7 +223,7 @@ test("model export API, tools, UI markup and empty design 400", async () => {
     assert.equal(sum.triangles, 504);
     assert.match(sum.hash, /^[0-9a-f]{12}$/);
 
-    const bad = await fetch(`${base}/api/export/model?format=3mf`);
+    const bad = await fetch(`${base}/api/export/model?format=xyz`);
     assert.equal(bad.status, 400);
     const badJson = await bad.json();
     assert.equal(badJson.ok, false);
@@ -239,8 +239,12 @@ test("model export API, tools, UI markup and empty design 400", async () => {
     assert.equal(stlTool.bytesLength, 25284);
     const ifcTool = await rt.runTool("selm.export.model", { format: "ifc" });
     assert.equal(ifcTool.counts.proxies, 27);
-    const unknownTool = await rt.runTool("selm.export.model", { format: "3mf" });
+    const unknownTool = await rt.runTool("selm.export.model", { format: "xyz" });
     assert.equal(unknownTool.ok, false);
+    const stepTool = await rt.runTool("selm.export.model", { format: "step" });
+    assert.equal(stepTool.ok, true);
+    const tf3Tool = await rt.runTool("selm.export.model", { format: "3mf" });
+    assert.equal(tf3Tool.ok, true);
 
     const pageHtml = await fetch(`${base}/`).then((r) => r.text());
     assert.ok(pageHtml.includes("m5-modelexport"));

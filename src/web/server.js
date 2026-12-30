@@ -14,6 +14,7 @@ import { exampleNodeGraph, evalNodeGraph } from "../core/nodegraph.js";
 import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
 import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.js";
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
+import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -211,6 +212,16 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/step-3mf/summary") {
+        const design = runtime.project.design;
+        if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+        const step = stepSummary(design);
+        if (!step.ok) return sendJson(res, 400, { ok: false, error: step.error, errors: [step.error] });
+        const tf3 = tf3Summary(design);
+        if (!tf3.ok) return sendJson(res, 400, { ok: false, error: tf3.error, errors: [tf3.error] });
+        return sendJson(res, 200, { ok: true, step, tf3 });
       }
 
       if (req.method === "GET" && path === "/api/bim/summary") {
@@ -777,6 +788,22 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           res.writeHead(200, { "content-type": SKP_DEFAULTS.MIME, "content-disposition": `attachment; filename="${SKP_DEFAULTS.FILENAME}"` });
           return res.end(Buffer.from(skp.bytes));
         }
+        if (kind === "step") {
+          const design = runtime.project.design;
+          if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+          const step = stepFromDesign(design);
+          if (!step.ok) return sendJson(res, 400, { ok: false, error: step.error, errors: [step.error] });
+          res.writeHead(200, { "content-type": STEP_DEFAULTS.MIME, "content-disposition": `attachment; filename="${STEP_DEFAULTS.FILENAME}"` });
+          return res.end(step.text);
+        }
+        if (kind === "3mf") {
+          const design = runtime.project.design;
+          if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+          const tf3 = tf3FromDesign(design);
+          if (!tf3.ok) return sendJson(res, 400, { ok: false, error: tf3.error, errors: [tf3.error] });
+          res.writeHead(200, { "content-type": TF3_DEFAULTS.MIME, "content-disposition": `attachment; filename="${TF3_DEFAULTS.FILENAME}"` });
+          return res.end(Buffer.from(tf3.bytes));
+        }
         if (kind === "bim.ifc") {
           const design = runtime.project.design;
           if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
@@ -827,6 +854,14 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
             const psets = ["1", "true"].includes(String(url.searchParams.get("psets") || "").toLowerCase());
             const ifc = meshToIFC(meshes, { psets });
             return attachment(res, ifc.text, "ifc", MODEL_CONTENT_TYPES.ifc, psets ? "selm-model-pset.ifc" : "selm-model.ifc");
+          }
+          if (format === "step") {
+            const step = meshToSTEP(meshes);
+            return attachment(res, step.text, "step", MODEL_CONTENT_TYPES.step);
+          }
+          if (format === "3mf") {
+            const tf3 = meshTo3MF(meshes);
+            return attachment(res, Buffer.from(tf3.bytes), "3mf", MODEL_CONTENT_TYPES["3mf"]);
           }
         }
         if (kind === "walkthrough.html") {

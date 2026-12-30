@@ -1,12 +1,12 @@
 # Gap P2 — STEP AP214 + 3MF export di root JS
 
-Status: **spec siap, belum diimplementasikan** (ditulis reviewer HOME-6, 2026-12-30 13:0x UTC).
+Status: **diimplementasikan di v1.30.0** (spec + WIP awal ditulis reviewer HOME-6 2026-12-30; difinalkan, diverifikasi, dan dirilis builder HOME-5).
 Gap: catatan kejujuran terbuka `MODEL_HONESTY_NOTES` di `src/core/model-export.js`
 ("Tidak ada STEP AP214, 3MF, atau PDF di JS (PDF tetap Rust)") dan baris sisa jujur di
 `docs/replace-all-matrix.md` §akhir ("JS PDF/STEP/3MF"). STEP dan 3MF sudah lama jadi
 format tukar wajib di alur CAD/CAM-CNC dan slicer 3D print; sekarang SELM hanya bisa
 GLB/OBJ/STL/IFC di root JS.
-Baseline root saat spec ditulis: **172/172** → sesudah `elementId` deterministik (1.29.1) baseline menjadi **176/176**; target setelah implementasi: **181/181** (5 tes baru `tests/step-3mf.test.js`).
+Baseline root saat spec ditulis: **172/172** → sesudah `elementId` deterministik (1.29.1) baseline menjadi **176/176**; setelah implementasi: **181/181** (5 tes baru `tests/step-3mf.test.js`).
 
 ## 1. Kenapa gap ini nyata (terukur, 2026-12-30)
 
@@ -141,20 +141,31 @@ export function meshTo3MF(meshes, { unit = "millimeter", name = "SELM" } = {}) {
 - STEP AP214 **tanpa** B-rep analitik: geometri faceted (polygon planar), tanpa warna/layer AP214, **tanpa import**.
 - 3MF core spec saja (mesh + unit + build item); tanpa materials/clusters/production extension, tanpa thumbnail.
 - PDF tetap di engine Rust (tidak dikerjakan di root JS).
-- Byte STEP/3MF deterministik (timestamp konstan + zip store) — **berbeda** dari DWG/SKP yang byte-nya
-  bervariasi; setelah spec `docs/element-id-deterministic.md` selesai, hash keduanya jadi portabel lintas proses.
+- Byte STEP/3MF deterministik (timestamp konstan + zip store); DWG/SKP juga sudah stabil untuk design/opsi sama sejak 1.29.2 (`docs/element-id-deterministic.md` §9).
 
 ## 6. Kriteria penerimaan
 
-- [ ] `tests/step-3mf.test.js` 5/5; root **181/181**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK
-- [ ] Angka §3 cocok persis (42/262/336 STEP; 22/336/504 3MF; bounds 10150×8150×2950)
-- [ ] `docs/replace-all-matrix.md` (baris sisa jujur JS PDF/STEP/3MF → STEP ✅ + 3MF ✅) + `docs/reference-parity.md`
+- [x] `tests/step-3mf.test.js` 5/5; root **181/181**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK
+- [x] Angka §3 cocok persis (42/262/336 STEP; 22/336/504 3MF; bounds 10150×8150×2950)
+- [x] `docs/replace-all-matrix.md` (baris sisa jujur JS PDF/STEP/3MF → STEP ✅ + 3MF ✅) + `docs/reference-parity.md`
       + `docs/roadmap.md` (baris P2 STEP/3MF) + `CHANGELOG.md` root & `deterministic/CHANGELOG.md` sinkron
-- [ ] Versi 1.30.0 di seluruh manifest; rilis `v1.30.0-deterministic` 60 aset + 4 `.sha256` + smoke arsip
-- [ ] `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF"
+- [x] Versi 1.30.0 di seluruh manifest; rilis `v1.30.0-deterministic` 60 aset + 4 `.sha256` + smoke arsip
+- [x] `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF"
 
 ## 7. Kenapa ini kandidat ringan
 
 Modul berdiri sendiri (tidak menyentuh runtime 5D selain entri tool + 2 route export), tidak mengubah
 perilaku `glb/obj/stl/ifc`, angka acuan sudah terukur, dan triangulator + `sha12` sudah tersedia di
 `src/core/model-export.js`. Perkiraan: satu turn builder, 1 file baru ~250 baris + 5 tes.
+
+## 8. Bukti implementasi (v1.30.0, terukur 2026-12-30)
+
+- `src/core/step-3mf.js` baru (`STEP_DEFAULTS`, `TF3_DEFAULTS`, `STEP_HONESTY_NOTES`, `TF3_HONESTY_NOTES`, `meshToSTEP`, `meshTo3MF`, `stepFromDesign`, `tf3FromDesign`, `stepSummary`, `tf3Summary`, `validateStep`, `validate3mf`); `MODEL_FORMATS` = `glb,obj,stl,ifc,step,3mf`; `MODEL_CONTENT_TYPES.step` = `model/step`, `.3mf` = `application/vnd.ms-package.3dmanufacturing-3dmodel+xml`; `triangulateFaces` diekspor dari `model-export.js` (tidak ada triangulator kedua).
+- Demo house 10000×8000 bedrooms 2 → **STEP**: 42 `FACETED_BREP`, 42 `CLOSED_SHELL`, 262 `ADVANCED_FACE`, 262 `FACE_OUTER_BOUND`, 262 `POLY_LOOP`, 336 `CARTESIAN_POINT`, 22 `PRODUCT(`; **2.461 baris entitas**, teks **102.243 B**, hash **`0116aa28b03d`**; `ISO-10303-21;` … `END-ISO-10303-21;`; `AUTOMOTIVE_DESIGN`, `.MILLI.`; timestamp header `1970-01-01T00:00:00`; semua REAL bertitik desimal (`0.`/`10000.`), 284 `AXIS2_PLACEMENT_3D` dengan 0 sumbu/ref sejajar.
+- Demo house → **3MF**: zip store-only `PK\x03\x04`, 4 entri (`[Content_Types].xml`, `_rels/.rels`, `3D/3dmodel.model`, `metadata.json`) lolos parse local header/central directory/EOCD + CRC32, 22 `<object>`, 336 `<vertex>`, 504 `<triangle>`, `unit="millimeter"`, 22 `<item objectid=…>`; **39.311 B**, hash **`4543b3981609`**.
+- Determinisme: dua panggilan → `hash` + `bytesLength` identik (STEP dan 3MF).
+- **Finalisasi builder HOME-5** atas WIP reviewer HOME-6: memperbaiki 47 `AXIS2_PLACEMENT_3D` sejajar (kini 0/284), format REAL STEP bertitik desimal, deklarasi `json` di `[Content_Types].xml`, jumlah produk aktual di kartu UI, dan tes zip parse + CRC32; hash pra-review `9d2628ccf4f5`/`4067134e55af` berubah ke hash final di atas.
+- API: `GET /api/export/step` 200 `model/step` attachment `selm-design.step`; `GET /api/export/3mf` 200 attachment `selm-design.3mf`; `GET /api/step-3mf/summary` 200 `{step,tf3}`; desain kosong → 400 `"No elements in design"` untuk ketiga route.
+- Tool: `selm.step.export` (`{format:"step"|"summary"}`), `selm.3mf.export` (`{format:"3mf"|"summary"}`); UI: kartu `#m5-step3mf` (`#step-summary`, `#tf3-summary`, `#link-step-export`, `#link-tf3-export`, `#btn-step-build`, `#btn-tf3-build`) + `loadStep3mfCard()`.
+- Tes: `tests/step-3mf.test.js` **5/5** → root **181/181**.
+- Catatan jujur yang dipertahankan: faceted B-rep (tanpa NURBS/PLANE analitik), tanpa warna/layer AP214, **tanpa import STEP**, 3MF core spec saja (tanpa material/cluster/production extension, tanpa thumbnail), PDF tetap di engine Rust.

@@ -8,6 +8,12 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.30.0 — STEP AP214 + 3MF export di root JS + rilis
+
+- `src/core/step-3mf.js` baru: `meshToSTEP`/`meshTo3MF`/`stepFromDesign`/`tf3FromDesign`/`stepSummary`/`tf3Summary`/`validateStep`/`validate3mf`; `MODEL_FORMATS` jadi `glb,obj,stl,ifc,step,3mf`; `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF".
+- Demo house 10000x8000 bedrooms 2: 42 FACETED_BREP / 42 CLOSED_SHELL / 262 ADVANCED_FACE / 262 FACE_OUTER_BOUND / 262 POLY_LOOP / 336 CARTESIAN_POINT / 22 PRODUCT (STEP 2.461 entitas, 102.243 B, hash `0116aa28b03d`; 3MF 39.311 B, 22 object / 336 vertex / 504 triangle, hash `4543b3981609`); determinisme dua panggilan identik; finalisasi builder: 0/284 AXIS2_PLACEMENT_3D sejajar, REAL STEP bertitik desimal, `[Content_Types].xml` + `json`, tes zip parse + CRC32.
+- `tests/step-3mf.test.js` 5/5 -> root 181/181; bump 1.30.0 + manifest latest 1.30.0; CHANGELOG + release-notes v1.30.0.
+
 ## SELM Deterministic 1.29.2 — byte + hash IFC/DWG/SKP deterministik (gap P1 kecil) + rilis
 - Melanjutkan 1.29.1: normalisasi DWG (`deterministic/src/recovery/autocad/dwg.js` timestamp/GUID tetap + `document.js` metadata tanpa createdAt/updatedAt/nama design, judul `SELM`) dan SKP (`deterministic/src/recovery/sketchup/skp.js` `createVff` guidSeed/saveTime/definitionTime/modelGuid tetap).
 - Probe dua proses segar (nama runtime berbeda): IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`), DWG `8336a1aeda40` 23.323 B, SKP `bec529924e28` 38.609 B identik; `tests/element-id.test.js` 4/4 (tes 4 hash+bytesLength ketiganya) → root 176/176; bump 1.29.2 + manifest latest 1.29.2; docs/CHANGELOG/release-notes v1.29.2.

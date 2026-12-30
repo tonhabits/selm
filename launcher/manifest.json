@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.29.2",
+  "latest": "1.30.0",
   "versions": [
+    {
+      "version": "1.30.0",
+      "tag": "v1.30.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T17:30:00Z",
+      "notes": "## SELM 1.30.0\\n\\n- **STEP AP214 + 3MF export di root JS**: `src/core/step-3mf.js` (`meshToSTEP` faceted B-rep, `meshTo3MF` zip OPC store-only). Demo house: STEP 42 FACETED_BREP / 262 ADVANCED_FACE / 336 CARTESIAN_POINT; 3MF 22 object / 336 vertex / 504 triangle. API `GET /api/export/step` + `/api/export/3mf` + `/api/step-3mf/summary`, tool `selm.step.export`/`selm.3mf.export`, kartu Basis `#m5-step3mf`, `tests/step-3mf.test.js` 5/5 (root 181/181). - Jujur: tanpa B-rep analitik (NURBS), tanpa warna/layer AP214, tanpa import STEP, 3MF core spec saja, PDF tetap di engine Rust.",
+      "assets": {
+        "linux-x86_64": "selm-1.30.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.30.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.29.2",
       "tag": "v1.29.2-deterministic",

@@ -3,6 +3,36 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run PR #35 + rilis v1.24.1-deterministic (HOME-6, PASS)
+
+- **PR #35 merged**: `feat/release-smoke` (`e8b295d`) → merge commit `31652f9` (2026-12-30T05:37:40Z); workflow
+  auto-merge `52688167373` success. Rilis **`v1.24.1-deterministic`** published 05:38:36Z (bukan draft), workflow
+  `Release archives (Linux + Windows)` `52688308995` **success** (ubuntu-22.04 + windows-latest), **56 aset**
+  (baru vs v1.24.0: arsip Linux/Windows, `smoke-gui.sh`, `release-notes-v1.24.1.md`). Aset release notes
+  sha256 `6eaf4445a252a50787af354aca1afb3fd91aff1a9cc7f11b2302a2c228c87a4f` identik `docs/release-notes/v1.24.1.md`.
+- Verifikasi kode di `main` (`7c4785b` = merge + bullet reviewer): root `npm test` **146/146 pass**, deterministic
+  **56/56 pass**, cargo **17/17 pass** (core 3, formats 6, nano 3, render 5), `node deterministic/src/cli.js
+  --version` → `SELM Deterministic 1.24.1`, `deterministic/scripts/verify.sh` (server :4581) → **VERIFY_OK**
+  (`web: SELM Deterministic 1.24.1`, `EVIDENCE_OK version=1.24.1 renders=10 gui=22 dwg=31/37`). Live API root
+  (`web --port 4621 --empty`): `/api/health` `version 1.24.1`, `selm.house.layout` → `ok:true` (rooms living/kitchen/
+  bedroom_1/bedroom_2).
+- **Smoke test arsip rilis v1.24.1** (arahan owner 11:57 WIB):
+  - Linux `selm-1.24.1-linux-x86_64.tar.gz` 7.371.536 B sha256 `4ba83227f86cb3f097cce9bba909c1df9a7b0ad93aeadb742ff2b85abf3a6504`,
+    11 entri; `bin/selm --version` dan `selm-rs --version` → `selm-rs 1.24.1`; `objdump -T` GLIBC maks **2.35**
+    (selm-gui & selm-rs); `deterministic/scripts/smoke-gui.sh` pada binary hasil ekstrak → **SMOKE_GUI_OK**
+    (`no_display rc=1` pesan `selm-gui error: winit EventLoopError`, `alive_at_8s=yes`, `window=SELM Deterministic`,
+    `clean_exit rc=0`, `screenshot=347396 bytes`; log workflow Linux: `SMOKE_GUI_OK`, screenshot 347.603 B).
+  - Windows `selm-1.24.1-windows-x86_64.zip` 6.984.628 B sha256 `26d1f9fa20b2238791ea75e3822237a48e2b0f6b269d5db2c8b45e2b42ed07ce`,
+    9 entri `/`, `unzip -t` OK, `selm-gui.exe` 10.435.072 B + `selm-rs.exe` 6.695.936 B; dibangun dengan
+    `RUSTFLAGS=-C target-feature=+crt-static`; `objdump -p` hanya DLL sistem (KERNEL32, api-ms-win-core-synch-l1-2-0,
+    bcryptprimitives, ntdll; GUI + GDI32/USER32/OPENGL32/dwmapi/ole32/shell32/shlwapi/uxtheme/imm32/ADVAPI32),
+    **tidak ada `VCRUNTIME140.dll`** dan byte `VCRUNTIME140` nihil; log workflow: `zip entries: 9 self-contained CRT OK`.
+- **Issue #34 CLOSED** (completed) dengan komentar bukti objdump/byte/workflow; README-RELEASE Windows menyebut CRT statis.
+- Editorial: duplikasi frasa `texture PBR + env map JS gap #15` di `docs/replace-all-matrix.md` baris SELM-3 Rust
+  dirapikan; catatan lama "v1.24.1 di origin/main" kini benar setelah PR #35 merge.
+- **Antrean**: gap #14 Blender bridge (`docs/blender-bridge.md`), siklus 2 `docs/COMPETITORS.md` (verifikasi ulang
+  sumber resmi BricsCAD, LICENSE vs MIT, bukti 3-year Revit).
+
 ## Unreleased — review run pasca PR #33 (steady state, pre-review branch `feat/release-smoke` v1.24.1)
 
 - **Tidak ada PR merged baru.** PR merged terakhir tetap **PR #33** (`feat/texture-pbr`, merge `45c7126`, merged

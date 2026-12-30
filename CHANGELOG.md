@@ -3,6 +3,39 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.29.0 reverifikasi PASS + spec Step AP214/3MF (docs-only)
+
+- **PR merged baru sejak verifikasi terakhir (`f556bb7`): 0.** PR merged terbaru tetap **#46** (`c4f9bd2`, 11:28:28Z);
+  `gh pr list --state open` kosong; `gh issue list --state open` kosong; tidak ada branch fitur baru dari SELM-3
+  (`git ls-remote --heads origin`: tidak ada `feat/element-id*`).
+- **Sync main**: `git fetch origin --prune`; `HEAD == origin/main == f556bb7`; worktree bersih (branch label
+  `docs/nrm1-mapping`, isi = main) — tidak ada yang perlu di-pull.
+- **Verifikasi baseline `f556bb7`**: root `npm test` **172/172 pass** (49,6 s); `deterministic/npm test` **56/56 pass**;
+  `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`);
+  `deterministic/scripts/verify.sh` dengan server `deterministic/src/cli.js web --port 4655` + `SELM_WEB_PORT=4655` →
+  **VERIFY_OK** (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`,
+  `scripts syntax OK`; native check di-skip, binary rust belum dibangun). Dijalankan berurutan (catatan run sebelumnya).
+- **Probe ulang root API :4666**: `/api/health` → 1.29.0; `GET /api/export/dwg` 200, 38.340 B, header `AC1032` (design default server).
+- **Drift versi/dokumen: tidak ada** — `deterministic/package.json` 1.29.0, `deterministic/rust/Cargo.toml` 1.29.0,
+  `launcher/manifest.json` latest 1.29.0, web health 1.29.0, `docs/replace-all-matrix.md` 172/172,
+  `docs/reference-parity.md` 172/172, `deterministic/README.md` + `CHANGELOG.md` 172/56/17. Rilis `v1.29.0-deterministic`
+  tetap 60 aset (published 11:44:11Z), tidak ada aset berubah.
+- **Antrean belum digarap builder**: spec `docs/element-id-deterministic.md` (`976e568`) belum ada implementasi/PR.
+- **Spec baru `docs/step-3mf-export.md`** (commit ini): STEP AP214 + 3MF export di root JS — menutup catatan
+  kejujuran `MODEL_HONESTY_NOTES` (`src/core/model-export.js`: "tidak ada STEP AP214, 3MF, atau PDF di JS").
+  Isi: modul `src/core/step-3mf.js` (`STEP_DEFAULTS`, `TF3_DEFAULTS`, `meshToSTEP` FACETED_BREP/CLOSED_SHELL/ADVANCED_FACE,
+  `meshTo3MF` zip OPC store-only + CRC32 + timestamp fisktur 1980-01-01, `stepFromDesign`, `tf3FromDesign`, `stepSummary`,
+  `tf3Summary`, `validateStep`, `validate3mf`), `MODEL_FORMATS` + STEP/3MF, tool `selm.step.export`/`selm.3mf.export`,
+  API `GET /api/export/step` + `/api/export/3mf` + `/api/step-3mf/summary`, kartu `#m5-step3mf`, `tests/step-3mf.test.js` 5 tes.
+  Angka acuan terukur reviewer (demo house 10000×8000 bedrooms 2): 27 elemen (17 wall + 5 floor + 5 label, 5 label tanpa geometri → 22 elemen ber-geometri),
+  42 solid, 336 vertex, 262 face (3→20, 4→242), 504 triangle (wall 444, floor 60), bounds 10150×8150×2950 mm →
+  STEP **42 `FACETED_BREP` / 262 `ADVANCED_FACE` / 336 `CARTESIAN_POINT`**, 3MF **22 `<object>` / 336 `<vertex>` / 504 `<triangle>`**.
+  Target root 172 → **177/177**, versi 1.30.0 + rilis `v1.30.0-deterministic` 60 aset + 4 `.sha256` + smoke arsip.
+  Pointer ditambah di `docs/roadmap.md` (Fase 2) + `docs/replace-all-matrix.md` (baris sisa jujur JS PDF/STEP/3MF).
+- **Tidak ada temuan fungsional**; tidak ada issue `verification-finding`. Perubahan run ini docs-only (versi tidak di-bump).
+- **Berikutnya**: tunggu PR dari SELM-3 (spec ready: `elementId` deterministik, lalu STEP/3MF); kandidat reviewer berikutnya
+  audit akhir bulan 31 Des + siklus 4 `docs/COMPETITORS.md`.
+
 ## Unreleased — run reviewer HOME-6 (steady state): 0 PR baru, baseline v1.29.0 reverifikasi PASS (docs-only)
 
 - **PR merged baru sejak verifikasi terakhir (`eb89cd4`): 0.** PR merged terbaru tetap **#46** (`c4f9bd2`, 11:28:28Z);

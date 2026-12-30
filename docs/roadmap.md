@@ -18,6 +18,7 @@
 - [ ] AutoCAD COM end-to-end: create layers/blocks/polylines, extract entities → design graph
 - [x] accoreconsole headless: DXF R12 (AC1009) dibuka, di-regenerate, di-zoom, di-quit bersih (exit 0); tool `selm.autocad.accoreconsole` tersedia
 - [ ] **elementId deterministik** (`docs/element-id-deterministic.md`, spec siap 2026-12-30 reviewer HOME-6): `nextId` deterministik di `src/core/design-graph.js` (tanpa `Date.now()`), hash IFC/DWG/SKP + `bytesLength` stabil lintas proses, target root 172 → 176/176, 4 tes `tests/element-id.test.js`
+- [ ] **STEP AP214 + 3MF export di root JS** (`docs/step-3mf-export.md`, spec siap 2026-12-30 reviewer HOME-6): `src/core/step-3mf.js` (`meshToSTEP`, `meshTo3MF` zip store, `stepFromDesign`, `tf3FromDesign`, `validateStep`, `validate3mf`), tool `selm.step.export`/`selm.3mf.export`, API `GET /api/export/step` + `/api/export/3mf` + `/api/step-3mf/summary`, kartu `#m5-step3mf`, angka acuan 42 `FACETED_BREP`/262 `ADVANCED_FACE`/336 vertex (STEP) dan 22 object/336 vertex/504 triangle (3MF), target root 172 → 177/177, 5 tes `tests/step-3mf.test.js`, versi 1.30.0 + rilis 60 aset
 - [ ] Batch DWG → DXF/JSON takeoff otomatis via accoreconsole
 - [ ] SketchUp → SELM reverse sync (baca group/face/material kembali ke design graph)
 - [ ] DWG/DXF import → wall/room recognition (polyline → wall centerline)

@@ -10,6 +10,7 @@ import { designToDXF } from "../core/dxf.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom } from "../bridges/autocad.js";
 import { blenderStatus, blenderScript, blenderRun } from "../bridges/blender.js";
+import { exampleNodeGraph, evalNodeGraph } from "../core/nodegraph.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -207,6 +208,19 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/nodegraph/example") {
+        const graph = exampleNodeGraph();
+        const evaluation = evalNodeGraph(graph);
+        return sendJson(res, 200, { ok: true, graph, evaluation });
+      }
+
+      if (req.method === "POST" && path === "/api/nodegraph/eval") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        const graph = body.graph && typeof body.graph === "object" ? body.graph : exampleNodeGraph();
+        const result = evalNodeGraph(graph);
+        return sendJson(res, result.ok ? 200 : 400, result);
       }
 
       if (req.method === "GET" && path === "/api/texture-pbr/summary") {

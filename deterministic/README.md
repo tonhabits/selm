@@ -1,6 +1,8 @@
-# SELM Deterministic 1.26.0
+# SELM Deterministic 1.27.0
 
 **Spatial Engineering & Layout Machine — Deterministic Edition.** Edisi terpisah di folder `deterministic/` yang berjalan **cross-platform (Linux + Windows)** tanpa perlu AutoCAD atau SketchUp terpasang. Seluruh geometri dihitung deterministik dalam milimeter; tidak ada generative geometry, tidak ada API key, tidak ada GPU.
+
+Rilis `1.27.0` menambahkan **gap P0 visual programming node-graph** (root JS): `src/core/nodegraph.js` (`NODEGRAPH_DEFAULTS`, `NODEGRAPH_TYPES` 10 tipe, `validateNodeGraph`, `evalNodeGraph`, `exampleNodeGraph` 14 node/29 edge/5 elemen = 4 wall + 1 floor, bounds [-75,-75,-150]–[10075,8075,2800], hash `a0e05b5fa702`), tool `selm.nodegraph.example`/`eval`, API `GET /api/nodegraph/example` + `POST /api/nodegraph/eval`, kartu `#m5-nodegraph` di tab Basis; `tests/visual-programming.test.js` 5/5 (root **157/157**). `verify.sh` menyimpan output penuh `npm test` saat gagal. Verifikasi: root `npm test` **157/157**, deterministic `npm test` **56/56**.
 
 Rilis `1.26.0` membawa **siklus 2 kompetitor + IFC4 PSet opsional + spec P0**: `meshToIFC(meshes,{psets:true})` menambah 27 `IFCPROPERTYSET` `Pset_SELMCommon` + 27 `IFCRELDEFINESBYPROPERTIES` (counts `psets:27`, keluaran default tidak berubah), API `GET /api/export/model.ifc?psets=1` (attachment `selm-model-pset.ifc`), tool `selm.export.model {format:"ifc",psets:true}`, link UI `#link-model-ifc-pset`; `tests/model-export.test.js` 6/6 (root **152/152**). `docs/COMPETITORS.md` siklus 2: sumber resmi BricsCAD (€1,176/yr ex-tax), Revit 3-year $9,020 terverifikasi, rival baru Bentley MicroStation ($2,656/yr) + DraftSight ($299/$599/$399 per yr); lisensi Apache-2.0 selaras; spec P0 `docs/visual-programming.md` + `docs/bim-ifc-native.md`. Verifikasi: root `npm test` **152/152**, deterministic `npm test` **56/56**.
 

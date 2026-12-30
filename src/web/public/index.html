@@ -425,6 +425,17 @@
                       <div class="hint">11 material PBR (albedo linear, roughness, metallic, transmission, ior, emission, opacity, pattern 0..5), swatch tile 64×64 PNG prosedural + env map equirect 64×32 (day/dusk/night). Tekstur prosedural deterministik, <b>bukan</b> foto/HDRI Poly Haven; tanpa fetch jaringan; ray tracer PBR tetap di Rust.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-nodegraph">
+                    <div class="panel-title">Node graph <span id="nodegraph-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="nodegraph-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-nodegraph-eval">Evaluate graph</button>
+                        <a class="btn ghost small" id="link-nodegraph-example" href="/api/nodegraph/example" target="_blank" rel="noopener">nodegraph.json</a>
+                      </div>
+                      <div class="hint">Evaluator node-graph deterministik (10 tipe node: number, slider, vector, math, wall, floor, grid, material, merge, output; graph contoh 14 node / 29 edge → 4 wall + 1 floor). <b>Belum</b> ada kanvas drag-and-drop, plugin ecosystem, atau sinkronisasi Grasshopper/Dynamo.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

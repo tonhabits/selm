@@ -316,6 +316,27 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 - **Verifikasi independen reviewer HOME-6 (`cd73eb9`)**: klaim steady state cocok — HEAD `cdb00ba`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0; target antrean #18 sudah 136 → 141/141. Tidak ada drift.
 
+## 1.27.0 — visual programming node-graph deterministik (gap P0) + rilis
+
+- **Visual programming node-graph (root JS)**: `src/core/nodegraph.js` — `NODEGRAPH_DEFAULTS`
+  (1.0/64/128/16), `NODEGRAPH_TYPES` 10 tipe (`number`, `slider`, `vector`, `math`, `wall`, `floor`, `grid`,
+  `material`, `merge`, `output`), `NODEGRAPH_HONESTY_NOTES`, `validateNodeGraph` (id unik, tipe dikenal, socket
+  valid, input wajib, batas node/edge, deteksi cycle), `evalNodeGraph` (topologis deterministik; output kosong →
+  `{ok:false,error:"No elements in graph output"}`), `exampleNodeGraph()` 14 node/29 edge → 5 elemen (4 wall +
+  1 floor), bounds [-75,-75,-150]–[10075,8075,2800], hash `a0e05b5fa702`.
+- **Tool/API/UI**: tool `selm.nodegraph.example`/`selm.nodegraph.eval`; `GET /api/nodegraph/example` (200) +
+  `POST /api/nodegraph/eval` (200; graph invalid → 400); kartu `#m5-nodegraph` (`#btn-nodegraph-eval`,
+  `#link-nodegraph-example`, `#nodegraph-summary`, `#nodegraph-meta`) di tab Basis + `loadNodegraphCard`;
+  `tests/visual-programming.test.js` 5/5 (root **157/157**).
+- **`deterministic/scripts/verify.sh`**: output penuh `npm test` disimpan + dicetak saat gagal (catatan reviewer
+  HOME-6), ringkas `tail -12` saat sukses.
+- **Version bump 1.27.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock (selm-* saja)/manifest latest 1.27.0;
+  CHANGELOG root + deterministic; `docs/release-notes/v1.27.0.md`; `docs/visual-programming.md` status + checklist
+  + bukti; `docs/COMPETITORS.md` status gap; roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/
+  loop-notes/rust-validation sinkron.
+- **Catatan jujur**: belum ada kanvas drag-and-drop, plugin ecosystem Grasshopper/Dynamo, NURBS/SubD,
+  loop/recursion/custom script, atau sinkronisasi dua arah; `grid` hanya menghasilkan titik.
+
 ## Unreleased — workflow rilis menerbitkan .sha256 (arahan owner 14:01 WIB)
 
 - `.github/workflows/release-archives.yml`: setiap rilis kini menghasilkan dan mengunggah berkas `.sha256` untuk

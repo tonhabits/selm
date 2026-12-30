@@ -5,7 +5,15 @@ cd "$(dirname "$0")/.."
 PORT="${SELM_WEB_PORT:-4581}"
 
 echo "== npm test"
-npm test 2>&1 | tail -12
+TEST_LOG="$(mktemp)"
+if ! npm test >"$TEST_LOG" 2>&1; then
+  cat "$TEST_LOG"
+  rm -f "$TEST_LOG"
+  echo "VERIFY_FAIL: npm test failed" >&2
+  exit 1
+fi
+tail -12 "$TEST_LOG"
+rm -f "$TEST_LOG"
 
 echo "== node --check scripts"
 for f in scripts/*.mjs; do node --check "$f"; done

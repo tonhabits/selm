@@ -3,6 +3,19 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.27.0 — visual programming node-graph (gap P0) + rilis
+
+- **Visual programming node-graph** (root JS): `src/core/nodegraph.js` (`NODEGRAPH_DEFAULTS` 1.0/64/128/16,
+  `NODEGRAPH_TYPES` 10 tipe, `NODEGRAPH_HONESTY_NOTES`, `validateNodeGraph`, `evalNodeGraph`, `exampleNodeGraph`
+  14 node/29 edge/5 elemen = 4 wall + 1 floor, bounds [-75,-75,-150]–[10075,8075,2800], hash `a0e05b5fa702`),
+  tool `selm.nodegraph.example`/`eval`, API `GET /api/nodegraph/example` + `POST /api/nodegraph/eval`, kartu
+  `#m5-nodegraph` di tab Basis; `tests/visual-programming.test.js` 5/5.
+- **`deterministic/scripts/verify.sh`**: menyimpan output penuh `npm test` dan mencetaknya saat gagal (catatan
+  reviewer HOME-6), `tail -12` saat sukses.
+- **Version bump 1.27.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.27.0 (dataSchema 2); `selm-rs --version` → `1.27.0`.
+- **Verifikasi**: root `npm test` 157/157; deterministic `npm test` 56/56.
+
 ## Unreleased — workflow rilis menerbitkan .sha256
 
 - `.github/workflows/release-archives.yml`: membuat dan mengunggah `selm-<versi>-linux-x86_64.tar.gz.sha256`,

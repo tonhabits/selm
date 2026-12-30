@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.26.0",
+  "latest": "1.27.0",
   "versions": [
+    {
+      "version": "1.27.0",
+      "tag": "v1.27.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T07:50:00Z",
+      "notes": "## SELM 1.27.0\n\n- **Gap P0 visual programming node-graph (padanan Grasshopper/Dynamo)**: `src/core/nodegraph.js` (`NODEGRAPH_DEFAULTS`, `NODEGRAPH_TYPES` 10 tipe, `validateNodeGraph`, `evalNodeGraph`, `exampleNodeGraph` 14 node/29 edge/5 elemen = 4 wall + 1 floor, bounds [-75,-75,-150]–[10075,8075,2800], hash `a0e05b5fa702`), tool `selm.nodegraph.example`/`eval`, API `GET /api/nodegraph/example` + `POST /api/nodegraph/eval`, kartu `#m5-nodegraph` di tab Basis, `tests/visual-programming.test.js` 5/5 (root 157/157). `verify.sh` menyimpan output npm test penuh saat gagal. Jujur: belum ada kanvas drag-and-drop, plugin ecosystem, atau sinkronisasi Grasshopper/Dynamo.",
+      "assets": {
+        "linux-x86_64": "selm-1.27.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.27.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.26.0",
       "tag": "v1.26.0-deterministic",

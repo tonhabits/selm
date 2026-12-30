@@ -1,6 +1,6 @@
 # Gap P1 kecil — elementId deterministik (hash IFC / DWG / SKP portabel lintas proses)
 
-Status: **diimplementasikan di 1.29.1** (spec ditulis reviewer HOME-6 2026-12-30 12:0x UTC setelah verifikasi PR #46; kode + tes + rilis `v1.29.1-deterministic` dikerjakan reviewer HOME-6 13:4x UTC, lihat §8).
+Status: **diimplementasikan di 1.29.1, byte/hash DWG/SKP distabilkan di 1.29.2** (spec ditulis reviewer HOME-6 2026-12-30 12:0x UTC setelah verifikasi PR #46; id + IFC di 1.29.1, normalisasi byte DWG/SKP di 1.29.2; lihat §8 dan §9).
 Gap: catatan kejujuran terbuka di `docs/bim-ifc-native.md` §8, `docs/dwg-native.md` §6 dan `docs/skp-import.md` §6 —
 hash/byte hasil ekspor **tidak portabel lintas proses** karena id elemen memuat cap waktu.
 Baseline root: **172/172**; target setelah implementasi: **176/176** (4 tes baru `tests/element-id.test.js`).
@@ -51,8 +51,7 @@ tersimpan tetap memakai id lamanya; nomor urut baru dihitung dari id yang sudah 
 
 ## 3. Angka acuan (harus terkunci setelah implementasi)
 
-- Demo house root 10000×8000 bedrooms 2: id elemen `wall_0001`, `wall_0002`, … `wall_0017`, `floor_0018`… (urutan
-  pembuatan dipertahankan `makeHouseLayout`), `design.id` = `dsg_0001`.
+- Demo house root 10000×8000 bedrooms 2: id elemen `wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005` (urutan pembuatan dipertahankan `makeHouseLayout`; implementasi per-prefix sesuai §4.1), `design.id` = `dsg_0001`.
 - Dua proses segar → **hash IFC, DWG, SKP, dan `bytesLength` identik** (bukan hanya counts/bounds).
 - Dua pemanggilan `selm.house.layout` pada design yang sama → id berbeda (nomor lanjut), tidak ada tabrakan.
 
@@ -91,7 +90,7 @@ export function createDesign(...) { // id: "dsg_0001"
 - `docs/bim-ifc-native.md` §8: catatan "hash tidak portabel lintas proses" → hash **stabil** lintas proses/mesin; ganti angka contoh dengan hasil ukur baru.
 - `docs/dwg-native.md` §6 + `docs/skp-import.md` §6: catatan variasi byte antar panggilan → perjelas **byte stabil** untuk design yang sama; tambahkan angka baru.
 - `docs/replace-all-matrix.md` + `docs/reference-parity.md`: root **172 → 176/176**; `CHANGELOG.md` root + `deterministic/CHANGELOG.md`; baris paritas baru di tabel gap.
-- Versi: patch **1.29.1** + rilis `v1.29.1-deterministic` (**60 aset + 4 `.sha256` + smoke test arsip**, mengikuti pola v1.29.0) — sesuai aturan rilis resmi 30 Des 14:01 WIB: perbaikan rilis resmi wajib ikut terbit di artefak release (versi baru/aset release + `.sha256` + smoke test arsip), bukan hanya di `main`.
+- Versi: patch **1.29.1** + rilis `v1.29.1-deterministic` (**60 aset + 4 `.sha256` + smoke test arsip**, mengikuti pola v1.29.0) — sesuai aturan rilis resmi 30 Des 14:01 WIB: perbaikan rilis resmi wajib ikut terbit di artefak release (versi baru/aset release + `.sha256` + smoke test arsip), bukan hanya di `main`. Tindak lanjut **1.29.2** menutup byte DWG/SKP yang masih bervariasi di 1.29.1 (rilis `v1.29.2-deterministic`).
 
 ## 5. Kriteria penerimaan
 
@@ -127,3 +126,14 @@ kecil, satu turn). Reviewer HOME-6 akan memverifikasi di commit main: root 176/1
   Karena itu tes 4 mengunci hash IFC, bukan hash DWG/SKP, dan `docs/dwg-native.md` §6 / `docs/skp-import.md` §6 diperbarui.
 - **Rilis**: `v1.29.1-deterministic` (60 aset + `.sha256`, pola sama dengan v1.29.0), `docs/release-notes/v1.29.1.md`,
   `launcher/manifest.json` latest 1.29.1.
+
+
+## 9. Pembaruan 1.29.2 — byte + hash DWG/SKP deterministik (2026-12-30)
+
+- **Konteks**: v1.29.1 (reviewer HOME-6) membuat id deterministik (`wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`, `dsg_0001`) dan hash IFC stabil (`a4cfa987148e`, 72.205 B), tetapi byte mentah DWG/SKP masih bervariasi karena writer pihak ketiga (`R2007Random`/timestamp/GUID di `@node-projects/acad-ts`, GUID acak + `Date.now()` di `openskp`).
+- **DWG**: `deterministic/src/recovery/autocad/dwg.js` menetapkan `createDateTime`/`updateDateTime`/`universalCreateDateTime`/`universalUpdateDateTime`, `fingerPrintGuid`, `versionGuid`, dan tanggal `summaryInfo` ke konstanta; `deterministic/src/recovery/autocad/document.js` menghapus `meta.createdAt/updatedAt` **dan nama design** dari JSON `SELM-META` serta memakai judul teks tetap `SELM` (sehingga hash tidak bergantung nama runtime).
+- **SKP**: `deterministic/src/recovery/sketchup/skp.js` memanggil `createVff({ guidSeed: 1, saveTime: 1767225600, definitionTime: 1767225600, modelGuid: "00000000-0000-4000-8000-000000000001" })` sehingga GUID/timestamp/entri ZIP/integrity word stabil.
+- **Tes**: `tests/element-id.test.js` 4/4 — tes 4 diperkuat menjadi `hash` + `bytesLength` identik untuk **IFC, DWG, dan SKP** di dua runtime segar dengan nama runtime berbeda (`Export A`/`Export B`); root **176/176**.
+- **Probe dua proses Node segar** (`selm.house.layout {w:10000,d:8000,bedrooms:2}`, nama runtime berbeda): id sama (`wall_0001`..`label_0005`, `dsg_0001`); IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`); DWG `8336a1aeda40` 23.323 B; SKP `bec529924e28` 38.609 B (header `fffeff0e53006b00`) — identik di kedua proses; round-trip DWG/SKP tetap 27 elemen (17 wall + 5 floor + 5 label) / 42 solid / 336 v / 262 f / 504 tri, bounds 10150×8150×2950 mm.
+- **Verifikasi**: root `npm test` **176/176**; deterministic `npm test` **56/56**; `deterministic/scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`); rilis `v1.29.2-deterministic` 60 aset + 4 `.sha256` + smoke arsip.
+- **Catatan jujur**: stabilitas hanya untuk design/opsi yang sama; DWG tidak menanam nama design (round-trip DWG memulihkan elemen tanpa `name` design); bukan GUID global antar model.

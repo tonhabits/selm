@@ -78,7 +78,7 @@ test("two fresh runtimes lay out the same house with identical element ids", asy
   assert.equal(b.project.design.id, "dsg_0001");
 });
 
-test("IFC export text and hash are identical across two fresh runtimes; DWG/SKP round-trip stays identical", async () => {
+test("IFC/DWG/SKP export hash and bytesLength are identical across two fresh runtimes; round-trip stays identical", async () => {
   const a = await houseRuntime("Export A");
   const b = await houseRuntime("Export B");
 
@@ -90,9 +90,6 @@ test("IFC export text and hash are identical across two fresh runtimes; DWG/SKP 
   assert.equal(sha12(textA), sha12(textB), "IFC hash must be portable across processes");
   assert.ok(textA.includes("dsg_0001") || textA.includes("wall_0001"), "ids are embedded in the IFC text");
 
-  // DWG and SKP bytes still carry writer metadata from the third-party writers
-  // (random seed / file GUID), so equality is asserted on the round-trip shape,
-  // not on the byte hash — see docs/element-id-deterministic.md §6.
   for (const [name, exportFn, importFn] of [
     ["DWG", dwgFromDesign, designFromDwg],
     ["SKP", skpFromDesign, designFromSkp],
@@ -101,6 +98,8 @@ test("IFC export text and hash are identical across two fresh runtimes; DWG/SKP 
     const expB = exportFn(b.project.design);
     assert.equal(expA.ok, true, `${name} export ok`);
     assert.equal(expB.ok, true, `${name} export ok`);
+    assert.equal(expA.hash, expB.hash, `${name} hash must be portable across processes`);
+    assert.equal(expA.bytesLength, expB.bytesLength, `${name} bytesLength must be portable across processes`);
     const backA = importFn(expA.bytes);
     const backB = importFn(expB.bytes);
     assert.equal(backA.ok, true, `${name} import ok`);

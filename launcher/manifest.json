@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.29.1",
+  "latest": "1.29.2",
   "versions": [
+    {
+      "version": "1.29.2",
+      "tag": "v1.29.2-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T14:15:00Z",
+      "notes": "## SELM 1.29.2\n\n- **DWG/SKP byte deterministik** (melanjutkan v1.29.1): `src/core/design-graph.js` id deterministik (`wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`, `dsg_0001`); normalisasi DWG (`deterministic/src/recovery/autocad/dwg.js`: timestamp header/summary + `fingerPrintGuid`/`versionGuid` tetap; `document.js`: `SELM-META` tanpa `meta.createdAt/updatedAt` dan tanpa nama design, judul `SELM`) dan SKP (`deterministic/src/recovery/sketchup/skp.js`: `createVff` dengan `guidSeed:1`, `saveTime`/`definitionTime`, `modelGuid` tetap). - **Dampak terukur**: dua proses segar (nama runtime berbeda) → IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`), DWG `8336a1aeda40` 23.323 B, SKP `bec529924e28` 38.609 B — hash + `bytesLength` identik untuk ketiganya; `tests/element-id.test.js` 4/4 diperkuat (DWG/SKP hash + bytesLength) (root **176/176**), deterministic 56/56. - Jujur: stabilitas untuk design yang sama; nama design runtime tidak ditanam di DWG agar hash tidak bergantung nama; bukan GUID global antar model; root test butuh `deterministic/node_modules`.",
+      "assets": {
+        "linux-x86_64": "selm-1.29.2-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.29.2-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.29.1",
       "tag": "v1.29.1-deterministic",

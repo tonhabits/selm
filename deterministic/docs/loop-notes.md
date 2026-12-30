@@ -8,10 +8,17 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
-## SELM Deterministic 1.29.1 — DWG native + SKP importer/exporter root JS (gap P1) + rilis
+## SELM Deterministic 1.29.2 — byte + hash IFC/DWG/SKP deterministik (gap P1 kecil) + rilis
+- Melanjutkan 1.29.1: normalisasi DWG (`deterministic/src/recovery/autocad/dwg.js` timestamp/GUID tetap + `document.js` metadata tanpa createdAt/updatedAt/nama design, judul `SELM`) dan SKP (`deterministic/src/recovery/sketchup/skp.js` `createVff` guidSeed/saveTime/definitionTime/modelGuid tetap).
+- Probe dua proses segar (nama runtime berbeda): IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`), DWG `8336a1aeda40` 23.323 B, SKP `bec529924e28` 38.609 B identik; `tests/element-id.test.js` 4/4 (tes 4 hash+bytesLength ketiganya) → root 176/176; bump 1.29.2 + manifest latest 1.29.2; docs/CHANGELOG/release-notes v1.29.2.
+
+## SELM Deterministic 1.29.1 — elementId deterministik root JS (gap P1 kecil) + rilis
+- `src/core/design-graph.js`: `nextId` tanpa `Date.now()`/acak, `dsg_0001`, anti-tabrakan (`wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`); IFC `a4cfa987148e` 72.205 B; `tests/element-id.test.js` 4/4; root 176/176.
+
+## SELM Deterministic 1.29.0 — DWG native + SKP importer/exporter root JS (gap P1) + rilis
 - `src/core/dwg-native.js`: `DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`; `src/core/skp-import.js`: `SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`; tool `selm.dwg.export`/`import` + `selm.skp.export`/`import`, API `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root 172/172).
 - Angka terkunci: demo house 27 elemen/42 solid/336 vertex/262 face → DWG AC1032 ±23,7 KB, SKP VFF ±38,6 KB (header `fffeff0e53006b00`); round-trip keduanya 27 elemen (17 wall + 5 floor + 5 label)/42 solid/336 v/262 f/504 tri, bounds 10150×8150×2950 mm; wall `Wall 1` A-WALL/brick, floor A-FLOOR/concrete.
-- Bump 1.29.1 di package.json/Cargo.toml/Cargo.lock (selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.29.1; CHANGELOG root + deterministic, `docs/release-notes/v1.29.1.md`, `docs/dwg-native.md` + `docs/skp-import.md` status + checklist + bukti, `docs/COMPETITORS.md` status, rust-validation 1.29.1.
+- Bump 1.29.0 di package.json/Cargo.toml/Cargo.lock (selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.29.0; CHANGELOG root + deterministic, `docs/release-notes/v1.29.0.md`, `docs/dwg-native.md` + `docs/skp-import.md` status + checklist + bukti, `docs/COMPETITORS.md` status, rust-validation 1.29.0.
 
 ## SELM Deterministic 1.28.0 — BIM authoring native + IFC4 PSet + round-trip impor IFC (gap P0) + rilis
 - `src/core/bim-native.js`: `BIM_IFC_VERSION`, `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`; tool `selm.bim.summary`/`ifc`/`import`, API `GET /api/bim/summary` + `GET /api/export/bim.ifc` (`?psets=0`) + `POST /api/bim/import`, kartu `#m5-bim`; `tests/bim-ifc-native.test.js` 5/5 (root 162/162).

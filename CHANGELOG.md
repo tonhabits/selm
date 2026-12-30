@@ -3,6 +3,15 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.29.2 — byte + hash IFC/DWG/SKP deterministik lintas proses (melanjutkan 1.29.1) + rilis
+
+- **Melanjutkan v1.29.1** (reviewer HOME-6: id deterministik `wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`, `dsg_0001`; hash IFC `a4cfa987148e`): sisa variasi byte DWG/SKP dari writer pihak ketiga ditutup di lapisan wrapper engine.
+- **Normalisasi DWG** (`deterministic/src/recovery/autocad/dwg.js` + `document.js`): timestamp header/summary + `fingerPrintGuid`/`versionGuid` tetap; `SELM-META` tanpa `meta.createdAt/updatedAt` dan tanpa nama design; judul teks `SELM`. **Normalisasi SKP** (`deterministic/src/recovery/sketchup/skp.js`): `createVff({ guidSeed:1, saveTime, definitionTime, modelGuid })` tetap. `DWG_HONESTY_NOTES`/`SKP_HONESTY_NOTES` diperbarui.
+- **Tes**: `tests/element-id.test.js` 4/4 (tes 4 kini mengunci `hash` + `bytesLength` IFC/DWG/SKP antar dua runtime segar dengan nama berbeda) → root **176/176**; deterministic **56/56**; `verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`).
+- **Angka terkunci (dua proses Node segar, nama runtime berbeda)**: id `wall_0001`..`wall_0017`/`floor_0001`..`floor_0005`/`label_0001`..`label_0005`; IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`), DWG `8336a1aeda40` 23.323 B, SKP `bec529924e28` 38.609 B (header `fffeff0e53006b00`) — hash + `bytesLength` identik; round-trip DWG/SKP tetap 27 elemen/42 solid/336 v/262 f/504 tri, bounds 10150×8150×2950 mm.
+- **Versi 1.29.2** (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.29.2); CHANGELOG deterministic, `docs/release-notes/v1.29.2.md`, `docs/element-id-deterministic.md` §9, `docs/bim-ifc-native.md` §8, `docs/dwg-native.md` + `docs/skp-import.md` §3/§6/§10, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root docs replace-all-matrix **176/176**.
+- **Catatan jujur**: DWG tidak menanam nama design (judul `SELM`) agar hash tidak bergantung nama runtime; round-trip DWG memulihkan elemen tanpa `name` design. Stabilitas hanya untuk design/opsi sama, bukan GUID global; root test butuh `deterministic/node_modules`; `cargo test --workspace` 17/17 lulus di 1.24.1 (Rust non-GUI tidak berubah selain string versi).
+
 ## 1.29.1 — elementId deterministik: hash IFC portabel lintas proses
 
 - **Spec `docs/element-id-deterministic.md` diimplementasikan** (ditulis reviewer HOME-6 12:0x UTC, dikerjakan reviewer HOME-6 13:4x UTC setelah email pilihan tanpa balasan owner dalam 5 menit).

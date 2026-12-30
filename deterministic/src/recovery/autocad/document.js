@@ -155,7 +155,13 @@ export function designToCadDocument(design, {
 
   if (metadata !== false) {
     const metaLayer = getLayer("SELM-META", "#444444");
-    const json = JSON.stringify(design);
+    const meta = design.meta ? { ...design.meta } : undefined;
+    if (meta) {
+      delete meta.createdAt;
+      delete meta.updatedAt;
+    }
+    const { name: _designName, ...designForMeta } = design;
+    const json = JSON.stringify({ ...designForMeta, ...(meta ? { meta } : {}) });
     const chunks = [];
     for (let i = 0; i < json.length; i += 200) chunks.push(json.slice(i, i + 200));
     chunks.forEach((chunk, i) => addText(doc, metaLayer, `SELM-META|${i}|${chunks.length}|${chunk}`, 0, 0, 100));
@@ -167,7 +173,7 @@ export function designToCadDocument(design, {
     const anno = getLayer("A-ANNO", "#ffffff");
     addDimension(doc, anno, [b.min[0], b.min[1]], [b.max[0], b.min[1]], [(b.min[0] + b.max[0]) / 2, b.min[1] - 700]);
     addDimension(doc, anno, [b.min[0], b.min[1]], [b.min[0], b.max[1]], [b.min[0] - 700, (b.min[1] + b.max[1]) / 2]);
-    if (title) addText(doc, anno, `SELM — ${design.name || "Untitled"}`, b.min[0], b.max[1] + 900, 320);
+    if (title) addText(doc, anno, "SELM", b.min[0], b.max[1] + 900, 320);
   }
   return doc;
 }

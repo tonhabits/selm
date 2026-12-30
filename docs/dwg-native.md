@@ -1,6 +1,6 @@
 # Gap P1 — DWG native writer/reader di root JS (padanan AutoCAD/BricsCAD)
 
-Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis builder SELM-3, siklus 3 kompetitor, 2026-12-30 UTC).
+Status: **diimplementasikan 1.29.0** (spec ditulis builder SELM-3 siklus 3 kompetitor 2026-12-30 UTC; implementasi `src/core/dwg-native.js` + `tests/dwg-native.test.js` + rilis v1.29.0-deterministic).
 Gap: baris prioritas P1 `docs/COMPETITORS.md` — AutoCAD, BricsCAD, DraftSight, Bentley MicroStation adalah DWG-native;
 SELM root JS baru punya DXF R12/R2000 (`src/core/dxf.js`) + bridge COM/accoreconsole. Engine deterministic sudah
 memiliki writer/reader DWG (`@node-projects/acad-ts` + `@mlightcad/libredwg-web` di `deterministic/src/recovery/autocad/dwg.js`
@@ -90,3 +90,22 @@ annotasi/hatch lanjutan), jaminan kompatibilitas semua versi DWG di luar engine,
 - Engine DWG berasal dari `@node-projects/acad-ts` + `@mlightcad/libredwg-web` yang sudah ada di `deterministic/`; kompatibilitas di luar subset yang diuji engine tidak dijamin.
 - Byte DWG dapat berbeda antar panggilan (timestamp/metadata engine); determinisme yang diklaim hanya struktur, jumlah, dan bounds hasil round-trip.
 - Root test membutuhkan `deterministic/node_modules` terpasang (sama seperti tes launcher yang sudah ada).
+
+## 7. Checklist implementasi (1.29.0)
+
+- [x] `src/core/dwg-native.js`: `DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`; error engine ditangkap → `{ ok:false, error }`.
+- [x] Tool `selm.dwg.export` (`{format:"dwg"|"summary"}`), `selm.dwg.import` (`{bytesBase64}`).
+- [x] API `GET /api/export/dwg` (`image/vnd.dwg`, attachment `selm-design.dwg`, desain kosong 400 `"No elements in design"`), `POST /api/dwg/import` (200 `{ok:true,summary}` / 400 `{ok:false,error:"Unsupported DWG file"}`).
+- [x] UI kartu `#m5-dwg` (`#btn-dwg-build`, `#link-dwg-export`, `#dwg-summary`, `#dwg-meta`) + `loadDwgCard`.
+- [x] `tests/dwg-native.test.js` 5/5; root `npm test` **172/172**; deterministic 56/56; `verify.sh` VERIFY_OK (web 1.29.0).
+- [x] Tanpa dependency baru di root; engine deterministic (`@node-projects/acad-ts` + `@mlightcad/libredwg-web`) dipakai lewat `deterministic/src/core/formats.js`.
+- [x] Versi 1.29.0 + CHANGELOG root/deterministic, release notes, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity sinkron.
+
+## 8. Bukti terukur (1.29.0, 2026-12-30)
+
+- **Modul**: `src/core/dwg-native.js`; tes `tests/dwg-native.test.js` 5/5.
+- **Export demo house**: header `AC1032`, 23.672 B pada probe builder (rentang probe builder + reviewer 23.609–23.704 B), 27 elemen/42 solid; hash 12 hex tersedia di hasil tetapi tidak diklaim stabil antar panggilan.
+- **Round-trip** `designFromDwg(dwgFromDesign(demo).bytes)`: 27 elemen (17 wall + 5 floor + 5 label), 42 solid, 336 vertex, 262 face, 504 triangle, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` (10150×8150×2950 mm); wall `Wall 1` `A-WALL`/`brick` (6 solid), floor `A-FLOOR`/`concrete`; label pulih.
+- **Error handling**: bytes acak/terpotong → `{ok:false,error:"Unsupported DWG file"}` (engine error ditangkap); desain kosong → `{ok:false,error:"No elements in design"}`.
+- **Validasi**: `validateDwg(demo)` → 3 cek (`export`/`roundtrip`/`bounds`) semua OK; dua round-trip → ringkasan identik.
+- **Verifikasi**: root `npm test` 172/172; deterministic `npm test` 56/56; `deterministic/scripts/verify.sh` VERIFY_OK (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).

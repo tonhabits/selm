@@ -447,6 +447,28 @@
                       <div class="hint">IFC4 bertipe (IfcWall/IfcSlab + IfcFacetedBrep) + PSet umum (Pset_WallCommon/Pset_SlabCommon/Pset_SELMCommon) + relasi + round-trip impor subset SELM. <b>Bukan</b> .rvt/.pln, belum sertifikasi buildingSMART, bukan family editor/worksharing.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-dwg">
+                    <div class="panel-title">DWG native <span id="dwg-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="dwg-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-dwg-build">Build DWG round-trip</button>
+                        <a class="btn ghost small" id="link-dwg-export" href="/api/export/dwg" download>selm-design.dwg</a>
+                      </div>
+                      <div class="hint">DWG AC1032 writer/reader di atas engine deterministic (demo house 27 elemen / 42 solid / 336 vertex / 262 face; round-trip 27 elemen / 42 solid). <b>Bukan</b> AutoLISP/ObjectARX, bukan edit DWG in-place, belum uji semua versi DWG.</div>
+                    </div>
+                  </div>
+                  <div class="m5-basis-card" id="m5-skp">
+                    <div class="panel-title">SKP importer <span id="skp-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="skp-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-skp-build">Build SKP round-trip</button>
+                        <a class="btn ghost small" id="link-skp-export" href="/api/export/skp" download>selm-design.skp</a>
+                      </div>
+                      <div class="hint">SKP VFF importer/exporter di atas openskp deterministic (demo house 27 elemen / 42 solid / 336 vertex / 262 face; round-trip 27 elemen / 42 solid). <b>Bukan</b> seluruh fitur SketchUp native (tekstur/dynamic components/LayOut/Ruby API penuh).</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

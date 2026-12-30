@@ -1531,6 +1531,8 @@ function initInspector() {
     if (e.target.closest?.("#btn-blender-script")) { loadBlenderCard(true); return; }
     if (e.target.closest?.("#btn-nodegraph-eval")) { loadNodegraphCard(true); return; }
     if (e.target.closest?.("#btn-bim-build")) { loadBimCard(true); return; }
+    if (e.target.closest?.("#btn-dwg-build")) { loadDwgCard(true); return; }
+    if (e.target.closest?.("#btn-skp-build")) { loadSkpCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2272,6 +2274,8 @@ function renderBasis() {
   loadBlenderCard(false);
   loadNodegraphCard(false);
   loadBimCard(false);
+  loadDwgCard(false);
+  loadSkpCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2457,6 +2461,60 @@ async function loadBimCard(report) {
     if (report) toast(`BIM native: ${r.products} produk · ${r.psets} PSet · hash ${r.hash}`, "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">BIM native: ${esc(err.message)}</div>`;
+  }
+}
+
+function bytesToBase64(arr) {
+  let bin = "";
+  for (let i = 0; i < arr.length; i += 0x8000) bin += String.fromCharCode(...arr.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function loadDwgCard(report) {
+  const host = $("dwg-summary");
+  if (!host) return;
+  try {
+    const res = await fetch("/api/export/dwg");
+    if (!res.ok) throw new Error(`DWG export ${res.status}`);
+    const arr = new Uint8Array(await res.arrayBuffer());
+    const header = String.fromCharCode(...arr.subarray(0, 6));
+    const imp = await fetch("/api/dwg/import", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bytesBase64: bytesToBase64(arr) }) }).then((r) => r.json());
+    if (!imp || !imp.ok) throw new Error((imp && imp.error) || "DWG import gagal");
+    const s = imp.summary || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">Header <b>${esc(header)}</b> · ${esc(arr.length)} B</div>
+      <div class="b-item">Round-trip <b>${esc(s.elements)}</b> elemen (${esc(s.walls)} wall + ${esc(s.floors)} floor + ${esc(s.labels)} label) · ${esc(s.solids)} solid · ${esc(s.vertices)} vertex · ${esc(s.faces)} face</div>
+      <div class="b-item">Bounds ${esc((s.bounds?.min || []).join(", "))} → ${esc((s.bounds?.max || []).join(", "))}</div>
+    </div>`;
+    const meta = $("dwg-meta");
+    if (meta) meta.textContent = `${header} · ${s.elements} elemen · ${arr.length} B`;
+    if (report) toast(`DWG native: ${header} · ${s.elements} elemen / ${s.solids} solid · ${arr.length} B`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">DWG native: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadSkpCard(report) {
+  const host = $("skp-summary");
+  if (!host) return;
+  try {
+    const res = await fetch("/api/export/skp");
+    if (!res.ok) throw new Error(`SKP export ${res.status}`);
+    const arr = new Uint8Array(await res.arrayBuffer());
+    const headerHex = [...arr.subarray(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const imp = await fetch("/api/skp/import", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ bytesBase64: bytesToBase64(arr) }) }).then((r) => r.json());
+    if (!imp || !imp.ok) throw new Error((imp && imp.error) || "SKP import gagal");
+    const s = imp.summary || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">Format VFF · header ${esc(headerHex)} · ${esc(arr.length)} B</div>
+      <div class="b-item">Round-trip <b>${esc(s.elements)}</b> elemen (${esc(s.walls)} wall + ${esc(s.floors)} floor + ${esc(s.labels)} label) · ${esc(s.solids)} solid · ${esc(s.vertices)} vertex · ${esc(s.faces)} face</div>
+      <div class="b-item">Bounds ${esc((s.bounds?.min || []).join(", "))} → ${esc((s.bounds?.max || []).join(", "))}</div>
+    </div>`;
+    const meta = $("skp-meta");
+    if (meta) meta.textContent = `VFF · ${s.elements} elemen · ${arr.length} B`;
+    if (report) toast(`SKP importer: VFF · ${s.elements} elemen / ${s.solids} solid · ${arr.length} B`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">SKP importer: ${esc(err.message)}</div>`;
   }
 }
 

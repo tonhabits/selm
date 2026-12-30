@@ -12,6 +12,8 @@ import { autocadStatus, autocadCom } from "../bridges/autocad.js";
 import { blenderStatus, blenderScript, blenderRun } from "../bridges/blender.js";
 import { exampleNodeGraph, evalNodeGraph } from "../core/nodegraph.js";
 import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
+import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.js";
+import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -759,6 +761,22 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           res.writeHead(200, { "content-type": "image/svg+xml; charset=utf-8", "content-disposition": `attachment; filename="selm-data-viz-frame-${frame}.svg"` });
           return res.end(svg);
         }
+        if (kind === "dwg") {
+          const design = runtime.project.design;
+          if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+          const dwg = dwgFromDesign(design);
+          if (!dwg.ok) return sendJson(res, 400, { ok: false, error: dwg.error, errors: [dwg.error] });
+          res.writeHead(200, { "content-type": DWG_DEFAULTS.MIME, "content-disposition": `attachment; filename="${DWG_DEFAULTS.FILENAME}"` });
+          return res.end(Buffer.from(dwg.bytes));
+        }
+        if (kind === "skp") {
+          const design = runtime.project.design;
+          if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+          const skp = skpFromDesign(design);
+          if (!skp.ok) return sendJson(res, 400, { ok: false, error: skp.error, errors: [skp.error] });
+          res.writeHead(200, { "content-type": SKP_DEFAULTS.MIME, "content-disposition": `attachment; filename="${SKP_DEFAULTS.FILENAME}"` });
+          return res.end(Buffer.from(skp.bytes));
+        }
         if (kind === "bim.ifc") {
           const design = runtime.project.design;
           if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
@@ -1155,6 +1173,20 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/autocad/status") {
         return sendJson(res, 200, await autocadStatus());
+      }
+
+      if (req.method === "POST" && path === "/api/dwg/import") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        const result = designFromDwg(Buffer.from(String(body.bytesBase64 || ""), "base64"));
+        if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error, errors: [result.error] });
+        return sendJson(res, 200, { ok: true, summary: result.summary });
+      }
+
+      if (req.method === "POST" && path === "/api/skp/import") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        const result = designFromSkp(Buffer.from(String(body.bytesBase64 || ""), "base64"));
+        if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error, errors: [result.error] });
+        return sendJson(res, 200, { ok: true, summary: result.summary });
       }
 
       if (req.method === "POST" && path === "/api/bim/import") {

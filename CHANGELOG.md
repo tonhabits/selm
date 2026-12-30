@@ -12,6 +12,15 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - **Verifikasi**: root `npm test` **162/162**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; Rust non-GUI tidak berubah selain string versi.
 - **Catatan jujur**: bukan `.rvt`/`.pln`, belum IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), belum family editor/worksharing, belum sertifikasi buildingSMART; `meshToIFC` default tetap `IfcBuildingElementProxy`.
 
+## 1.29.0 — DWG native + SKP importer/exporter di root JS (gap P1) + rilis
+
+- **Modul `src/core/dwg-native.js`**: `DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`; DWG AC1032 via engine deterministic; demo house 27 elemen/42 solid/336 vertex/262 face → ±23,7 KB (23.609–23.704 B); round-trip 27 elemen (17 wall + 5 floor + 5 label), 42 solid, 336 vertex, 262 face, 504 triangle, bounds 10150×8150×2950 mm; wall `Wall 1` `A-WALL`/`brick`, floor `A-FLOOR`/`concrete`.
+- **Modul `src/core/skp-import.js`**: `SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`; SKP VFF via openskp deterministic; header `fffeff0e53006b00`, ±38,6 KB (38.621–38.637 B); round-trip 27 elemen/42 solid/336 vertex/262 face, bounds sama, atribut layer/material/type pulih.
+- **Tool/API/UI**: `selm.dwg.export`/`import` + `selm.skp.export`/`import`; `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`; kartu `#m5-dwg` + `#m5-skp` + `loadDwgCard`/`loadSkpCard`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root **172/172**).
+- **Versi 1.29.0** (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.29.0); CHANGELOG deterministic, `docs/release-notes/v1.29.0.md`, `docs/dwg-native.md` + `docs/skp-import.md` status/checklist/bukti, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root docs replace-all-matrix **172/172**.
+- **Verifikasi**: root `npm test` **172/172**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (web 1.29.0, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; Rust non-GUI tidak berubah selain string versi.
+- **Catatan jujur**: bukan pengganti penuh AutoCAD/SketchUp; byte DWG/SKP dapat bervariasi antar panggilan (metadata engine); root test butuh `deterministic/node_modules` (seperti tes launcher); error engine ditangkap → `Unsupported DWG file`/`Unsupported SKP file`.
+
 ## Unreleased — verifikasi ulang independen PR #45 (siklus 3 COMPETITORS + spec P1 DWG/SKP) + koreksi kutipan/rentang (HOME-6)
 
 - **PR #45 merged** `f04a0fe` (branch `docs/competitors-cycle3`, fitur `8963e1a`, 10:59:31Z) — docs-only: siklus 3

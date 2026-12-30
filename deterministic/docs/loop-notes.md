@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.29.0 — DWG native + SKP importer/exporter root JS (gap P1) + rilis
+- `src/core/dwg-native.js`: `DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`; `src/core/skp-import.js`: `SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`; tool `selm.dwg.export`/`import` + `selm.skp.export`/`import`, API `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root 172/172).
+- Angka terkunci: demo house 27 elemen/42 solid/336 vertex/262 face → DWG AC1032 ±23,7 KB, SKP VFF ±38,6 KB (header `fffeff0e53006b00`); round-trip keduanya 27 elemen (17 wall + 5 floor + 5 label)/42 solid/336 v/262 f/504 tri, bounds 10150×8150×2950 mm; wall `Wall 1` A-WALL/brick, floor A-FLOOR/concrete.
+- Bump 1.29.0 di package.json/Cargo.toml/Cargo.lock (selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.29.0; CHANGELOG root + deterministic, `docs/release-notes/v1.29.0.md`, `docs/dwg-native.md` + `docs/skp-import.md` status + checklist + bukti, `docs/COMPETITORS.md` status, rust-validation 1.29.0.
+
 ## SELM Deterministic 1.28.0 — BIM authoring native + IFC4 PSet + round-trip impor IFC (gap P0) + rilis
 - `src/core/bim-native.js`: `BIM_IFC_VERSION`, `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`; tool `selm.bim.summary`/`ifc`/`import`, API `GET /api/bim/summary` + `GET /api/export/bim.ifc` (`?psets=0`) + `POST /api/bim/import`, kartu `#m5-bim`; `tests/bim-ifc-native.test.js` 5/5 (root 162/162).
 - Angka terkunci: 22 produk (17 `IfcWall` + 5 `IfcSlab`, 5 label dilewati), 42 brep, 262 face, 44 PSet (17 `Pset_WallCommon` + 5 `Pset_SlabCommon` + 22 `Pset_SELMCommon`), 22 rel, 220 properti, 368 titik, hash `5b390e240c77`; round-trip 22 elemen / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm, hash `fc251ac57101`.

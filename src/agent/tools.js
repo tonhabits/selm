@@ -41,6 +41,8 @@ import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from ".
 import { blenderStatus, blenderScript, blenderRun } from "../bridges/blender.js";
 import { exampleNodeGraph, evalNodeGraph } from "../core/nodegraph.js";
 import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
+import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.js";
+import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -440,6 +442,54 @@ export function buildTools(runtime) {
     required: ["text"],
   }, async (args = {}) => {
     const res = ifcToDesign(args.text);
+    return res.ok ? res : { ok: false, error: res.error, errors: [res.error] };
+  });
+
+  add("selm.dwg.export", "Export the design as native DWG (AC1032) via the deterministic DWG engine, or return a summary; format=dwg returns base64 bytes.", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["dwg", "summary"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (format !== "dwg" && format !== "summary") return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["dwg", "summary"] };
+    const res = dwgFromDesign(runtime.project.design);
+    if (!res.ok) return { ok: false, error: res.error, errors: [res.error] };
+    if (format === "summary") {
+      return { ok: true, format: "summary", version: res.version, header: res.header, elements: res.elements, solids: res.solids, bytesLength: res.bytesLength, hash: res.hash };
+    }
+    return { ok: true, format: "dwg", bytes: Buffer.from(res.bytes).toString("base64"), bytesLength: res.bytesLength, version: res.version, header: res.header, elements: res.elements, solids: res.solids, hash: res.hash, defaults: { ...DWG_DEFAULTS } };
+  });
+
+  add("selm.dwg.import", "Import DWG bytes (base64) back into a design graph + summary via the deterministic DWG engine.", {
+    type: "object",
+    properties: { bytesBase64: { type: "string" } },
+    required: ["bytesBase64"],
+  }, async (args = {}) => {
+    const bytes = Buffer.from(String(args.bytesBase64 || ""), "base64");
+    const res = designFromDwg(bytes);
+    return res.ok ? res : { ok: false, error: res.error, errors: [res.error] };
+  });
+
+  add("selm.skp.export", "Export the design as SKP (VFF) via the deterministic openskp engine, or return a summary; format=skp returns base64 bytes.", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["skp", "summary"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (format !== "skp" && format !== "summary") return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["skp", "summary"] };
+    const res = skpFromDesign(runtime.project.design);
+    if (!res.ok) return { ok: false, error: res.error, errors: [res.error] };
+    if (format === "summary") {
+      return { ok: true, format: "summary", formatName: "vff", headerHex: res.headerHex, elements: res.elements, solids: res.solids, bytesLength: res.bytesLength, hash: res.hash };
+    }
+    return { ok: true, format: "skp", bytes: Buffer.from(res.bytes).toString("base64"), bytesLength: res.bytesLength, headerHex: res.headerHex, elements: res.elements, solids: res.solids, hash: res.hash, defaults: { ...SKP_DEFAULTS } };
+  });
+
+  add("selm.skp.import", "Import SKP bytes (base64) back into a design graph + summary via the deterministic openskp engine.", {
+    type: "object",
+    properties: { bytesBase64: { type: "string" } },
+    required: ["bytesBase64"],
+  }, async (args = {}) => {
+    const bytes = Buffer.from(String(args.bytesBase64 || ""), "base64");
+    const res = designFromSkp(bytes);
     return res.ok ? res : { ok: false, error: res.error, errors: [res.error] };
   });
 

@@ -10,6 +10,18 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 - Versi 1.28.0 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.28.0); CHANGELOG root + deterministic, `docs/release-notes/v1.28.0.md`, `docs/bim-ifc-native.md` status/checklist/bukti, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root 162/162.
 - Verifikasi: root `npm test` 162/162; deterministic `npm test` 56/56; `verify.sh` VERIFY_OK (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; bukan `.rvt`/`.pln`, belum IFC import umum/sertifikasi buildingSMART.
 
+## Unreleased — run reviewer HOME-6 (10:1x UTC): verifikasi PR #44 (BIM native IFC4 1.28.0) PASS
+
+- PR #44 `adedbf7` (fitur `64ddb1e`, merged 09:55:50Z) diverifikasi: `npm test` root **162/162**, deterministic **56/56**,
+  `cargo test --workspace --offline` **17/17**, `scripts/verify.sh` (port 4606) → **VERIFY_OK** (`web 1.28.0`,
+  `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`).
+- Angka BIM cocok persis: 27 elemen → 22 produk (17 `IfcWall` + 5 `IfcSlab`), 42 brep, 262 face, 368 titik,
+  44 PSet, 22 rel, 220 properti, round-trip 22 elemen / 42 solid / 336 vertex / 262 face / 504 triangle, bounds
+  10150×8150×2950 mm; live API `/api/bim/summary`, `/api/export/bim.ifc` (`?psets=0` → 0 PSet), `POST /api/bim/import` OK.
+- Rilis `v1.28.0-deterministic`: 60 aset, 4 checksum `sha256sum -c` OK, aset release notes sha256 `aa1b2499…` = repo.
+- Temuan docs (diperbaiki reviewer): hash terkunci `5b390e240c77`/`fc251ac57101` tidak portabel lintas proses (GUID
+  di-seed dari `el.id` dengan suffix acak); yang terjamin = determinisme per-design. Dicatat di `docs/bim-ifc-native.md`.
+
 ## Unreleased — run reviewer HOME-6 (09:27 UTC): 0 PR baru, baseline 1.27.0 PASS, tanpa issue terbuka
 
 - Tidak ada PR merged baru (terbaru tetap #43 `75641d0`); `origin/main` == `d8556b2`; tidak ada issue terbuka (#40, #42 CLOSED).

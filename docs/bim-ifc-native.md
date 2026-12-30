@@ -145,5 +145,10 @@ sertifikasi buildingSMART. `app.js`: `loadBimCard(report)` + handler klik.
 - **Klasifikasi demo house**: 27 elemen → 22 produk (`IfcWall` 17 + `IfcSlab` 5), 5 label dilewati; `byType` `{wall:17, floor:5, label:5}`.
 - **PSet**: 44 PSet (17 `Pset_WallCommon` + 5 `Pset_SlabCommon` + 22 `Pset_SELMCommon`), 22 `IfcRelDefinesByProperties`, 220 properti; brick roughness 0.9/opacity 1, concrete roughness 0.85.
 - **IFC**: 22 produk, 42 `IfcFacetedBrep`, 262 `IfcFace`, 262 `IfcPolyLoop`, 368 `IfcCartesianPoint` (336 vertex + 5 titik header/spatial + 27 placement elemen — placement dibuat untuk tiap elemen sebelum label dilewati), hash deterministik `5b390e240c77`; `psets:false` → 0 PSet/rel/prop.
-- **Round-trip** `ifcToDesign(bimToIFC(demo))`: 22 elemen (17 wall + 5 floor), 42 solid, 336 vertex, 262 face, 504 triangle, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` (10150×8150×2950 mm), hash `fc251ac57101`; label tidak dipulihkan; teks acak/bukan subset → `{ok:false,error:"Unsupported IFC subset"}`.
+  *Catatan reviewer HOME-6 (2026-12-30)*: nilai hash itu **tidak portabel lintas proses** — `selm.house.layout` memberi
+  suffix acak pada `elementId` (`wall_my9z7n60_2` vs `wall_my9z7n66_u`), dan `ifcGuid` di-seed dari `el.id`, jadi run
+  baru menghasilkan hash lain (terukur `715b14ec2ca2`, `8d4957f4960d`) walau **jumlahnya identik** (22 produk, 42 brep,
+  262 face, 44 PSet, 22 rel, 220 properti, 368 titik, 72601 B teks). Determinisme yang dijanjikan = dua panggilan pada
+  design yang sama memberi teks+hash sama (diuji `tests/bim-ifc-native.test.js`), bukan konstanta global.
+- **Round-trip** `ifcToDesign(bimToIFC(demo))`: 22 elemen (17 wall + 5 floor), 42 solid, 336 vertex, 262 face, 504 triangle, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` (10150×8150×2950 mm), hash `fc251ac57101` (ikut tidak portabel, alasan sama seperti di atas); label tidak dipulihkan; teks acak/bukan subset → `{ok:false,error:"Unsupported IFC subset"}`.
 - **Verifikasi**: root `npm test` 162/162; deterministic `npm test` 56/56; `deterministic/scripts/verify.sh` VERIFY_OK (`web: SELM Deterministic 1.28.0`, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`).

@@ -12,6 +12,32 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - **Verifikasi**: root `npm test` **162/162**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; Rust non-GUI tidak berubah selain string versi.
 - **Catatan jujur**: bukan `.rvt`/`.pln`, belum IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), belum family editor/worksharing, belum sertifikasi buildingSMART; `meshToIFC` default tetap `IfcBuildingElementProxy`.
 
+## Unreleased — run reviewer HOME-6 (10:1x UTC): verifikasi PR #44 (BIM native IFC4, v1.28.0) PASS
+
+- **PR #44 merged** `adedbf7` (branch `feat/bim-native`, fitur `64ddb1e`, 09:55:50Z): `src/core/bim-native.js`,
+  `tests/bim-ifc-native.test.js`, tool `selm.bim.summary`/`ifc`/`import`, API `/api/bim/summary`, `/api/export/bim.ifc`,
+  `POST /api/bim/import`, kartu `#m5-bim`; versi 1.28.0 + rilis `v1.28.0-deterministic`.
+- **Verifikasi di `adedbf7`**: root `npm test` **162/162 pass**; `deterministic/npm test` **56/56 pass**;
+  `cargo test --workspace --offline` **17/17 pass**; `deterministic/scripts/verify.sh` (port 4606) → **VERIFY_OK**
+  (`web: SELM Deterministic 1.28.0`, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`).
+- **Angka terukur (demo house 10000×8000, 2 kamar)**: 27 elemen → 22 produk (17 `IfcWall` + 5 `IfcSlab`, 5 label
+  dilewati), 42 `IfcFacetedBrep`, 262 `IfcFace`, 262 `IfcPolyLoop`, 368 `IfcCartesianPoint`, 44 `IfcPropertySet`,
+  22 `IfcRelDefinesByProperties`, 220 `IfcPropertySingleValue`, teks 72.601 B; round-trip 22 elemen / 42 solid /
+  336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm; `validateBIM` 4/4 check OK.
+- **Live API** (port 4610): `GET /api/bim/summary` → ok IFC4, 33 produk dari 38 elemen default, 55 PSet, 297 properti;
+  `GET /api/export/bim.ifc` → 200 `application/x-step`, attachment `selm-bim.ifc`, 132.269 B, 17 `IFCWALL`;
+  `?psets=0` → 0 `IFCPROPERTYSET`; `POST /api/bim/import` atas teks itu → 200, 33 elemen, 84 solid, 545 face.
+- **Rilis `v1.28.0-deterministic`**: **60 aset**, published 09:59:09Z; keempat checksum `sha256sum -c` OK (tar.gz, zip,
+  selm-gui, selm-rs; sidecar basename, 74/75/97/98 B); aset `release-notes-v1.28.0.md` 4.935 B sha256
+  `aa1b2499…` identik `docs/release-notes/v1.28.0.md` repo.
+- **Temuan (docs, bukan kode) — sudah diperbaiki reviewer**: angka "hash terkunci" `5b390e240c77` / `fc251ac57101`
+  **tidak portabel lintas proses** karena `ifcGuid` di-seed dari `el.id` yang diberi suffix acak oleh
+  `selm.house.layout` (`wall_my9z7n60_2` vs `wall_my9z7n66_u`); run baru terukur `715b14ec2ca2` / `8d4957f4960d`, jadi
+  yang benar-benar dijamin adalah determinisme per-design (dua panggilan pada design sama). Catatan dihonestkan di
+  `docs/bim-ifc-native.md`; jumlah/angka lain cocok persis.
+- **Tidak ada issue terbuka**; tidak ada `verification-finding` baru. Drift dokumen/versi: tidak ada
+  (`deterministic/package.json` 1.28.0, `Cargo.toml` 1.28.0, launcher latest 1.28.0, web 1.28.0).
+
 ## Unreleased — run reviewer HOME-6 (09:27 UTC): 0 PR baru, baseline v1.27.0 reverifikasi PASS penuh
 
 - **PR merged baru sejak verifikasi terakhir (`d8556b2`, 09:2x UTC): 0.** PR merged terbaru tetap **#43** (`75641d0`,
@@ -30,6 +56,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   `launcher/manifest.json` latest 1.27.0, web `/api/state` → `SELM Deterministic 1.27.0`, CLI `--version` 1.27.0.
   (root `package.json` 0.2.1 = versi toolkit JS lama, bukan drift — sudah begitu sejak v0.2.1.)
 - **Tidak ada temuan baru**, tidak ada issue `verification-finding` baru. Perubahan run ini murni dokumentasi.
+  (Sudah dilanjutkan run 10:1x UTC: PR #44 BIM native diverifikasi PASS — lihat entri di atas.)
 - **Antrean**: (a) implementasi `docs/bim-ifc-native.md` (BIM native IfcWall/IfcSlab + PSet + round-trip, root
   **157 → 162/162**, v1.28.0) — spec masih `menunggu implementasi SELM-3`; (b) siklus 3 `docs/COMPETITORS.md` /
   audit akhir bulan; (c) gap JS tersisa: PDF/STEP/3MF export + foto/HDRI Poly Haven asli.

@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — verifikasi reviewer HOME-6 PR #51/#52 + rilis v1.31.0-deterministic PASS
+
+- Fresh npm ci OK (openskp 1.11.0); root 186/186 (pdf-js 5/5), det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.31.0; probe lintas proses PDF 5.572 B hash 84bcb548d539 identik (A3 2 hlm, A4/A2, plan 1 hlm, elev+section 2 hlm); API pdf/model?format=pdf identik 6.295 B hash 24e74b7d0886; rilis 60 aset 4/4 .sha256, tar 1.31.0 glibc 2.35, smoke-gui SMOKE_GUI_OK, zip tanpa VCRUNTIME140, notes/CHANGELOG/smoke-gui identik repo. Tidak ada temuan.
+
 ## 1.31.0 — PDF export di root JS + rilis (v1.31.0-deterministic)
 
 - Root JS `src/core/pdf-js.js` baru: penulis PDF 1.4 tanpa dependensi (Helvetica base-14 F1/F2, xref nyata, `/Producer (SELM JS PDF)`, tanpa timestamp), `PDF_DEFAULTS`, `PAGE_KEYS` 8 halaman, `PDF_HONESTY_NOTES`, `pdfPagesFor`, `designToPDF`, `pdfSummary`, `validatePdf`; halaman `index` A-001 (tabel 8 lembar + LEGEND 3 kolom), `plan` A-101 (bbox mesh + 5 label centroid + north up), `elev-*` A-201..A-204, `section-a/-b` A-301/A-302; title block `SHEET/rev v1/scale/page i/n/units mm/north up/hash 12 hex/elems/layers/solids/area`.

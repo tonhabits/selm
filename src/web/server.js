@@ -34,6 +34,7 @@ import { buildWalkthrough, castRay, castRays, walkthroughToHTML } from "../core/
 import { modelMeshes, meshToGLB, meshToOBJ, meshToSTL, meshToIFC, exportSummary, validateModelExport, MODEL_FORMATS, MODEL_CONTENT_TYPES } from "../core/model-export.js";
 import { buildDataViz, vizFrame, vizToSVG, vizToHTML, vizToJSON } from "../core/data-viz.js";
 import { buildBricks, brickLayout, bricksSummary, bricksToCSV, bricksToOBJ, BRICK_EXPORT_LIMIT } from "../core/bricks.js";
+import { PBR_MATERIALS, ENV_PRESETS, TEXTURE_PATTERNS, textureTile, envMap, pbrSummary, materialsMTL } from "../core/texture-pbr.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -205,6 +206,51 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/texture-pbr/summary") {
+        return sendJson(res, 200, { ok: true, ...pbrSummary(runtime.project.design), envPresets: Object.keys(ENV_PRESETS).length });
+      }
+
+      if (req.method === "GET" && path === "/api/textures") {
+        const materials = Object.keys(PBR_MATERIALS).map((name) => {
+          const m = PBR_MATERIALS[name];
+          const tile = textureTile(name);
+          return {
+            name,
+            color: m.color,
+            albedoLinear: m.albedoLinear,
+            roughness: m.roughness,
+            metallic: m.metallic,
+            transmission: m.transmission,
+            ior: m.ior,
+            opacity: m.opacity,
+            category: m.category,
+            pattern: m.pattern,
+            patternName: TEXTURE_PATTERNS[m.pattern],
+            hash: tile.hash,
+            bytes: tile.bytes,
+          };
+        });
+        return sendJson(res, 200, { ok: true, count: materials.length, materials });
+      }
+
+      const textureMatch = path.match(/^\/api\/textures\/([A-Za-z0-9_-]+)\.png$/);
+      if (req.method === "GET" && textureMatch) {
+        const name = textureMatch[1];
+        const tile = textureTile(name);
+        if (tile.ok === false) return sendJson(res, 404, { ok: false, error: tile.error, errors: [tile.error] });
+        res.writeHead(200, { "content-type": "image/png", "content-disposition": `attachment; filename="selm-texture-${name}.png"` });
+        return res.end(tile.png);
+      }
+
+      const envMatch = path.match(/^\/api\/env\/([A-Za-z0-9_-]+)\.png$/);
+      if (req.method === "GET" && envMatch) {
+        const preset = envMatch[1];
+        const env = envMap(preset);
+        if (env.ok === false) return sendJson(res, 404, { ok: false, error: env.error, errors: [env.error] });
+        res.writeHead(200, { "content-type": "image/png", "content-disposition": `attachment; filename="selm-env-${preset}.png"` });
+        return res.end(env.png);
       }
 
       if (req.method === "GET" && path === "/api/bricks") {
@@ -642,6 +688,11 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "materials.mtl") {
+          const mtl = materialsMTL();
+          res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "content-disposition": 'attachment; filename="selm-materials.mtl"' });
+          return res.end(mtl.text);
+        }
         if (kind === "bricks.obj") {
           const design = runtime.project.design;
           if (!design.elements.some((e) => e.type === "wall")) {

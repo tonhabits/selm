@@ -35,6 +35,7 @@ import { buildWalkthrough, castRay, castRays, walkthroughToHTML, WALK_DEFAULTS }
 import { modelMeshes, meshToGLB, meshToOBJ, meshToSTL, meshToIFC, exportSummary, MODEL_FORMATS } from "../core/model-export.js";
 import { buildDataViz, vizFrame, vizToSVG, vizToHTML, VIZ_DEFAULTS } from "../core/data-viz.js";
 import { buildBricks, bricksSummary, bricksToCSV, bricksToOBJ, BRICK_EXPORT_LIMIT, BRICK_SPEC } from "../core/bricks.js";
+import { PBR_MATERIALS, TEXTURE_PATTERNS, ENV_PRESETS, textureTile, envMap, pbrSummary, materialsMTL } from "../core/texture-pbr.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -873,6 +874,33 @@ export function buildTools(runtime) {
     const hasRays = args.rayCount !== undefined && args.rayCount !== null && args.rayCount !== "";
     const rays = hasRays ? castRays(walk, pose, { rayCount: Number(args.rayCount) }) : [];
     return { ok: true, pose, hit, rays, rayCount: rays.length, defaults: { ...WALK_DEFAULTS } };
+  });
+
+  add("selm.texture.pbr", "Build procedural PBR material swatches (64x64 PNG), env maps (64x32 PNG) and MTL for the 11 SELM materials.", {
+    type: "object",
+    properties: { name: { type: "string" }, preset: { type: "string" }, format: { type: "string", enum: ["summary", "png", "mtl"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "png", "mtl"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`] };
+    }
+    if (format === "summary") {
+      const summary = pbrSummary(runtime.project.design);
+      return { ok: true, format, ...summary, envPresets: Object.keys(ENV_PRESETS).length, patterns: { ...TEXTURE_PATTERNS } };
+    }
+    if (format === "mtl") {
+      const mtl = materialsMTL();
+      return { ok: true, format, text: mtl.text, materials: mtl.materials, hash: mtl.hash };
+    }
+    if (args.preset) {
+      const env = envMap(String(args.preset));
+      if (env.ok === false) return { ok: false, error: env.error, errors: [env.error] };
+      return { ok: true, format, preset: env.preset, width: env.width, height: env.height, bytes: env.bytes, hash: env.hash, pngBase64: env.png.toString("base64") };
+    }
+    const name = args.name ? String(args.name) : "brick";
+    const tile = textureTile(name);
+    if (tile.ok === false) return { ok: false, error: tile.error, errors: [tile.error] };
+    return { ok: true, format, name: tile.name, width: tile.width, height: tile.height, bytes: tile.bytes, hash: tile.hash, pngBase64: tile.png.toString("base64") };
   });
 
   add("selm.bricks.build", "Build the deterministic brick-by-brick model (running bond grid, 240x60 mm bricks with 10 mm joints) as summary, CSV or capped OBJ.", {

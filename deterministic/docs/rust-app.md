@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.23.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.24.0)
+
+Versi 1.24.0 menambahkan **gap #15 texture PBR + env map di JS** (root JS: `src/core/texture-pbr.js`, tool `selm.texture.pbr`, API `GET /api/texture-pbr/summary` + `/api/textures` + `/api/textures/{name}.png` + `/api/env/{preset}.png` + `/api/export/materials.mtl`, kartu Textures & PBR di tab Basis) dan bump versi 1.24.0 di seluruh crate/binary (`selm-rs --version` → `1.24.0`). Verifikasi: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.23.0 menambahkan **gap #18 brick-by-brick model di JS** (root JS: `src/core/bricks.js`, tool `selm.bricks.build`, API `GET /api/bricks` + `/api/bricks/summary` + `/api/bricks/csv` + `/api/export/bricks.obj`, kartu Brick by brick di tab Basis) dan bump versi 1.23.0 di seluruh crate/binary (`selm-rs --version` → `1.23.0`). Verifikasi: root `npm test` 141/141; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

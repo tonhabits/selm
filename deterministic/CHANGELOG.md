@@ -3,6 +3,18 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.24.0 — texture PBR + env map di JS (gap #15) + rilis
+
+- **Gap #15 texture PBR + env map** (root JS): `src/core/texture-pbr.js` (`PBR_MATERIALS` 11 material,
+  `patternFactor` port `pattern_factor` Rust, `textureTile` + `textureToPNG` zlib, `envMap` day/dusk/
+  night, `pbrSummary`, `materialsMTL`, `validatePBR`), tool `selm.texture.pbr`, API
+  `GET /api/texture-pbr/summary` + `/api/textures` + `/api/textures/{name}.png` +
+  `/api/env/{preset}.png` + `/api/export/materials.mtl`, kartu Textures & PBR di tab Basis;
+  `tests/texture-pbr.test.js` 5/5.
+- **Version bump 1.24.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.24.0 (dataSchema 2); `selm-rs --version` → `1.24.0`.
+- **Verifikasi**: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.23.0 — brick-by-brick model di JS (gap #18) + rilis
 
 - **Gap #18 brick-by-brick model** (root JS): `src/core/bricks.js` (`BRICK_SPEC` 240×60 siar 10 →

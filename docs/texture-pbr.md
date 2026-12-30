@@ -1,6 +1,6 @@
 # Gap #15 — Texture PBR + env map (11 material) di JS
 
-Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis reviewer HOME-6, 2026-12-30 UTC).
+Status: **diimplementasikan (1.24.0)** — gap #15 di [`replace-all-matrix.md`](replace-all-matrix.md) (ditulis reviewer HOME-6, 2026-12-30 UTC).
 Gap: baris #15 `docs/replace-all-matrix.md` — "Poly Haven texture library | 11 flat material; Rust path tracer material | ⚠️ | Texture PBR + env map".
 
 ## 1. Kenapa gap ini nyata
@@ -124,10 +124,10 @@ Kartu **Textures & PBR** di tab Basis (`#m5-textures`, tombol `#btn-textures-bui
 
 ## 5. Kriteria penerimaan
 
-- root `npm test` **141 → 146/146** (5 tes baru; bila #18 sudah merged — sinkronkan bila jumlah tes root berubah sebelum PR dibuka), `deterministic/npm test` 56/56, `cargo test --workspace` 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
-- Tanpa dependency baru; tanpa URL eksternal di kode/PNG/HTML; tidak mengubah `DEFAULT_MATERIALS` atau keluaran export yang sudah ada (GLB/OBJ/MTL/STL/IFC4/model, DXF, SVG, CSV, HTML).
-- Determinisme: raw hash 12 hex cocok tabel §3; byte PNG identik antar panggilan (encoder sama).
-- PR wajib membawa: CHANGELOG root + deterministic, `docs/texture-pbr.md` (status → diimplementasikan + checklist [x] + bukti), baris #15 matrix → ✅ (texture PBR + env map; foto Poly Haven tetap tidak dibundel — jujur), `docs/roadmap.md`, release notes, versi rilis berikutnya, tag + rilis `vX.Y.0-deterministic`, arsip Linux `.tar.gz` + Windows `.zip` hari yang sama.
+- [x] root `npm test` **141 → 146/146** (5 tes baru `tests/texture-pbr.test.js`), `deterministic/npm test` 56/56, `cargo test --workspace` 17/17, `deterministic/scripts/verify.sh` VERIFY_OK.
+- [x] Tanpa dependency baru; tanpa URL eksternal di kode/PNG/HTML; tidak mengubah `DEFAULT_MATERIALS` atau keluaran export yang sudah ada (GLB/OBJ/MTL/STL/IFC4/model, DXF, SVG, CSV, HTML).
+- [x] Determinisme: raw hash 12 hex cocok tabel §3; byte PNG identik antar panggilan (encoder sama).
+- [x] PR wajib membawa: CHANGELOG root + deterministic, `docs/texture-pbr.md` (status → diimplementasikan + checklist [x] + bukti), baris #15 matrix → ✅ (texture PBR + env map; foto Poly Haven tetap tidak dibundel — jujur), `docs/roadmap.md`, release notes, versi rilis berikutnya, tag + rilis `vX.Y.0-deterministic`, arsip Linux `.tar.gz` + Windows `.zip` hari yang sama.
 
 ## 6. Catatan jujur (tulis di CHANGELOG / release notes)
 
@@ -139,3 +139,14 @@ Kartu **Textures & PBR** di tab Basis (`#m5-textures`, tombol `#btn-textures-bui
 ## 7. Verifikasi angka acuan
 
 Semua angka §3 diukur reviewer HOME-6 sebelum spec ditulis: material & usage dari runtime segar `SelmRuntime` + `selm.house.layout 10000×8000 bedrooms 2`; albedo linear dihitung dengan rumus sRGB→linear yang sama dengan `model-export.js`; `patternFactor` dan hash tile/env dihitung dari prototipe rumus §4.1 di atas. Angka siap dikunci test.
+
+## Bukti implementasi (1.24.0)
+
+- **Modul** `src/core/texture-pbr.js`: `PBR_MATERIALS` 11 material (albedoLinear 4 desimal sesuai tabel §3; pattern brick 1 / tile 2 / grass 3 / concrete+asphalt+plaster 4 / wood 5 / lain 0; glass transmission 0.92 opacity 0.45; water transmission 0.85 ior 1.33 opacity 0.7; steel metallic 0.9), `TEXTURE_DEFAULTS` 64/2000/64/32, `TEXTURE_PATTERNS` 0..5, `ENV_PRESETS` day/dusk/night linear, `PBR_HONESTY_NOTES`, `patternFactor`, `textureTile`, `textureToPNG`, `envMap`, `pbrSummary`, `materialsMTL`, `validatePBR`.
+- **patternFactor** 6 pattern × 9 titik cocok persis tabel §3 (toleransi 1e-4); hash_i port `pattern_factor` Rust.
+- **Tile 64×64 RGBA 16.384 B**: 11 raw hash cocok persis tabel §3 (brick `c02fdaeb9105`, concrete `18232b5877d2`, wood `5026d4564d94`, glass `408ccbb2b033`, steel `0f11fcd300c1`, asphalt `dc7de8ef1c46`, grass `4538a8929614`, plaster `ad8cb61e1658`, tile `3dd770c732d3`, water `7b3592a6d303`, fabric `6361a7e14ed6`); piksel (0,0)/(32,32) cocok; alpha glass 115, water 179; PNG magic `89 50 4e 47`, byte-identik antar panggilan. Catatan implementasi: piksel tile memakai albedo linear eksak dari hex (bukan versi 4-desimal tabel) — dengan begitu semua hash cocok; `albedoLinear` tetap 4 desimal sesuai tabel.
+- **Env map 64×32 RGBA 8.192 B**: 3 preset cocok persis tabel §3 (day `0b5a0e46be25`, dusk `0433eb99a179`, night `e1a6bdb26d2e`); piksel top/mid/bottom cocok; PNG valid + deterministik; preset tak dikenal → `{ok:false,error:"Unknown env preset: <p>"}`.
+- **Summary demo house**: `materials 11`, `used` brick 17 (`c02fdaeb9105`) + concrete 5 (`18232b5877d2`), `env 3`, hash `7c6d042176ac`; `validatePBR` ok semua check; `materialsMTL` 11 `newmtl` + Kd/Ns/Pr/Pm/Ni/d.
+- **Tool/API/UI**: `selm.texture.pbr` (`{name?, preset?, format?: summary|png|mtl}`); `GET /api/texture-pbr/summary`, `GET /api/textures` (11 material + pattern + hash), `GET /api/textures/{name}.png` (attachment `selm-texture-{name}.png`; nama tak dikenal 404), `GET /api/env/{preset}.png` (attachment `selm-env-{preset}.png`; preset tak dikenal 404), `GET /api/export/materials.mtl` (attachment `selm-materials.mtl`); kartu `#m5-textures` (`#btn-textures-build`, `#link-texture-brick`, `#link-env-day`, `#textures-summary`) di tab Basis + `loadTexturesCard`.
+- **Test**: `tests/texture-pbr.test.js` 5/5; root `npm test` **146/146**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: tekstur/env prosedural deterministik, bukan foto/HDRI Poly Haven; tanpa fetch jaringan; tanpa normal/roughness map per kanal atau UV per-solid; ray tracer PBR penuh tetap di Rust (`selm-render`); hash dikunci pada raw RGBA bukan byte PNG.

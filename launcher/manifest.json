@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.23.0",
+  "latest": "1.24.0",
   "versions": [
+    {
+      "version": "1.24.0",
+      "tag": "v1.24.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T05:30:00Z",
+      "notes": "## SELM 1.24.0\n\n- **Gap #15 texture PBR + env map di JS**: `src/core/texture-pbr.js` (`PBR_MATERIALS` 11 material dengan albedo linear/roughness/metallic/transmission/ior/emission/opacity/pattern, `TEXTURE_DEFAULTS` 64×64 tile 2000 mm, `TEXTURE_PATTERNS` 0..5, `ENV_PRESETS` day/dusk/night 64×32, `patternFactor` port deterministik `pattern_factor` Rust, `textureTile`, `textureToPNG` zlib, `envMap`, `pbrSummary`, `materialsMTL`, `validatePBR`), tool `selm.texture.pbr`, API `/api/texture-pbr/summary` + `/api/textures` + `/api/textures/{name}.png` + `/api/env/{preset}.png` + `/api/export/materials.mtl`, kartu Textures & PBR di tab Basis; `tests/texture-pbr.test.js` 5/5.\n- Verifikasi: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.24.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.24.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.23.0",
       "tag": "v1.23.0-deterministic",

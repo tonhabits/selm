@@ -1527,6 +1527,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-walk-build")) { loadWalkCard(true); return; }
     if (e.target.closest?.("#btn-viz-build")) { loadVizCard(true); return; }
     if (e.target.closest?.("#btn-bricks-build")) { loadBricksCard(true); return; }
+    if (e.target.closest?.("#btn-textures-build")) { loadTexturesCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2264,6 +2265,7 @@ function renderBasis() {
   loadModelExportCard();
   loadVizCard(false);
   loadBricksCard(false);
+  loadTexturesCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2379,6 +2381,28 @@ async function loadWalkCard(report) {
     if (report) toast(`Walkthrough: ${sc.wall} wall · ${sc.door} door · ${sc.window} window · hash ${w.hash}`, "ok");
   } catch (e) {
     host.innerHTML = `<div class="hint stress-fail">Walkthrough: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadTexturesCard(report) {
+  const host = $("textures-summary");
+  if (!host) return;
+  try {
+    const p = await api("/api/texture-pbr/summary");
+    if (!p.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc(p.error || "Textures gagal")}</div>`;
+      return;
+    }
+    const used = (p.used || []).map((u) => `${esc(u.name)} ${esc(u.usage)}`).join(" · ");
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(p.materials)}</b> material PBR · ${esc(p.env)} env preset · terpakai: ${used || "—"}</div>
+      <div class="b-item">Swatch 64×64 PNG prosedural + env equirect 64×32 (day/dusk/night) · hash ${esc(p.hash)}</div>
+    </div>`;
+    const meta = $("textures-meta");
+    if (meta) meta.textContent = `${esc(p.materials)} material · ${esc(p.env)} env · ${esc(p.hash)}`;
+    if (report) toast(`Textures: ${p.materials} material · ${p.env} env · hash ${p.hash}`, "ok");
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Textures: ${esc(e.message)}</div>`;
   }
 }
 

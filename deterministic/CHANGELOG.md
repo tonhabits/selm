@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK); WIP v1.30.0 builder aktif kembali
+
+- 0 PR merged baru sejak `0d6610b` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` + `gh issue list --state open` kosong; tidak ada branch `feat/step-3mf*` / `feat/pdf-*` di origin.
+- Verifikasi di worktree bersih terpisah (`/tmp/selm-verify-0d6` @ `0d6610b`), berurutan: root `npm test` **176/176** (57,0 s); deterministic `npm test` **56/56** (66,5 s); `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `scripts/verify.sh` (port 4771) **VERIFY_OK** — `web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`.
+- Probe root API `:4772`: health 1.29.2; `/api/export/dwg` 200 38.052 B; `/api/export/skp` 200 57.943 B; `/api/export/step` 404, `/api/export/3mf` 404, `/api/export/pdf` 404 (spec `step-3mf-export.md` + `pdf-export-root.md` belum diimplementasikan di main).
+- WIP v1.30.0 builder di worktree `feat/step-3mf` (38 entri dirty, 4 file `UU`) aktif kembali (cargo build 16:58–17:00 UTC); belum commit/PR. Tidak ada drift versi (1.29.2 konsisten), rilis v1.29.2 tetap 60 aset. Catatan: `scripts/verify.sh` butuh server web yang sudah hidup di `$SELM_WEB_PORT`. Docs-only, tanpa bump versi.
+
 ## Unreleased — audit akhir bulan Desember 2026 + matriks kompetitor siklus 4 (5 rival baru)
 
 - Docs-only, tanpa perubahan kode/versi (engine tetap 1.29.2, rilis `v1.29.2-deterministic` tetap 60 aset).

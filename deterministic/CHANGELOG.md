@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — audit arsip v1.24.0–v1.25.0: isi arsip sehat, aset .sha256 tidak ada (issue #53)
+
+- v1.24.0/v1.24.1/v1.25.0: tar 11 entri versi benar glibc 2.35, zip 9 entri OK tanpa VCRUNTIME140, notes identik repo, smoke-gui arsip OK (v1.24.1/v1.25.0). Temuan: 0 aset .sha256 di ketiganya + v1.24.0 tanpa smoke-gui.sh → issue #53 dibuka (hash 12 file dicantumkan). Docs-only.
+
 ## Unreleased — verifikasi reviewer HOME-6 PR #51/#52 + rilis v1.31.0-deterministic PASS
 
 - Fresh npm ci OK (openskp 1.11.0); root 186/186 (pdf-js 5/5), det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.31.0; probe lintas proses PDF 5.572 B hash 84bcb548d539 identik (A3 2 hlm, A4/A2, plan 1 hlm, elev+section 2 hlm); API pdf/model?format=pdf identik 6.295 B hash 24e74b7d0886; rilis 60 aset 4/4 .sha256, tar 1.31.0 glibc 2.35, smoke-gui SMOKE_GUI_OK, zip tanpa VCRUNTIME140, notes/CHANGELOG/smoke-gui identik repo. Tidak ada temuan.

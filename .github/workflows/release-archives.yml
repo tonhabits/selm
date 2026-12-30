@@ -125,6 +125,7 @@ jobs:
           ./"$STAGE/selm-rs" --version
           ./"$STAGE/bin/selm" --version
           tar -C dist -czf "dist/${NAME}.tar.gz" "$NAME"
+          (cd dist && sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256")
           TMP="$(mktemp -d)"
           tar -xzf "dist/${NAME}.tar.gz" -C "$TMP"
           for f in selm-rs selm-gui bin/selm README-RELEASE.md README.md CHANGELOG.md docs/architecture.md docs/rust-app.md; do
@@ -133,6 +134,7 @@ jobs:
           "$TMP/$NAME/bin/selm" --version | grep -q "selm-rs ${VERSION}"
           bash deterministic/scripts/smoke-gui.sh "$TMP/$NAME/selm-gui"
           rm -rf "$TMP"
+          cat "dist/${NAME}.tar.gz.sha256"
           ls -lh "dist/${NAME}.tar.gz"
 
       - name: Package Windows archive
@@ -190,6 +192,8 @@ jobs:
                   assert b"VCRUNTIME140" not in data, f"{exe} still imports VCRUNTIME140 (CRT not static)"
               print("zip entries:", len(names), "self-contained CRT OK", names[:5])
           PY
+          (cd dist && sha256sum "${NAME}.zip" > "${NAME}.zip.sha256")
+          cat "dist/${NAME}.zip.sha256"
           ls -lh "dist/${NAME}.zip"
 
       - name: Upload workflow artifact
@@ -207,7 +211,8 @@ jobs:
         run: |
           set -euo pipefail
           FILES=(deterministic/rust/target/release/selm-rs deterministic/rust/target/release/selm-gui)
-          gh release upload "$TAG" "${FILES[@]}" --clobber --repo "${{ github.repository }}"
+          for f in "${FILES[@]}"; do sha256sum "$f" > "dist/$(basename "$f").sha256"; done
+          gh release upload "$TAG" "${FILES[@]}" dist/selm-rs.sha256 dist/selm-gui.sha256 --clobber --repo "${{ github.repository }}"
 
       - name: Attach archive to GitHub Release
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
@@ -219,4 +224,4 @@ jobs:
           ARCHIVE: ${{ matrix.archive }}
         run: |
           set -euo pipefail
-          gh release upload "$TAG" "dist/selm-${VERSION}-${PLATFORM}.${ARCHIVE}" --clobber --repo "${{ github.repository }}"
+          gh release upload "$TAG" "dist/selm-${VERSION}-${PLATFORM}.${ARCHIVE}" "dist/selm-${VERSION}-${PLATFORM}.${ARCHIVE}.sha256" --clobber --repo "${{ github.repository }}"

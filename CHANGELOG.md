@@ -271,6 +271,12 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 - **Verifikasi independen reviewer HOME-6 (`cd73eb9`)**: klaim steady state cocok — HEAD `cdb00ba`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0; target antrean #18 sudah 136 → 141/141. Tidak ada drift.
 
+## Unreleased — workflow rilis menerbitkan .sha256 (arahan owner 14:01 WIB)
+
+- `.github/workflows/release-archives.yml`: setiap rilis kini menghasilkan dan mengunggah berkas `.sha256` untuk
+  arsip Linux `.tar.gz`, arsip Windows `.zip`, `selm-rs`, dan `selm-gui` (sejalan dengan aturan release menyeluruh).
+- v1.26.0-deterministic sudah dilengkapi 4 aset `.sha256` (60 aset total) dan diverifikasi dari arsip yang diunduh.
+
 ## 1.26.0 — siklus 2 kompetitor + IFC4 PSet opsional + spec P0 + rilis
 
 - **IFC4 PSet opsional (root JS)**: `meshToIFC(meshes, { psets: true })` menambah `IFCPROPERTYSET` `Pset_SELMCommon`

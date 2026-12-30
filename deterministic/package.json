@@ -39,6 +39,6 @@
     "@mlightcad/libredwg-web": "^0.10.1",
     "@node-projects/acad-ts": "^3.11.0",
     "@resvg/resvg-js": "^2.6.2",
-    "openskp": "^1.12.0"
+    "openskp": "^1.11.0"
   }
 }

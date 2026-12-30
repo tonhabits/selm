@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — fix issue #49: pin openskp ^1.11.0
+
+- `package.json` `openskp` `^1.12.0` → **`^1.11.0`** (samakan dengan `package-lock.json` 1.11.0; versi 1.12.0 tidak ada di registry). `npm ci` di salinan bersih tanpa `node_modules` lolos; root test 181/181.
+
 ## Unreleased — verifikasi spec feature-tree/steel-connections + konfirmasi issue #49 (openskp ^1.12.0 tidak ada di registry)
 
 - Issue #49 valid: `deterministic/package.json:42` `openskp: ^1.12.0`, registry max 1.11.0, lock 1.11.0 → instalasi segar ETARGET; builder diminta pin `^1.11.0`. Spec feature-tree + steel-connections terverifikasi cocok; aset CHANGELOG v1.30.0 sha256 772762984fdd… (60 aset). Docs-only.

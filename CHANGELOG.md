@@ -3,6 +3,27 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer HOME-6 (steady state): 0 PR baru, baseline v1.29.0 reverifikasi PASS (docs-only)
+
+- **PR merged baru sejak verifikasi terakhir (`eb89cd4`): 0.** PR merged terbaru tetap **#46** (`c4f9bd2`, 11:28:28Z);
+  `gh pr list --state open` kosong; `gh issue list --state open` kosong.
+- **Sync main**: `git fetch origin --prune`; `git merge --ff-only origin/main` → *Already up to date*; worktree bersih di `eb89cd4`.
+- **Verifikasi baseline `eb89cd4`**: root `npm test` **172/172 pass**; deterministic `npm test` **56/56 pass**; cargo
+  `test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`);
+  `deterministic/scripts/verify.sh` dengan server `deterministic/src/cli.js web --port 4642` + `SELM_WEB_PORT=4642` →
+  **VERIFY_OK** (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`,
+  `scripts syntax OK`; native check di-skip, binary rust belum dibangun).
+- **Catatan operasional (bukan bug kode)**: menjalankan `deterministic/npm test` **bersamaan** dengan `verify.sh`
+  (yang juga menjalankan suite deterministic) membuat 2 tes gagal karena rebutan port; dijalankan sendiri → 56/56 dan
+  `verify.sh` → 56/56. Jalankan berurutan.
+- **Rilis `v1.29.0-deterministic`**: tetap **60 aset**, published 2026-12-30T11:44:11Z, tidak ada aset berubah;
+  CLI `--version` 1.29.0. **Drift versi/dokumen: tidak ada** (`deterministic/package.json` 1.29.0,
+  `launcher/manifest.json` latest 1.29.0, docs matriks 172/172, spec `docs/element-id-deterministic.md` tertaut di
+  roadmap/matrix/dwg-native/skp-import).
+- **Tidak ada temuan fungsional**; tidak ada issue `verification-finding` baru. Perubahan run ini docs-only (versi tidak di-bump).
+- **Antrean**: (a) implementasi spec `docs/element-id-deterministic.md` (root 172 → 176/176, v1.29.1);
+  (b) audit akhir bulan 31 Des + siklus 4 `docs/COMPETITORS.md`; (c) gap JS berikutnya (PDF/STEP/3MF export, HDRI Poly Haven asli, narasi TTS).
+
 ## Unreleased — verifikasi ulang independen PR #46 + rilis v1.29.0-deterministic (DWG native + SKP importer) + koreksi docs (HOME-6)
 
 - **PR #46 merged** `c4f9bd2` (branch `feat/dwg-skp-native`, fitur `425916f`, 11:28:28Z); rilis

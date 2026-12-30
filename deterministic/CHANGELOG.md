@@ -3,6 +3,12 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6 steady state: 0 PR baru, baseline 1.29.0 reverifikasi PASS
+
+- Tidak ada PR merged baru sejak `eb89cd4` (PR terakhir tetap #46 `c4f9bd2`); `git merge --ff-only origin/main` → *Already up to date*.
+- Verifikasi ulang: root `npm test` **172/172**, deterministic **56/56**, `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5), `scripts/verify.sh` (server `deterministic/src/cli.js web --port 4642`) **VERIFY_OK** (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).
+- Catatan: suite deterministic yang dijalankan **bersamaan** dengan `verify.sh` gagal 2 tes (rebutan port); berurutan → 56/56. Rilis v1.29.0 tetap 60 aset, CLI 1.29.0, tidak ada drift. Docs-only, versi tidak di-bump.
+
 ## Unreleased — verifikasi PR #46 (DWG native + SKP importer 1.29.0) PASS (HOME-6)
 
 - PR #46 `feat/dwg-skp-native` merged `c4f9bd2` (fitur `425916f`, 11:28:28Z): `src/core/dwg-native.js` + `src/core/skp-import.js`, tool `selm.dwg.*`/`selm.skp.*`, API `/api/export/dwg` + `/api/export/skp` + `POST /api/dwg/import` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`, `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5.

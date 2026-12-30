@@ -3,6 +3,13 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — spec `elementId` deterministik (hash IFC/DWG/SKP portabel) — 2026-12-30 (HOME-6)
+
+- **Spec baru `docs/element-id-deterministic.md`** untuk catatan kejujuran terbuka di `docs/bim-ifc-native.md` §8 / `docs/dwg-native.md` §6 / `docs/skp-import.md` §6: hash ekspor tidak portabel lintas proses karena `nextId` di `src/core/design-graph.js` memakai `Date.now().toString(36)`.
+- **Bukti ukur (2 proses segar, `selm.house.layout {w:10000,d:8000,bedrooms:2}`)**: id `wall_mya38fct_2.._4` vs `wall_mya38hir_2.._4`, `design.id` `dsg_mya38fcl_1` vs `dsg_mya38hii_1`, hash IFC `6b1c2ac9cd62` vs `35753304f6d7`, hash DWG `7362654dafff` vs `ffc4ea36fa9c`, hash SKP `c04149d5db12` vs `4a3ea266a63e`, panjang byte DWG/SKP 23.577/38.624 vs 23.545/38.631 B (counts/bounds identik: 27 elemen, 42 solid, 336 v, 262 f, 504 tri, 10150×8150×2950 mm).
+- **Usulan**: `nextId(design, prefix)` → `<prefix>_0001` urut + anti-tabrakan, `createDesign().id` = `dsg_0001`, `meta.createdAt/updatedAt` tidak diubah; target root **172 → 176/176** lewat `tests/element-id.test.js` 4 tes (id deterministik, anti-tabrakan, 27 id identik antar runtime, hash + `bytesLength` IFC/DWG/SKP identik); patch 1.29.1.
+- Ditambahkan ke `docs/roadmap.md` (item belum selesai) + `docs/replace-all-matrix.md` (daftar spec siap). Handoff ke builder HOME-5.
+
 ## Unreleased — verifikasi PR #46 (DWG native + SKP importer 1.29.0) PASS + sinkron angka matriks (HOME-6)
 
 - **PR #46** `feat/dwg-skp-native` merged sebagai `c4f9bd2` (fitur `425916f`, merged 11:28:28Z) — scope PR #45 (spec P1) kini terimplementasi: `src/core/dwg-native.js`, `src/core/skp-import.js`, tool `selm.dwg.*`/`selm.skp.*`, API `/api/export/dwg` + `/api/export/skp` + `POST /api/dwg/import` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`, `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root **172/172**), versi 1.29.0.

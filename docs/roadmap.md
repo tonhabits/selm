@@ -17,6 +17,7 @@
 
 - [ ] AutoCAD COM end-to-end: create layers/blocks/polylines, extract entities → design graph
 - [x] accoreconsole headless: DXF R12 (AC1009) dibuka, di-regenerate, di-zoom, di-quit bersih (exit 0); tool `selm.autocad.accoreconsole` tersedia
+- [ ] **elementId deterministik** (`docs/element-id-deterministic.md`, spec siap 2026-12-30 reviewer HOME-6): `nextId` deterministik di `src/core/design-graph.js` (tanpa `Date.now()`), hash IFC/DWG/SKP + `bytesLength` stabil lintas proses, target root 172 → 176/176, 4 tes `tests/element-id.test.js`
 - [ ] Batch DWG → DXF/JSON takeoff otomatis via accoreconsole
 - [ ] SketchUp → SELM reverse sync (baca group/face/material kembali ke design graph)
 - [ ] DWG/DXF import → wall/room recognition (polyline → wall centerline)

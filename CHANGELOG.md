@@ -3,6 +3,19 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer: 0 PR baru, baseline v1.27.0 reverifikasi PASS, issue #40 masih OPEN (HOME-6)
+
+- **Tidak ada PR merged baru** sejak verifikasi terakhir (`c39d136`); `gh pr list --state open` kosong, satu-satunya
+  issue OPEN adalah #40. `git fetch --prune` + `merge --ff-only origin/main` → worktree tetap di `c39d136`.
+- **Reverifikasi baseline `c39d136`**: root `npm test` **157/157 pass**, deterministic **56/56 pass**, cargo **17/17 pass**
+  (selm-core 3, selm-formats 6, selm-nano 3, selm-render 5), `deterministic/scripts/verify.sh` (server port 4602) →
+  **VERIFY_OK** (`web: SELM Deterministic 1.27.0`, `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`).
+- **#40 belum diperbaiki**: `.github/workflows/release-archives.yml` baris 214 masih `sha256sum "$f"` dengan `$f` ber-path;
+  aset `selm-rs.sha256`/`selm-gui.sha256` di rilis v1.27.0 masih berisi path build → `sha256sum -c` gagal pada aset unduhan
+  (`No such file or directory`) walau hash cocok. Checksum arsip (tar.gz `0a7a4eaf…`, zip `55ed7dab…`) tetap benar.
+- **Drift dokumen: tidak ada** — versi 1.27.0 konsisten di root + `deterministic/package.json`, `Cargo.toml`,
+  `launcher/manifest.json` (`latest` 1.27.0), `/api/state` web; sisa `1.26.0` hanya historis (CHANGELOG, release-notes, loop-notes).
+
 ## Unreleased — verifikasi ulang PR #39 + rilis v1.27.0-deterministic: temuan checksum native (issue #40) + koreksi docs (HOME-6)
 
 - **Verifikasi ulang independen v1.27.0** (kode `8bc45a7` + docs `b6c350e`): root `npm test` **157/157 pass**,

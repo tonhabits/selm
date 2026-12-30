@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6: reverifikasi baseline 1.27.0 PASS, issue #40 masih OPEN
+
+- Tidak ada PR merged baru; baseline `c39d136` diverifikasi ulang: root 157/157, deterministic **56/56**,
+  cargo **17/17**, `scripts/verify.sh` → VERIFY_OK (`web: SELM Deterministic 1.27.0`, `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`).
+- Issue #40 (checksum native berisi path build di rilis v1.27.0) **masih OPEN**: workflow baris 214 belum diperbaiki,
+  `sha256sum -c selm-rs.sha256` pada aset unduhan masih gagal.
+
 ## 1.27.0 — visual programming node-graph (gap P0) + rilis
 
 - **Visual programming node-graph** (root JS): `src/core/nodegraph.js` (`NODEGRAPH_DEFAULTS` 1.0/64/128/16,

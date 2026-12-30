@@ -36,7 +36,7 @@ annotasi/hatch lanjutan), jaminan kompatibilitas semua versi DWG di luar engine,
 | --- | --- |
 | Elemen design | **27** (17 wall, 5 floor, 5 label) |
 | Solid / vertex / face | **42 / 336 / 262** |
-| DWG | header **`AC1032`**, ukuran **±23,7 KB** (23.609–23.704 B pada probe 2026-12-30; byte dapat bervariasi karena metadata/timestamp engine; re-probe reviewer HOME-6: 23.609 B dan 23.704 B) |
+| DWG | header **`AC1032`**, ukuran **±23,7 KB** (23.609–23.705 B pada probe 2026-12-30; byte dapat bervariasi karena metadata/timestamp engine; re-probe reviewer HOME-6: 23.609 B, 23.704 B, dan 23.705 B) |
 | Round-trip `designFromDwg(dwgFromDesign(demo).bytes)` | **27 elemen** (17 wall + 5 floor + 5 label), **42 solid**, **336 vertex**, **262 face**, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` → 10150×8150×2950 mm |
 | Atribut elemen | wall `Wall 1` layer `A-WALL` material `brick`; floor layer `A-FLOOR` material `concrete`; label dipulihkan |
 | Determinisme | dua panggilan round-trip → jumlah elemen/solid/vertex/face/bounds identik (byte DWG tidak dijamin identik) |
@@ -104,8 +104,17 @@ annotasi/hatch lanjutan), jaminan kompatibilitas semua versi DWG di luar engine,
 ## 8. Bukti terukur (1.29.0, 2026-12-30)
 
 - **Modul**: `src/core/dwg-native.js`; tes `tests/dwg-native.test.js` 5/5.
-- **Export demo house**: header `AC1032`, 23.672 B pada probe builder (rentang probe builder + reviewer 23.609–23.704 B), 27 elemen/42 solid; hash 12 hex tersedia di hasil tetapi tidak diklaim stabil antar panggilan.
+- **Export demo house**: header `AC1032`, 23.672 B pada probe builder (rentang probe builder + reviewer 23.609–23.705 B), 27 elemen/42 solid; hash 12 hex tersedia di hasil tetapi tidak diklaim stabil antar panggilan.
 - **Round-trip** `designFromDwg(dwgFromDesign(demo).bytes)`: 27 elemen (17 wall + 5 floor + 5 label), 42 solid, 336 vertex, 262 face, 504 triangle, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` (10150×8150×2950 mm); wall `Wall 1` `A-WALL`/`brick` (6 solid), floor `A-FLOOR`/`concrete`; label pulih.
 - **Error handling**: bytes acak/terpotong → `{ok:false,error:"Unsupported DWG file"}` (engine error ditangkap); desain kosong → `{ok:false,error:"No elements in design"}`.
 - **Validasi**: `validateDwg(demo)` → 3 cek (`export`/`roundtrip`/`bounds`) semua OK; dua round-trip → ringkasan identik.
 - **Verifikasi**: root `npm test` 172/172; deterministic `npm test` 56/56; `deterministic/scripts/verify.sh` VERIFY_OK (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).
+
+## 9. Verifikasi reviewer HOME-6 (2026-12-30, PR #46, rilis v1.29.0)
+
+- PR **#46** `feat/dwg-skp-native` (`425916f`) → merge **`c4f9bd2`** (2026-12-30T11:28:28Z); rilis **`v1.29.0-deterministic`** published 11:44:11Z, workflow `52742991757` success (Linux + Windows), **60 aset**.
+- Kode di `c4f9bd2` (+ docs `8190250`/`976e568`): root `npm test` **172/172 pass** (`tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5), deterministic **56/56 pass**, cargo **17/17 pass**, CLI 1.29.0, `deterministic/scripts/verify.sh` (port 4603) → **VERIFY_OK** (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).
+- Probe ulang `dwg-native.js`: `dwgFromDesign(demo)` → header `AC1032`, **23.705 B** (probe terpisah; live API 23.609 B; dalam rentang diperluas 23.609–23.705 B), 27 elemen/42 solid, `bytes` Uint8Array; `designFromDwg` → 27 elemen (17 wall + 5 floor + 5 label) / 42 solid / 336 vertex / 262 face / 504 triangle, bounds `[-75,-75,-150]`–`[10075,8075,2800]` (10150×8150×2950 mm), wall `Wall 1` `A-WALL` `brick` 6 solid, floor `A-FLOOR` `concrete`; `dwgSummary` konsisten; `validateDwg` 3/3 cek OK; desain kosong → `No elements in design`; bytes invalid → `Unsupported DWG file`; dua round-trip ringkasan identik (byte beda — sesuai catatan jujur).
+- API live (:4627): `/api/health` 1.29.0; desain kosong `GET /api/export/dwg` → 400 `No elements in design`; `GET /api/export/dwg` 200 `image/vnd.dwg` attachment `selm-design.dwg` 23.609 B header `AC1032`; `POST /api/dwg/import` `{bytesBase64}` → 200 ringkasan 27 elemen/17 wall/5 floor/5 label/42 solid/336 v/262 f/504 tri; bytes invalid → 400 `Unsupported DWG file`; tool `selm.dwg.export` (`format:"summary"` → header `AC1032`, 27 elemen, 42 solid, `bytesLength` 23.609) + `selm.dwg.import`; UI marker `#m5-dwg`/`#btn-dwg-build`/`#link-dwg-export`/`#dwg-summary`/`#dwg-meta` + `loadDwgCard`.
+- Rilis v1.29.0: **4 `.sha256` lolos `sha256sum -c *.sha256`** dari folder unduhan (tar.gz `f8c5c179…` 7.379.053 B, zip `7f818679…` 6.991.603 B, `selm-rs` `6418abba…` 5.616.752 B, `selm-gui` `4bf92738…` 10.685.728 B); workflow log `sha256sum -c` → `selm-1.29.0-linux-x86_64.tar.gz: OK`, `selm-gui: OK`, `selm-rs: OK`; `SMOKE_GUI_OK`; `zip entries: 9 self-contained CRT OK`; aset `release-notes-v1.29.0.md` (4.996 B `d2c46944…`) dan `smoke-gui.sh` (`35643b1a…`) identik repo. Arsip Linux tar.gz 11 entri, `bin/selm`/`selm-rs` 1.29.0, glibc maks 2.35, binary di tar.gz identik aset native; `smoke-gui.sh` pada binary ekstrak → **SMOKE_GUI_OK** (screenshot 347.567 B); zip 9 entri `/`, `unzip -t` OK, tanpa `VCRUNTIME140.dll`/byte.
+- Catatan: hash/byte DWG tidak portabel lintas proses karena `elementId` ber-cap waktu — sudah ditulis spec tindak lanjut `docs/element-id-deterministic.md` (reviewer, target root 172 → 176/176, 4 tes); tidak ada temuan fungsional.

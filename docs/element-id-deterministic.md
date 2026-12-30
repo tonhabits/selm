@@ -91,7 +91,7 @@ export function createDesign(...) { // id: "dsg_0001"
 - `docs/bim-ifc-native.md` §8: catatan "hash tidak portabel lintas proses" → hash **stabil** lintas proses/mesin; ganti angka contoh dengan hasil ukur baru.
 - `docs/dwg-native.md` §6 + `docs/skp-import.md` §6: catatan variasi byte antar panggilan → perjelas **byte stabil** untuk design yang sama; tambahkan angka baru.
 - `docs/replace-all-matrix.md` + `docs/reference-parity.md`: root **172 → 176/176**; `CHANGELOG.md` root + `deterministic/CHANGELOG.md`; baris paritas baru di tabel gap.
-- Versi: patch **1.29.1** (tidak perlu rilis aset baru bila hanya JS; bila rilis, 60 aset + 4 `.sha256` mengikuti pola v1.29.0).
+- Versi: patch **1.29.1** + rilis `v1.29.1-deterministic` (**60 aset + 4 `.sha256` + smoke test arsip**, mengikuti pola v1.29.0) — sesuai aturan rilis resmi 30 Des 14:01 WIB: perbaikan rilis resmi wajib ikut terbit di artefak release (versi baru/aset release + `.sha256` + smoke test arsip), bukan hanya di `main`.
 
 ## 5. Kriteria penerimaan
 

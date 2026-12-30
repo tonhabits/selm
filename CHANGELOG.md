@@ -3,6 +3,50 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi ulang independen PR #46 + rilis v1.29.0-deterministic (DWG native + SKP importer) + koreksi docs (HOME-6)
+
+- **PR #46 merged** `c4f9bd2` (branch `feat/dwg-skp-native`, fitur `425916f`, 11:28:28Z); rilis
+  **`v1.29.0-deterministic`** published 11:44:11Z, workflow `52742991757` success (Linux + Windows), **60 aset**.
+  Commit reviewer sebelumnya `8190250` (verifikasi) + `976e568` (spec `docs/element-id-deterministic.md`); commit ini
+  melengkapi §9 bukti reviewer di `docs/dwg-native.md` + `docs/skp-import.md` dan koreksi docs.
+- **Verifikasi kode di `c4f9bd2`**: root `npm test` **172/172 pass** (`tests/dwg-native.test.js` 5/5 +
+  `tests/skp-import.test.js` 5/5), deterministic **56/56 pass**, cargo **17/17 pass** (core 3, formats 6, nano 3,
+  render 5 — run pertama terputus disk-cleanup yang menghapus `/data/cargo-target` di tengah build; retry penuh sukses),
+  CLI 1.29.0, `deterministic/scripts/verify.sh` (port 4603) → **VERIFY_OK** (`web: SELM Deterministic 1.29.0`,
+  `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).
+- **Probe `dwg-native.js`**: `dwgFromDesign(demo)` → header `AC1032`, **23.705 B** (live API 23.609 B; rentang docs
+  diperluas reviewer menjadi **23.609–23.705 B**), 27 elemen/42 solid; `designFromDwg` → 27 elemen (17 wall + 5 floor +
+  5 label) / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm, wall `Wall 1` `A-WALL` `brick`
+  6 solid + floor `A-FLOOR` `concrete`; `dwgSummary` konsisten; `validateDwg` 3/3 cek OK; desain kosong →
+  `No elements in design`; bytes invalid → `Unsupported DWG file`; dua round-trip ringkasan identik (byte beda).
+- **Probe `skp-import.js`**: `skpFromDesign(demo)` → format `vff`, headerHex `fffeff0e53006b00`, **38.626 B** dan
+  **38.636 B** pada dua panggilan (live API 38.629 B; dalam rentang 38.621–38.637 B), 27 elemen/42 solid;
+  `designFromSkp` → 27/42/336/262/504, bounds 10150×8150×2950 mm, atribut sama (`Wall 1` `A-WALL` `brick` 6 solid,
+  `A-FLOOR` `concrete`); `skpSummary` konsisten; `validateSkp` 3/3 OK; error kosong/invalid benar; dua round-trip
+  ringkasan identik (byte/panjang dapat berbeda).
+- **Live API (:4627)**: `/api/health` 1.29.0; desain kosong `GET /api/export/dwg` dan `/api/export/skp` → 400
+  `No elements in design`; `GET /api/export/dwg` 200 `image/vnd.dwg` attachment `selm-design.dwg` 23.609 B header
+  `AC1032`; `GET /api/export/skp` 200 `application/vnd.sketchup.skp` attachment `selm-design.skp` 38.629 B header
+  `fffeff0e53006b00`; `POST /api/dwg/import` dan `/api/skp/import` → 200 ringkasan 27 elemen/17 wall/5 floor/5 label/
+  42 solid/336 v/262 f/504 tri; bytes invalid → 400; tool `selm.dwg.export`/`import` + `selm.skp.export`/`import` ok;
+  UI marker `#m5-dwg`/`#btn-dwg-build`/`#link-dwg-export`/`#dwg-summary`/`#dwg-meta` + `#m5-skp`/`#btn-skp-build`/
+  `#link-skp-export`/`#skp-summary`/`#skp-meta` + `loadDwgCard`/`loadSkpCard`.
+- **Rilis v1.29.0**: **4 `.sha256` lolos `sha256sum -c *.sha256`** dari folder unduhan (tar.gz `f8c5c179…`
+  7.379.053 B, zip `7f818679…` 6.991.603 B, `selm-rs` `6418abba…` 5.616.752 B, `selm-gui` `4bf92738…` 10.685.728 B);
+  workflow log `sha256sum -c` → `selm-1.29.0-linux-x86_64.tar.gz: OK`, `selm-gui: OK`, `selm-rs: OK`; `SMOKE_GUI_OK`;
+  `zip entries: 9 self-contained CRT OK`. Aset `release-notes-v1.29.0.md` 4.996 B `d2c46944…` + `smoke-gui.sh`
+  `35643b1a…` identik repo. Arsip Linux tar.gz 11 entri, `bin/selm`/`selm-rs` 1.29.0, glibc maks 2.35, binary di
+  tar.gz identik aset native; `smoke-gui.sh` ekstrak → **SMOKE_GUI_OK** (screenshot 347.567 B); zip 9 entri `/`,
+  `unzip -t` OK, tanpa `VCRUNTIME140.dll`/byte.
+- **Review spec `docs/element-id-deterministic.md`**: akurat (`nextId` memakai `Date.now()` di `src/core/design-graph.js`
+  baris 5–7/13/38; contoh id & hash lintas proses terukur; target root 172 → 176/176, 4 tes). **Koreksi reviewer**:
+  §4.3 semula menulis "tidak perlu rilis aset baru bila hanya JS" → diperbaiki menjadi wajib rilis `v1.29.1-deterministic`
+  (60 aset + 4 `.sha256` + smoke test arsip) sesuai aturan rilis resmi 30 Des 14:01 WIB.
+- Docs lain: `docs/COMPETITORS.md` §2.16 sudah akurat (DWG native AC1032 + SKP VFF ✅ 1.29.0; belum AutoLISP/ObjectARX,
+  fitur SketchUp lanjutan, IFC import umum, dll); tidak ada temuan fungsional; tidak ada issue/PR terbuka.
+- **Antrean**: implementasi `docs/element-id-deterministic.md` (v1.29.1, root 176/176); audit akhir bulan; gap JS
+  PDF/STEP/3MF + foto/HDRI Poly Haven.
+
 ## Unreleased — spec `elementId` deterministik (hash IFC/DWG/SKP portabel) — 2026-12-30 (HOME-6)
 
 - **Spec baru `docs/element-id-deterministic.md`** untuk catatan kejujuran terbuka di `docs/bim-ifc-native.md` §8 / `docs/dwg-native.md` §6 / `docs/skp-import.md` §6: hash ekspor tidak portabel lintas proses karena `nextId` di `src/core/design-graph.js` memakai `Date.now().toString(36)`.

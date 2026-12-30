@@ -15,21 +15,21 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | --- | --- | --- | --- | --- |
 | **Rhino 9 + Grasshopper** | NURBS/SubD modeling + visual programming | Perpetual US$995 single user; upgrade dari Rhino 8 $595 (promo $395 s/d 1 Mar 2027); trial 90 hari; Grasshopper built-in | NURBS presisi, SubD, Grasshopper algorithmic/parametric, ekosistem plugin | ⚠️ SELM: solid mesh/DSL + parametric generator + **node-graph deterministik ✅ 1.27.0**; **belum** NURBS/SubD, kanvas drag-and-drop, plugin ecosystem |
 | **Revit** | BIM authoring | Annual $3,005/yr ($251/bln billed annually); monthly $380; 3-year $9,020 (3 annual payments); tanpa perpetual | BIM penuh, family/parametric, worksharing, IFC export | ⚠️ SELM: 5D cost/EVM/NRM1 + BIM native IFC4 bertipe/PSet/round-trip ✅ 1.28.0; **belum** family editor/worksharing, **belum** sertifikasi buildingSMART |
-| **AutoCAD** | 2D/3D CAD drafting | AutoCAD 2027: annual $2,095/yr (~$175/bln); monthly $260; 3-year $6,285 (3 annual payments); API AutoLISP/ObjectARX/.NET/VBA | DWG native, 2D drafting matang, ekosistem LISP | ⚠️ SELM: DXF R12/R2000 baca/tulis, bridge COM + accoreconsole, spec P1 DWG native siap (`docs/dwg-native.md`); **belum** DWG native tulis, **belum** LISP |
+| **AutoCAD** | 2D/3D CAD drafting | AutoCAD 2027: annual $2,095/yr (~$175/bln); monthly $260; 3-year $6,285 (3 annual payments); API AutoLISP/ObjectARX/.NET/VBA | DWG native, 2D drafting matang, ekosistem LISP | ⚠️ SELM: DXF R12/R2000 + **DWG native root JS ✅ 1.29.0** (AC1032 writer/reader), bridge COM + accoreconsole; **belum** AutoLISP/ObjectARX, **belum** edit DWG in-place |
 | **Archicad** | BIM arsitektur | Studio $201/bln ($2,414/yr); Collaborate $237 ($2,840/yr); Max $475 ($5,700/yr) | BIM arsitektur, OPEN BIM/IFC, MEP Designer | ⚠️ SELM: IFC4 bertipe + PSet + round-trip subset SELM ✅ 1.28.0, 5D cost; **belum** OPEN BIM/IFC import umum |
-| **SketchUp** | 3D modeling arsitektur | Pro Annual $33.25/bln/user billed annually (~$399/yr); Studio $71.58/bln | Modeling cepat, Ruby API, 3D Warehouse | ✅ SELM punya Ruby extension + sync 84 groups + screenshot + DXF (teruji); ⚠️ belum Ruby API penuh/SketchUp importer |
+| **SketchUp** | 3D modeling arsitektur | Pro Annual $33.25/bln/user billed annually (~$399/yr); Studio $71.58/bln | Modeling cepat, Ruby API, 3D Warehouse | ✅ SELM punya Ruby extension + sync 84 groups + screenshot + DXF (teruji) + **SKP importer/exporter root JS ✅ 1.29.0** (VFF); ⚠️ belum Ruby API penuh |
 | **FreeCAD** | Open-source parametric CAD | Gratis (LGPL-2.1-or-later mayoritas) | Parametric history, BIM Workbench IFC, TechDraw, Python API | ⚠️ SELM: parametric generator + DSL, DXF/SVG/PDF, IFC import subset SELM ✅ 1.28.0; **belum** parametric feature tree interaktif, **belum** IFC import umum |
 | **Blender** | 3D DCC/render | Gratis GPL; Python bpy; Cycles | Modeling, Cycles render, script bpy, komunitas besar | ✅ SELM punya **Blender bridge** (`src/bridges/blender.js`, script bpy + headless run opsional, 1.25.0) + path tracer PBR Rust; ⚠️ **belum** render Cycles/.blend native |
 | **Tekla Structures** | BIM struktur baja/beton | Subscription Carbon/Graphite/Diamond — **tidak ada list price publik** (via sales lokal); IFC2x3/4/4.3 export | BIM struktur, detailing baja, fabrication | ❌ SELM: tidak ada BIM struktur/detailing; baru klasifikasi IfcBeam/IfcColumn (1.28.0) + stress test 1D balok/kolom + brick grid |
 | **Allplan** | BIM/CAD AEC | Ultimate from $404/user/bln (1 bln $606); Basic $140, Concept $241, Professional $299 | BIM AEC, IFC interface, dokumentasi | ⚠️ SELM: 5D cost + BIM native IFC4 bertipe/PSet ✅ 1.28.0; **belum** IFC import umum/MEP engineering |
 | **Vectorworks** | BIM/CAD desain | Design Suite $165/bln billed annually ($1,980/yr); monthly $220 | BIM + entertainment/landscape, IFC 2x3/4/4x3 buildingSMART certified | ⚠️ SELM: IFC4 bertipe/PSet/round-trip ✅ 1.28.0; **belum** sertifikasi buildingSMART, **belum** IFC import umum |
-| **BricsCAD** | CAD/BIM DWG-native | Ultimate €1,176/yr ex-tax (official store, EUR; USD storefront $1,298/yr); 3-year & perpetual tersedia | DWG native, BIM IFC2x3/4, LISP | ⚠️ SELM: DXF + bridge AutoCAD + IFC4 bertipe/PSet ✅ 1.28.0; **belum** DWG native, **belum** LISP |
+| **BricsCAD** | CAD/BIM DWG-native | Ultimate €1,176/yr ex-tax (official store, EUR; USD storefront $1,298/yr); 3-year & perpetual tersedia | DWG native, BIM IFC2x3/4, LISP | ⚠️ SELM: DXF + bridge AutoCAD + IFC4 bertipe/PSet ✅ 1.28.0 + **DWG native root JS ✅ 1.29.0** (AC1032); **belum** LISP |
 | **Fusion 360** | Cloud CAD/CAM/CAE/PDM | $85/bln; $680/yr; $680 per 3 thn | Cloud kolaborasi, CAM/CAE/PCB/PDM, parametrics | ⚠️ SELM: local-first, 5D cost, agent; **belum** cloud collaboration, **belum** CAM/CAE |
 | **Bentley MicroStation** | CAD/BIM infrastruktur | Starting $2,656/yr (12-month Virtuoso subscription, 1 license + 2 Keys); free trial | 2D/3D infrastruktur, geospatial/GIS, DWG/SHP/point cloud, Bentley MCP Server | ⚠️ SELM: MCP lokal + agent, DWG bridge; **belum** DGN native, **belum** geospatial/point cloud |
-| **DraftSight** (Dassault) | 2D CAD DWG murah | Professional $299/yr; Premium $599/yr; Enterprise from $399/yr; trial 30 hari; tanpa versi gratis | DWG/DXF/DGN, AutoLISP, Premium: BIM module + STEP import + 3D | ⚠️ SELM: DXF R12/R2000, BIM native IFC4/PSet ✅ 1.28.0, 5D cost; **belum** DWG native, **belum** AutoLISP, **belum** DGN |
+| **DraftSight** (Dassault) | 2D CAD DWG murah | Professional $299/yr; Premium $599/yr; Enterprise from $399/yr; trial 30 hari; tanpa versi gratis | DWG/DXF/DGN, AutoLISP, Premium: BIM module + STEP import + 3D | ⚠️ SELM: DXF R12/R2000 + **DWG native root JS ✅ 1.29.0** (AC1032), BIM native IFC4/PSet ✅ 1.28.0, 5D cost; **belum** AutoLISP, **belum** DGN |
 | **Bonsai Studio** (Blender add-on) | BIM IFC native gratis/open source | Gratis ("Free forever — Bonsai is free software and always will be"; donasi OpenCollective); Bonsai Studio v0.9.1 alpha | Authoring IFC native di Blender, IfcOpenShell, Python API, drawings/schedules, 4D/5D, COBie/FM | ⚠️ SELM: BIM native IFC4 + PSet + round-trip subset SELM ✅ 1.28.0, 5D cost/EVM, deterministik; **belum** authoring IFC penuh/IfcSpace/Ifc4.3, **belum** Python API parity |
 | **Snaptrude** | Cloud BIM + AI design agent | Free $0/bln (200 credits one-time, 1 proyek, tanpa export/BIM mode); Pro $50/bln ($600/yr); Max $100/seat/bln billed yearly; Enterprise custom | AI design agent (prompt → site analysis/massing/LOD 400), cloud collaboration, BIM mode, PDF drawing sheets, daylight/illuminance, Rhino/Revit export | ⚠️ SELM: local-first, BIM native IFC4 + PSet ✅ 1.28.0, 5D cost/EVM/NRM1, deterministik; **belum** AI design agent, **belum** cloud collaboration, **belum** Revit/Rhino direct export |
-| **SELM (acuan)** | Deterministic CAD/BIM companion | Open source / lokal, tanpa langganan | Deterministik mm, DSL + verifier + critic loop, 5D Model, CLI/MCP/agent, Rust path tracer PBR, BIM native IFC4 + PSet + round-trip subset SELM, walkthrough/critic/data-viz/brick-by-brick/texture PBR/node-graph JS, rilis Linux/Windows | — |
+| **SELM (acuan)** | Deterministic CAD/BIM companion | Open source / lokal, tanpa langganan | Deterministik mm, DSL + verifier + critic loop, 5D Model, CLI/MCP/agent, Rust path tracer PBR, BIM native IFC4 + PSet + round-trip subset SELM, DWG native AC1032 + SKP VFF root JS, walkthrough/critic/data-viz/brick-by-brick/texture PBR/node-graph JS, rilis Linux/Windows | — |
 
 ## 2. Detail per rival
 
@@ -55,9 +55,9 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 ### 2.3 AutoCAD (Autodesk)
 - **Kekuatan:** DWG native, drafting 2D matang, AutoLISP/ObjectARX/.NET/VBA.
 - **Format:** DWG, DXF, PDF, DWF, NWC.
-- **SELM sudah setara:** DXF R12/R2000 baca/tulis + 3DFACE, bridge COM + accoreconsole headless (DXF R12 dibuka/regenerate/zoom/quit exit 0), SVG/PDF plot (Rust), layer/material/material palette, element graph.
-- **SELM belum:** DWG native tulis/baca tanpa konversi, AutoLISP, ObjectARX/.NET API.
-- **Gap + prioritas:** **P1** DWG writer/reader murni (atau via LibreDWG bridge) — `docs/dwg-native.md`; **P2** AutoLISP subset evaluator.
+- **SELM sudah setara:** DXF R12/R2000 baca/tulis + 3DFACE, **DWG native root JS ✅ 1.29.0** (`src/core/dwg-native.js`: AC1032 writer/reader di atas engine deterministic, round-trip demo 27 elemen/42 solid/336 v/262 f, bounds 10150×8150×2950 mm), bridge COM + accoreconsole headless (DXF R12 dibuka/regenerate/zoom/quit exit 0), SVG/PDF plot (Rust), layer/material/material palette, element graph.
+- **SELM belum:** AutoLISP, ObjectARX/.NET API, dynamic block/annotasi lengkap, edit DWG in-place.
+- **Gap + prioritas:** **P1** DWG native selesai 1.29.0 (`docs/dwg-native.md`); **P2** AutoLISP subset evaluator.
 - **Harga (terverifikasi siklus 3):** rilis terbaru **AutoCAD 2027**; annual **$2,095/yr** untuk 1 user (pay annually), monthly **$260**, 3-year **$6,285/3 tahun** (3 annual payments); sumber resmi Autodesk buy + FAQ subscription.
 - **Sumber:** https://www.autodesk.com/products/autocad/buy · https://www.autodesk.com/solutions/autocad-subscription-faq · https://aps.autodesk.com/developer/overview/autocad-api (diakses 2026-12-30).
 
@@ -72,9 +72,9 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 ### 2.5 SketchUp (Trimble)
 - **Kekuatan:** modeling 3D cepat, Ruby API, 3D Warehouse, ekosistem arsitektur.
 - **Format:** `.skp` native, DAE/OBJ/STL/GLB/DXF, IFC via plugin.
-- **SELM sudah setara:** Ruby extension SketchUp 2026 + sync 84 groups + screenshot + DXF export (teruji), SKP recovery JS (openskp, Node recovery bridge; Rust CLI/GUI mendelegasikan ke bridge), GLB/OBJ/STL/IFC4 JS, walkthrough/critic/landing JS.
-- **SELM belum:** Ruby API penuh, impor `.skp` penuh ke design graph, 3D Warehouse.
-- **Gap + prioritas:** **P1** SKP → design graph importer (Rust sudah punya parser SKP untuk recovery; perlu jembatan penuh) — `docs/skp-import.md`; **P2** Ruby API parity subset.
+- **SELM sudah setara:** Ruby extension SketchUp 2026 + sync 84 groups + screenshot + DXF export (teruji), **SKP importer/exporter root JS ✅ 1.29.0** (`src/core/skp-import.js`: VFF via openskp deterministic, round-trip demo 27 elemen/42 solid/336 v/262 f, atribut layer/material/type pulih), SKP recovery JS (openskp, Node recovery bridge; Rust CLI/GUI mendelegasikan ke bridge), GLB/OBJ/STL/IFC4 JS, walkthrough/critic/landing JS.
+- **SELM belum:** Ruby API penuh, tekstur/gambar, dynamic components/scenes/LayOut, edit `.skp` in-place, 3D Warehouse.
+- **Gap + prioritas:** **P1** SKP importer root JS selesai 1.29.0 (`docs/skp-import.md`); **P2** Ruby API parity subset.
 - **Sumber:** https://sketchup.trimble.com/en/plans-and-pricing · https://ruby.sketchup.com/ (diakses 2026-12-30).
 
 ### 2.6 FreeCAD (open source)
@@ -121,9 +121,9 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 ### 2.11 BricsCAD (Bricsys)
 - **Kekuatan:** DWG native, BIM IFC2x3/4, LISP, harga lebih rendah dari AutoCAD.
 - **Format:** DWG/DXF, IFC2x3/4, PDF, STEP.
-- **SELM sudah setara:** DXF R12/R2000, bridge AutoCAD, BIM native IFC4 bertipe/PSet + round-trip subset SELM ✅ 1.28.0, 5D cost.
-- **SELM belum:** DWG native, IFC import umum, LISP.
-- **Gap + prioritas:** **P1** DWG native (`docs/dwg-native.md`); **P2** IFC import umum (subset SELM sudah 1.28.0).
+- **SELM sudah setara:** DXF R12/R2000, **DWG native root JS ✅ 1.29.0** (AC1032), bridge AutoCAD, BIM native IFC4 bertipe/PSet + round-trip subset SELM ✅ 1.28.0, 5D cost.
+- **SELM belum:** IFC import umum, LISP.
+- **Gap + prioritas:** **P1** DWG native selesai 1.29.0 (`docs/dwg-native.md`); **P2** IFC import umum (subset SELM sudah 1.28.0).
 - **Harga (terverifikasi ulang siklus 2):** halaman resmi Bricsys store (`bricsys.com/store/bricscad/configurator?p=BricsCAD+Ultimate`, redirect ke toko resmi `bricscad.octave.com`) menampilkan **€1,176/yr** (International EUR, ex-tax) untuk 1-year subscription; storefront USD menampilkan **$1,298/yr**; opsi 3-year subscription dan perpetual/lifetime tersedia (harga 3-year/perpetual tidak dikutip di sini karena tampil per region).
 - **Sumber:** https://www.bricsys.com/store/bricscad/configurator?ld=12&lv=1&p=BricsCAD+Ultimate · https://bricscad.octave.com/bricscad/ultimate · https://help.bricsys.com/en-us/document/bricscad-bim/project-collaboration/ifc-import-and-export-in-bricscad (diakses 2026-12-30).
 
@@ -147,15 +147,15 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 ### 2.15 DraftSight (Dassault Systèmes) — 2D CAD DWG murah
 - **Kekuatan:** 2D CAD DWG/DXF/DGN, AutoLISP, harga rendah, Premium punya BIM module + STEP import + 3D; integrasi SOLIDWORKS PDM/CATIA.
 - **Format:** DWG, DXF, DGN (export di Premium), STEP import (Premium), PDF.
-- **SELM sudah setara:** DXF R12/R2000 baca/tulis, IFC4 + PSet opsional (1.26.0), 5D cost/EVM, 10 sheets, CLI/MCP/agent.
-- **SELM belum:** DWG native tulis/baca, AutoLISP subset, DGN, STEP import.
-- **Gap + prioritas:** **P1** DWG native (`docs/dwg-native.md`); **P1** AutoLISP subset; **P2** STEP/3MF.
+- **SELM sudah setara:** DXF R12/R2000 baca/tulis, **DWG native root JS ✅ 1.29.0** (AC1032), IFC4 + PSet opsional (1.26.0), 5D cost/EVM, 10 sheets, CLI/MCP/agent.
+- **SELM belum:** AutoLISP subset, DGN, STEP import.
+- **Gap + prioritas:** **P1** DWG native selesai 1.29.0 (`docs/dwg-native.md`); **P1** AutoLISP subset; **P2** STEP/3MF.
 - **Harga:** Professional **$299/yr**; Premium **$599/yr**; Enterprise (network) from **$399/yr**; trial 30 hari; tidak ada versi gratis lagi (promo 15% off di cart).
 - **Sumber:** https://www.draftsight.com/how-to-buy (diakses 2026-12-30; diverifikasi via web fetch 2026-12-30).
 
 ### 2.16 SELM — posisi jujur
-- **Unggul:** determinisme mm + hash, local-first tanpa langganan, DSL teks + verifier + critic loop, **visual programming node-graph deterministik** (evaluator + graph contoh, gap P0 ✅ 1.27.0), **BIM authoring native IFC4 + PSet + round-trip impor subset SELM** (gap P0 ✅ 1.28.0: 22 produk/44 PSet/220 properti), 5D Model (cost/EVM/NRM1/takeoff/BOM), CLI/MCP/agent, Rust path tracer PBR, walkthrough/critic/data-viz/brick-by-brick/texture PBR di JS, rilis Linux `.tar.gz` + Windows `.zip` tiap versi, launcher manager.
-- **Belum:** NURBS/SubD, kanvas node-graph drag-and-drop + plugin ecosystem, IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), family editor/worksharing/cloud, sertifikasi buildingSMART, render Cycles, DWG native (spec P1 siap `docs/dwg-native.md`), SKP importer root JS (spec P1 siap `docs/skp-import.md`), STEP/3MF, foto/HDRI Poly Haven asli.
+- **Unggul:** determinisme mm + hash, local-first tanpa langganan, DSL teks + verifier + critic loop, **visual programming node-graph deterministik** (evaluator + graph contoh, gap P0 ✅ 1.27.0), **BIM authoring native IFC4 + PSet + round-trip impor subset SELM** (gap P0 ✅ 1.28.0: 22 produk/44 PSet/220 properti), **DWG native AC1032 + SKP VFF importer/exporter di root JS** (gap P1 ✅ 1.29.0), 5D Model (cost/EVM/NRM1/takeoff/BOM), CLI/MCP/agent, Rust path tracer PBR, walkthrough/critic/data-viz/brick-by-brick/texture PBR di JS, rilis Linux `.tar.gz` + Windows `.zip` tiap versi, launcher manager.
+- **Belum:** NURBS/SubD, kanvas node-graph drag-and-drop + plugin ecosystem, IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), family editor/worksharing/cloud, sertifikasi buildingSMART, render Cycles, AutoLISP/ObjectARX, fitur SketchUp native lanjutan (tekstur/dynamic components/LayOut/Ruby API penuh), STEP/3MF, foto/HDRI Poly Haven asli.
 
 ### 2.17 Bonsai Studio (Blender add-on, IfcOpenShell) — BIM IFC native gratis
 - **Kekuatan:** authoring IFC native di dalam Blender (setiap objek, properti, dan relasi ditulis sebagai IFC asli), dibangun di atas IfcOpenShell, Python API untuk otomasi, drawings/schedules/reports dari model hidup, audit & analisis, structural analysis, MEP systems, costing & scheduling 4D/5D, COBie/FM, Windows/macOS/Linux.
@@ -181,8 +181,8 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P0 | Implementasi gap #14 Blender bridge (`docs/blender-bridge.md`) | Blender | **✅ 1.25.0** (script bpy + headless run opsional) |
 | P0 | Spec visual programming node-graph deterministik (`docs/visual-programming.md`) | Grasshopper/Rhino, Dynamo/Revit | **✅ 1.27.0** (evaluator + graph contoh + API/UI; belum kanvas drag-and-drop) |
 | P0 | Implementasi BIM authoring native + IFC4 PSet (`docs/bim-ifc-native.md`) | Revit, Archicad, Allplan, Vectorworks, BricsCAD, Tekla | **✅ 1.28.0** (IfcWall/IfcSlab + PSet + round-trip subset SELM; fondasi PSet opsional ✅ 1.26.0; belum IFC import umum/sertifikasi) |
-| P1 | DWG native writer/reader (`docs/dwg-native.md`) | AutoCAD, BricsCAD | **spec siap 2026-12-30** (siklus 3); engine deterministic sudah ada (AC1032, round-trip 27 elemen/42 solid) |
-| P1 | SKP → design graph importer (`docs/skp-import.md`) | SketchUp | **spec siap 2026-12-30** (siklus 3); engine deterministic openskp sudah ada (round-trip 27 elemen/42 solid) |
+| P1 | DWG native writer/reader (`docs/dwg-native.md`) | AutoCAD, BricsCAD | **✅ 1.29.0** (root `src/core/dwg-native.js`: AC1032 writer/reader via engine deterministic; round-trip 27 elemen/42 solid/336 v/262 f) |
+| P1 | SKP → design graph importer (`docs/skp-import.md`) | SketchUp | **✅ 1.29.0** (root `src/core/skp-import.js`: SKP VFF importer/exporter via openskp deterministic; round-trip 27 elemen/42 solid/336 v/262 f) |
 | P1 | Feature tree deterministik (`docs/feature-tree.md`) | FreeCAD | belum ada spec |
 | P1 | Steel connection lite + NC/DSTV (`docs/steel-connections.md`) | Tekla | belum ada spec |
 | P1 | IFC import round-trip + PSet | Revit, Archicad, Tekla, Vectorworks | **✅ 1.28.0** subset SELM (IfcWall/IfcSlab/… + IfcFacetedBrep + PSet); IFC umum belum |
@@ -227,6 +227,9 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
   - Semua sumber diakses/diverifikasi 2026-12-30 UTC.
 - **Peningkatan nyata yang menutup gap:** **BIM authoring native + IFC4 PSet + round-trip impor IFC (v1.28.0)** — `src/core/bim-native.js` (22 produk = 17 `IfcWall` + 5 `IfcSlab`, 44 PSet, 220 properti, round-trip 22 elemen/42 solid/336 vertex/262 face/504 triangle), `tests/bim-ifc-native.test.js` 5/5, root 162/162, rilis 60 aset + smoke arsip. Menutup gap P0 vs Revit/Archicad/Allplan/Vectorworks/BricsCAD/Tekla/Bonsai; sisa jujur: belum IFC import umum/IfcSpace/IfcOpening/IFC4.3, belum family editor/worksharing, belum sertifikasi buildingSMART.
 - **Spec P1 ditulis:** `docs/dwg-native.md` (root JS DWG native writer/reader di atas engine deterministic AC1032; target root 162 → 167/167) dan `docs/skp-import.md` (root JS SKP importer/exporter di atas engine deterministic openskp; target root 162 → 167/167, atau 172/172 bila keduanya).
+
+### Implementasi pasca siklus 3 — 2026-12-30 UTC (1.29.0)
+- **DWG native + SKP importer/exporter root JS** (`docs/dwg-native.md`, `docs/skp-import.md`) diimplementasikan: `src/core/dwg-native.js` (`DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`) dan `src/core/skp-import.js` (`SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`); demo house 27 elemen/42 solid/336 vertex/262 face → DWG AC1032 ±23,7 KB dan SKP VFF ±38,6 KB (header `fffeff0e53006b00`); round-trip keduanya 27 elemen (17 wall + 5 floor + 5 label), 42 solid, 336 vertex, 262 face, 504 triangle, bounds 10150×8150×2950 mm, atribut layer/material/type pulih; tool `selm.dwg.export`/`import` + `selm.skp.export`/`import`, API `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`, `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root 172/172). Sisa jujur: bukan pengganti penuh AutoCAD/SketchUp, byte DWG/SKP dapat bervariasi antar panggilan, root test butuh `deterministic/node_modules`.
 
 ## 5. Verifikasi reviewer HOME-6 (2026-12-30 UTC)
 

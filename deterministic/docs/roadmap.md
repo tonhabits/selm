@@ -1,3 +1,11 @@
+## Selesai di 1.29.0 (DWG native + SKP importer/exporter root JS gap P1)
+
+- [x] **Modul DWG native** (`src/core/dwg-native.js`): `DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`; AC1032 via engine deterministic; round-trip 27 elemen/42 solid/336 v/262 f, bounds 10150×8150×2950 mm.
+- [x] **Modul SKP importer/exporter** (`src/core/skp-import.js`): `SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`; VFF via openskp deterministic; header `fffeff0e53006b00`, round-trip 27 elemen/42 solid/336 v/262 f, atribut layer/material/type pulih.
+- [x] **Tool/API/UI**: `selm.dwg.export`/`import` + `selm.skp.export`/`import`; `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`; kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5.
+- [x] **Version bump 1.29.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.29.0.
+- [x] **Verifikasi**: root `npm test` 172/172; deterministic `npm test` 56/56.
+
 ## Selesai di 1.28.0 (BIM authoring native + IFC4 PSet + round-trip impor IFC gap P0)
 
 - [x] **Modul BIM native** (`src/core/bim-native.js`): `BIM_IFC_VERSION` "IFC4", `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`.

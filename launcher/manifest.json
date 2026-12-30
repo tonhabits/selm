@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.28.0",
+  "latest": "1.29.0",
   "versions": [
+    {
+      "version": "1.29.0",
+      "tag": "v1.29.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T11:40:00Z",
+      "notes": "## SELM 1.29.0\\n\\n- **Gap P1 DWG native + SKP importer/exporter di root JS**: `src/core/dwg-native.js` (`DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg` — DWG AC1032 via engine deterministic; demo house 27 elemen/42 solid/336 vertex/262 face, ±23,7 KB, round-trip 27 elemen = 17 wall + 5 floor + 5 label / 42 solid / 336 vertex / 262 face, bounds 10150×8150×2950 mm) dan `src/core/skp-import.js` (`SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp` — SKP VFF via openskp deterministic; ±38,6 KB, header `fffeff0e53006b00`, round-trip 27 elemen/42 solid/336 vertex/262 face, atribut layer/material/type pulih); tool `selm.dwg.export`/`import` + `selm.skp.export`/`import`, API `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root 172/172). Jujur: bukan pengganti penuh AutoCAD/SketchUp, byte DWG/SKP dapat bervariasi antar panggilan, root test butuh `deterministic/node_modules`.",
+      "assets": {
+        "linux-x86_64": "selm-1.29.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.29.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.28.0",
       "tag": "v1.28.0-deterministic",

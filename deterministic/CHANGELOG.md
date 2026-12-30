@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.29.0 — DWG native + SKP importer/exporter root JS (gap P1) + rilis
+
+- `src/core/dwg-native.js` (`DWG_DEFAULTS`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`) + `src/core/skp-import.js` (`SKP_DEFAULTS`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`); tool `selm.dwg.export`/`import` + `selm.skp.export`/`import`, API `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root 172/172).
+- Demo house 27 elemen/42 solid/336 vertex/262 face → DWG AC1032 ±23,7 KB, SKP VFF ±38,6 KB (header `fffeff0e53006b00`); round-trip keduanya 27 elemen (17 wall + 5 floor + 5 label)/42 solid/336 v/262 f/504 tri, bounds 10150×8150×2950 mm; wall `Wall 1` A-WALL/brick, floor A-FLOOR/concrete.
+- Versi 1.29.0 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.29.0); CHANGELOG root + deterministic, `docs/release-notes/v1.29.0.md`, `docs/dwg-native.md` + `docs/skp-import.md` status/checklist/bukti, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root 172/172.
+- Verifikasi: root `npm test` 172/172; deterministic `npm test` 56/56; `verify.sh` VERIFY_OK (web 1.29.0, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; bukan pengganti penuh AutoCAD/SketchUp, byte DWG/SKP dapat bervariasi, root test butuh `deterministic/node_modules`.
+
 ## Unreleased — verifikasi PR #45 (docs siklus 3 + spec P1 DWG/SKP) PASS (HOME-6)
 
 - PR #45 merged `f04a0fe` (docs-only: `docs/COMPETITORS.md` siklus 3, `docs/dwg-native.md`, `docs/skp-import.md`).

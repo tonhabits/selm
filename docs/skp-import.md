@@ -1,6 +1,6 @@
 # Gap P1 — SKP importer/exporter di root JS (padanan SketchUp)
 
-Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis builder SELM-3, siklus 3 kompetitor, 2026-12-30 UTC).
+Status: **diimplementasikan 1.29.0** (spec ditulis builder SELM-3 siklus 3 kompetitor 2026-12-30 UTC; implementasi `src/core/skp-import.js` + `tests/skp-import.test.js` + rilis v1.29.0-deterministic).
 Gap: baris prioritas P1 `docs/COMPETITORS.md` — SketchUp adalah `.skp` native; SELM root JS belum punya jalur SKP
 (engine deterministic sudah punya `openskp`: `designToSkpBytes`/`skpBytesToDesign` di `deterministic/src/core/formats.js`
 dan `deterministic/src/recovery/sketchup/`). Baseline root: **162/162**; target setelah implementasi: **167/167**
@@ -88,3 +88,22 @@ LayOut, Ruby API penuh), edit `.skp` in-place, jaminan kompatibilitas semua vers
 - Engine SKP berasal dari `openskp` yang sudah ada di `deterministic/`; subset VFF/classic yang diuji SELM, bukan seluruh varian `.skp` dunia.
 - Byte SKP dapat berbeda antar panggilan (metadata engine); determinisme yang diklaim hanya struktur, jumlah, dan bounds hasil round-trip.
 - Root test membutuhkan `deterministic/node_modules` terpasang (sama seperti tes launcher yang sudah ada).
+
+## 7. Checklist implementasi (1.29.0)
+
+- [x] `src/core/skp-import.js`: `SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`; error engine ditangkap → `{ ok:false, error }`.
+- [x] Tool `selm.skp.export` (`{format:"skp"|"summary"}`), `selm.skp.import` (`{bytesBase64}`).
+- [x] API `GET /api/export/skp` (`application/vnd.sketchup.skp`, attachment `selm-design.skp`, desain kosong 400 `"No elements in design"`), `POST /api/skp/import` (200 `{ok:true,summary}` / 400 `{ok:false,error:"Unsupported SKP file"}`).
+- [x] UI kartu `#m5-skp` (`#btn-skp-build`, `#link-skp-export`, `#skp-summary`, `#skp-meta`) + `loadSkpCard`.
+- [x] `tests/skp-import.test.js` 5/5; root `npm test` **172/172**; deterministic 56/56; `verify.sh` VERIFY_OK (web 1.29.0).
+- [x] Tanpa dependency baru di root; engine deterministic (`openskp`) dipakai lewat `deterministic/src/core/formats.js`.
+- [x] Versi 1.29.0 + CHANGELOG root/deterministic, release notes, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity sinkron.
+
+## 8. Bukti terukur (1.29.0, 2026-12-30)
+
+- **Modul**: `src/core/skp-import.js`; tes `tests/skp-import.test.js` 5/5.
+- **Export demo house**: format VFF, header `fffeff0e53006b00`, 38.621 B pada probe builder (rentang probe builder + reviewer 38.621–38.637 B), 27 elemen/42 solid; hash 12 hex tersedia di hasil tetapi tidak diklaim stabil antar panggilan.
+- **Round-trip** `designFromSkp(skpFromDesign(demo).bytes)`: 27 elemen (17 wall + 5 floor + 5 label), 42 solid, 336 vertex, 262 face, 504 triangle, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` (10150×8150×2950 mm); wall `Wall 1` `A-WALL`/`brick` (6 solid), floor `A-FLOOR`/`concrete`; label pulih.
+- **Error handling**: bytes acak/terpotong → `{ok:false,error:"Unsupported SKP file"}` (engine error ditangkap); desain kosong → `{ok:false,error:"No elements in design"}`.
+- **Validasi**: `validateSkp(demo)` → 3 cek (`export`/`roundtrip`/`bounds`) semua OK; dua round-trip → ringkasan identik.
+- **Verifikasi**: root `npm test` 172/172; deterministic `npm test` 56/56; `deterministic/scripts/verify.sh` VERIFY_OK (`web: SELM Deterministic 1.29.0`, `EVIDENCE_OK version=1.29.0 renders=10 gui=22 dwg=31/37`).

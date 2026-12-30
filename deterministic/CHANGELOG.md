@@ -10,6 +10,11 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 - Versi 1.28.0 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.28.0); CHANGELOG root + deterministic, `docs/release-notes/v1.28.0.md`, `docs/bim-ifc-native.md` status/checklist/bukti, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root 162/162.
 - Verifikasi: root `npm test` 162/162; deterministic `npm test` 56/56; `verify.sh` VERIFY_OK (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; bukan `.rvt`/`.pln`, belum IFC import umum/sertifikasi buildingSMART.
 
+## Unreleased — run reviewer HOME-6 (steady state): 0 PR baru, baseline 1.28.0 reverifikasi PASS
+
+- 0 PR merged baru setelah `444cd4f` (PR #44 sudah PASS); tanpa issue/PR terbuka.
+- `npm test` root **162/162**, deterministic **56/56**, `cargo test --workspace --offline` **17/17**, `scripts/verify.sh` (port 4611) → **VERIFY_OK** (`web: SELM Deterministic 1.28.0`, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`). Rilis `v1.28.0-deterministic` tetap 60 aset; tidak ada drift dokumen/versi.
+
 ## Unreleased — siklus 3 kompetitor + spec P1 DWG native/SKP importer
 
 - `docs/COMPETITORS.md` siklus 3 (2026-12-30): AutoCAD 2027 annual $2,095/yr, monthly $260, 3-year $6,285/3 tahun (sumber resmi Autodesk); rival baru #16 Bonsai Studio (IFC native gratis di Blender, IfcOpenShell, Python API) dan #17 Snaptrude (cloud BIM + AI agent; Free $0, Pro $50/bln/$600/yr, Max $100/seat/bln billed yearly, Enterprise custom); total 17 rival.

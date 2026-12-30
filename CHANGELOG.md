@@ -23,6 +23,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
 - Antrean spec untuk SELM-3 tinggal **#18 brick-by-brick** (`docs/brick-by-brick.md`, target root
   141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
+- **Verifikasi independen reviewer HOME-6 (`cd73eb9`)**: klaim steady state cocok — HEAD `cdb00ba`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0; target antrean #18 sudah 136 → 141/141. Tidak ada drift.
 
 ## 1.22.0 — data viz deterministik Remotion-style di JS (gap #17) + rilis
 

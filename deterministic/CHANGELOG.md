@@ -3,6 +3,10 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — koreksi fakta spec `docs/pdf-export-root.md` (main 176/176, 4 format; 181/186 bersyarat v1.30.0)
+
+- Verifikasi spec PDF JS: `main` `be25e5f` masih `MODEL_FORMATS` 4 format (glb/obj/stl/ifc) dan root 176/176; STEP/3MF hanya di WIP v1.30.0 builder. Spec dikoreksi agar baseline 181/181 + target 186/186 bersyarat PR v1.30.0 merged. Klaim `pdf.rs` (1.211 baris, fungsi, `sheet_entry`) terverifikasi akurat. Docs-only, tanpa bump versi.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK)
 
 - Tidak ada PR merged baru sejak `ce837dc` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` dan `gh issue list --state open` kosong; `origin/main == 6beddc6`.

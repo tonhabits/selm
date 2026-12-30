@@ -3,6 +3,12 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — koreksi fakta spec `docs/pdf-export-root.md` (baseline main 176/176, 4 format; 181/186 bersyarat v1.30.0) — 2026-12-30 reviewer HOME-6
+
+- **Temuan verifikasi spec (docs-only)**: `docs/pdf-export-root.md` semula menulis seolah `main` sudah memuat STEP/3MF (`MODEL_FORMATS` 6 format, baseline 181/181). Di `main` `be25e5f` aktualnya `MODEL_FORMATS` = `glb, obj, stl, ifc` (4 format, `src/core/model-export.js:6`) dan baseline root **176/176**; STEP/3MF baru ada di WIP v1.30.0 builder (belum di-commit/PR). Dikoreksi: baseline 176/176 di main, 181/181 setelah PR v1.30.0 merged, target 186/186 (atau 176 → 181 bila PDF dikerjakan lebih dulu).
+- **Klaim yang terverifikasi akurat**: `pdf.rs` 1.211 baris dengan `build_plan_page_meta`/`build_axon_page_meta`/`build_elev_page_meta`/`build_section_page_meta`/`build_index_page_meta`/`draw_legend`/`draw_title_block`/`plot_pdf_pages`; `sheet_entry` memetakan `plan`→A-101, `elev-*`→A-201..A-204, `section-*`→A-301/A-302, `index`→A-001; `SHEET_IDS` 10 lembar + `SHEET_LABELS` ada; satu-satunya penyebut PDF di root JS hanya `src/core/sheets.js` (SVG layar) dan `src/core/model-export.js` (catatan kejujuran) — tidak ada penulis PDF.
+- Tidak ada perubahan kode/versi; tidak ada temuan fungsional. Antrean tetap: PR v1.30.0 STEP/3MF (WIP builder tidak berubah sejak 14:32 UTC) lalu implementasi PDF v1.31.0.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK), 2 spec menunggu builder — 2026-12-30 16:0x UTC
 
 - **PR merged baru sejak verifikasi terakhir (`2daacdd`): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:47:31Z, v1.29.2); `gh pr list --state open` kosong; `gh issue list --state open` kosong.

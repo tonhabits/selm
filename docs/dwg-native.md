@@ -1,6 +1,6 @@
 # Gap P1 — DWG native writer/reader di root JS (padanan AutoCAD/BricsCAD)
 
-Status: **diimplementasikan 1.29.0** (spec ditulis builder SELM-3 siklus 3 kompetitor 2026-12-30 UTC; implementasi `src/core/dwg-native.js` + `tests/dwg-native.test.js` + rilis v1.29.0-deterministic).
+Status: **diimplementasikan 1.29.0, byte/hash stabil 1.29.2** (spec ditulis builder SELM-3 siklus 3 kompetitor 2026-12-30 UTC; implementasi `src/core/dwg-native.js` + `tests/dwg-native.test.js` + rilis v1.29.0-deterministic; determinisme elementId 1.29.1 + normalisasi DWG 1.29.2).
 Gap: baris prioritas P1 `docs/COMPETITORS.md` — AutoCAD, BricsCAD, DraftSight, Bentley MicroStation adalah DWG-native;
 SELM root JS baru punya DXF R12/R2000 (`src/core/dxf.js`) + bridge COM/accoreconsole. Engine deterministic sudah
 memiliki writer/reader DWG (`@node-projects/acad-ts` + `@mlightcad/libredwg-web` di `deterministic/src/recovery/autocad/dwg.js`
@@ -36,10 +36,10 @@ annotasi/hatch lanjutan), jaminan kompatibilitas semua versi DWG di luar engine,
 | --- | --- |
 | Elemen design | **27** (17 wall, 5 floor, 5 label) |
 | Solid / vertex / face | **42 / 336 / 262** |
-| DWG | header **`AC1032`**, ukuran **±23,7 KB** (23.609–23.705 B pada probe 2026-12-30; byte dapat bervariasi karena metadata/timestamp engine; re-probe reviewer HOME-6: 23.609 B, 23.704 B, dan 23.705 B) |
+| DWG | header **`AC1032`**, ukuran **23.323 B** (probe 1.29.2; byte + hash **stabil lintas panggilan/proses** sejak 1.29.2; nama design tidak ditanam; rentang historis 1.29.0 23.609–23.705 B) |
 | Round-trip `designFromDwg(dwgFromDesign(demo).bytes)` | **27 elemen** (17 wall + 5 floor + 5 label), **42 solid**, **336 vertex**, **262 face**, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` → 10150×8150×2950 mm |
 | Atribut elemen | wall `Wall 1` layer `A-WALL` material `brick`; floor layer `A-FLOOR` material `concrete`; label dipulihkan |
-| Determinisme | dua panggilan round-trip → jumlah elemen/solid/vertex/face/bounds identik (byte DWG tidak dijamin identik) |
+| Determinisme | design/opsi sama → byte + hash + `bytesLength` identik lintas panggilan/proses (sejak 1.29.2); round-trip jumlah/bounds identik |
 
 ## 4. Spesifikasi implementasi
 
@@ -88,7 +88,7 @@ annotasi/hatch lanjutan), jaminan kompatibilitas semua versi DWG di luar engine,
 
 - Bukan pengganti AutoCAD/BricsCAD: tanpa AutoLISP/ObjectARX/.NET/VBA, tanpa dynamic block/annotasi lengkap, tanpa edit DWG in-place.
 - Engine DWG berasal dari `@node-projects/acad-ts` + `@mlightcad/libredwg-web` yang sudah ada di `deterministic/`; kompatibilitas di luar subset yang diuji engine tidak dijamin.
-- Byte DWG dapat berbeda antar panggilan (timestamp/metadata engine); determinisme yang diklaim hanya struktur, jumlah, dan bounds hasil round-trip.
+- Sejak 1.29.2 byte dan hash DWG **stabil untuk design/opsi yang sama** (timestamp/GUID engine dinormalisasi; `SELM-META` tanpa `meta.createdAt/updatedAt` dan tanpa nama design; judul teks `SELM`). Nama design runtime tidak memengaruhi byte; geometri/id/layer/material berbeda tetap menghasilkan byte berbeda. Bukan jaminan kompatibilitas dengan semua aplikasi DWG di luar subset engine.
 - Root test membutuhkan `deterministic/node_modules` terpasang (sama seperti tes launcher yang sudah ada).
 
 ## 7. Checklist implementasi (1.29.0)
@@ -118,4 +118,13 @@ annotasi/hatch lanjutan), jaminan kompatibilitas semua versi DWG di luar engine,
 - API live (:4627): `/api/health` 1.29.0; desain kosong `GET /api/export/dwg` → 400 `No elements in design`; `GET /api/export/dwg` 200 `image/vnd.dwg` attachment `selm-design.dwg` 23.609 B header `AC1032`; `POST /api/dwg/import` `{bytesBase64}` → 200 ringkasan 27 elemen/17 wall/5 floor/5 label/42 solid/336 v/262 f/504 tri; bytes invalid → 400 `Unsupported DWG file`; tool `selm.dwg.export` (`format:"summary"` → header `AC1032`, 27 elemen, 42 solid, `bytesLength` 23.609) + `selm.dwg.import`; UI marker `#m5-dwg`/`#btn-dwg-build`/`#link-dwg-export`/`#dwg-summary`/`#dwg-meta` + `loadDwgCard`.
 - Rilis v1.29.0: **4 `.sha256` lolos `sha256sum -c *.sha256`** dari folder unduhan (tar.gz `f8c5c179…` 7.379.053 B, zip `7f818679…` 6.991.603 B, `selm-rs` `6418abba…` 5.616.752 B, `selm-gui` `4bf92738…` 10.685.728 B); workflow log `sha256sum -c` → `selm-1.29.0-linux-x86_64.tar.gz: OK`, `selm-gui: OK`, `selm-rs: OK`; `SMOKE_GUI_OK`; `zip entries: 9 self-contained CRT OK`; aset `release-notes-v1.29.0.md` (4.996 B `d2c46944…`) dan `smoke-gui.sh` (`35643b1a…`) identik repo. Arsip Linux tar.gz 11 entri, `bin/selm`/`selm-rs` 1.29.0, glibc maks 2.35, binary di tar.gz identik aset native; `smoke-gui.sh` pada binary ekstrak → **SMOKE_GUI_OK** (screenshot 347.567 B); zip 9 entri `/`, `unzip -t` OK, tanpa `VCRUNTIME140.dll`/byte.
 - Catatan: hash/byte DWG tidak portabel lintas proses karena `elementId` ber-cap waktu — sudah ditulis spec tindak lanjut `docs/element-id-deterministic.md` (reviewer, target root 172 → 176/176, 4 tes); tidak ada temuan fungsional.
-- **Update 1.29.1** (spec diimplementasikan): `elementId` kini deterministik (`wall_0001`, `floor_0001`, …), jadi **struktur & isi DWG stabil lintas proses**, tapi **byte mentah DWG masih bervariasi** karena metadata writer pihak ketiga (`R2007Random` seed di `@node-projects/acad-ts`, tidak bisa dipatok tanpa mem-patch pustaka). Terukur 1.29.1: 23.517 B (dua proses, hash beda), round-trip 27 elemen / 42 solid / 336 v / 262 f / 504 tri, bounds 10150×8150×2950 mm. Jangan kunci hash DWG di CI; kunci jumlah/bounds (atau hash IFC).
+- **Update 1.29.1** (spec diimplementasikan): `elementId` deterministik (`wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`), struktur & isi DWG stabil lintas proses; byte mentah saat itu masih bervariasi karena metadata writer pihak ketiga (23.517 B, hash beda).
+- **Update 1.29.2** (byte deterministik): timestamp header/summary + `fingerPrintGuid`/`versionGuid` dinormalisasi, `SELM-META` tanpa `meta.createdAt/updatedAt`/nama design, judul `SELM`; probe dua proses segar (nama runtime berbeda) → DWG `AC1032` hash **`8336a1aeda40`**, **23.323 B** identik; round-trip 27 elemen / 42 solid / 336 v / 262 f / 504 tri, bounds 10150×8150×2950 mm; `tests/element-id.test.js` 4/4 mengunci hash + `bytesLength` DWG/SKP/IFC.
+
+
+## 10. Pembaruan determinisme (1.29.2, 2026-12-30)
+
+- `deterministic/src/recovery/autocad/dwg.js`: `createDateTime`/`updateDateTime`/`universalCreateDateTime`/`universalUpdateDateTime`, `fingerPrintGuid`, `versionGuid`, dan tanggal `summaryInfo` dinormalisasi ke konstanta; `deterministic/src/recovery/autocad/document.js`: `meta.createdAt/updatedAt` dan nama design dihapus dari JSON `SELM-META`, judul teks tetap `SELM`.
+- **Bukti**: `tests/element-id.test.js` 4/4; probe dua proses Node segar dengan nama runtime berbeda (demo house 10000×8000 bedrooms 2) → DWG `AC1032` hash **`8336a1aeda40`**, **23.323 B** identik; round-trip tetap 27 elemen (17 wall + 5 floor + 5 label) / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm; wall `Wall 1` `A-WALL` `brick` 6 solid, floor `A-FLOOR` `concrete`.
+- **Verifikasi**: root `npm test` **176/176**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.29.2`); rilis `v1.29.2-deterministic` 60 aset + 4 `.sha256` + smoke arsip.
+- Catatan jujur: round-trip DWG memulihkan elemen tanpa `name` design karena nama sengaja tidak ditanam; stabilitas hanya untuk design/opsi sama, bukan GUID global.

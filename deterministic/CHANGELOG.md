@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.29.2 — byte + hash IFC/DWG/SKP deterministik lintas proses + rilis
+
+- Melanjutkan v1.29.1 (id deterministik `wall_0001`..`floor_0001`..`label_0001`, `dsg_0001`; IFC `a4cfa987148e` 72.205 B): normalisasi export DWG (`src/recovery/autocad/dwg.js` timestamp/GUID tetap + `document.js` metadata tanpa createdAt/updatedAt/nama design, judul `SELM`) dan SKP (`src/recovery/sketchup/skp.js` `createVff` guidSeed/saveTime/definitionTime/modelGuid tetap).
+- `tests/element-id.test.js` 4/4 (tes 4 mengunci hash + bytesLength IFC/DWG/SKP antar dua runtime segar) → root **176/176**; probe dua proses segar: IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`), DWG `8336a1aeda40` 23.323 B, SKP `bec529924e28` 38.609 B (header `fffeff0e53006b00`) identik; round-trip DWG/SKP 27 elemen/42 solid/336 v/262 f/504 tri, bounds 10150×8150×2950 mm.
+- Versi 1.29.2 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.29.2); CHANGELOG root + deterministic, `docs/release-notes/v1.29.2.md`, `docs/element-id-deterministic.md` §9, `docs/bim-ifc-native.md` §8, `docs/dwg-native.md` + `docs/skp-import.md` §3/§6/§10, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root 176/176.
+- Verifikasi: root `npm test` 176/176; deterministic `npm test` 56/56; `scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`). Catatan jujur: DWG tidak menanam nama design (judul `SELM`); stabilitas hanya untuk design/opsi sama, bukan GUID global; `cargo test --workspace` 17/17 lulus di 1.24.1.
+
 ## 1.29.1 — elementId deterministik (root JS) + rilis
 
 - `src/core/design-graph.js`: `nextId` deterministik (tanpa `Date.now().toString(36)`), `createDesign().id` = `dsg_0001`; demo house 27 id identik di dua proses segar (`wall_0001..wall_0017`, `floor_0001..floor_0005`, `label_0001..label_0005`).

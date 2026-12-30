@@ -78,7 +78,7 @@ test("two fresh runtimes lay out the same house with identical element ids", asy
   assert.equal(b.project.design.id, "dsg_0001");
 });
 
-test("IFC export text and hash are identical across two fresh runtimes; DWG/SKP round-trip stays identical", async () => {
+test("IFC/DWG/SKP export hash and bytesLength are identical across two fresh runtimes; round-trip stays identical", async () => {
   const a = await houseRuntime("Export A");
   const b = await houseRuntime("Export B");
 

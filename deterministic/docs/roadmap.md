@@ -1,9 +1,20 @@
-## Selesai di 1.29.1 (DWG native + SKP importer/exporter root JS gap P1)
+## Selesai di 1.29.2 (byte + hash IFC/DWG/SKP deterministik gap P1 kecil)
+
+- [x] **Normalisasi DWG**: `deterministic/src/recovery/autocad/dwg.js` timestamp header/summary + `fingerPrintGuid`/`versionGuid` tetap; `document.js` `SELM-META` tanpa `meta.createdAt/updatedAt`/nama design, judul `SELM`.
+- [x] **Normalisasi SKP**: `deterministic/src/recovery/sketchup/skp.js` `createVff({guidSeed:1, saveTime, definitionTime, modelGuid})` tetap.
+- [x] **Tes/bukti**: `tests/element-id.test.js` 4/4 (hash + bytesLength IFC/DWG/SKP); root **176/176**; probe dua proses segar: IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`), DWG `8336a1aeda40` 23.323 B, SKP `bec529924e28` 38.609 B.
+- [x] **Version bump 1.29.2** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.29.2.
+
+## Selesai di 1.29.1 (elementId deterministik root JS gap P1 kecil)
+
+- [x] `src/core/design-graph.js`: `nextId` tanpa `Date.now()`/acak, `createDesign().id = dsg_0001`, anti-tabrakan (`wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`); `tests/element-id.test.js` 4/4; root 176/176; IFC `a4cfa987148e` 72.205 B.
+
+## Selesai di 1.29.0 (DWG native + SKP importer/exporter root JS gap P1)
 
 - [x] **Modul DWG native** (`src/core/dwg-native.js`): `DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`; AC1032 via engine deterministic; round-trip 27 elemen/42 solid/336 v/262 f, bounds 10150×8150×2950 mm.
 - [x] **Modul SKP importer/exporter** (`src/core/skp-import.js`): `SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`; VFF via openskp deterministic; header `fffeff0e53006b00`, round-trip 27 elemen/42 solid/336 v/262 f, atribut layer/material/type pulih.
 - [x] **Tool/API/UI**: `selm.dwg.export`/`import` + `selm.skp.export`/`import`; `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`; kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5.
-- [x] **Version bump 1.29.1** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.29.1.
+- [x] **Version bump 1.29.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.29.0.
 - [x] **Verifikasi**: root `npm test` 172/172; deterministic `npm test` 56/56.
 
 ## Selesai di 1.28.0 (BIM authoring native + IFC4 PSet + round-trip impor IFC gap P0)

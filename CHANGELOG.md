@@ -80,6 +80,29 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   #9 walkthrough JS (`docs/walkthrough-js.md`), #13 export model 3D JS (`docs/model-export-js.md`),
   #17 data viz deterministik (`docs/data-viz.md`).
 
+## 1.20.0 — walkthrough first-person di JS (gap #9)
+
+- **Gap #9 first-person walkthrough di JS** — `src/core/walkthrough.js`: `WALK_DEFAULTS`
+  (EYE_HEIGHT_MM 1650, RADIUS_MM 220, MOVE_SPEED_MM_PER_SEC 1400, TURN_DEG_PER_SEC 90, FOV_DEG 66,
+  RAY_COUNT 120, MAX_DIST_MM 12000), `walkSegments` (66 segmen = 50 wall + 8 door + 8 window; tiap
+  bukaan di kedua sisi dinding; `solid:false` hanya untuk collision gerak pintu), `walkRooms`
+  (living 26.91 / kitchen 19.49 / bedroom_1 13.78 / bedroom_2 13.78 / bathroom_1 6.05 m²),
+  `buildWalkthrough` (spawn 2900,2320 di ruang terluas, doors 4, bounds [-75,-75,0]–[10075,8075,2800],
+  autoTour ≤ 8 titik, hash sha256 12 hex; tanpa wall → `{ok:false, error:"No walls in design"}`),
+  `castRay` (yaw 0° 2825 wall / 90° 2245 door / 180° 2825 window / 270° 2245 wall; semua segmen
+  termasuk door), `castRays` (sweep 12 arah `2825 3262 2592 2245 2592 3262 2825 3262 2592 2245 2592 3262`),
+  `roomAt`, `walkthroughToHTML` (canvas + WASD/panah + mouse-drag + E pintu + Auto tour + Reset +
+  minimap + HUD + crosshair, tanpa URL eksternal/`<script src`), `WALK_HONESTY_NOTES`.
+  Tool `selm.walkthrough.build`/`selm.walkthrough.cast`; API `GET /api/walkthrough` (tanpa wall → 400),
+  `GET /api/walkthrough/cast` (arg non-numerik → 400), `GET /api/export/walkthrough.html`
+  (attachment `selm-walkthrough.html`); kartu **Walkthrough (JS)** di tab Basis;
+  `tests/walkthrough.test.js` 5/5.
+- **Version bump 1.20.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest (`latest 1.20.0`);
+  rilis `v1.20.0-deterministic` dengan arsip Linux `.tar.gz` + Windows `.zip`.
+- Tests: root `npm test` 125/125; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+- Jujur: raycaster 2D kamera orang pertama di browser (tanpa WebGL), bukan path tracer PBR; tanpa
+  tekstur/bayangan/collision 3D (tangga/lantai atas); hanya tinggi mata + tinggi dinding.
+
 ## 1.19.0 — render critic per-room (gap #8)
 
 - **Gap #8 render critic per-room** — `src/core/render-critic.js`: `CRITIC_THRESHOLDS` (MIN_AREA_M2 4,

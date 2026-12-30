@@ -20,6 +20,7 @@
 - [ ] Batch DWG → DXF/JSON takeoff otomatis via accoreconsole
 - [ ] SketchUp → SELM reverse sync (baca group/face/material kembali ke design graph)
 - [ ] DWG/DXF import → wall/room recognition (polyline → wall centerline)
+- [x] **Walkthrough first-person JS (gap #9)** (1.20.0): `src/core/walkthrough.js` (66 segmen = 50 wall + 8 door + 8 window, spawn 2900,2320, castRay 2825 wall / 2245 door / 2825 window / 2245 wall, sweep 12 arah cocok, HTML canvas + WASD + Auto tour + minimap + HUD), tool `selm.walkthrough.build`/`selm.walkthrough.cast`, API `GET /api/walkthrough` + `/api/walkthrough/cast` + `/api/export/walkthrough.html`, kartu Basis, `tests/walkthrough.test.js` 5/5.
 - [x] **Render critic per-room (gap #8)** (1.19.0): `src/core/render-critic.js` (skor 95/81/89/63/50, rata-rata 76, verdict NO, 8 bukaan posisi terukur, rounds 0..3), tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` + `/api/export/critic.{csv,html}`, kartu Basis, `tests/render-critic.test.js` 5/5.
 - [x] **Landing page + upgrade pricing (gap #7)** (1.18.0): `src/core/landing.js` (5 section, 4 paket upgrade, hash 12 hex, `applyUpgrade` lewat `applyMaterial`), tool `selm.landing.build`/`selm.landing.apply`, API `GET /api/landing` + `/api/export/landing.html` + `POST /api/landing/upgrade`, kartu Basis, `tests/landing.test.js` 5/5.
 - [x] **Driver briefing video (gap #5)** (1.17.0): `src/core/driver-briefing.js` (8 scene × 5 dtk = 40 dtk, gate pass, HTML mandiri + SRT, hash 12 hex), tool `selm.briefing.build`/`selm.briefing.gatepass`, API `GET /api/briefing` + `/api/briefing/gatepass` + `/api/export/briefing.html` + `/api/export/briefing.srt`, kartu Basis, `tests/driver-briefing.test.js` 5/5.
@@ -28,7 +29,7 @@
 - [x] **Flood/drainage (gap #4)** (1.14.0): `src/core/flood.js` (metode rasional statis: runoff, peak flow, infiltrasi, storage, ponding), tool `selm.flood.analyze`/`selm.flood.report`, API `/api/flood` + summary + CSV, kartu Flood / drainage di Basis, `tests/flood.test.js` 5/5.
 - [x] **Stress test (gap #3)** (1.13.0): `src/core/stress.js` (balok point/UDL + kolom Euler: σ, SF, δ, buckling), tool `selm.stress.analyze`/`selm.stress.report`, API `GET/POST /api/stress` + CSV, tombol Stress test di panel elemen, `tests/stress.test.js` 5/5.
 - [x] **Launcher / manager gaya ArtCraft Launcher** (1.12.0): pemilih versi install/reinstall/switch/uninstall, data pengguna aman (migrasi backup-first + downgrade guard), `/api/health` lintas versi, preview + docs in-app, CLI `launcher`, web `/launcher`.
-- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.19.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page, elevasi ortografis); JS: DXF/SVG/JSON/CSV/HTML
+- [x] Export OBJ/STL/glTF/IFC-lite — SELM-3 Rust v1.20.0: GLB/OBJ/STL/IFC4/DAE/PNG/PDF (A4/A3/A2, multi-page, elevasi ortografis); JS: DXF/SVG/JSON/CSV/HTML
 - [ ] Versioning & diff design graph antar revisi
 
 ## Fase 3 — 4D/5D & Takeoff

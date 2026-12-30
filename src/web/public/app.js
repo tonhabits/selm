@@ -1524,6 +1524,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-briefing-build")) { buildBriefing(); return; }
     if (e.target.closest?.("#btn-landing-build")) { buildLandingPage(); return; }
     if (e.target.closest?.("#btn-critic-run")) { runCriticReport(); return; }
+    if (e.target.closest?.("#btn-walk-build")) { loadWalkCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2257,6 +2258,7 @@ function renderBasis() {
   loadBriefingCard();
   loadLandingCard();
   loadCriticCard();
+  loadWalkCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2350,6 +2352,28 @@ async function runScheduleImport() {
   } catch (e) {
     if (host) host.innerHTML = `<div class="hint stress-fail">Import: ${esc(e.message)}</div>`;
     toast(`Import: ${e.message}`, "err");
+  }
+}
+
+async function loadWalkCard(report) {
+  const host = $("walk-summary");
+  if (!host) return;
+  try {
+    const w = await api("/api/walkthrough");
+    if (!w.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc(w.error || "Walkthrough gagal")}</div>`;
+      return;
+    }
+    const sc = w.segmentCounts || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">Spawn <b>${esc(w.spawn?.x)}, ${esc(w.spawn?.y)}</b> (yaw ${esc(w.spawn?.yawDeg)}°) · ${esc((w.rooms || []).length)} ruang · ${esc(w.doors)} pintu · hash ${esc(w.hash)}</div>
+      <div class="b-item">Segmen: ${esc(sc.wall)} wall · ${esc(sc.door)} door · ${esc(sc.window)} window · bounds ${esc((w.bounds?.min || []).join(", "))} → ${esc((w.bounds?.max || []).join(", "))}</div>
+    </div>`;
+    const meta = $("walk-meta");
+    if (meta) meta.textContent = `${esc(sc.wall)}/${esc(sc.door)}/${esc(sc.window)} · ${esc(w.hash)}`;
+    if (report) toast(`Walkthrough: ${sc.wall} wall · ${sc.door} door · ${sc.window} window · hash ${w.hash}`, "ok");
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Walkthrough: ${esc(e.message)}</div>`;
   }
 }
 

@@ -31,7 +31,7 @@ export async function recoveryStatus({ sketchupUrl = "http://127.0.0.1:4571", au
   ]);
   return {
     ok: true,
-    edition: "SELM Deterministic 1.19.0",
+    edition: "SELM Deterministic 1.20.0",
     platform: process.platform,
     node: process.version,
     ruby: rubyAvailable(),

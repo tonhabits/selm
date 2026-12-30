@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.19.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.20.0)
+
+Versi 1.20.0 menambahkan **gap #9 walkthrough first-person di JS** (root JS: `src/core/walkthrough.js`, tool `selm.walkthrough.build`/`selm.walkthrough.cast`, API `GET /api/walkthrough` + `/api/walkthrough/cast` + `/api/export/walkthrough.html`, kartu Walkthrough (JS) di tab Basis) dan bump versi 1.20.0 di seluruh crate/binary (`selm-rs --version` → `1.20.0`). Verifikasi: root `npm test` 125/125; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.19.0 menambahkan **gap #8 render critic per-room** (root JS: `src/core/render-critic.js`, tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` + `/api/export/critic.csv` + `/api/export/critic.html`, kartu Render critic di tab Basis) dan bump versi 1.19.0 di seluruh crate/binary (`selm-rs --version` → `1.19.0`). Verifikasi: root `npm test` 120/120; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

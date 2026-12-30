@@ -30,6 +30,7 @@ import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
 import { briefingForRuntime, gatePassForRuntime, briefingToHTML, briefingToSRT } from "../core/driver-briefing.js";
 import { landingForRuntime, applyUpgradeForRuntime, landingToHTML } from "../core/landing.js";
 import { critiqueDesign, criticRounds, criticToCSV, criticToHTML, CRITIC_THRESHOLDS } from "../core/render-critic.js";
+import { buildWalkthrough, castRay, castRays, walkthroughToHTML } from "../core/walkthrough.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -201,6 +202,43 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/walkthrough") {
+        const walk = buildWalkthrough(runtime.project.design);
+        if (!walk.ok) return sendJson(res, 400, { ok: false, error: walk.error, errors: [walk.error] });
+        return sendJson(res, 200, {
+          ok: true,
+          spawn: walk.spawn,
+          segmentCounts: walk.segmentCounts,
+          rooms: walk.rooms,
+          doors: walk.doors,
+          hash: walk.hash,
+          bounds: walk.bounds,
+          autoTour: walk.autoTour,
+        });
+      }
+
+      if (req.method === "GET" && path === "/api/walkthrough/cast") {
+        const walk = buildWalkthrough(runtime.project.design);
+        if (!walk.ok) return sendJson(res, 400, { ok: false, error: walk.error, errors: [walk.error] });
+        const numParam = (name) => {
+          if (!url.searchParams.has(name)) return null;
+          const raw = String(url.searchParams.get(name)).trim();
+          const n = Number(raw);
+          return raw !== "" && Number.isFinite(n) ? n : NaN;
+        };
+        const x = numParam("x");
+        const y = numParam("y");
+        const yaw = numParam("yaw");
+        const rays = numParam("rays");
+        if ([x, y, yaw, rays].some((v) => Number.isNaN(v))) {
+          return sendJson(res, 400, { ok: false, error: "x, y, yaw and rays must be numeric", errors: ["x, y, yaw and rays must be numeric"] });
+        }
+        const pose = { x: x === null ? walk.spawn.x : x, y: y === null ? walk.spawn.y : y, yawDeg: yaw === null ? 0 : yaw };
+        const hit = castRay(walk, pose);
+        const rayList = rays !== null ? castRays(walk, pose, { rayCount: rays }) : [];
+        return sendJson(res, 200, { ok: true, pose, hit, rays: rayList, rayCount: rayList.length, hash: walk.hash });
       }
 
       if (req.method === "GET" && path === "/api/critic") {
@@ -537,6 +575,13 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "walkthrough.html") {
+          const walk = buildWalkthrough(runtime.project.design);
+          if (!walk.ok) return sendJson(res, 400, { ok: false, error: walk.error, errors: [walk.error] });
+          const html = walkthroughToHTML(walk);
+          res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-disposition": 'attachment; filename="selm-walkthrough.html"' });
+          return res.end(html);
+        }
         if (kind === "critic.csv") {
           const result = critiqueDesign(runtime.project.design);
           if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error, errors: [result.error] });

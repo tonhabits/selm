@@ -229,7 +229,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P1 | DWG native writer/reader (`docs/dwg-native.md`) | AutoCAD, BricsCAD | **✅ 1.29.0** (root `src/core/dwg-native.js`: AC1032 writer/reader via engine deterministic; round-trip 27 elemen/42 solid/336 v/262 f) |
 | P1 | SKP → design graph importer (`docs/skp-import.md`) | SketchUp | **✅ 1.29.0** (root `src/core/skp-import.js`: SKP VFF importer/exporter via openskp deterministic; round-trip 27 elemen/42 solid/336 v/262 f) |
 | P1 | elementId deterministik + hash/byte portabel (`docs/element-id-deterministic.md`) | AutoCAD, SketchUp, Revit, Archicad | **✅ 1.29.2** (id `wall_0001`..`wall_0017`/`floor_0001`..`floor_0005`/`label_0001`..`label_0005`, `dsg_0001`; hash+bytesLength IFC `a4cfa987148e`/DWG `8336a1aeda40`/SKP `bec529924e28` identik lintas proses; `tests/element-id.test.js` 4/4; root 176/176) |
-| P1 | Feature tree deterministik (`docs/feature-tree.md`) | FreeCAD | belum ada spec |
+| P1 | Feature tree deterministik (`docs/feature-tree.md`) | FreeCAD | **⬜ spec siap 2026-12-31** (reviewer HOME-6): pohon read-only grup layer → elemen, `src/core/feature-tree.js`, tab `Tree` di 5D Model, target v1.32.0 root 191/191; bukan riwayat parametrik sketch→pad→pocket |
 | P1 | Steel connection lite + NC/DSTV (`docs/steel-connections.md`) | Tekla | belum ada spec |
 | P1 | IFC import round-trip + PSet | Revit, Archicad, Tekla, Vectorworks | **✅ 1.28.0** subset SELM (IfcWall/IfcSlab/… + IfcFacetedBrep + PSet); IFC umum belum |
 | P2 | NURBS/SubD lite | Rhino | belum ada spec |

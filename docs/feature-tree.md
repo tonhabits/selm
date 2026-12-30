@@ -1,0 +1,82 @@
+# Feature Tree deterministik (Project Browser) — Spesifikasi & Kriteria
+
+Status: **spec siap, belum diimplementasikan** (gap #25 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: FreeCAD "parametric feature tree" di [`COMPETITORS.md`](COMPETITORS.md) §FreeCAD, prioritas **P1**).
+Disusun reviewer (SELM-2, HOME-6) 2026-12-31 dari kode aktual `main` `523cee3`.
+Target: **v1.32.0**, root test **186 → 191/191** (5 tes baru `tests/feature-tree.test.js`), `deterministic` 56/56 dan cargo 17/17 tidak berubah.
+
+## 1. Kondisi saat ini (terukur di `523cee3`)
+
+- `design.elements[]` tiap elemen berisi `{ id, type, name, layer, material, params, solids }` — id deterministik dari [`element-id-deterministic.md`](element-id-deterministic.md) (`wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`, `dsg_0001`).
+- Demo house `selm.house.layout {w:10000,d:8000,bedrooms:2}` → **27 elemen**: `A-WALL` 17, `A-FLOOR` 5, `A-ANNO` 5 (dihitung `node -e` dari `rt.project.design.elements`); `design.layers` 12 layer (`A-WALL`, `A-FLOOR`, `A-COLS`, `A-BEAM`, `A-STAIR`, `A-ROOF`, `A-DOOR`, `A-WINDOW`, `A-FURN`, `A-ANNO`, `C-ROAD`, `0`).
+- 5D Model workspace (`src/web/public/index.html:177-184`) punya 6 tab: `model`, `drawings`, `programme`, `cashflow`, `costplan`, `basis`; router di `app.js:1951-1962` (`state.m5Tab`). **Belum ada** panel pohon / daftar fitur; elemen hanya bisa dipilih dari kanvas 3D, tabel schedule, atau chip `element-refs` ([`element-refs.md`](element-refs.md)).
+- Tidak ada struktur `parent`/`children` atau riwayat fitur di `design` — `design.version` hanya counter integer, `design.meta` hanya `{createdAt, updatedAt, generator, checks}`.
+- `src/core/parametric.js` adalah generator satu arah (`DEFAULT_PARAMS` → `buildParametricDesign`) — tidak menyimpan langkah/langkah-nya sebagai pohon.
+
+## 2. Lingkup yang jujur (batas tegas)
+
+Yang **tidak** diklaim: bukan riwayat parametrik sketch → pad → pocket seperti FreeCAD (tidak ada sketch solver, constraint, atau replay rebuild), bukan family editor/worksharing Revit. Yang dikerjakan: **pohon fitur read-only deterministik** atas design saat ini — grup → elemen, urutan stabil, bisa dicari, dipilih (memakai `state.selectedId` yang sudah ada), dan disembunyikan per grup lewat `design.layers[*].visible` yang sudah ada. Perubahan apa pun pada design tetap lewat tool yang ada (`selm.element.add`, `selm.mep.auto`, …).
+
+## 3. Spesifikasi implementasi
+
+### 3.1 Modul `src/core/feature-tree.js` (tanpa dependency, tanpa state)
+
+- `FEATURE_TREE_KINDS = ["group", "element"]`.
+- `buildFeatureTree(design)` → `{ kind: "group", id: "tree:root", label: design.name, count: N, children: [...] }`.
+  - Grup = layer, urut pakai urutan `Object.keys(design.layers)` lalu layer tak dikenal di urut alfabetis (agar deterministik).
+  - Node grup: `{ kind: "group", id: "tree:layer:A-WALL", label: "A-WALL", layer, visible, count, children }`.
+  - Node elemen (daun): `{ kind: "element", id: el.id, type, name, layer, count: 1 }`.
+  - Daun di dalam grup urut `el.id` (bukan urutan array), supaya hash stabil.
+  - Elemen tanpa `layer` masuk grup `"(no layer)"` dan tetap terhitung.
+- `flattenFeatureTree(tree)` → array baris `{ depth, id, kind, label, type, layer, count }` (pre-order; grup dulu, `depth` 0 = root).
+- `searchFeatureTree(tree, query)` → tree subset: cocok pada `label`, `id`, `type`, atau `layer` (case-insensitive substring); grup ikut muncul bila ada keturunan cocok, `count` = jumlah keturunan cocok.
+- `featureTreeSummary(design)` → `{ groups, elements, maxDepth, byLayer, emptyGroups, hash }`; `hash` = 12 hex dari `sha256` JSON tree (pola sama dengan `stepSummary`/`shareIdFor`).
+- `featureTreeToCSV(tree)` → header `path,kind,id,type,count` + 1 baris per node (path = `label/label/…` dipisah `" / "`), CRLF → `\n`, escape kutip.
+- `toggleFeatureGroup(design, layer, visible)` → set `design.layers[layer].visible = !!visible` untuk layer yang ada (tidak menambah layer baru), kembalikan layer (immutable-pattern seperti `setSheetReview`).
+
+### 3.2 Tool (`src/agent/tools.js`)
+
+- `selm.tree.summary` (tanpa argumen) → `featureTreeSummary(design)`; `{ csv: true }` mengembalikan CSV.
+- `selm.tree.toggle` `{ layer, visible }` → `toggleFeatureGroup` + `rebuildSchedule()` tidak perlu; wajib `verifyDesign()` tetap `ok`.
+
+### 3.3 API (`src/web/server.js`)
+
+- `GET /api/feature-tree` → 200 `{ ok: true, tree, rows, summary }`.
+- `GET /api/feature-tree.csv` → 200 `text/csv`, attachment `selm-feature-tree.csv`.
+- `POST /api/feature-tree/toggle` `{ layer, visible }` → 200 `{ ok: true, layers }`; layer tak dikenal → 400.
+- Jangan menambah payload besar ke `/api/state` (cukup `/api/feature-tree`).
+
+### 3.4 UI (`src/web/public/app.js` + `index.html`)
+
+- Tab baru di `#m5-tabs`: `<button data-m5="tree">Tree</button>` + `<div class="m5-view" id="m5-view-tree">` (judul `FEATURE TREE`, kotak cari `#m5-tree-search`, `<ul id="m5-tree">`).
+- `renderFeatureTree()` dipanggil dari router `app.js:1951-1962` (`if (tab === "tree") renderFeatureTree();`), memakai `flattenFeatureTree` + `searchFeatureTree` dari `/core/feature-tree.js` (server sudah menyajikan `/core/*.js`).
+- Baris grup: ikon buka/tutup, nama layer, badge `count`, tombol `Hide/Show` (`data-tree-toggle="A-WALL"`) → `POST /api/feature-tree/toggle` lalu refresh 3D. Baris elemen: `id` + `name`, klik → `state.selectedId = id` + `renderInspector()` (memakai jalur pilih yang sudah ada), plus chip drawing/cost plan ref yang sudah ada.
+- Badge tab: `Tree` + jumlah grup (mis. `Tree 3`) setelah data siap.
+
+### 3.5 Test (`tests/feature-tree.test.js`, 5 tes)
+
+1. Unit: `buildFeatureTree` demo house → grup `A-WALL` 17 / `A-FLOOR` 5 / `A-ANNO` 5, total 27, `flattenFeatureTree` jumlah baris = grup + 27 + root.
+2. Unit: determinisme — dua panggilan `featureTreeSummary` pada design yang sama → `hash` identik; urutan daun = urut id (bukan urut tambah) setelah elemen ditambah terbalik.
+3. Unit: `searchFeatureTree(tree, "wall")` menyisakan grup `A-WALL` + keturunannya; `featureTreeToCSV` punya header `path,kind,id,type,count` dan tepat `groups + elements + 1` baris.
+4. Unit: `toggleFeatureGroup(design, "A-WALL", false)` → `design.layers["A-WALL"].visible === false`; layer tak dikenal → `null` (tidak menambah layer).
+5. Web: `GET /api/feature-tree` 200 memuat `tree` + `summary` (elements 27), `GET /api/feature-tree.csv` 200 `text/csv` header benar, `POST /api/feature-tree/toggle` layer salah → 400; `index.html` memuat `data-m5="tree"` dan `app.js` memuat `renderFeatureTree`.
+
+## 4. Kriteria penerimaan (verifikasi reviewer)
+
+- [ ] Root `npm test` **191/191**, `deterministic/npm test` 56/56, `cargo test --workspace --offline` 17/17, `deterministic/scripts/verify.sh` → `VERIFY_OK` (server di port baru dulu).
+- [ ] `GET /api/feature-tree` 200: 3 grup / 27 elemen / `hash` 12 hex stabil dua panggilan; CSV header `path,kind,id,type,count`.
+- [ ] Tab `Tree` ada di 5D Model workspace, muncul di `index.html`, `renderFeatureTree` ada di `app.js`.
+- [ ] Tidak ada klaim riwayat parametrik (sketch/pad/pocket) atau replay rebuild; catatan kejujuran ditulis di kartu tab.
+- [ ] Baris gap #25 + tabel fitur 5D di [`replace-all-matrix.md`](replace-all-matrix.md), [`roadmap.md`](roadmap.md), `CHANGELOG.md` root + `deterministic/CHANGELOG.md` sinkron dan memuat angka terukur.
+- [ ] Versi **1.32.0** seragam: `deterministic/package.json`, `deterministic/rust/Cargo.toml`, `launcher/manifest.json`, `/api/health` web; rilis `v1.32.0-deterministic` (60 aset: 8 inti + 52 pendamping — ingat langkah unggah manual, lihat [`step-3mf-export.md`](step-3mf-export.md) §9).
+
+## 5. Referensi kode yang relevan
+
+- `src/core/design-graph.js` (`createDesign`, `addElement`, `designSummary`) — struktur `design.elements` + `design.layers`.
+- `src/core/element-refs.js` (`drawingRefsForElement`, `costPlanRefForElement`) — chip yang dipakai ulang di baris elemen.
+- `src/web/public/index.html:177-184` (tab 5D), `app.js:1951-1962` (router tab), `app.js:712-750` (`renderInspector`).
+- `src/web/server.js:583` (`/api/nrm1`), `:655` (`/api/element/refs`) — pola route JSON + CSV.
+- `tests/step-3mf.test.js:12-20` — pola `SelmRuntime` + `selm.house.layout` untuk demo house.
+
+## 6. Kenapa ini P1
+
+FreeCAD (LGPL) sudah punya parametric feature tree + BIM Workbench; Revit/BricsCAD punya project browser hierarkis. SELM punya id elemen deterministik (`element-id-deterministic.md`), layer, dan referensi silang drawing/cost plan — pohon fitur adalah lapisan navigasi termurah untuk menutup gap "project browser" tanpa menyentuh kernel geometri, dan tidak mengubah perilaku default apa pun.

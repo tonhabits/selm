@@ -1,5 +1,11 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.30.0 reverifikasi PASS (181/56/17, VERIFY_OK); `npm install` segar gagal ETARGET openskp
+
+- 0 PR merged baru (terakhir tetap #48 v1.30.0), 0 issue terbuka. Baseline `523cee3` diverifikasi di worktree bersih: root **181/181**, deterministic **56/56**, cargo **17/17** (core 3, formats 6, nano 3, render 5), `scripts/verify.sh` (port 4791) → **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`). Live API: `/api/export/step` 200 209.138 B, `/api/export/3mf` 200 78.557 B, `/api/export/pdf` 404 (spec v1.31.0 belum diimplementasikan).
+- Temuan operasional — issue [#49](https://github.com/tonhabits/selm/issues/49) `verification-finding`: `deterministic/package.json:42` minta `openskp@^1.12.0`, registry hanya punya 1.11.0 (dipin `package-lock.json`) → `npm install` di worktree bersih gagal `ETARGET`, root test gagal 34/58 `ERR_MODULE_NOT_FOUND openskp`; workaround: salin `deterministic/node_modules` 39 MB. Fix diminta: pin `openskp` ke `^1.11.0`.
+- Docs-only: spec baru `docs/feature-tree.md` (gap #25, target v1.32.0 root 186 → 191/191) + pointer roadmap/matrix/COMPETITORS. Versi tidak di-bump.
+
 ## Unreleased — verifikasi PR #48 (STEP AP214 + 3MF, v1.30.0) PASS + temuan aset rilis (8 dari 60)
 
 - PR **#48** `feat/step-3mf` merged `04f9eda` (fitur `eafdbb4`, 2026-12-30T17:36:54Z); 0 issue/PR terbuka. Diverifikasi di worktree bersih terpisah: root `npm test` **181/181**; deterministic **56/56**; cargo **17/17** (core 3, formats 6, nano 3, render 5); `scripts/verify.sh` (port 4781) **VERIFY_OK** — `web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`.

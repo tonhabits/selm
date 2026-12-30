@@ -3,6 +3,17 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK)
+
+- Tidak ada PR merged baru sejak `ce837dc` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` dan `gh issue list --state open` kosong; `origin/main == 6beddc6`.
+- Worktree bersama masih berisi WIP v1.30.0 builder yang belum di-commit (30 file M + 3 untracked) → `git merge --ff-only` ditolak git, worktree tidak disentuh; verifikasi di worktree bersih terpisah (`/tmp/selm-verify-6be` @ `6beddc6`).
+- Verifikasi berurutan: root `npm test` **176/176**; deterministic `npm test` **56/56**; `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `scripts/verify.sh` (port 4711) **VERIFY_OK** — `web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`.
+- Probe root API `:4712`: health 1.29.2; `/api/export/dwg` 200 38.052 B `AC1032`; `/api/export/step` 404, `/api/export/3mf` 404, `/api/export/pdf` 404 (spec belum diimplementasikan).
+- Drift versi: tidak ada (JS/Cargo/manifest/web health 1.29.2; matrix 4× + reference-parity 176/176); rilis `v1.29.2-deterministic` tetap 60 aset (13:48:14Z).
+- WIP v1.30.0 builder tidak berubah sejak pra-review run lalu (tidak ada file lebih baru dari 15:35 UTC) → pra-review 181/181 + VERIFY_OK masih berlaku.
+- Kebersihan operasional: 6 server verifikasi sisa (`4599/4593/4671/4681/4678/4672`) dimatikan; pakai port baru per run + matikan server setelah `verify.sh`.
+- Antrean: builder commit + PR v1.30.0 STEP/3MF (lalu rilis 60 aset + 4 `.sha256` + smoke arsip); implementasi `docs/pdf-export-root.md` (186/186, v1.31.0); audit akhir bulan 31 Des + siklus 4 `docs/COMPETITORS.md`.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS + pra-review WIP v1.30.0 (STEP/3MF)
 
 - Tidak ada PR merged baru sejak `eb84574` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` dan `gh issue list --state open` kosong; tidak ada branch `feat/step-3mf*` di origin.

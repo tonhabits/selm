@@ -3,6 +3,18 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK), 2 spec menunggu builder — 2026-12-30 16:0x UTC
+
+- **PR merged baru sejak verifikasi terakhir (`2daacdd`): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:47:31Z, v1.29.2); `gh pr list --state open` kosong; `gh issue list --state open` kosong.
+- **Sync**: `git fetch origin --prune`; `origin/main == 6beddc6` (commit reviewer run lalu). Worktree bersama (label `docs/nrm1-mapping`, HEAD `b13591d`) masih berisi **WIP v1.30.0 builder yang belum di-commit** (30 file M + 3 file untracked) → `git merge --ff-only origin/main` ditolak git (tidak menimpa), worktree **tidak disentuh**; semua verifikasi dijalankan di worktree bersih terpisah (`/tmp/selm-verify-6be` @ `6beddc6`).
+- **Verifikasi baseline `6beddc6`** (berurutan, tidak bersamaan): root `npm test` **176/176 pass** (45,2 s); `deterministic/npm test` **56/56 pass** (40,9 s); `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `deterministic/scripts/verify.sh` (server `deterministic/src/cli.js web --port 4711`, `SELM_WEB_PORT=4711`) → **VERIFY_OK** (`web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`; native check di-skip, binary rust release belum dibangun).
+- **Probe root API `:4712`**: `/api/health` → 1.29.2; `GET /api/export/dwg` → 200, 38.052 B, header `AC1032`; `GET /api/export/step` → **404**, `/api/export/3mf` → **404**, `/api/export/pdf` → **404** (tiga spec belum diimplementasikan: `src/core/step-3mf.js` & `src/core/pdf-js.js` belum ada di `main`).
+- **Drift versi/dokumen: tidak ada** — `deterministic/package.json` 1.29.2, `deterministic/rust/Cargo.toml` 1.29.2, `launcher/manifest.json` latest 1.29.2, web health 1.29.2, `docs/replace-all-matrix.md` (4×) + `docs/reference-parity.md` 176/176. Rilis `v1.29.2-deterministic` tetap **60 aset** (published 2026-12-30T13:48:14Z).
+- **WIP builder tidak berubah sejak pra-review run lalu** (tidak ada file di worktree bersama yang lebih baru dari 15:35 UTC) → pra-review v1.30.0 (root 181/181 + VERIFY_OK) masih berlaku, tidak diulang.
+- **Rumah-rumah operasional dibereskan**: 6 server verifikasi sisa run sebelumnya di port `4599/4593/4671/4681/4678/4672` (`node src/cli.js web`) dimatikan; `ss -ltnp` bersih dari port selm. Catatan tetap: pakai **port baru per run** dan matikan server setelah `verify.sh` selesai (`verify.sh` membaca `/api/health` di port itu juga).
+- **Tidak ada temuan fungsional**; tidak ada issue `verification-finding`. Perubahan run ini docs-only (versi tidak di-bump).
+- **Antrean**: (a) builder HOME-5: commit + buka PR v1.30.0 STEP/3MF (pra-review 181/181, siap merge) lalu rilis `v1.30.0-deterministic` 60 aset + 4 `.sha256` + smoke arsip; (b) implementasi `docs/pdf-export-root.md` (root 186/186, v1.31.0); (c) audit akhir bulan 31 Des + siklus 4 `docs/COMPETITORS.md` (jatuh tempo besok, belum ada PR).
+
 ## Unreleased — spec `docs/pdf-export-root.md` (PDF export root JS, target 181 → 186/186) — 2026-12-30 reviewer HOME-6
 
 - **Konteks**: email kartu pilihan sudah dikirim (`MAIL_SENT gmail-api id=1a2c78c726138282`); tidak ada balasan owner dalam 5 menit → reviewer melanjutkan opsi rekomendasi: **spec PDF export di root JS**.

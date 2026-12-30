@@ -4,6 +4,7 @@
 
 - 0 PR merged baru sejak `78c8704`; tidak ada PR/issue terbuka. Verifikasi di worktree bersih: fresh `npm ci` OK (openskp 1.11.0), root 186/186, deterministic 56/56, cargo 17/17, `verify.sh` port 4799 **VERIFY_OK** (`web: SELM Deterministic 1.31.0`, `EVIDENCE_OK version=1.31.0 renders=10 gui=22 dwg=31/37`). Tidak ada drift versi (JS/Cargo/manifest 1.31.0).
 - Issue #53 dikonfirmasi ulang terpisah: rilis `v1.24.0`/`v1.24.1`/`v1.25.0` kini 60 aset, `sha256sum -c` 12/12 OK, `smoke-gui.sh` identik repo, smoke GUI arsip `v1.24.0` → `SMOKE_GUI_OK` (screenshot 347.618 B). Detail `docs/audit-2026-12.md` §8.
+- Spec P1 [`docs/clash-detection.md`](../docs/clash-detection.md) (gap #27): clash detection deterministik AABB, target v1.34.0 root 196 → 201/201; acuan demo house 31 clash wall/wall total 3.8325 m³. Docs-only, tanpa bump versi.
 - `docs/COMPETITORS.md` siklus 5: 6 rival baru (Navisworks, Solibri, Bluebeam Revu, BIMcollab Zoom, Speckle, Procore) → 27 rival + SELM; 5 gap baru di roadmap (P1 clash detection, P1 BCF lite, P2 rule check/IDS, P2 markup PDF, P2 `diffDesigns`). Docs-only, tanpa bump versi.
 
 ## Unreleased — verifikasi PR #54 + issue #53 (checksum rilis v1.24–v1.25) PASS, issue CLOSED

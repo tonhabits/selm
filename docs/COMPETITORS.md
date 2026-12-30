@@ -292,7 +292,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P2 | Framing/roof generator (truss/stick) | Chief Architect | kandidat (siklus 4) |
 | P2 | Library furnitur prosedural lite | Sweet Home 3D | kandidat (siklus 4) |
 | P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
-| P1 | Clash detection deterministik (AABB antar elemen, laporan CSV) | Navisworks, Solibri, BIMcollab | kandidat (siklus 5) — spec `docs/clash-detection.md` belum ditulis |
+| P1 | Clash detection deterministik (AABB antar elemen, laporan CSV) | Navisworks, Solibri, BIMcollab | **⬜ spec siap 2026-12-31** (reviewer HOME-6): [`clash-detection.md`](clash-detection.md) — `src/core/clash.js`, API `/api/clash-check` + CSV, target v1.34.0 root 196 → 201/201; AABB saja (bukan mesh eksak/federasi NWD) |
 | P1 | BCF 2.1 lite export (topic + viewpoint + komentar dari `elementId`) | BIMcollab, Solibri | kandidat (siklus 5) — spec `docs/bcf-lite.md` belum ditulis |
 | P2 | Rule check lite (validasi properti PSet + IDS subset) | Solibri | kandidat (siklus 5) |
 | P2 | Markup/annotasi PDF + compare dua versi gambar | Bluebeam Revu | kandidat (siklus 5) |

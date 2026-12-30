@@ -1,0 +1,97 @@
+# Clash detection deterministik (AABB antar elemen) — Spesifikasi & Kriteria
+
+Status: **spec siap, belum diimplementasikan** (gap #27 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P1** "Clash detection deterministik" di [`COMPETITORS.md`](COMPETITORS.md) §3 hasil Siklus 5 — Navisworks Clash Detective, Solibri, BIMcollab).
+Disusun reviewer (SELM-2, HOME-6) 2026-12-31 dari kode aktual `main` `de49388`.
+Target: **v1.34.0**, root test **196 → 201/201** (5 tes baru `tests/clash-detection.test.js`); `deterministic` 56/56 dan cargo 17/17 tidak berubah. Spec ini **menyusul** [`feature-tree.md`](feature-tree.md) (v1.32.0, 186 → 191/191) dan [`steel-connections.md`](steel-connections.md) (v1.33.0, 191 → 196/196) — jangan diimplementasikan lebih dulu dari keduanya.
+
+## 1. Kondisi saat ini (terukur di `de49388`)
+
+- `design.elements[]` tiap elemen `{ id, type, name, layer, material, params, solids }`; `id` deterministik (`wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`), lihat [`element-id-deterministic.md`](element-id-deterministic.md).
+- Bounding box per elemen sudah bisa dihitung tanpa kode baru: `solidsBounds(solids)` (`src/core/solids.js:114-125`) → `{ min:[x,y,z], max:[x,y,z], w, d, h }` (mm).
+- **Belum ada** pengecekan tabrakan/interferensi antar elemen. `verify.js` hanya warning geometri ringan (mis. elemen di luar bounds), bukan uji pasangan. Tidak ada laporan clash, tidak ada CSV clash, tidak ada API/tool/kartu terkait.
+- Takeoff (`src/core/takeoff.js`, `takeoffSummary`), 5D Model (`src/web/public/app.js`, tab `Basis`) dan `feature-tree.js` (v1.32.0) sudah ada — tempat menempel kartu laporan.
+
+## 2. Lingkup yang jujur (batas tegas)
+
+Yang **tidak** diklaim: bukan uji tabrakan mesh eksak (tidak ada boolean solid / triangle-triangle intersection), bukan *hard* clash vs *clearance* vs *duplicate* seperti Navisworks Clash Detective (tidak ada klasifikasi jenis clash, tidak ada toleransi per-tipe, tidak ada clash matrix per disiplin), bukan agregasi multi-model NWD/federasi IFC, bukan penjadwalan perbaikan. Yang dihitung hanya **AABB (axis-aligned bounding box) per elemen** — dua elemen dianggap clash bila kotak batasnya beririsan pada ketiga sumbu lebih besar dari `tolMm`.
+
+Konsekuensi jujur yang harus disebut di kartu UI dan CSV: **sudut dinding yang saling menumpuk karena ketebalan dinding ikut terhitung** (lihat angka acuan §5) — laporan ini alat bantu deteksi dini, bukan putusan bahwa model salah.
+
+## 3. Spesifikasi implementasi
+
+### 3.1 Modul `src/core/clash.js`
+
+Konstanta + fungsi murni (tanpa state, tanpa clock, tanpa `Math.random`):
+
+```js
+export const CLASH_DEFAULTS = {
+  tolMm: 1,                      // irisan harus > tolMm di ketiga sumbu
+  minOverlapMm3: 1000,           // buang irisan sangat kecil (debu geometri)
+  ignoreTypes: ["label"],        // label tidak punya solids → dilewati
+  ignoreLayers: ["A-ANNO"],      // anotasi dilewati
+  maxPairs: 20000,               // batas aman O(n²)
+  layer: "C-CLASH",
+};
+```
+
+- `elementBox(el)` → `{ id, type, layer, min:[x,y,z], max:[x,y,z] }` dari `solidsBounds(el.solids)`; elemen tanpa solids → `null`.
+- `findClashes(design, opts = {})` → array clash **deterministik**, urutan `pairKey = a|b` menaik (bukan urutan array), `a < b` secara leksikografis:
+  - `{ id: "clash_0001", a: "wall_0002", b: "wall_0011", kind: "wall/wall", overlap: [dx, dy, dz], volumeMm3, center: [cx, cy, cz] }`
+  - `overlap[i] = min(maxA[i], maxB[i]) - max(minA[i], minB[i])`; buang bila salah satu `<= tolMm`; buang bila `dx*dy*dz <= minOverlapMm3`.
+  - Bila jumlah kandidat pasangan > `maxPairs`, fungsi tetap jalan tetapi `summary.truncated = true` (tidak error).
+- `clashSummary(design, opts = {})` → `{ ok, elements, pairsChecked, clashes, totalVolumeMm3, totalVolumeM3, byKind: { "wall/wall": n }, truncated, hash }`; `hash` = 12 hex pertama sha256 dari JSON kanonik daftar clash (`id|a|b|dx|dy|dz|volumeMm3`, `\n`).
+- `clashToCSV(result)` → header `clash,a,b,kind,dx_mm,dy_mm,dz_mm,volume_mm3,volume_m3` + satu baris per clash, `\n`, escape kutip, angka dibulatkan (mm bulat, m³ 4 desimal).
+- `validateClash(result)` → `{ ok, issues[], clashes, totalVolumeM3 }`; `ok=false` bila ada clash dengan `a`/`b` kosong, `volumeMm3 <= 0`, atau `volumeMm3` tidak sama dengan `dx*dy*dz`.
+- `clashBoxes(design, opts = {})` → daftar `elementBox` terpakai (dipakai kartu UI untuk sorot pasangan).
+
+Tidak ada tipe elemen baru, tidak ada layer baru di `createDesign` (`layer` di `CLASH_DEFAULTS` hanya untuk impor/round-trip berikutnya — tidak dipakai untuk menulis elemen).
+
+### 3.2 Plumbing
+
+- Tool (`src/agent/tools.js`): `selm.clash.check` `{ csv?: boolean, ...CLASH_DEFAULTS }` → ringkasan, atau CSV bila `csv: true`.
+- API (`src/web/server.js`): `GET /api/clash-check` → 200 `{ ok: true, summary, clashes, boxes }`; `GET /api/export/clashes.csv` → 200 `text/csv`, attachment `selm-clashes.csv`. Desain kosong → 200 dengan `clashes: []`, `clashes: 0` (bukan error).
+- UI (`src/web/public/app.js` + `index.html`): kartu `#m5-clash` di tab **Basis** (sebelah `#m5-steelconn`), tombol `#btn-clash-run`, tabel 5 baris teratas + tautan CSV, dan catatan jujur "AABB, sudut dinding termasuk".
+- `docs/roadmap.md`, `docs/replace-all-matrix.md` baris #27, `docs/COMPETITORS.md` (baris P1 clash → ✅ saat rilis) diperbarui.
+
+### 3.3 Tes `tests/clash-detection.test.js` (5 tes)
+
+1. Demo house (`selm.house.layout {w:10000,d:8000,bedrooms:2}`) → **31 clash** semua `wall/wall`, `totalVolumeMm3 = 3832500000`, `totalVolumeM3 = 3.8325`; clash terbesar `wall_0002|wall_0011` `overlap [150, 3280, 2800]` `volumeMm3 1377600000`.
+2. Label (`A-ANNO`, tanpa solids) tidak pernah muncul di clash; elemen kosong → `clashes: []`.
+3. Determinisme: dua panggilan berturut-turut + urutan elemen diacak (`reverse()`) → daftar clash, `hash`, dan CSV **identik**.
+4. `clashToCSV` → header + 31 baris, kolom mm bulat, `volumeM3` 4 desimal; baris pertama `clash_0001,wall_0001,wall_0002,wall/wall,75,75,2800,15750000,0.0158`.
+5. `validateClash` 3 cek → `{ ok: true }` pada demo house; `baris tanpa b`/volume palsu → `{ ok: false }`.
+
+### 3.4 Kriteria penerimaan
+
+- Root **196 → 201/201**; `deterministic` tetap **56/56**; `cargo test --workspace --offline` tetap **17/17**.
+- `deterministic/scripts/verify.sh` → `VERIFY_OK`, `web: SELM Deterministic 1.34.0`, `EVIDENCE_OK version=1.34.0 renders=10 gui=22 dwg=31/37`.
+- Versi 1.34.0 di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + `launcher/manifest.json` latest 1.34.0; CHANGELOG root + deterministic; `docs/release-notes/v1.34.0.md`.
+- Rilis `v1.34.0-deterministic`: **60 aset**, 4/4 `.sha256` lolos, tar.gz 11 entri glibc maks 2.35, zip 9 entri tanpa `VCRUNTIME140`, smoke GUI arsip `SMOKE_GUI_OK`.
+- `GET /api/clash-check` di server root → 200 dengan `clashes: 31` untuk demo house; `GET /api/export/clashes.csv` 200 `text/csv`.
+
+## 4. Referensi kode yang dipakai
+
+- `src/core/solids.js:114-125` — `solidsBounds(solids)` (sumber `min`/`max`).
+- `src/core/design-graph.js:19-60` — `nextId`/`addElement`/`addElements` (id deterministik).
+- `src/core/geometry.js:310+` — `makeHouseLayout` (sumber demo house 27 elemen).
+- `src/core/takeoff.js` — pola ringkasan + CSV; `src/core/feature-tree.js` (v1.32.0) — pola `hash` 12 hex + CSV.
+- `src/agent/tools.js` — pendaftaran tool; `src/web/server.js` — pola endpoint `GET` + CSV.
+
+## 5. Angka acuan (diukur reviewer HOME-6 di `de49388`, dua proses Node segar)
+
+Demo house `selm.house.layout {w:10000, d:8000, bedrooms:2, bathrooms:1}` → **27 elemen** (17 wall / 5 floor / 5 label), layer `A-WALL`/`A-FLOOR`/`A-ANNO`.
+
+| Ukuran | Nilai |
+| --- | --- |
+| Pasangan diperiksa (tanpa label) | 26 elemen → 325 pasangan |
+| Clash (AABB, `tolMm 1`) | **31**, semua `wall/wall` (wall/floor 0, floor/floor 0) |
+| Total volume irisan | **3.8325 m³** (`3.832.500.000 mm³`) |
+| Clash terbesar | `wall_0002` | `wall_0011` → `overlap [150, 3280, 2800]`, `1.377.600.000 mm³` |
+| Clash terkecil | `overlap [75, 75, 2800]`, `15.750.000 mm³` (0,0158 m³) — **24 dari 31** clash bertipe ini; 3 clash `31.500.000 mm³`; 4 clash besar (571–1.377 juta mm³) |
+| 5 clash pertama (urut `a|b`) | `wall_0001|wall_0002`, `wall_0001|wall_0004`, `wall_0001|wall_0011`, `wall_0002|wall_0003`, `wall_0002|wall_0008` |
+
+Catatan: 24 clash `[75, 75, 2800]` adalah sudut dinding yang saling menumpuk karena ketebalan dinding 150 mm terbagi dua di titik sudut (75 + 75) — bukan kesalahan model. Karena itu `minOverlapMm3` default 1000 tetap membiarkannya muncul, tetapi kartu UI wajib menampilkan catatan jujur ini.
+
+## 6. Kalau ditunda
+
+Bila `feature-tree` (v1.32.0) dan `steel-connections` (v1.33.0) belum ada, spec ini tetap boleh dikerjakan lebih dulu — tidak ada dependensi kode ke keduanya; hanya nomor versi/test yang bergeser (root 186 → 191/191 bila clash dikerjakan sebagai v1.32.0).

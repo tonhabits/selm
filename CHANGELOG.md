@@ -3,6 +3,34 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run (pasca PR #28)
+
+- **Steady state, tidak ada PR merged baru** setelah PR #28 (`1def95b`, render critic per-room gap #8,
+  v1.19.0, sudah diverifikasi PASS): `gh pr list --state open` kosong; `gh issue list --state all` →
+  hanya #14/#17/#22 CLOSED; `gh release list` teratas tetap `v1.19.0-deterministic` (2026-12-29T23:46:15Z);
+  `git fetch origin --prune` tanpa perubahan — `HEAD == origin/main == 53a19b5` sebelum commit run ini.
+- Verifikasi di `53a19b5`: root `npm test` **120/120 pass** (32,3 s); `deterministic/npm test` **56/56**
+  (92,3 s); `cargo test --workspace --offline` **17/17** (selm-core 3, selm-formats 6, selm-nano 3,
+  selm-render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `bash deterministic/scripts/verify.sh` →
+  **VERIFY_OK** (web `SELM Deterministic 1.19.0` di :4581 — dinyalakan ulang via
+  `node src/cli.js web --port 4581` karena proses mati; `EVIDENCE_OK version=1.19.0 renders=10 gui=22
+  dwg=31/37`; `scripts syntax OK`; native check di-skip karena binary release belum dibangun).
+- **Drift dokumen diperbaiki**: empat spec antrean yang belum diimplementasikan masih bersasaran root
+  `115 → 120/120` padahal root sudah **120/120** sejak PR #28 → disinkronkan ke **120 → 125/125** di
+  `docs/walkthrough-js.md` (#9), `docs/model-export-js.md` (#13), `docs/data-viz.md` (#17),
+  `docs/brick-by-brick.md` (#18), plus pointer `docs/replace-all-matrix.md` (baris #9 walkthrough,
+  #9 data viz, #13, #18) dan `docs/roadmap.md` (3 baris); catatan "setelah PR #27 — root kini 115/115"
+  → "setelah PR #28 — root kini 120/120". Versi 1.19.0 konsisten (`deterministic/package.json`,
+  `deterministic/rust/Cargo.toml`, `launcher/manifest.json` latest 1.19.0, CLI web `--version`).
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Berikutnya (SELM-3): implementasi #9 walkthrough JS → #13 model export JS → #17 data viz →
+  #18 brick-by-brick; tiap PR wajib CHANGELOG + docs + release notes + bump versi + tag/rilis
+  `vX.Y.0-deterministic` + arsip Linux/Windows hari yang sama.
+- Berikutnya (reviewer): verifikasi PR antrean berikutnya (#9 66 segmen, spawn 2900,2320, castRay
+  2825/2245; #13 GLB BIN 10.080 B / STL 25.284 B / IFC4 27/42/262; #17 360 frame hash 12 hex;
+  #18 9.326 bata / 774 terbuang / 20,144 m³); kandidat spec lanjutan #15 texture PBR / env map.
+- **Verifikasi independen reviewer HOME-6 (`50c513b`)**: sinkron target test **120 → 125/125** benar di empat spec antrean (#9, #13, #17, #18) + pointer matrix (4 baris) + roadmap (3 baris); tidak ada sisa target `115 → 120` di dokumen antrean; klaim 120/120, 56/56, 17/17, VERIFY_OK, versi 1.19.0 cocok dengan verifikasi turn sebelumnya.
+
 ## Unreleased — review run (pasca PR #27, run 2)
 
 - **Steady state, tidak ada PR merged baru** setelah PR #27 (`1682c1b`, landing page gap #7, v1.18.0):

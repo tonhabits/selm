@@ -1007,7 +1007,7 @@ export function buildTools(runtime) {
 
   add("selm.export.model", "Export the design as a 3D model in JS: glb, obj (+mtl), stl (ascii or binary) or ifc4; without format returns the export summary only.", {
     type: "object",
-    properties: { format: { type: "string", enum: [...MODEL_FORMATS, "mtl"] }, scale: { type: "number" }, binary: { type: "boolean" }, summary: { type: "boolean" } },
+    properties: { format: { type: "string", enum: [...MODEL_FORMATS, "mtl"] }, scale: { type: "number" }, binary: { type: "boolean" }, psets: { type: "boolean" }, summary: { type: "boolean" } },
   }, async (args = {}) => {
     const design = runtime.project.design;
     if (!design.elements.length) return { ok: false, error: "No elements in design", errors: ["No elements in design"] };
@@ -1034,7 +1034,7 @@ export function buildTools(runtime) {
       if (binary) return { ok: true, format, binary: true, bytes: Buffer.from(stl.bytes).toString("base64"), bytesLength: stl.bytes.length, triangles: stl.triangles, summary, hash: stl.hash };
       return { ok: true, format, binary: false, text: stl.text, triangles: stl.triangles, summary, hash: stl.hash };
     }
-    const ifc = meshToIFC(meshes);
+    const ifc = meshToIFC(meshes, { psets: args.psets === true });
     return { ok: true, format, text: ifc.text, counts: ifc.counts, summary, hash: ifc.hash };
   });
 

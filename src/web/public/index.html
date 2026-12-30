@@ -383,8 +383,9 @@
                         <a class="btn ghost small" id="link-model-obj" href="/api/export/model.obj" download>selm-model.obj</a>
                         <a class="btn ghost small" id="link-model-stl" href="/api/export/model.stl" download>selm-model.stl</a>
                         <a class="btn ghost small" id="link-model-ifc" href="/api/export/model.ifc" download>selm-model.ifc</a>
+                        <a class="btn ghost small" id="link-model-ifc-pset" href="/api/export/model.ifc?psets=1" download>selm-model-pset.ifc</a>
                       </div>
-                      <div class="hint">GLB (mm→m, material baseColorFactor) / OBJ+MTL (mm, quad) / STL ASCII+binary (mm) / IFC4 SPF lite (IfcBuildingElementProxy + IfcFacetedBrep). Tanpa NORMAL/UV/tekstur/PSet; tanpa STEP/3MF/PDF (PDF tetap Rust).</div>
+                      <div class="hint">GLB (mm→m, material baseColorFactor) / OBJ+MTL (mm, quad) / STL ASCII+binary (mm) / IFC4 SPF lite (IfcBuildingElementProxy + IfcFacetedBrep; <b>?psets=1</b> menambah Pset_SELMCommon + IfcRelDefinesByProperties per elemen). Tanpa NORMAL/UV/tekstur, tanpa klasifikasi IfcWall/IfcSlab; tanpa STEP/3MF/PDF (PDF tetap Rust).</div>
                     </div>
                   </div>
                   <div class="m5-basis-card" id="m5-viz">

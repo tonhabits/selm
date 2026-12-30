@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.25.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.26.0)
+
+Versi 1.26.0 membawa **siklus 2 kompetitor + IFC4 PSet opsional + spec P0** (root JS: `meshToIFC` opsi `psets:true` → 27 PSet `Pset_SELMCommon` + 27 relasi, API `?psets=1`, link UI `#link-model-ifc-pset`; `docs/COMPETITORS.md` 15 rival dengan sumber resmi + rival baru Bentley MicroStation & DraftSight; lisensi Apache-2.0 selaras; `docs/visual-programming.md` + `docs/bim-ifc-native.md`). Verifikasi: root `npm test` 152/152; deterministic `npm test` 56/56.
 
 Versi 1.25.0 menambahkan **gap #14 Blender bridge** (root JS: `src/bridges/blender.js`, tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` + `GET /api/export/blender.py` + `POST /api/bridge/blender`, kartu Blender di tab Basis): script `bpy` deterministik `from_pydata` + Principled BSDF untuk 22 objek ber-solid (336 vertex/262 face/504 triangle/2 material), headless run opsional bila Blender terpasang (`--background --python`), dan `blenderStatus` cache 15 dtk (script-only tanpa Blender). Verifikasi: root `npm test` 151/151; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

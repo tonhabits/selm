@@ -1,3 +1,13 @@
+# Roadmap & Status — SELM Deterministic 1.26.0
+
+## Selesai di 1.26.0 (siklus 2 kompetitor + IFC4 PSet opsional + spec P0)
+
+- [x] **IFC4 PSet opsional**: `meshToIFC(..., { psets: true })` → 27 `IFCPROPERTYSET` `Pset_SELMCommon` + 27 `IFCRELDEFINESBYPROPERTIES` (counts `psets: 27`), default tanpa PSet tidak berubah; API `/api/export/model.ifc?psets=1` (attachment `selm-model-pset.ifc`), tool `selm.export.model`, link `#link-model-ifc-pset`; `tests/model-export.test.js` 6/6 (root 152/152).
+- [x] **Siklus 2 `docs/COMPETITORS.md`**: BricsCAD sumber resmi Bricsys store (€1,176/yr ex-tax, $1,298/yr USD storefront), Revit 3-year $9,020 (FAQ + compare resmi), rival baru Bentley MicroStation ($2,656/yr) & DraftSight ($299/$599/$399 per yr), Blender bridge ✅ 1.25.0; lisensi Apache-2.0 selaras (`deterministic/package.json`, `Cargo.toml`, root `package.json`).
+- [x] **Spec P0**: `docs/visual-programming.md` (node-graph deterministik 14 node/29 edge/5 elemen) + `docs/bim-ifc-native.md` (IfcWall/IfcSlab + PSet + IFC import round-trip 22 elemen/42 solid/336 vertex/262 face/504 triangle).
+- [x] **Version bump 1.26.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.26.0.
+- [x] **Verifikasi**: root `npm test` 152/152; deterministic `npm test` 56/56.
+
 ## Selesai di 1.25.0 (Blender bridge gap #14)
 
 - [x] **Gap #14 Blender bridge** (root JS): `src/bridges/blender.js` (`BLENDER_DEFAULTS`, `blenderStatus` cache 15 dtk, `blenderPayload`, `blenderScript` bpy deterministik + opsi `exportGlb`/`saveBlend`, `blenderRun` headless, `validateBlenderBridge`), tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` + `GET /api/export/blender.py` + `POST /api/bridge/blender`, kartu `#m5-blender`; `tests/blender-bridge.test.js` 5/5.

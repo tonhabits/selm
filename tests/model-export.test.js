@@ -133,6 +133,50 @@ test("meshToIFC emits IFC4 SPF lite with 27 proxies, 42 breps, 262 faces, loops 
   await rm(rt.dataDir, { recursive: true, force: true });
 });
 
+test("meshToIFC psets option adds Pset_SELMCommon + IfcRelDefinesByProperties without changing geometry counts", async () => {
+  const rt = await houseRuntime();
+  const meshes = modelMeshes(rt.project.design);
+  const base = meshToIFC(meshes);
+  const ps = meshToIFC(meshes, { psets: true });
+  assert.equal(base.counts.psets, 0);
+  assert.ok(!base.text.includes("IFCPROPERTYSET"));
+  assert.equal(ps.counts.proxies, 27);
+  assert.equal(ps.counts.breps, 42);
+  assert.equal(ps.counts.faces, 262);
+  assert.equal(ps.counts.loops, 262);
+  assert.equal(ps.counts.points, 368);
+  assert.equal(ps.counts.psets, 27);
+  assert.equal((ps.text.match(/IFCPROPERTYSET\(/g) || []).length, 27);
+  assert.equal((ps.text.match(/IFCRELDEFINESBYPROPERTIES\(/g) || []).length, 27);
+  assert.equal((ps.text.match(/'Pset_SELMCommon'/g) || []).length, 27);
+  assert.ok(ps.text.includes("IFCPROPERTYSINGLEVALUE('ElementId',$,"));
+  assert.ok(ps.text.includes("IFCPROPERTYSINGLEVALUE('Roughness',$,"));
+  assert.ok(ps.text.includes("IFCPROPERTYSINGLEVALUE('Opacity',$,"));
+  assert.ok(!ps.text.includes("##"));
+  assert.equal(meshToIFC(meshes, { psets: true }).hash, ps.hash);
+  const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+  const baseUrl = `http://127.0.0.1:${port}`;
+  try {
+    const res = await fetch(`${baseUrl}/api/export/model.ifc?psets=1`);
+    assert.equal(res.status, 200);
+    assert.ok((res.headers.get("content-disposition") || "").includes("selm-model-pset.ifc"));
+    const text = await res.text();
+    assert.ok(text.includes("IFCPROPERTYSET"));
+    assert.ok(!text.includes("##"));
+    const page = await fetch(`${baseUrl}/`).then((r) => r.text());
+    assert.ok(page.includes("link-model-ifc-pset"));
+    assert.ok(page.includes("/api/export/model.ifc?psets=1"));
+    const tool = await rt.runTool("selm.export.model", { format: "ifc", psets: true });
+    assert.equal(tool.counts.psets, 27);
+    assert.ok(tool.text.includes("IFCPROPERTYSET"));
+    const toolBase = await rt.runTool("selm.export.model", { format: "ifc" });
+    assert.equal(toolBase.counts.psets, 0);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+  await rm(rt.dataDir, { recursive: true, force: true });
+});
+
 test("model export API, tools, UI markup and empty design 400", async () => {
   const rt = await houseRuntime("Model Export Web");
   const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });

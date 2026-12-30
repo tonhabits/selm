@@ -4,6 +4,7 @@
   "description": "SELM — local-first Spatial Engineering & Layout Machine: deterministic CAD/BIM companion for SketchUp + AutoCAD with a tiny local neural DSL generator and parallel agent runtime.",
   "type": "module",
   "private": true,
+  "license": "Apache-2.0",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "demo": "node src/cli.js demo",

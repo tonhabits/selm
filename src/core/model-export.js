@@ -14,7 +14,7 @@ export const MODEL_CONTENT_TYPES = {
 
 export const MODEL_HONESTY_NOTES = [
   "GLB tanpa NORMAL/TEXCOORD/tekstur — warna rata dari material design, viewer melakukan flat shading.",
-  "IFC hanya IfcBuildingElementProxy + IfcFacetedBrep (tanpa PSet, tanpa klasifikasi IfcWall/IfcSlab, tanpa validasi buildingSMART).",
+  "IFC hanya IfcBuildingElementProxy + IfcFacetedBrep; opsi psets=true menambah Pset_SELMCommon + IfcRelDefinesByProperties per elemen (belum klasifikasi IfcWall/IfcSlab, belum validasi buildingSMART).",
   "STL tidak menyimpan satuan; konvensi SELM = mm. Tidak ada STEP AP214, 3MF, atau PDF di JS (PDF tetap Rust).",
 ];
 
@@ -395,7 +395,7 @@ function ifcStr(v) {
   return `'${String(v ?? "").replace(/'/g, "''")}'`;
 }
 
-export function meshToIFC(meshes, { projectName = "SELM", storeyName = "Level 1" } = {}) {
+export function meshToIFC(meshes, { projectName = "SELM", storeyName = "Level 1", psets = false } = {}) {
   let next = 1;
   const lines = [];
   const add = (body) => {
@@ -430,6 +430,7 @@ export function meshToIFC(meshes, { projectName = "SELM", storeyName = "Level 1"
   let breps = 0;
   let faces = 0;
   let loops = 0;
+  let psetsCount = 0;
   const proxyIds = [];
   for (const g of meshes) {
     const elementId = g.elementId;
@@ -459,6 +460,22 @@ export function meshToIFC(meshes, { projectName = "SELM", storeyName = "Level 1"
     const proxy = add(`IFCBUILDINGELEMENTPROXY(${ifcStr(ifcGuid(`${elementId}:proxy`))},$,'${String(g.name || elementId).replace(/'/g, "''")}',$,'${String(g.layer || "0").replace(/'/g, "''")}',#${placementId},${representation},'${String(elementId).replace(/'/g, "''")}',$)`);
     proxies++;
     proxyIds.push(proxy);
+    if (psets) {
+      const labelProp = (name, value) => add(`IFCPROPERTYSINGLEVALUE('${name}',$,IFCLABEL('${String(value ?? "").replace(/'/g, "''")}'),$)`);
+      const realProp = (name, value) => add(`IFCPROPERTYSINGLEVALUE('${name}',$,IFCREAL(${round6(Number(value) || 0)}),$)`);
+      const props = [
+        labelProp("ElementId", elementId),
+        labelProp("Type", g.type || ""),
+        labelProp("Layer", g.layer || "0"),
+        labelProp("Material", g.material || ""),
+        labelProp("Color", g.color || "#cccccc"),
+        realProp("Roughness", g.roughness ?? 0.8),
+        realProp("Opacity", g.opacity ?? 1),
+      ];
+      const pset = add(`IFCPROPERTYSET(${ifcStr(ifcGuid(`${elementId}:pset`))},$,'Pset_SELMCommon',$,(${props.map((id) => `#${id}`).join(",")}))`);
+      add(`IFCRELDEFINESBYPROPERTIES(${ifcStr(ifcGuid(`${elementId}:rel-pset`))},$,$,$,(#${proxy}),#${pset})`);
+      psetsCount++;
+    }
   }
 
   add(`IFCRELAGGREGATES(${ifcStr(ifcGuid(`${projectName}:rel-project-site`))},$,$,$,#${project},(#${site}))`);
@@ -481,7 +498,7 @@ export function meshToIFC(meshes, { projectName = "SELM", storeyName = "Level 1"
   const text = [...header, ...lines, ...footer].join("\n");
   return {
     text,
-    counts: { proxies, breps, faces, points: pointCount, loops },
+    counts: { proxies, breps, faces, points: pointCount, loops, psets: psetsCount },
     hash: sha12(text),
   };
 }

@@ -271,6 +271,28 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 - **Verifikasi independen reviewer HOME-6 (`cd73eb9`)**: klaim steady state cocok — HEAD `cdb00ba`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0; target antrean #18 sudah 136 → 141/141. Tidak ada drift.
 
+## 1.26.0 — siklus 2 kompetitor + IFC4 PSet opsional + spec P0 + rilis
+
+- **IFC4 PSet opsional (root JS)**: `meshToIFC(meshes, { psets: true })` menambah `IFCPROPERTYSET` `Pset_SELMCommon`
+  (ElementId, Type, Layer, Material, Color, Roughness, Opacity) + `IFCRELDEFINESBYPROPERTIES` untuk tiap elemen —
+  demo house **27 PSet / 27 rel**, counts `psets: 27`, geometri tetap 27 proxy / 42 brep / 262 face / 262 loop / 368
+  point; keluaran default tanpa `psets` tidak berubah. API `GET /api/export/model.ifc?psets=1` (attachment
+  `selm-model-pset.ifc`), tool `selm.export.model { format:"ifc", psets:true }`, link UI `#link-model-ifc-pset`;
+  `tests/model-export.test.js` 6/6 (root **152/152**).
+- **Siklus 2 `docs/COMPETITORS.md`** (web riset 2026-12-30): BricsCAD sumber resmi Bricsys store
+  (`bricsys.com/store/bricscad/configurator`, redirect toko resmi `bricscad.octave.com`) €1,176/yr ex-tax +
+  $1,298/yr storefront USD; Revit 3-year **$9,020** terverifikasi dari FAQ + compare resmi Autodesk; rival baru
+  #14 Bentley MicroStation ($2,656/yr Virtuoso subscription) dan #15 DraftSight ($299/$599/$399 per yr); Blender
+  bridge ✅ 1.25.0; lisensi diselaraskan **Apache-2.0** (`deterministic/package.json`, `Cargo.toml`, root
+  `package.json`).
+- **Spec P0 siap implementasi**: `docs/visual-programming.md` (node-graph deterministik, 14 node/29 edge/5 elemen,
+  target root 152 → 157/157) + `docs/bim-ifc-native.md` (IfcWall/IfcSlab + PSet + IFC import round-trip 22
+  elemen/42 solid/336 vertex/262 face/504 triangle, target 157 → 162/162).
+- **Version bump 1.26.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock (selm-* saja)/manifest latest 1.26.0;
+  CHANGELOG root + deterministic; `docs/release-notes/v1.26.0.md`; roadmap/portfolio/replacement-matrix/
+  reference-parity/rust-validation/loop-notes sinkron.
+- **Verifikasi**: root `npm test` 152/152; deterministic `npm test` 56/56; `verify.sh` VERIFY_OK 1.26.0.
+
 ## 1.25.0 — Blender bridge (gap #14) + rilis
 
 - **Gap #14 Blender bridge** (root JS): `src/bridges/blender.js` — `BLENDER_DEFAULTS` (BIN env/`blender`,

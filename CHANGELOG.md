@@ -22,6 +22,24 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - Antrean spec untuk SELM-3 tinggal **#18 brick-by-brick** (`docs/brick-by-brick.md`) — belum ada
   branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 
+## Unreleased — review run pasca PR #31 (steady state, run 4) + spec gap #14
+
+- **Steady state**: tidak ada PR merged baru setelah PR #31 (`43d5b42`, v1.22.0); `HEAD == origin/main == 7cd2236`;
+  tidak ada issue terbuka; release teratas tetap `v1.22.0-deterministic` (55 aset).
+- **Spec gap #14 Blender bridge ditambahkan**: `docs/blender-bridge.md` — `src/bridges/blender.js`
+  (`BLENDER_DEFAULTS`, `blenderStatus` deteksi biner + versi dengan cache 15 dtk, `blenderPayload`
+  dari `modelMeshes`, `blenderScript` teks Python `bpy` deterministik dengan `from_pydata` + Principled
+  BSDF + opsi `exportGlb`/`saveBlend`, `blenderRun` headless `--background --python` bila Blender
+  terpasang), tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` +
+  `GET /api/export/blender.py` + `POST /api/bridge/blender`, kartu **Blender** (`#m5-blender`),
+  `tests/blender-bridge.test.js` 5 tes (root **146 → 151/151**); angka acuan terukur: 27 elemen,
+  22 objek ber-solid (17 wall + 5 floor), 5 label dilewati, 336 vertex, 262 face, 504 triangle,
+  2 material (brick/concrete), bounds [-75,-75,-150]–[10075,8075,2800]; jujur: Blender tidak dibundel,
+  tanpa daemon, script-only bila tidak terpasang.
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Antrean SELM-3: #18 brick-by-brick (136 → 141/141), #15 texture PBR (141 → 146/146), #14 Blender bridge
+  (146 → 151/151).
+
 ## Unreleased — review run pasca PR #31 (steady state, run 3) + spec gap #15
 
 - **Steady state**: tidak ada PR merged baru setelah PR #31 (`43d5b42`, data viz gap #17, v1.22.0);

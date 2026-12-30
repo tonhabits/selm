@@ -3,6 +3,12 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi klaim kompetitor siklus 4 (5 rival baru) vs halaman resmi — 2026-12-31 00:2x WIB reviewer HOME-6
+
+- **Konteks**: 0 PR merged baru (PR terakhir tetap #47 v1.29.2; tidak ada PR/issue terbuka); WIP v1.30.0 builder di worktree bersama belum di-commit/PR. Reviewer memverifikasi klaim `docs/COMPETITORS.md` siklus 4 (commit `0d6610b`) terhadap halaman resmi yang diakses ulang 2026-12-31.
+- **Hasil: semua klaim harga/lisensi yang dicek cocok** — ZWCAD: "From $899, you own it forever", maintenance "$180/year Standard / $280/year Professional", klaim "1.98x as fast as AutoCAD" (catatan kaki uji vendor 500+ DWG), Professional $1,399 di halaman harga resmi zwsoft.com/product/zwcad/pricing; GstarCAD 2027: $209/$279/$314 per tahun + $524/$664/$784 perpetual (list $749/$949/$1,120; Premium $784 vs list $1120) di Eshop_sem; QCAD Professional $48.00 "Single user perpetual license"; Chief Architect Premier $1,995/yr, $166.25/bln, $229/bln; Sweet Home 3D GNU GPL v2+ ("version 2 ... or any later version"), v7.5, "over 10,000 3D models".
+- Catatan verifikasi ditambahkan ke `docs/COMPETITORS.md` §Siklus 4. Tidak ada koreksi harga; tidak ada issue `verification-finding`. Docs-only, versi tidak di-bump.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK); WIP v1.30.0 builder aktif lagi (cargo build 17:00 UTC) — 2026-12-30 17:0x UTC
 
 - **PR merged baru sejak verifikasi terakhir (`0d6610b`): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:47:31Z, v1.29.2); `gh pr list --state open` kosong; `gh issue list --state open` kosong; `git ls-remote --heads origin` tanpa branch baru (`feat/step-3mf*` / `feat/pdf-*` belum ada di origin).

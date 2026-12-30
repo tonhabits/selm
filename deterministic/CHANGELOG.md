@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — spec P1 `docs/bcf-lite.md` (gap #28, tindak lanjut opsi rekomendasi reviewer HOME-6)
+
+- Spec BCF 2.1 lite export (docs-only): `src/core/bcf.js` topic dari clash/review + viewpoint ortho + zip store-only (`zipStore` diekspor dari `step-3mf.js`), tool `selm.bcf.export`, API `GET /api/export/bcf` + `/api/bcf/summary`, kartu `#m5-bcf`, `tests/bcf-lite.test.js` 5/5, target v1.35.0 root 201 → 206/206. Jujur: tanpa snapshot PNG/komentar bertingkat/BCF API/import; GUID turunan sha256, id elemen SELM di atribut IfcGuid. Tanpa bump versi.
+
 ## Unreleased — run reviewer HOME-6: baseline v1.31.0 reverifikasi PASS (0 PR baru)
 
 - 0 PR merged baru sejak `de49388`; tidak ada PR/issue terbuka. Verifikasi di worktree bersih @ `a482a3f`: fresh `npm ci` OK (9 packages, 0 vulnerabilities, openskp 1.11.0), root 186/186, deterministic 56/56, cargo 17/17, `verify.sh` port 4799 **VERIFY_OK** (`web: SELM Deterministic 1.31.0`, `EVIDENCE_OK version=1.31.0 renders=10 gui=22 dwg=31/37`). Tidak ada drift versi (JS/Cargo/manifest 1.31.0); rilis `v1.31.0-deterministic` tetap 60 aset + 4 `.sha256`. `/api/feature-tree`, `/api/steel-connections`, `/api/clash-check` masih 404 (spec v1.32.0/v1.33.0/v1.34.0 antre). Docs-only, tanpa bump versi.

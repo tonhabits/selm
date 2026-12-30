@@ -238,7 +238,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Harga resmi (2026-12-30, store.solibri.com + solibri.com/our-offerings, per tahun per named license, "starting price"):** Starter **€99**, Essential **€1,428**, Advanced **€2,109**, Premium **€2,772**; tersedia named & concurrent; produk legacy (Office/CheckPoint/Anywhere/Site) **tidak dijual lagi** ke pelanggan baru; token package terpisah.
 - **SELM sudah setara:** BIM native IFC4 bertipe + PSet (1.28.0) + `validateBIM`/`validate*` deterministik, takeoff/BOM, 5D cost/NRM1, deterministik mm + hash, tanpa langganan.
 - **SELM belum:** rule-based model checking, clash detection matrix, IDS, BCF issue export/import, WebChecker/automation server, point cloud.
-- **Gap + prioritas:** **P1** rule check lite + **P1** BCF 2.1 lite export (spec kandidat); **P2** IDS subset.
+- **Gap + prioritas:** **P1** rule check lite + **P1** BCF 2.1 lite export (spec siap `docs/bcf-lite.md` 2026-12-31); **P2** IDS subset.
 - **Sumber:** https://store.solibri.com/en · https://www.solibri.com/our-offerings · https://www.solibri.com/products/legacy-products (diakses 2026-12-30).
 
 ### 2.26 Bluebeam Revu — markup/measure PDF + kolaborasi dokumen
@@ -293,7 +293,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P2 | Library furnitur prosedural lite | Sweet Home 3D | kandidat (siklus 4) |
 | P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
 | P1 | Clash detection deterministik (AABB antar elemen, laporan CSV) | Navisworks, Solibri, BIMcollab | **⬜ spec siap 2026-12-31** (reviewer HOME-6): [`clash-detection.md`](clash-detection.md) — `src/core/clash.js`, API `/api/clash-check` + CSV, target v1.34.0 root 196 → 201/201; AABB saja (bukan mesh eksak/federasi NWD) |
-| P1 | BCF 2.1 lite export (topic + viewpoint + komentar dari `elementId`) | BIMcollab, Solibri | kandidat (siklus 5) — spec `docs/bcf-lite.md` belum ditulis |
+| P1 | BCF 2.1 lite export (topic + viewpoint dari `elementId`) | BIMcollab, Solibri | **⬜ spec siap 2026-12-31** (reviewer HOME-6): [`bcf-lite.md`](bcf-lite.md) — `src/core/bcf.js` (topic dari clash/review, zip store-only, `bcfGuid` sha256, `bcfMarkupXML`), target v1.35.0 root 201 → 206/206; jujur: tanpa snapshot PNG/komentar bertingkat/BCF API/import |
 | P2 | Rule check lite (validasi properti PSet + IDS subset) | Solibri | kandidat (siklus 5) |
 | P2 | Markup/annotasi PDF + compare dua versi gambar | Bluebeam Revu | kandidat (siklus 5) |
 | P2 | `diffDesigns(a,b)` lokal (versioning tanpa server) | Speckle | kandidat (siklus 5) |

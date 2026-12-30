@@ -1,5 +1,11 @@
 # Changelog — SELM
 
+## Unreleased — spec P1 `docs/bcf-lite.md` (tindak lanjut opsi rekomendasi run reviewer HOME-6) — 2026-12-31
+
+- **Spec gap #28 ditulis (docs-only, kode tidak berubah)**: `docs/bcf-lite.md` — BCF 2.1 lite export dari data yang sudah ada (clash detection #27, sheet review #22, `elementId` deterministik). Rencana: `src/core/bcf.js` (`BCF_DEFAULTS` stamp konstan `1970-01-01T00:00:00`, `BCF_HONESTY_NOTES`, `bcfGuid` GUID deterministik sha256 format `8-4-4-4-12`, `bcfTopicsFromClashes`, `bcfTopicsFromReview`, `bcfViewpoint` OrthogonalCamera, `bcfMarkupXML` dengan escape XML, `bcfFromDesign` zip store-only memakai `zipStore` yang diekspor dari `step-3mf.js`, `bcfSummary` hash 12 hex, `validateBcf`), tool `selm.bcf.export`, API `GET /api/export/bcf` (attachment `selm-issues.bcf`) + `GET /api/bcf/summary`, kartu `#m5-bcf` di tab Basis, `tests/bcf-lite.test.js` 5/5, target **v1.35.0** root **201 → 206/206** (menyusul feature tree v1.32.0, steel connections v1.33.0, clash detection v1.34.0).
+- **Batas jujur di spec**: bukan BCF 2.1 penuh — tanpa snapshot PNG, tanpa komentar bertingkat/`<DocumentReference>`, tanpa BCF API server, tanpa import BCF; GUID topik turunan sha256 (bukan GUID IFC) dan id elemen SELM (`wall_0001`) ditulis di atribut `IfcGuid` sebagai pemetaan lite.
+- Pointer diperbarui: `docs/replace-all-matrix.md` (baris gap #28), `docs/roadmap.md`, `docs/COMPETITORS.md` §3 (baris P1 BCF → spec siap 2026-12-31, catatan Solibri). Docs-only, versi tidak di-bump (engine tetap 1.31.0).
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.31.0 reverifikasi PASS (186/56/17, VERIFY_OK) — 2026-12-31
 
 - **0 PR merged baru** sejak verifikasi terakhir (`de49388`): PR merged terbaru tetap **#54** (`78c8704`, 2026-12-30T21:04:05Z); `gh pr list --state open` kosong; `gh issue list --state open` kosong (issue #53 & #49 CLOSED); `origin/main` sebelum run = `a482a3f` (spec clash detection, docs-only) → diverifikasi apa adanya.

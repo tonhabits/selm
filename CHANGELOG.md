@@ -3,6 +3,45 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi PR #36 + rilis v1.25.0-deterministic (HOME-6, PASS)
+
+- **PR #36 merged**: `feat/blender-bridge` (`d1134b8`) → merge commit `9f86c3a` (2026-12-30T06:13:28Z);
+  rilis **`v1.25.0-deterministic`** published 06:14:02Z, workflow `Release archives (Linux + Windows)`
+  `52692944057` **success**, **56 aset** (`selm-1.25.0-linux-x86_64.tar.gz` 7.372.657 B,
+  `selm-1.25.0-windows-x86_64.zip` 6.985.589 B, `selm-rs` 5.616.752 B, `selm-gui` 10.685.736 B,
+  `smoke-gui.sh` 3.117 B sha256 `35643b1a…` identik `deterministic/scripts/smoke-gui.sh`,
+  `release-notes-v1.25.0.md` sha256 `54d24c23…` identik `docs/release-notes/v1.25.0.md`).
+- **Verifikasi kode di `main` (`9f86c3a`)**: root `npm test` **151/151 pass** (5 tes baru di
+  `tests/blender-bridge.test.js`, 146 → 151),
+  `deterministic/npm test` **56/56 pass**, `cargo test --workspace --offline` **17/17 pass**
+  (core 3, formats 6, nano 3, render 5), `node deterministic/src/cli.js --version` → `SELM Deterministic 1.25.0`,
+  `deterministic/scripts/verify.sh` dengan `SELM_WEB_PORT=4594` (server `deterministic/src/cli.js web --port 4594`)
+  → **VERIFY_OK** (`web: SELM Deterministic 1.25.0`, `EVIDENCE_OK version=1.25.0 renders=10 gui=22 dwg=31/37`).
+- **Probe fitur Blender bridge (angka spec cocok persis)**: `modelMeshes` 27 (17 wall/5 floor/5 label) →
+  `blenderPayload` **22 objek**, **5 skippedLabels**, **336 vertex / 262 face / 504 triangle**, **2 material**
+  (brick `[0.4621,0.1301,0.0123,1]` roughness 0.9, concrete `[0.3231,…]` roughness 0.85); `blenderScript(demo)`
+  hash **`65c6715414d8`** deterministik (dua panggilan identik), 13.942 B, 41 baris, memuat `import bpy`,
+  `read_factory_settings`, `from_pydata`, `Principled BSDF`, `SELM_BLENDER_OK`; `export_scene.gltf` hanya dengan
+  `exportGlb:true`, `save_as_mainfile` hanya dengan `saveBlend:true`; `blenderStatus()` → `{ok:false,installed:false,
+  mode:"script-only"}`; `blenderRun(demo)` → `{ok:false,error:"Blender not found (script-only mode)"}` (tidak throw);
+  desain kosong → `{ok:false,error:"No mesh objects in design"}`.
+- **Live API** (server root :4594): `GET /api/blender/status` 200, `GET /api/export/blender.py` 200
+  `text/x-python` attachment `selm-blender.py` (26.214 B untuk proyek default; `?exportGlb=1&saveBlend=1`
+  memuat 2 penanda), `POST /api/bridge/blender` `{action:"script"}` 200 / `{action:"zzz"}` **400**, marker UI
+  `#m5-blender`/`#btn-blender-script`/`#link-blender-py`/`#blender-status` + `loadBlenderCard` ada.
+- **Smoke test arsip rilis v1.25.0**: Linux tar.gz sha256 `d1016404…`, 11 entri, `bin/selm`/`selm-rs --version` →
+  `selm-rs 1.25.0`, `objdump -T` GLIBC maks **2.35**, `ldd selm-gui` tanpa library hilang,
+  `smoke-gui.sh` pada binary hasil ekstrak → **SMOKE_GUI_OK** (`no_display rc=1` pesan `selm-gui error`,
+  `alive_at_8s=yes`, `window=SELM Deterministic`, `clean_exit rc=0`, screenshot 347.588 B).
+  Windows zip sha256 `cb7ce87b…`, 9 entri `/`, `unzip -t` OK, `selm-gui.exe` 10.435.072 B + `selm-rs.exe` 6.695.936 B,
+  byte `VCRUNTIME140` **nihil** di kedua exe, `objdump -p` hanya DLL sistem (kernel32/shlwapi/user32/gdi32/ntdll/ole32/
+  shell32/bcryptprimitives/OPENGL32). Versi 1.25.0 konsisten di `deterministic/package.json`, `deterministic/rust/Cargo.toml`,
+  `launcher/manifest.json` (latest 1.25.0), web/MCP/CLI/recovery.
+- **Tidak ada temuan fungsional**; tidak ada issue `verification-finding` baru; docs tidak drift
+  (matrix #14 → ✅, roadmap, `docs/blender-bridge.md` checklist + bukti, release notes).
+- **Antrean**: siklus 2 `docs/COMPETITORS.md` + spec P0 (visual programming node-graph, BIM native + IFC4 PSet);
+  sisa jujur JS: PDF/STEP/3MF export, foto/HDRI Poly Haven asli, data publik eksternal + narasi TTS data viz.
+
 ## Unreleased — review run PR #35 + rilis v1.24.1-deterministic (HOME-6, PASS)
 
 - **PR #35 merged**: `feat/release-smoke` (`e8b295d`) → merge commit `31652f9` (2026-12-30T05:37:40Z); workflow

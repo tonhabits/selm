@@ -104,3 +104,10 @@ Diukur reviewer HOME-6 di `7cd2236` dengan runtime segar `SelmRuntime` + `selm.h
 - `blenderStatus()` tanpa Blender → `{ ok:false, installed:false, bin:"blender", version:null, mode:"script-only" }`; `blenderRun(demo)` → `{ ok:false, error:"Blender not found (script-only mode)" }` (tidak throw).
 - API live: `GET /api/blender/status` 200; `GET /api/export/blender.py` 200 `text/x-python` attachment `selm-blender.py`; desain kosong → 400; `POST /api/bridge/blender` action `script` 200 (22 objek / 504 triangle / hash), action tak dikenal → 400; UI markers ada di HTML + `loadBlenderCard` di `app.js`.
 - Jujur: Blender tidak dibundel; headless run hanya bila Blender terpasang; tanpa render Cycles/EEVEE; tanpa file `.blend` biner di JS; script memakai `from_pydata` (bukan impor GLB/IFC).
+
+## 10. Verifikasi reviewer HOME-6 (2026-12-30, PR #36 merge `9f86c3a`)
+
+- PASS, tidak ada temuan. Angka §3/§9 diukur ulang dengan runtime segar: 22 objek / 5 `skippedLabels` / 336 vertex / 262 face / 504 triangle / 2 material, hash `65c6715414d8` (13.942 B, 41 baris) identik dua panggilan → deterministik.
+- Tes di `9f86c3a`: root **151/151**, deterministic **56/56**, cargo **17/17**, CLI `SELM Deterministic 1.25.0`, `deterministic/scripts/verify.sh` (`SELM_WEB_PORT=4594`) **VERIFY_OK** (`EVIDENCE_OK version=1.25.0`).
+- API live: `/api/blender/status` 200, `/api/export/blender.py` 200 `text/x-python` attachment `selm-blender.py` (opsi `exportGlb`/`saveBlend` menambah `export_scene.gltf`/`save_as_mainfile`), `POST /api/bridge/blender` `script` 200 / action tak dikenal 400; marker UI lengkap.
+- Rilis `v1.25.0-deterministic`: workflow `52692944057` success, 56 aset; Linux tar.gz 11 entri, `selm-rs 1.25.0`, GLIBC maks 2.35, `smoke-gui.sh` pada binary ekstrak → **SMOKE_GUI_OK**; Windows zip 9 entri, kedua exe tanpa `VCRUNTIME140`.

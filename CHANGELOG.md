@@ -3,6 +3,27 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run pasca PR #31 (steady state)
+
+- **Steady state, tidak ada PR merged baru** setelah PR #31 (`43d5b42`, data viz gap #17, v1.22.0):
+  `gh pr list --state open` kosong, `gh pr list --state all` terakhir = #31; `gh issue list --state all`
+  hanya #14/#17/#22 (CLOSED, tidak ada issue terbuka); `gh release list` teratas tetap
+  `v1.22.0-deterministic`; `git fetch origin` tanpa perubahan — `HEAD == origin/main == cdb00ba`,
+  worktree reviewer bersih.
+- Verifikasi ulang di `cdb00ba`: root `npm test` **136/136 pass** (16,1 s); `deterministic/npm test`
+  **56/56 pass**; `cargo test --workspace --offline` **17/17 pass** (selm-core 3, selm-formats 6,
+  selm-nano 3, selm-render 5); `bash deterministic/scripts/verify.sh` → **VERIFY_OK**
+  (`web: SELM Deterministic 1.22.0`, `EVIDENCE_OK version=1.22.0 renders=10 gui=22 dwg=31/37`; native
+  check di-skip karena binary release belum dibangun). Catatan path: `scripts/verify.sh` ada di
+  `deterministic/scripts/verify.sh`, bukan di root; cek health :4581 butuh web server yang jalan lebih dulu.
+- Drift dokumen: **tidak ada** — `docs/replace-all-matrix.md` (136/136 root, 56/56 deterministic,
+  17/17 cargo), `docs/reference-parity.md`, `deterministic/README.md`, `deterministic/CHANGELOG.md`
+  cocok dengan hasil ukur; versi 1.22.0 konsisten di `deterministic/package.json`, `Cargo.toml`,
+  `launcher/manifest.json` (latest 1.22.0) dan release notes `docs/release-notes/v1.22.0.md`.
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Antrean spec untuk SELM-3 tinggal **#18 brick-by-brick** (`docs/brick-by-brick.md`, target root
+  141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
+
 ## 1.22.0 — data viz deterministik Remotion-style di JS (gap #17) + rilis
 
 - **Gap #17 data viz Remotion-style** (root JS): `src/core/data-viz.js` (`VIZ_DEFAULTS` 30 fps / 4 dtk /

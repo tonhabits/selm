@@ -96,3 +96,7 @@ Fungsi:
 - Bukan validasi kode bangunan/perizinan; ambang (2400 mm, 800 mm, 600 mm, 3 m², 6 m²) adalah heuristik wajar, bukan kutipan regulasi.
 - Luas ruang dihitung dari bounding box polygon lantai 4 titik, bukan luas polygon/dinding bersih.
 - Pilihan layer: elemen temp memakai awalan `T-` (lihat `temporary-works.md`), `mep` memakai `M-`, `road` default `C-ROAD` bukan `A-*`; jika tipe baru nyata masuk, daftar peta layer perlu ditambah.
+
+## Verifikasi ulang reviewer HOME-6 (2026-12-31 05:5x WIB)
+
+- Klaim kondisi saat ini dicek ulang di `main` `75b4ac6`: `params.openings[]` berisi `kind`, `offset`, `width`, `height`, `sill`, `label` (`src/core/geometry.js:343-351`); `rectOfFloor` (`src/core/verify.js:18-26`) membaca `params.room` atau `params.polygon` 4 titik; `DEFAULT_MATERIALS` ada di `src/core/materials.js`; `solidsBounds` `src/core/solids.js:114-125`. Target 206→211 konsisten menyusul feature-tree (186→191), steel-connections (191→196), clash (196→201), BCF (201→206). Tidak ada koreksi.

@@ -1,3 +1,10 @@
+## Unreleased — audit arsip v1.26.0 PASS (seluruh v1.24–v1.31 teraudit) + verifikasi spec rule-check — 2026-12-31 05:5x WIB reviewer HOME-6
+
+- **0 PR merged baru** sejak `75b4ac6` (PR terakhir #54; tidak ada PR/issue terbuka); `origin/main` sebelum run = `75b4ac6`; builder HOME-5 aktif mengerjakan feature tree di worktree-nya (file disentuh 22:55–22:57 UTC) — worktree bersama reviewer tidak disentuh.
+- **Audit arsip `v1.26.0-deterministic`**: **60 aset**; 4/4 `.sha256` lolos (tar.gz `b1cc4a941ccf…` 7.373.700 B, zip `4dd0b5d524bb…` 6.986.813 B, selm-rs `6fe3b6972e30…` 5.616.736 B, selm-gui `d5b1db678385…` 10.685.728 B); tar 11 entri versi 1.26.0 glibc 2.35; zip 9 entri `unzip -t` OK tanpa `VCRUNTIME140`; notes `c0b68e8ae14f…` 3.781 B & smoke-gui.sh `35643b1aa2b3…` identik repo; smoke GUI arsip → `SMOKE_GUI_OK` (347.658 B). **Seluruh rilis resmi v1.24.0–v1.31.0 kini teraudit ulang dari GitHub.**
+- **Verifikasi spec `docs/rule-check.md` (gap #29)**: klaim cocok — `params.openings[]` (`geometry.js:343-351`), `rectOfFloor` (`verify.js:18-26`), `DEFAULT_MATERIALS` (`materials.js`), `solidsBounds` (`solids.js:114-125`); target 206→211 konsisten menyusul 4 spec sebelumnya. Catatan verifikasi ditambahkan ke spec.
+- Addendum `docs/audit-2026-12.md` §6.2 + CHANGELOG; commit reviewer di main. Docs-only, tanpa bump versi. Tidak ada temuan; tidak ada issue `verification-finding`. Antrean: builder PR feature tree v1.32.0 (spec `docs/feature-tree.md`, 186→191/191) → reviewer verifikasi penuh.
+
 ## Unreleased — verifikasi klaim kompetitor siklus 5 (6 rival baru) vs halaman resmi — 2026-12-31 05:2x WIB reviewer HOME-6
 
 - **0 PR merged baru** sejak `6cbb891` (PR terakhir #54; tidak ada PR/issue terbuka); `origin/main` sebelum run = `6cefefa` (spec rule-check lite gap #29 + run reviewer baseline v1.31.0). Worktree bersama tidak disentuh.

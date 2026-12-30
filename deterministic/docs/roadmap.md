@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.26.0
+## Selesai di 1.27.0 (visual programming node-graph gap P0)
+
+- [x] **Node-graph deterministik** (`src/core/nodegraph.js`): 10 tipe node, `validateNodeGraph`, `evalNodeGraph`, `exampleNodeGraph` 14 node/29 edge/5 elemen (4 wall + 1 floor), bounds [-75,-75,-150]–[10075,8075,2800], hash `a0e05b5fa702`; tool `selm.nodegraph.example`/`eval`, API `GET /api/nodegraph/example` + `POST /api/nodegraph/eval`, kartu `#m5-nodegraph`; `tests/visual-programming.test.js` 5/5.
+- [x] **`verify.sh`**: simpan output penuh `npm test` saat gagal (catatan reviewer HOME-6), `tail -12` saat sukses.
+- [x] **Version bump 1.27.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.27.0.
+- [x] **Verifikasi**: root `npm test` 157/157; deterministic `npm test` 56/56.
+
 
 ## Selesai di 1.26.0 (siklus 2 kompetitor + IFC4 PSet opsional + spec P0)
 

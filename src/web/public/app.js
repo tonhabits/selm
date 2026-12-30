@@ -1529,6 +1529,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-bricks-build")) { loadBricksCard(true); return; }
     if (e.target.closest?.("#btn-textures-build")) { loadTexturesCard(true); return; }
     if (e.target.closest?.("#btn-blender-script")) { loadBlenderCard(true); return; }
+    if (e.target.closest?.("#btn-nodegraph-eval")) { loadNodegraphCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2268,6 +2269,7 @@ function renderBasis() {
   loadBricksCard(false);
   loadTexturesCard(false);
   loadBlenderCard(false);
+  loadNodegraphCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2405,6 +2407,31 @@ async function loadTexturesCard(report) {
     if (report) toast(`Textures: ${p.materials} material · ${p.env} env · hash ${p.hash}`, "ok");
   } catch (e) {
     host.innerHTML = `<div class="hint stress-fail">Textures: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadNodegraphCard(report) {
+  const host = $("nodegraph-summary");
+  if (!host) return;
+  try {
+    const r = report
+      ? await api("/api/nodegraph/eval", { method: "POST", body: JSON.stringify({}) })
+      : await api("/api/nodegraph/example");
+    const e = report ? r : r.evaluation;
+    if (!e || !e.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc((e && e.error) || r.error || "Node graph gagal")}</div>`;
+      return;
+    }
+    const c = e.counts || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(c.nodes)}</b> node · <b>${esc(c.edges)}</b> edge · ${esc(c.elements)} elemen (${esc(c.walls)} wall + ${esc(c.floors)} floor)</div>
+      <div class="b-item">Bounds ${esc((e.bounds.min || []).join(", "))} → ${esc((e.bounds.max || []).join(", "))} · hash ${esc(e.hash)}</div>
+    </div>`;
+    const meta = $("nodegraph-meta");
+    if (meta) meta.textContent = `${c.nodes} node · ${c.edges} edge · ${e.hash}`;
+    if (report) toast(`Node graph: ${c.nodes} node · ${c.elements} elemen · hash ${e.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Node graph: ${esc(err.message)}</div>`;
   }
 }
 

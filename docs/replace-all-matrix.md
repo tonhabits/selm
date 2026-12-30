@@ -9,8 +9,8 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 ## 0. Ringkasan eksekutif
 
 - **11 video referensi** ditonton ulang frame-by-frame: **1.354 frame**, **90 contact sheet** (1 frame / 4 detik, 4×4 berlabel timestamp). Semua 90 sheet diperiksa visual; temuan ada di `docs/research/videos.md`.
-- **SELM JS (root)**: 152/152 test lulus; 5D Model workspace (KPI, 18 packages, 3D, Drawings 10 sheet, Programme, Cash flow, Cost plan, Basis, right panel, timeline, Save copy/Undo/Reset all); 10 construction sheets; benchmark 752 High St diperbarui (38 schedule rows, 9 entry doors, vector 637.54 m² / -0.243%); CDP 5D Model **0 console error**.
-- **SELM-3 Rust (`deterministic/`)**: v1.26.0 di `origin/main` (rilis v1.26.0-deterministic: siklus 2 kompetitor + IFC4 PSet opsional + spec P0 visual programming/BIM native + Blender bridge gap #14 (script bpy + headless run opsional) + smoke test GUI rilis + arsip self-contained (Linux/Windows) + texture PBR + env map JS gap #15 + brick-by-brick JS gap #18 + data viz JS gap #17 + model export JS gap #13 + walkthrough first-person JS gap #9 + render critic per-room gap #8 + landing page + upgrade pricing gap #7 + driver briefing video gap #5 + bid proposal/pitch deck gap #6 + Excel/ProjectLibre import gap #12 + flood/drainage gap #4 + stress test gap #3 + launcher manager + temporary works + arsip Linux `.tar.gz` + Windows `.zip` via workflow matrix); 6 crate, GUI 9 tab, path tracer PBR, walkthrough first-person, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section (potongan), vector benchmark 637.54 m² (-0.243%), 38 window rows, 9 entry doors, 153.104 m² frame, 115.93 m² glazed, 19.44 m² entry doors.
+- **SELM JS (root)**: 157/157 test lulus; 5D Model workspace (KPI, 18 packages, 3D, Drawings 10 sheet, Programme, Cash flow, Cost plan, Basis, right panel, timeline, Save copy/Undo/Reset all); 10 construction sheets; benchmark 752 High St diperbarui (38 schedule rows, 9 entry doors, vector 637.54 m² / -0.243%); CDP 5D Model **0 console error**.
+- **SELM-3 Rust (`deterministic/`)**: v1.27.0 di `origin/main` (rilis v1.27.0-deterministic: visual programming node-graph deterministik gap P0 + siklus 2 kompetitor + IFC4 PSet opsional + spec P0 visual programming/BIM native + Blender bridge gap #14 (script bpy + headless run opsional) + smoke test GUI rilis + arsip self-contained (Linux/Windows) + texture PBR + env map JS gap #15 + brick-by-brick JS gap #18 + data viz JS gap #17 + model export JS gap #13 + walkthrough first-person JS gap #9 + render critic per-room gap #8 + landing page + upgrade pricing gap #7 + driver briefing video gap #5 + bid proposal/pitch deck gap #6 + Excel/ProjectLibre import gap #12 + flood/drainage gap #4 + stress test gap #3 + launcher manager + temporary works + arsip Linux `.tar.gz` + Windows `.zip` via workflow matrix); 6 crate, GUI 9 tab, path tracer PBR, walkthrough first-person, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section (potongan), vector benchmark 637.54 m² (-0.243%), 38 window rows, 9 entry doors, 153.104 m² frame, 115.93 m² glazed, 19.44 m² entry doors.
 - **Yang belum digantikan (jujur)**: PDF/STEP/3MF export di JS (GLB/OBJ/STL/IFC4 sudah lewat JS 1.21.0), foto/HDRI Poly Haven asli (JS: tekstur prosedural 1.24.0), data publik eksternal + narasi TTS untuk data viz.
 - **Model proprietary** (GPT-6.3 Astra, GPT-6.2 Astra, Claude Opus 5.6, Claude Fable 5.2, GPT-Ada) **tidak** direcovery/dicloning; tidak ada klaim ekuivalensi. Yang diukur hanya perilaku eksternal dari video/benchmark publik dan model lokal sendiri (SELM-Nano 109.219 params + Qwen2.5 lokal di Rust).
 
@@ -87,7 +87,7 @@ Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh SELM (root 
 
 ## 5. Matriks AutoCAD & SketchUp (cross-link SELM-3 Rust)
 
-| Kemampuan | Status SELM Rust v1.26.0 | Bukti / catatan |
+| Kemampuan | Status SELM Rust v1.27.0 | Bukti / catatan |
 | --- | --- | --- |
 | DXF R2000 (AC1015) tulis | ✅ | Writer lengkap; ezdxf strict audit 0 error / 0 fix (demo 827 entitas, 752 1188 entitas) |
 | DXF baca / round-trip | ✅ | Parser section-aware; round-trip exact 38/38 elemen; import LibreDWG `example_2000.dxf` 21 entitas |
@@ -161,7 +161,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 
 ## 8. Bukti terukur SELM JS (root)
 
-- **Test**: `npm test` → **152/152 lulus** (agent, benchmark, control, core, dsl, dxf, model5d, nano, sunlight, takeoff, web + nrm1 4 + earned-value 5 + baseline 4 + element-refs 3 + sheet-review 4 + polyhedron 4 + mep 5 + share 3 + temporary-works 5 + launcher 8 + stress 5 + flood 5 + schedule-import 5 + bid 5 + driver-briefing 5 + landing 5 + render-critic 5 + walkthrough 5 + model-export 6 + data-viz 6 + brick-by-brick 5 + texture-pbr 5 + blender-bridge 5).
+- **Test**: `npm test` → **157/157 lulus** (agent, benchmark, control, core, dsl, dxf, model5d, nano, sunlight, takeoff, web + nrm1 4 + earned-value 5 + baseline 4 + element-refs 3 + sheet-review 4 + polyhedron 4 + mep 5 + share 3 + temporary-works 5 + launcher 8 + stress 5 + flood 5 + schedule-import 5 + bid 5 + driver-briefing 5 + landing 5 + render-critic 5 + walkthrough 5 + model-export 6 + data-viz 6 + brick-by-brick 5 + texture-pbr 5 + blender-bridge 5 + visual-programming 5).
 - **5D Model CDP** (Edge headless 1440×900, 0 console error):
   - KPI: `Rp 103.5 jt`, `Rp 1.3 jt`, `2026-05-05`, `0.0 wks`, `Rp 87.0 jt` (80 m², 120 hari).
   - Packages: 18/18; toggle roofing → 17/18, planned to date `Rp 87.0 jt` → `Rp 73.8 jt`.
@@ -180,7 +180,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 
 ## 9. Bukti terukur SELM-3 Rust (`deterministic/`)
 
-- **Versi**: v1.26.0 di `origin/main`, 6 crate (`selm-cli`/binary `selm-rs`, `selm-core`, `selm-formats`, `selm-gui`, `selm-nano`, `selm-render`).
+- **Versi**: v1.27.0 di `origin/main`, 6 crate (`selm-cli`/binary `selm-rs`, `selm-core`, `selm-formats`, `selm-gui`, `selm-nano`, `selm-render`).
 - **Test (validasi 2026-12-29)**: `deterministic/npm test` 56/56 pass (butuh `npm install` di `deterministic/`), `cargo test --workspace` 17/17 pass; benchmark takeoff 639.1 m² (error 0%), vector 637.54 m² (-0.243%), 9 entry doors.
 - **GUI**: 9 tab (2D Plan, 3D Model, Walkthrough, Takeoff, Layers, Inspector, Nano AI, Render, Files & Export); menu File/Edit/View/Tools/Help; shortcut `1`–`9`, `Ctrl+S`, `Ctrl+Z/Y`, `Ctrl+D`, `Del`, panah.
 - **Render**: path tracer PBR CPU; env map equirect; sky sunset; soft shadow 1°; turntable 24 frame → MP4; **1.7.0** PDF plot A4/A3/A2 + title block + scale bar; **1.8.0** multi-page PDF (plan + isometric axonometric); **1.9.0** elevasi ortografis (front/right/back/left) dengan garis tanah, dimensi, scale bar; **1.10.0** section (potongan) PDF dengan auto cut plane + hatch + perbaikan orientasi vertikal.
@@ -227,9 +227,9 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 - Takeoff benchmark 752 High St: 639.1 m², 38 schedule rows, 9 entry doors, vector 637.54 m² (-0.243%), SELM 639.094 m² (-0.001%).
 - 10 construction sheets, DXF R12/R2000, SVG/PNG/PDF (Rust), GLB/OBJ/STL/IFC4/DAE (Rust), walkthrough Rust, path tracer Rust, active CAD editing Rust, SELM-Nano 109K, MCP, SketchUp/AutoCAD bridges.
 - Stress test 1D balok/kolom Euler (1.13.0): σ 22,5 MPa / SF 12,222 / δ 3,375 mm; kolom Pcr 1.827.704,5 N / buckling 182,77 (`src/core/stress.js`, `/api/stress` + CSV, `tests/stress.test.js` 5/5).
-- 152/152 test root; 0 console error CDP 5D Model.
+- 157/157 test root; 0 console error CDP 5D Model.
 
 **Belum digantikan (jujur)**:
-- JS PDF/STEP/3MF (GLB/OBJ/STL/IFC4 ✅ 1.21.0), foto/HDRI Poly Haven asli (JS: tekstur prosedural ✅ 1.24.0), data publik eksternal + narasi TTS untuk data viz. (Stress test ✅ 1.13.0; flood/drainage ✅ 1.14.0; Excel/ProjectLibre import ✅ 1.15.0; bid proposal/pitch deck ✅ 1.16.0; driver briefing video ✅ 1.17.0; landing page + upgrade pricing ✅ 1.18.0; render critic per-room ✅ 1.19.0; walkthrough first-person JS ✅ 1.20.0; model export JS ✅ 1.21.0; data viz JS ✅ 1.22.0; brick-by-brick JS ✅ 1.23.0; texture PBR + env map JS ✅ 1.24.0; smoke test GUI rilis + arsip self-contained ✅ 1.24.1; Blender bridge ✅ 1.25.0; IFC4 PSet opsional ✅ 1.26.0; spec P0 visual programming + BIM native siap (`docs/visual-programming.md`, `docs/bim-ifc-native.md`).)
+- JS PDF/STEP/3MF (GLB/OBJ/STL/IFC4 ✅ 1.21.0), foto/HDRI Poly Haven asli (JS: tekstur prosedural ✅ 1.24.0), data publik eksternal + narasi TTS untuk data viz. (Stress test ✅ 1.13.0; flood/drainage ✅ 1.14.0; Excel/ProjectLibre import ✅ 1.15.0; bid proposal/pitch deck ✅ 1.16.0; driver briefing video ✅ 1.17.0; landing page + upgrade pricing ✅ 1.18.0; render critic per-room ✅ 1.19.0; walkthrough first-person JS ✅ 1.20.0; model export JS ✅ 1.21.0; data viz JS ✅ 1.22.0; brick-by-brick JS ✅ 1.23.0; texture PBR + env map JS ✅ 1.24.0; smoke test GUI rilis + arsip self-contained ✅ 1.24.1; Blender bridge ✅ 1.25.0; IFC4 PSet opsional ✅ 1.26.0; visual programming node-graph ✅ 1.27.0; spec P0 BIM native siap (`docs/bim-ifc-native.md`).)
 
 **Prinsip**: tidak ada klaim tanpa bukti; tidak ada recovery/cloning model proprietary; tidak ada "setara" tanpa benchmark head-to-head. Bukti SELM adalah test, benchmark, angka, file yang bisa dibuka — bukan gambar generatif.

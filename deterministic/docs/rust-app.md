@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.26.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.27.0)
+
+Versi 1.27.0 menambahkan **visual programming node-graph** (root JS: `src/core/nodegraph.js`, tool `selm.nodegraph.example`/`eval`, API `/api/nodegraph/example` + `/api/nodegraph/eval`, kartu `#m5-nodegraph`): 10 tipe node, evaluator topologis deterministik, graph contoh 14 node/29 edge → 4 wall + 1 floor, bounds 10150×8150×2950, hash `a0e05b5fa702`; `tests/visual-programming.test.js` 5/5 (root 157/157). `verify.sh` kini mencetak output penuh `npm test` saat gagal. Verifikasi: root `npm test` 157/157; deterministic `npm test` 56/56.
 
 Versi 1.26.0 membawa **siklus 2 kompetitor + IFC4 PSet opsional + spec P0** (root JS: `meshToIFC` opsi `psets:true` → 27 PSet `Pset_SELMCommon` + 27 relasi, API `?psets=1`, link UI `#link-model-ifc-pset`; `docs/COMPETITORS.md` 15 rival dengan sumber resmi + rival baru Bentley MicroStation & DraftSight; lisensi Apache-2.0 selaras; `docs/visual-programming.md` + `docs/bim-ifc-native.md`). Verifikasi: root `npm test` 152/152; deterministic `npm test` 56/56.
 

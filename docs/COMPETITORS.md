@@ -13,7 +13,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 
 | Rival | Kategori | Model harga (resmi, 2026-12-30) | Kekuatan utama | Status SELM |
 | --- | --- | --- | --- | --- |
-| **Rhino 9 + Grasshopper** | NURBS/SubD modeling + visual programming | Perpetual US$995 single user; upgrade dari Rhino 8 $595 (promo $395 s/d 1 Mar 2027); trial 90 hari; Grasshopper built-in | NURBS presisi, SubD, Grasshopper algorithmic/parametric, ekosistem plugin | ⚠️ SELM: solid mesh/DSL + parametric generator; **belum** NURBS/SubD, **belum** visual programming node-graph |
+| **Rhino 9 + Grasshopper** | NURBS/SubD modeling + visual programming | Perpetual US$995 single user; upgrade dari Rhino 8 $595 (promo $395 s/d 1 Mar 2027); trial 90 hari; Grasshopper built-in | NURBS presisi, SubD, Grasshopper algorithmic/parametric, ekosistem plugin | ⚠️ SELM: solid mesh/DSL + parametric generator + **node-graph deterministik ✅ 1.27.0**; **belum** NURBS/SubD, kanvas drag-and-drop, plugin ecosystem |
 | **Revit** | BIM authoring | Annual $3,005/yr ($251/bln billed annually); monthly $380; 3-year $9,020 (3 annual payments); tanpa perpetual | BIM penuh, family/parametric, worksharing, IFC export | ⚠️ SELM: 5D cost/EVM/NRM1 + IFC4 export lite; **belum** BIM authoring native, **belum** worksharing |
 | **AutoCAD** | 2D/3D CAD drafting | Annual $2,095/yr (~$175/bln); monthly $260; API AutoLISP/ObjectARX/.NET/VBA | DWG native, 2D drafting matang, ekosistem LISP | ⚠️ SELM: DXF R12/R2000 baca/tulis, bridge COM + accoreconsole; **belum** DWG native tulis, **belum** LISP |
 | **Archicad** | BIM arsitektur | Studio $201/bln ($2,414/yr); Collaborate $237 ($2,840/yr); Max $475 ($5,700/yr) | BIM arsitektur, OPEN BIM/IFC, MEP Designer | ⚠️ SELM: IFC4 export lite, 5D cost; **belum** BIM native/IFC import penuh |
@@ -35,9 +35,9 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Kekuatan:** NURBS presisi, SubD, Grasshopper built-in (node-based algorithmic/parametric modeling), ekosistem plugin (Ladybug, Karamba, dll), perpetual license tanpa langganan.
 - **Format file:** `.3dm` native, import/export STEP/IGES/OBJ/STL/DXF/DWG/IFC (via plugin/opsi), glTF.
 - **Fitur kunci:** NURBS surfaces/solids, SubD, Grasshopper canvas + solver, scripting Python/C#/VB, rendering (Cycles/Rhino Render).
-- **SELM sudah setara:** deterministik mm + hash, DSL teks + compiler/verifier, parametric generator (rumah, dinding, atap, jalan, kolom/balok/tangga), model export GLB/OBJ/STL/IFC4, texture PBR + env map prosedural (1.24.0), CLI/MCP/agent.
-- **SELM belum:** NURBS/SubD modeling, visual programming node-graph (Grasshopper/Dynamo), plugin ecosystem, render Cycles penuh, STEP/3MF.
-- **Gap + prioritas:** **P0** spec "visual programming node-graph" (canvas + evaluator deterministik, mis. `docs/visual-programming.md`); **P1** NURBS/SubD lite (kurva/surface dasar + evaluasi); **P2** STEP AP214 export.
+- **SELM sudah setara:** deterministik mm + hash, DSL teks + compiler/verifier, parametric generator (rumah, dinding, atap, jalan, kolom/balok/tangga), **visual programming node-graph ✅ 1.27.0** (`src/core/nodegraph.js`: 10 tipe node, evaluator deterministik, graph contoh 14 node/29 edge → 4 wall + 1 floor, hash `a0e05b5fa702`, tool/API/kartu `#m5-nodegraph`), model export GLB/OBJ/STL/IFC4, texture PBR + env map prosedural (1.24.0), CLI/MCP/agent.
+- **SELM belum:** NURBS/SubD modeling, kanvas node-graph drag-and-drop + plugin ecosystem, render Cycles penuh, STEP/3MF.
+- **Gap + prioritas:** **P0** visual programming node-graph ✅ 1.27.0 (lanjutan: kanvas drag-and-drop, P1); **P1** NURBS/SubD lite (kurva/surface dasar + evaluasi); **P2** STEP AP214 export.
 - **Sumber:** https://www.rhino3d.com/en/9/ · https://www.rhino3d.com/en/sales/north-america/United_States/ · https://www.rhino3d.com/features/grasshopper/ (diakses 2026-12-30; diverifikasi ulang via web search 2026-12-30: $995 perpetual, upgrade $595/$395 promo s/d 1-Mar-2027, trial 90 hari).
 
 ### 2.2 Revit (Autodesk) — prioritas #1 BIM authoring
@@ -159,7 +159,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | Prioritas | Item | Rival acuan | Status |
 | ---: | --- | --- | --- |
 | P0 | Implementasi gap #14 Blender bridge (`docs/blender-bridge.md`) | Blender | **✅ 1.25.0** (script bpy + headless run opsional) |
-| P0 | Spec visual programming node-graph deterministik (`docs/visual-programming.md`) | Grasshopper/Rhino, Dynamo/Revit | **spec siap 2026-12-30** (siklus 2) |
+| P0 | Spec visual programming node-graph deterministik (`docs/visual-programming.md`) | Grasshopper/Rhino, Dynamo/Revit | **✅ 1.27.0** (evaluator + graph contoh + API/UI; belum kanvas drag-and-drop) |
 | P0 | Spec BIM authoring native + IFC4 PSet (`docs/bim-ifc-native.md`) | Revit, Archicad, Allplan, Vectorworks, BricsCAD, Tekla | **spec siap 2026-12-30** (siklus 2); fondasi IFC4 PSet opsional ✅ 1.26.0 |
 | P1 | DWG native writer/reader (`docs/dwg-native.md`) | AutoCAD, BricsCAD | belum ada spec |
 | P1 | SKP → design graph importer (`docs/skp-import.md`) | SketchUp | belum ada spec |
@@ -192,6 +192,9 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Peningkatan nyata yang menutup gap:** **IFC4 PSet opsional di JS (v1.26.0)** — `meshToIFC(meshes, { psets: true })` menambah `IFCPROPERTYSET` `Pset_SELMCommon` (ElementId, Type, Layer, Material, Color, Roughness, Opacity) + `IFCRELDEFINESBYPROPERTIES` untuk 27 elemen demo house (27 PSet, 27 rel; counts `psets: 27`), tersedia lewat `GET /api/export/model.ifc?psets=1` (attachment `selm-model-pset.ifc`), tool `selm.export.model { format:"ifc", psets:true }`, dan link UI `#link-model-ifc-pset`; keluaran default tanpa `psets` tidak berubah. Menutup sebagian gap "IFC4 PSet" vs Revit/Archicad/Allplan (klasifikasi native IfcWall/IfcSlab tetap spec P0 `docs/bim-ifc-native.md`).
 - **Peningkatan repo:** lisensi diselaraskan ke **Apache-2.0** mengikuti root `LICENSE` (`deterministic/package.json`, `deterministic/rust/Cargo.toml`, root `package.json`); catatan reviewer soal LICENSE vs MIT selesai.
 - **Spec P0 ditulis:** `docs/visual-programming.md` (node-graph deterministik) dan `docs/bim-ifc-native.md` (BIM authoring native + IFC4 PSet + IFC import round-trip), siap diimplementasikan.
+
+### Implementasi pasca siklus 2 — 2026-12-30 UTC (1.27.0)
+- **Visual programming node-graph** (`docs/visual-programming.md`) diimplementasikan: `src/core/nodegraph.js` (10 tipe node, `exampleNodeGraph` 14 node/29 edge/5 elemen, hash `a0e05b5fa702`, bounds [-75,-75,-150]–[10075,8075,2800]), tool `selm.nodegraph.*`, API `/api/nodegraph/example` + `/api/nodegraph/eval`, kartu `#m5-nodegraph`, `tests/visual-programming.test.js` 5/5 (root 157/157). Gap P0 vs Grasshopper/Dynamo sebagian ditutup; sisa jujur: belum kanvas drag-and-drop, plugin ecosystem, NURBS/SubD, sinkronisasi dua arah.
 
 ## 5. Verifikasi reviewer HOME-6 (2026-12-30 UTC)
 

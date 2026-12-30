@@ -39,6 +39,7 @@ import { PBR_MATERIALS, TEXTURE_PATTERNS, ENV_PRESETS, textureTile, envMap, pbrS
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { blenderStatus, blenderScript, blenderRun } from "../bridges/blender.js";
+import { exampleNodeGraph, evalNodeGraph } from "../core/nodegraph.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -395,6 +396,20 @@ export function buildTools(runtime) {
     properties: { action: { type: "string" }, params: { type: "object" } },
     required: ["action"],
   }, async ({ action, params = {} }) => autocadCom(action, params));
+
+  add("selm.nodegraph.example", "Return the deterministic demo-room node graph (14 nodes, 29 edges, 4 walls + 1 floor) and its evaluation.", { type: "object", properties: {} }, async () => {
+    const graph = exampleNodeGraph();
+    const evaluation = evalNodeGraph(graph);
+    return { ok: true, graph, evaluation };
+  });
+
+  add("selm.nodegraph.eval", "Evaluate a deterministic node-graph (10 node types: number, slider, vector, math, wall, floor, grid, material, merge, output); without graph uses the demo-room example.", {
+    type: "object",
+    properties: { graph: { type: "object" } },
+  }, async (args = {}) => {
+    const graph = args.graph && typeof args.graph === "object" ? args.graph : exampleNodeGraph();
+    return evalNodeGraph(graph);
+  });
 
   add("selm.blender.status", "Check whether Blender is installed for the headless bridge (script-only when absent).", { type: "object", properties: {} }, async () => blenderStatus());
 

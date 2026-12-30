@@ -1,6 +1,6 @@
 # Gap P0 — Visual programming node-graph deterministik (padanan Grasshopper/Dynamo)
 
-Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis builder SELM-3, siklus 2 kompetitor, 2026-12-30 UTC).
+Status: **diimplementasikan di 1.27.0** (spesifikasi builder SELM-3 siklus 2 kompetitor, 2026-12-30 UTC; implementasi SELM-3/PR #39).
 Gap: baris prioritas P0 `docs/COMPETITORS.md` — Rhino 9 + Grasshopper dan Revit + Dynamo punya visual programming
 node-graph; SELM belum punya. Baseline root: **152/152** (setelah `tests/model-export.test.js` IFC4 PSet); target
 setelah implementasi: **157/157** (5 tes baru `tests/visual-programming.test.js`).
@@ -116,3 +116,21 @@ siap pakai; belum ada kanvas drag-and-drop. `app.js`: `loadNodegraphCard(report)
 - Hanya 10 tipe node; tidak ada loop/recursion/custom script; `grid` hanya menghasilkan titik (belum array/pattern
   geometry kompleks).
 - Tidak ada sinkronisasi dua arah dengan Rhino/Grasshopper atau Revit/Dynamo; graph SELM berdiri sendiri.
+
+
+## 7. Checklist implementasi (1.27.0)
+
+- [x] `src/core/nodegraph.js` — `NODEGRAPH_DEFAULTS` (1.0/64/128/16), `NODEGRAPH_TYPES` 10 tipe, `NODEGRAPH_HONESTY_NOTES`, `validateNodeGraph` (id unik, tipe dikenal, socket valid, input wajib, cycle, batas node/edge), `evalNodeGraph` (topologis deterministik, math/slider/vector/wall/floor/grid/material/merge/output), `exampleNodeGraph()`.
+- [x] Tool `selm.nodegraph.example`, `selm.nodegraph.eval`; API `GET /api/nodegraph/example`, `POST /api/nodegraph/eval` (graph invalid → 400).
+- [x] UI kartu **Node graph** (`#m5-nodegraph`, `#btn-nodegraph-eval`, `#link-nodegraph-example`, `#nodegraph-summary`, `#nodegraph-meta`) di tab Basis + `loadNodegraphCard`.
+- [x] `tests/visual-programming.test.js` 5/5; root `npm test` **157/157**; deterministic 56/56.
+- [x] `deterministic/scripts/verify.sh`: output penuh `npm test` disimpan saat gagal (catatan reviewer HOME-6), ringkas `tail -12` saat sukses.
+
+## 8. Bukti (1.27.0)
+
+- `exampleNodeGraph()`: 14 node (`w,d,h,t,o,vw,vd,vd2,wall1..4,floor,out`), 29 edge, dua panggilan JSON identik.
+- `evalNodeGraph(exampleNodeGraph())`: order `w,d,h,t,o,vw,vd,vd2,wall1,wall2,wall3,wall4,floor,out`; counts `{nodes:14, edges:29, walls:4, floors:1, elements:5}`; elemen `Node Wall 1..4` (brick, tebal 150, tinggi 2800, panjang 10000) + `Node Floor` (concrete, tebal 150); bounds min `[-75,-75,-150]`, max `[10075,8075,2800]`, size `[10150,8150,2950]`; hash `a0e05b5fa702` deterministik.
+- Validasi menolak: tipe tak dikenal, edge menggantung, id duplikat, cycle, input wajib hilang, node > 64.
+- Math add/sub/mul/div (div 0 → error), slider clamp/step (999→500, 234→250 pada min 100/max 500/step 50), grid 2×3 → 6 titik baris-major, material tidak memutasi input, merge flatten, output kosong → `{ok:false,error:"No elements in graph output"}`.
+- API live: `GET /api/nodegraph/example` 200 (14/29/5, hash `a0e05b5fa702`), `POST /api/nodegraph/eval` 200, graph invalid → 400; tool `selm.nodegraph.example`/`eval` ok; UI markers ada + `loadNodegraphCard` di `app.js`.
+- Jujur: belum ada kanvas drag-and-drop, plugin ecosystem, NURBS/SubD, loop/recursion/custom script, atau sinkronisasi Grasshopper/Dynamo.

@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.27.0 — visual programming node-graph (gap P0) + rilis
+- `src/core/nodegraph.js`: `NODEGRAPH_DEFAULTS`, `NODEGRAPH_TYPES` 10 tipe, `NODEGRAPH_HONESTY_NOTES`, `validateNodeGraph`, `evalNodeGraph`, `exampleNodeGraph` 14 node/29 edge/5 elemen (4 wall + 1 floor, bounds 10150×8150×2950, hash `a0e05b5fa702`); tool `selm.nodegraph.example`/`eval`, API `GET /api/nodegraph/example` + `POST /api/nodegraph/eval`, kartu `#m5-nodegraph`; `tests/visual-programming.test.js` 5/5 (root 157/157).
+- `deterministic/scripts/verify.sh`: output penuh `npm test` disimpan + dicetak saat gagal (catatan reviewer HOME-6).
+- Bump 1.27.0 di package.json/Cargo.toml/Cargo.lock (selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.27.0; CHANGELOG root + deterministic, `docs/release-notes/v1.27.0.md`, `docs/visual-programming.md` status + checklist + bukti, `docs/COMPETITORS.md` status, rust-validation 1.27.0.
+
 ## SELM Deterministic 1.26.0 — siklus 2 kompetitor + IFC4 PSet opsional + spec P0
 - `src/core/model-export.js`: `meshToIFC(meshes,{psets:true})` → 27 `IFCPROPERTYSET` `Pset_SELMCommon` (7 props) + 27 `IFCRELDEFINESBYPROPERTIES` (counts `psets:27`), geometri tetap 27 proxy/42 brep/262 face/262 loop/368 point; default tanpa PSet tidak berubah. API `GET /api/export/model.ifc?psets=1` (attachment `selm-model-pset.ifc`), tool `selm.export.model {format:"ifc",psets:true}`, link `#link-model-ifc-pset`; `tests/model-export.test.js` 6/6 (root 152/152).
 - `docs/COMPETITORS.md` siklus 2: BricsCAD sumber resmi Bricsys store (€1,176/yr ex-tax; $1,298/yr USD storefront; 3-year & perpetual tersedia), Revit 3-year $9,020 (FAQ + compare resmi), rival baru Bentley MicroStation ($2,656/yr) + DraftSight ($299/$599/$399 per yr), Blender bridge ✅ 1.25.0; lisensi Apache-2.0 diselaraskan (`deterministic/package.json`, `Cargo.toml`, root `package.json`).

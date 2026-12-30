@@ -9,7 +9,7 @@ Target: **v1.34.0**, root test **196 → 201/201** (5 tes baru `tests/clash-dete
 - `design.elements[]` tiap elemen `{ id, type, name, layer, material, params, solids }`; `id` deterministik (`wall_0001`..`wall_0017`, `floor_0001`..`floor_0005`, `label_0001`..`label_0005`), lihat [`element-id-deterministic.md`](element-id-deterministic.md).
 - Bounding box per elemen sudah bisa dihitung tanpa kode baru: `solidsBounds(solids)` (`src/core/solids.js:114-125`) → `{ min:[x,y,z], max:[x,y,z], w, d, h }` (mm).
 - **Belum ada** pengecekan tabrakan/interferensi antar elemen. `verify.js` hanya warning geometri ringan (mis. elemen di luar bounds), bukan uji pasangan. Tidak ada laporan clash, tidak ada CSV clash, tidak ada API/tool/kartu terkait.
-- Takeoff (`src/core/takeoff.js`, `takeoffSummary`), 5D Model (`src/web/public/app.js`, tab `Basis`) dan `feature-tree.js` (v1.32.0) sudah ada — tempat menempel kartu laporan.
+- Takeoff (`src/core/takeoff.js`: `buildTakeoff`, `buildBOM`, `takeoffToCSV`, `bomToCSV`), 5D Model (`src/web/public/app.js`, tab `Basis`) sudah ada; spec `docs/feature-tree.md` (v1.32.0) sudah ada tetapi modul `src/core/feature-tree.js` belum diimplementasikan di `de49388` — kartu laporan menempel di tab Basis setelah feature-tree/clash tersedia.
 
 ## 2. Lingkup yang jujur (batas tegas)
 

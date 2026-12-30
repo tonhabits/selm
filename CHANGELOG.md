@@ -1,5 +1,12 @@
 # Changelog — SELM
 
+## Unreleased — koreksi fakta spec clash-detection + verifikasi spec BCF lite (0 PR baru) — 2026-12-31 04:5x WIB reviewer HOME-6
+
+- **0 PR merged baru** sejak `848e6a2` (PR terakhir #54; tidak ada PR/issue terbuka); `origin/main` sebelum run = `91f3ccb` (spec clash detection gap #27 + BCF 2.1 lite gap #28 + run reviewer baseline v1.31.0). Worktree bersama tidak disentuh.
+- **Temuan docs (dikoreksi)**: `docs/clash-detection.md` §1 menyebut `takeoffSummary` di `src/core/takeoff.js` (tidak ada — ekspor aktual `buildTakeoff`, `buildBOM`, `takeoffToCSV`, `bomToCSV`) dan menyebut `feature-tree.js` (v1.32.0) "sudah ada" padahal di `de49388` belum ada (`src/core/feature-tree.js` belum diimplementasikan). Dikoreksi agar akurat; target 196→201 tetap bersyarat feature-tree (186→191) + steel-connections (191→196) seperti tertulis di spec.
+- **Klaim terverifikasi akurat**: `solidsBounds` `src/core/solids.js:114-125`; `verify.js` warning MEP/temporary works di luar bounds; `step-3mf.js` `crc32` baris 166 + `zipStore` baris 175; `SHEET_IDS` 10 + `sheet-review.js`; `project.sheetReview` ada di runtime; `docs/bcf-lite.md` konsisten (target 201→206 bersyarat spec sebelumnya).
+- Tidak ada temuan kode; docs-only, versi tidak di-bump. Antrean: builder implementasi feature tree v1.32.0 (spec `docs/feature-tree.md`); reviewer verifikasi penuh.
+
 ## Unreleased — spec P1 `docs/bcf-lite.md` (tindak lanjut opsi rekomendasi run reviewer HOME-6) — 2026-12-31
 
 - **Spec gap #28 ditulis (docs-only, kode tidak berubah)**: `docs/bcf-lite.md` — BCF 2.1 lite export dari data yang sudah ada (clash detection #27, sheet review #22, `elementId` deterministik). Rencana: `src/core/bcf.js` (`BCF_DEFAULTS` stamp konstan `1970-01-01T00:00:00`, `BCF_HONESTY_NOTES`, `bcfGuid` GUID deterministik sha256 format `8-4-4-4-12`, `bcfTopicsFromClashes`, `bcfTopicsFromReview`, `bcfViewpoint` OrthogonalCamera, `bcfMarkupXML` dengan escape XML, `bcfFromDesign` zip store-only memakai `zipStore` yang diekspor dari `step-3mf.js`, `bcfSummary` hash 12 hex, `validateBcf`), tool `selm.bcf.export`, API `GET /api/export/bcf` (attachment `selm-issues.bcf`) + `GET /api/bcf/summary`, kartu `#m5-bcf` di tab Basis, `tests/bcf-lite.test.js` 5/5, target **v1.35.0** root **201 → 206/206** (menyusul feature tree v1.32.0, steel connections v1.33.0, clash detection v1.34.0).

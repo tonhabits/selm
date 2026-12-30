@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — koreksi fakta spec clash-detection + verifikasi BCF lite
+
+- docs/clash-detection.md: `takeoffSummary` tidak ada (ekspor aktual buildTakeoff/buildBOM/takeoffToCSV/bomToCSV); feature-tree.js belum ada di de49388 (spec sudah ada). Klaim solidsBounds, verify.js bounds warning, step-3mf crc32:166/zipStore:175, sheetReview, BCF lite terverifikasi akurat. Docs-only.
+
 ## Unreleased — spec P1 `docs/bcf-lite.md` (gap #28, tindak lanjut opsi rekomendasi reviewer HOME-6)
 
 - Spec BCF 2.1 lite export (docs-only): `src/core/bcf.js` topic dari clash/review + viewpoint ortho + zip store-only (`zipStore` diekspor dari `step-3mf.js`), tool `selm.bcf.export`, API `GET /api/export/bcf` + `/api/bcf/summary`, kartu `#m5-bcf`, `tests/bcf-lite.test.js` 5/5, target v1.35.0 root 201 → 206/206. Jujur: tanpa snapshot PNG/komentar bertingkat/BCF API/import; GUID turunan sha256, id elemen SELM di atribut IfcGuid. Tanpa bump versi.

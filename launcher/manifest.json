@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.25.0",
+  "latest": "1.26.0",
   "versions": [
+    {
+      "version": "1.26.0",
+      "tag": "v1.26.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T07:15:00Z",
+      "notes": "## SELM 1.26.0\n\n- **Siklus 2 kompetitor + IFC4 PSet opsional**: `meshToIFC(meshes,{psets:true})` menambah 27 `IFCPROPERTYSET` `Pset_SELMCommon` + 27 `IFCRELDEFINESBYPROPERTIES` (counts `psets:27`) tanpa mengubah keluaran default; API `GET /api/export/model.ifc?psets=1` (attachment `selm-model-pset.ifc`), tool `selm.export.model {format:\"ifc\",psets:true}`, link UI `#link-model-ifc-pset`; `tests/model-export.test.js` 6/6 (root 152/152). `docs/COMPETITORS.md` siklus 2: BricsCAD sumber resmi Bricsys (€1,176/yr ex-tax), Revit 3-year $9,020 terverifikasi (FAQ/compare resmi), rival baru Bentley MicroStation ($2,656/yr) + DraftSight ($299/$599/$399 per yr), Blender bridge ✅ 1.25.0; lisensi diselaraskan Apache-2.0; spec P0 `docs/visual-programming.md` + `docs/bim-ifc-native.md`.",
+      "assets": {
+        "linux-x86_64": "selm-1.26.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.26.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.25.0",
       "tag": "v1.25.0-deterministic",

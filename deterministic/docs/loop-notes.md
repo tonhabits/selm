@@ -8,6 +8,12 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.26.0 — siklus 2 kompetitor + IFC4 PSet opsional + spec P0
+- `src/core/model-export.js`: `meshToIFC(meshes,{psets:true})` → 27 `IFCPROPERTYSET` `Pset_SELMCommon` (7 props) + 27 `IFCRELDEFINESBYPROPERTIES` (counts `psets:27`), geometri tetap 27 proxy/42 brep/262 face/262 loop/368 point; default tanpa PSet tidak berubah. API `GET /api/export/model.ifc?psets=1` (attachment `selm-model-pset.ifc`), tool `selm.export.model {format:"ifc",psets:true}`, link `#link-model-ifc-pset`; `tests/model-export.test.js` 6/6 (root 152/152).
+- `docs/COMPETITORS.md` siklus 2: BricsCAD sumber resmi Bricsys store (€1,176/yr ex-tax; $1,298/yr USD storefront; 3-year & perpetual tersedia), Revit 3-year $9,020 (FAQ + compare resmi), rival baru Bentley MicroStation ($2,656/yr) + DraftSight ($299/$599/$399 per yr), Blender bridge ✅ 1.25.0; lisensi Apache-2.0 diselaraskan (`deterministic/package.json`, `Cargo.toml`, root `package.json`).
+- Spec P0 ditulis: `docs/visual-programming.md` (14 node/29 edge/5 elemen) + `docs/bim-ifc-native.md` (22 produk/44 PSet/220 properti; round-trip 22 elemen/42 solid/336 vertex/262 face/504 triangle).
+- Bump 1.26.0 di package.json/Cargo.toml/Cargo.lock (selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.26.0; CHANGELOG root + deterministic, `docs/release-notes/v1.26.0.md`, rust-validation 1.26.0.
+
 ## SELM Deterministic 1.25.0 — gap #14 Blender bridge (script bpy + headless run opsional) + rilis
 - `src/bridges/blender.js`: `BLENDER_DEFAULTS` (BIN env/`blender`, 30000, 0.001, "1.0"), `blenderStatus` cache 15 dtk, `blenderPayload` 22 objek/5 skipped/336 vertex/262 face/504 triangle/2 material/bounds 10150×8150×2950, `blenderScript` bpy deterministik hash `65c6715414d8`, `blenderRun` `--background --python` (script-only error tanpa Blender), `validateBlenderBridge`.
 - Tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` + `GET /api/export/blender.py` + `POST /api/bridge/blender`, kartu `#m5-blender`; `tests/blender-bridge.test.js` 5/5 (root 151/151).

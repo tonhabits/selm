@@ -3,6 +3,21 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.26.0 — siklus 2 kompetitor + IFC4 PSet opsional + spec P0 + rilis
+
+- **IFC4 PSet opsional** (root JS): `meshToIFC(meshes, { psets: true })` menambah 27 `IFCPROPERTYSET`
+  `Pset_SELMCommon` (ElementId, Type, Layer, Material, Color, Roughness, Opacity) + 27
+  `IFCRELDEFINESBYPROPERTIES` (counts `psets: 27`) tanpa mengubah keluaran default; API
+  `GET /api/export/model.ifc?psets=1` (attachment `selm-model-pset.ifc`), tool `selm.export.model`
+  `{ format:"ifc", psets:true }`, link UI `#link-model-ifc-pset`; `tests/model-export.test.js` 6/6 (root 152/152).
+- **Siklus 2 `docs/COMPETITORS.md`**: BricsCAD sumber resmi Bricsys store (€1,176/yr ex-tax; $1,298/yr USD
+  storefront), Revit 3-year $9,020 (FAQ + compare resmi), rival baru Bentley MicroStation ($2,656/yr) +
+  DraftSight ($299/$599/$399 per yr), Blender bridge ✅ 1.25.0; lisensi Apache-2.0 diselaraskan.
+- **Spec P0**: `docs/visual-programming.md`, `docs/bim-ifc-native.md`.
+- **Version bump 1.26.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.26.0 (dataSchema 2); `selm-rs --version` → `1.26.0`.
+- **Verifikasi**: root `npm test` 152/152; deterministic `npm test` 56/56.
+
 ## 1.25.0 — Blender bridge (gap #14) + rilis
 
 - **Gap #14 Blender bridge** (root JS): `src/bridges/blender.js` (`BLENDER_DEFAULTS` BIN env/`blender`,

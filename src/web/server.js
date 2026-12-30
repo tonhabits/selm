@@ -752,8 +752,8 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
             return sendJson(res, 400, { ok: false, error: err, errors: [err], formats: MODEL_FORMATS });
           }
           const meshes = modelMeshes(design);
-          const attachment = (res2, body, ext, type) => {
-            res2.writeHead(200, { "content-type": type, "content-disposition": `attachment; filename="selm-model.${ext}"` });
+          const attachment = (res2, body, ext, type, filename = `selm-model.${ext}`) => {
+            res2.writeHead(200, { "content-type": type, "content-disposition": `attachment; filename="${filename}"` });
             return res2.end(body);
           };
           if (format === "glb") {
@@ -776,8 +776,9 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
             return attachment(res, binary ? Buffer.from(stl.bytes) : stl.text, "stl", MODEL_CONTENT_TYPES.stl);
           }
           if (format === "ifc") {
-            const ifc = meshToIFC(meshes);
-            return attachment(res, ifc.text, "ifc", MODEL_CONTENT_TYPES.ifc);
+            const psets = ["1", "true"].includes(String(url.searchParams.get("psets") || "").toLowerCase());
+            const ifc = meshToIFC(meshes, { psets });
+            return attachment(res, ifc.text, "ifc", MODEL_CONTENT_TYPES.ifc, psets ? "selm-model-pset.ifc" : "selm-model.ifc");
           }
         }
         if (kind === "walkthrough.html") {

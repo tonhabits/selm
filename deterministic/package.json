@@ -1,10 +1,10 @@
 {
   "name": "selm-deterministic",
-  "version": "1.25.0",
-  "description": "SELM Deterministic 1.25.0 \u2014 cross-platform deterministic BIM/CAD engine with native Rust CAD/BIM app (selm-gui + selm-rs), headless AutoCAD + SketchUp recovery, first-person walkthrough, DWG/DXF/SKP/GLB/OBJ/STL/IFC/DAE export, 4D Gantt, 5D cashflow, quantity takeoff, versioning, diff, web UI, CLI, MCP and SELM-Nano.",
+  "version": "1.26.0",
+  "description": "SELM Deterministic 1.26.0 \u2014 cross-platform deterministic BIM/CAD engine with native Rust CAD/BIM app (selm-gui + selm-rs), headless AutoCAD + SketchUp recovery, first-person walkthrough, DWG/DXF/SKP/GLB/OBJ/STL/IFC/DAE export, 4D Gantt, 5D cashflow, quantity takeoff, versioning, diff, web UI, CLI, MCP and SELM-Nano.",
   "type": "module",
   "private": true,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "scripts": {
     "test": "node --test",
     "demo": "node src/cli.js demo",

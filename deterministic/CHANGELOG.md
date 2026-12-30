@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.29.1 — elementId deterministik + hash/byte IFC/DWG/SKP portabel (gap P1 kecil) + rilis
+
+- `src/core/design-graph.js`: id deterministik (`dsg_0001`, `wall_0001`..`wall_0017`, `floor_0018`..`label_0027`, anti-tabrakan, tanpa `Date.now()`); normalisasi export DWG (`src/recovery/autocad/dwg.js` timestamp/GUID tetap + `document.js` metadata tanpa createdAt/updatedAt) dan SKP (`src/recovery/sketchup/skp.js` `createVff` guidSeed/saveTime/definitionTime/modelGuid tetap).
+- `tests/element-id.test.js` 4/4 (root **176/176**); probe dua proses segar (design `Element ID Export`): IFC `8d4336cb6d06` 72.205 B (round-trip `695a3a34588e`), DWG `6f604033271e` 23.545 B, SKP `95ede8eda1cf` 38.612 B (header `fffeff0e53006b00`) identik; round-trip DWG/SKP 27 elemen/42 solid/336 v/262 f/504 tri, bounds 10150×8150×2950 mm.
+- Versi 1.29.1 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.29.1); CHANGELOG root + deterministic, `docs/release-notes/v1.29.1.md`, `docs/element-id-deterministic.md` status/bukti, `docs/bim-ifc-native.md` §8, `docs/dwg-native.md` + `docs/skp-import.md` §3/§6/§10, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root 176/176.
+- Verifikasi: root `npm test` 176/176; deterministic `npm test` 56/56; `scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.29.1`, `EVIDENCE_OK version=1.29.1 renders=10 gui=22 dwg=31/37`). Catatan jujur: stabilitas untuk design yang sama (DWG menanam nama design), bukan GUID global; `cargo test --workspace` 17/17 lulus di 1.24.1 (Rust non-GUI tidak berubah selain string versi).
+
 ## Unreleased — run reviewer HOME-6 steady state: 0 PR baru, baseline 1.29.0 reverifikasi PASS
 
 - Tidak ada PR merged baru sejak `eb89cd4` (PR terakhir tetap #46 `c4f9bd2`); `git merge --ff-only origin/main` → *Already up to date*.

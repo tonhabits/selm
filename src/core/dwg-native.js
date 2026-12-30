@@ -7,7 +7,7 @@ export const DWG_DEFAULTS = { VERSION: "AC1032", MIME: "image/vnd.dwg", FILENAME
 export const DWG_HONESTY_NOTES = [
   "DWG native memakai engine deterministic (@node-projects/acad-ts + @mlightcad/libredwg-web) yang sudah ada di deterministic/; root tidak menambah dependency baru.",
   "Bukan pengganti AutoCAD/BricsCAD: tanpa AutoLISP/ObjectARX/.NET/VBA, dynamic block, annotasi lengkap, atau edit DWG in-place.",
-  "Byte DWG dapat berbeda antar panggilan (metadata/timestamp engine); determinisme yang diklaim hanya struktur, jumlah, dan bounds hasil round-trip.",
+  "Byte dan hash DWG stabil untuk design yang sama (timestamp/GUID dinormalisasi, metadata tanpa createdAt/updatedAt); design dengan nama/isi berbeda tetap menghasilkan byte berbeda.",
 ];
 
 function toU8(input) {

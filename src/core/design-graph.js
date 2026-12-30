@@ -1,16 +1,23 @@
 import { solidsBounds } from "./solids.js";
 import { DEFAULT_MATERIALS } from "./materials.js";
 
-let seq = 0;
-function nextId(prefix = "el") {
-  seq++;
-  return `${prefix}_${Date.now().toString(36)}_${seq.toString(36)}`;
+const pad = (n) => String(n).padStart(4, "0");
+
+function nextId(design, prefix = "el") {
+  let n = 1;
+  const used = new Set();
+  for (const el of design?.elements || []) {
+    const m = String(el.id || "").match(/_(\d+)$/);
+    if (m) used.add(Number(m[1]));
+  }
+  while (used.has(n)) n++;
+  return `${prefix}_${pad(n)}`;
 }
 
 export function createDesign({ name = "Untitled", units = "mm" } = {}) {
   const now = new Date().toISOString();
   return {
-    id: nextId("dsg"),
+    id: "dsg_0001",
     name,
     units,
     version: 1,
@@ -35,7 +42,7 @@ export function createDesign({ name = "Untitled", units = "mm" } = {}) {
 }
 
 export function addElement(design, element) {
-  const el = { id: element.id || nextId(element.type || "el"), ...element };
+  const el = { id: element.id || nextId(design, element.type || "el"), ...element };
   if (!el.solids) el.solids = [];
   design.elements.push(el);
   design.version++;

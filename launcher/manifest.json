@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.29.0",
+  "latest": "1.29.1",
   "versions": [
+    {
+      "version": "1.29.1",
+      "tag": "v1.29.1-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T13:50:00Z",
+      "notes": "## SELM 1.29.1\\n\\n- **Gap P1 kecil elementId deterministik**: `src/core/design-graph.js` tidak lagi memakai cap waktu/acak; `createDesign().id` = `dsg_0001`, `addElement` memberi id urut deterministik (demo house `wall_0001`..`wall_0017`, `floor_0018`..`floor_0022`, `label_0023`..`label_0027`) dengan anti-tabrakan; id eksplisit pemanggil dihormati. Hash + `bytesLength` IFC/DWG/SKP kini identik lintas panggilan/proses untuk design yang sama (probe dua proses segar: IFC `8d4336cb6d06` 72.205 B, DWG `6f604033271e` 23.545 B, SKP `95ede8eda1cf` 38.612 B); DWG memakai timestamp/GUID tetap + metadata tanpa timestamp, SKP memakai guidSeed/saveTime/definitionTime/modelGuid tetap. `tests/element-id.test.js` 4/4 (root **176/176**), deterministic 56/56; jujur: stabilitas hanya untuk design yang sama (DWG menanam nama design), bukan GUID global antar model; root test butuh `deterministic/node_modules`.",
+      "assets": {
+        "linux-x86_64": "selm-1.29.1-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.29.1-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.29.0",
       "tag": "v1.29.0-deterministic",

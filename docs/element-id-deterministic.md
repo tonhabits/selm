@@ -1,6 +1,6 @@
 # Gap P1 kecil — elementId deterministik (hash IFC / DWG / SKP portabel lintas proses)
 
-Status: **spec siap, belum diimplementasikan** (ditulis reviewer HOME-6, 2026-12-30 12:0x UTC, setelah verifikasi PR #46).
+Status: **diimplementasikan 1.29.1** (spec ditulis reviewer HOME-6, 2026-12-30 12:0x UTC; implementasi `src/core/design-graph.js` + normalisasi export DWG/SKP + `tests/element-id.test.js` + rilis v1.29.1-deterministic).
 Gap: catatan kejujuran terbuka di `docs/bim-ifc-native.md` §8, `docs/dwg-native.md` §6 dan `docs/skp-import.md` §6 —
 hash/byte hasil ekspor **tidak portabel lintas proses** karena id elemen memuat cap waktu.
 Baseline root: **172/172**; target setelah implementasi: **176/176** (4 tes baru `tests/element-id.test.js`).
@@ -110,3 +110,14 @@ export function createDesign(...) { // id: "dsg_0001"
 
 Antrean builder (HOME-5 / selm-su(2)): implementasi spec ini setelah pekerjaan lain di antrean selesai (prioritas rendah,
 kecil, satu turn). Reviewer HOME-6 akan memverifikasi di commit main: root 176/176, hash IFC/DWG/SKP sama di dua proses segar.
+
+
+## 8. Implementasi dan bukti (1.29.1, 2026-12-30)
+
+- **`src/core/design-graph.js`**: `seq` global dan `Date.now().toString(36)` dihapus; `nextId(design, prefix)` memindai suffix numerik `_\d+$` semua id yang ada untuk mencari nomor terkecil yang belum dipakai (global lintas prefix, sehingga demo house `wall_0001`..`wall_0017`, `floor_0018`..`floor_0022`, `label_0023`..`label_0027` sesuai §3), lalu `addElement` memakai `element.id || nextId(design, element.type || "el")`; `createDesign().id = "dsg_0001"`; `meta.createdAt/updatedAt` tetap ISO waktu nyata.
+  *Catatan implementasi*: §4.1 memakai skema per-prefix; implementasi memilih nomor global lintas prefix agar angka acuan §3 (`floor_0018`) cocok. §6 mengizinkan skema lain selama unik, non-waktu/non-acak, dan 4 tes lulus. Panggilan `selm.house.layout` kedua pada design yang sama melanjutkan ke `wall_0028` (54 id unik).
+- **Determinisme export**: selain id, dua sumber variasi ditutup: (a) `deterministic/src/recovery/autocad/dwg.js` menetapkan `createDateTime/updateDateTime/universalCreateDateTime/universalUpdateDateTime`, `fingerPrintGuid`, `versionGuid`, dan tanggal `summaryInfo` ke konstanta; `deterministic/src/recovery/autocad/document.js` menghapus `meta.createdAt/updatedAt` dari JSON `SELM-META` yang ditanam di DWG (nama design tetap ikut sehingga design berbeda tetap berbeda byte); (b) `deterministic/src/recovery/sketchup/skp.js` memanggil `createVff` dengan `guidSeed`, `saveTime`, `definitionTime`, `modelGuid` tetap.
+- **Tes**: `tests/element-id.test.js` 4/4 — `createDesign`/`addElement` (`dsg_0001`, `wall_0001`, `wall_0002`, `floor_0003`); id eksplisit + anti-tabrakan; dua runtime baru house layout → 27 id identik (`wall_0001`..`wall_0017`, `floor_0018`..`label_0027`) + panggilan kedua 54 id unik (`wall_0028`); dua runtime baru dengan design sama (nama `Element ID Export`) → IFC/DWG/SKP `hash` + `bytesLength` identik.
+- **Probe dua proses Node segar** (design `Element ID Export`, `selm.house.layout {w:10000,d:8000,bedrooms:2}`): IFC `bimToIFC({psets:true})` hash **`8d4336cb6d06`**, teks **72.205 B**; round-trip IFC hash **`695a3a34588e`**; DWG `dwgFromDesign` hash **`6f604033271e`**, **23.545 B**; SKP `skpFromDesign` hash **`95ede8eda1cf`**, **38.612 B**, header `fffeff0e53006b00` — identik di kedua proses.
+- **Verifikasi**: root `npm test` **176/176**; deterministic `npm test` **56/56**; `deterministic/scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.29.1`, `EVIDENCE_OK version=1.29.1 renders=10 gui=22 dwg=31/37`); rilis `v1.29.1-deterministic` (60 aset, 4 `.sha256`, smoke arsip).
+- **Catatan jujur**: stabilitas byte/hash berlaku untuk design yang sama (termasuk nama design; DWG menanam nama di judul/`SELM-META`); bukan GUID global yang bisa digabung antar model, dan bukan jaminan kompatibilitas format dengan aplikasi CAD lain di luar subset engine.

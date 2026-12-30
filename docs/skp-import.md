@@ -1,6 +1,6 @@
 # Gap P1 — SKP importer/exporter di root JS (padanan SketchUp)
 
-Status: **diimplementasikan 1.29.0** (spec ditulis builder SELM-3 siklus 3 kompetitor 2026-12-30 UTC; implementasi `src/core/skp-import.js` + `tests/skp-import.test.js` + rilis v1.29.0-deterministic).
+Status: **diimplementasikan 1.29.0, byte/hash stabil 1.29.1** (spec ditulis builder SELM-3 siklus 3 kompetitor 2026-12-30 UTC; implementasi `src/core/skp-import.js` + `tests/skp-import.test.js` + rilis v1.29.0-deterministic; determinisme elementId + export 1.29.1).
 Gap: baris prioritas P1 `docs/COMPETITORS.md` — SketchUp adalah `.skp` native; SELM root JS belum punya jalur SKP
 (engine deterministic sudah punya `openskp`: `designToSkpBytes`/`skpBytesToDesign` di `deterministic/src/core/formats.js`
 dan `deterministic/src/recovery/sketchup/`). Baseline root: **162/162**; target setelah implementasi: **167/167**
@@ -35,10 +35,10 @@ LayOut, Ruby API penuh), edit `.skp` in-place, jaminan kompatibilitas semua vers
 | --- | --- |
 | Elemen design | **27** (17 wall, 5 floor, 5 label) |
 | Solid / vertex / face | **42 / 336 / 262** |
-| SKP | format VFF openskp, ukuran **±38,6 KB** (38.623–38.637 B pada probe 2026-12-30; byte dapat bervariasi karena metadata engine; re-probe reviewer HOME-6: 38.629 B dan 38.637 B), header 8 byte `ff fe ff 0e 53 00 6b 00` |
+| SKP | format VFF openskp, ukuran **38.612 B** untuk design sama (probe 1.29.1 nama `Element ID Export`; byte + hash **stabil lintas panggilan/proses** sejak 1.29.1; rentang historis 1.29.0 38.621–38.637 B), header 8 byte `ff fe ff 0e 53 00 6b 00` |
 | Round-trip `designFromSkp(skpFromDesign(demo).bytes)` | **27 elemen** (17 wall + 5 floor + 5 label), **42 solid**, **336 vertex**, **262 face**, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` → 10150×8150×2950 mm |
 | Atribut elemen | wall `Wall 1` layer `A-WALL` material `brick` (6 solid); floor layer `A-FLOOR` material `concrete`; label dipulihkan |
-| Determinisme | dua panggilan round-trip → jumlah elemen/solid/vertex/face/bounds identik (byte SKP tidak dijamin identik) |
+| Determinisme | design sama → byte + hash + `bytesLength` identik lintas panggilan/proses (sejak 1.29.1); round-trip jumlah/bounds identik |
 
 ## 4. Spesifikasi implementasi
 
@@ -86,7 +86,7 @@ LayOut, Ruby API penuh), edit `.skp` in-place, jaminan kompatibilitas semua vers
 
 - Bukan pengganti SketchUp: tanpa tekstur/gambar, dynamic components, scenes/styles, LayOut, Ruby API penuh, atau edit `.skp` in-place.
 - Engine SKP berasal dari `openskp` yang sudah ada di `deterministic/`; subset VFF/classic yang diuji SELM, bukan seluruh varian `.skp` dunia.
-- Byte SKP dapat berbeda antar panggilan (metadata engine); determinisme yang diklaim hanya struktur, jumlah, dan bounds hasil round-trip.
+- Sejak 1.29.1 byte dan hash SKP **stabil untuk design yang sama** (`guidSeed`, `saveTime`, `definitionTime`, `modelGuid` tetap di `createVff`), tetapi design berbeda tetap menghasilkan byte berbeda. Bukan jaminan kompatibilitas dengan semua varian `.skp` di luar subset engine openskp.
 - Root test membutuhkan `deterministic/node_modules` terpasang (sama seperti tes launcher yang sudah ada).
 
 ## 7. Checklist implementasi (1.29.0)
@@ -116,3 +116,12 @@ LayOut, Ruby API penuh), edit `.skp` in-place, jaminan kompatibilitas semua vers
 - API live (:4627): `/api/health` 1.29.0; desain kosong `GET /api/export/skp` → 400 `No elements in design`; `GET /api/export/skp` 200 `application/vnd.sketchup.skp` attachment `selm-design.skp` 38.629 B header `fffeff0e53006b00`; `POST /api/skp/import` `{bytesBase64}` → 200 ringkasan 27 elemen/17 wall/5 floor/5 label/42 solid/336 v/262 f/504 tri; bytes invalid → 400 `Unsupported SKP file`; tool `selm.skp.export` (`format:"summary"` → formatName `vff`, headerHex `fffeff0e53006b00`, 27 elemen, 42 solid, `bytesLength` 38.624) + `selm.skp.import`; UI marker `#m5-skp`/`#btn-skp-build`/`#link-skp-export`/`#skp-summary`/`#skp-meta` + `loadSkpCard`.
 - Rilis v1.29.0: **4 `.sha256` lolos `sha256sum -c *.sha256`** dari folder unduhan (tar.gz `f8c5c179…` 7.379.053 B, zip `7f818679…` 6.991.603 B, `selm-rs` `6418abba…`, `selm-gui` `4bf92738…`); workflow log self-check `tar.gz: OK`, `selm-gui: OK`, `selm-rs: OK`; `SMOKE_GUI_OK`; `zip entries: 9 self-contained CRT OK`; aset release notes `d2c46944…` & `smoke-gui.sh` `35643b1a…` identik repo; arsip Linux 11 entri versi 1.29.0 glibc 2.35; `smoke-gui.sh` ekstrak → **SMOKE_GUI_OK** (screenshot 347.567 B); zip 9 entri `/`, tanpa `VCRUNTIME140`.
 - Catatan: hash/byte SKP tidak portabel lintas proses karena `elementId` ber-cap waktu — spec tindak lanjut `docs/element-id-deterministic.md` (target root 172 → 176/176, 4 tes); tidak ada temuan fungsional.
+
+
+## 10. Pembaruan determinisme (1.29.1, 2026-12-30)
+
+- `src/core/design-graph.js`: id deterministik (`wall_0001`..`wall_0017`, `floor_0018`..`label_0027`, `design.id = dsg_0001`) — menghapus cap waktu dari id.
+- `deterministic/src/recovery/sketchup/skp.js`: `createVff` dipanggil dengan `guidSeed: 1`, `saveTime`/`definitionTime` tetap, dan `modelGuid` tetap sehingga GUID/entri ZIP/integrity word stabil.
+- **Bukti**: `tests/element-id.test.js` 4/4; probe dua proses segar (design `Element ID Export`) → SKP VFF header `fffeff0e53006b00`, hash **`95ede8eda1cf`**, **38.612 B** identik; round-trip tetap 27 elemen (17 wall + 5 floor + 5 label) / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm; wall `Wall 1` `A-WALL` `brick` 6 solid, floor `A-FLOOR` `concrete`.
+- **Verifikasi**: root `npm test` **176/176**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (web 1.29.1); rilis `v1.29.1-deterministic` 60 aset + 4 `.sha256` + smoke arsip.
+- Catatan jujur: angka 38.612 B bergantung nama/isi design; design sama selalu memberi angka sama.

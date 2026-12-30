@@ -82,8 +82,23 @@ export function ensureLayer(doc, name, colorHex = "#cccccc") {
   return layer;
 }
 
+const FIXED_CAD_DATE = new Date("2026-01-01T00:00:00.000Z");
+const FIXED_CAD_GUID = "00000000-0000-4000-8000-000000000001";
+const FIXED_CAD_VERSION_GUID = "00000000-0000-4000-8000-000000000002";
+
 export function writeDwgBuffer(doc, opts = {}) {
   if (opts.version) doc.header.version = resolveVersion(opts.version);
+  const header = doc.header;
+  header.createDateTime = FIXED_CAD_DATE;
+  header.updateDateTime = FIXED_CAD_DATE;
+  header.universalCreateDateTime = FIXED_CAD_DATE;
+  header.universalUpdateDateTime = FIXED_CAD_DATE;
+  header.fingerPrintGuid = FIXED_CAD_GUID;
+  header.versionGuid = FIXED_CAD_VERSION_GUID;
+  if (doc.summaryInfo) {
+    doc.summaryInfo.createdDate = FIXED_CAD_DATE;
+    doc.summaryInfo.modifiedDate = FIXED_CAD_DATE;
+  }
   return DwgWriter.writeToBuffer(doc);
 }
 

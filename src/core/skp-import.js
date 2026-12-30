@@ -7,7 +7,7 @@ export const SKP_DEFAULTS = { FORMAT: "vff", MIME: "application/vnd.sketchup.skp
 export const SKP_HONESTY_NOTES = [
   "SKP importer/exporter memakai engine deterministic openskp yang sudah ada di deterministic/ (format VFF/classic SELM); root tidak menambah dependency baru.",
   "Bukan pengganti SketchUp: tanpa tekstur/gambar, dynamic components, scenes/styles, LayOut, Ruby API penuh, atau edit .skp in-place.",
-  "Byte SKP dapat berbeda antar panggilan (metadata engine); determinisme yang diklaim hanya struktur, jumlah, dan bounds hasil round-trip.",
+  "Byte dan hash SKP stabil untuk design yang sama (GUID, saveTime, definitionTime, dan modelGuid tetap); design berbeda tetap menghasilkan byte berbeda.",
 ];
 
 function toU8(input) {

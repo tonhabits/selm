@@ -155,7 +155,12 @@ export function designToCadDocument(design, {
 
   if (metadata !== false) {
     const metaLayer = getLayer("SELM-META", "#444444");
-    const json = JSON.stringify(design);
+    const meta = design.meta ? { ...design.meta } : undefined;
+    if (meta) {
+      delete meta.createdAt;
+      delete meta.updatedAt;
+    }
+    const json = JSON.stringify({ ...design, ...(meta ? { meta } : {}) });
     const chunks = [];
     for (let i = 0; i < json.length; i += 200) chunks.push(json.slice(i, i + 200));
     chunks.forEach((chunk, i) => addText(doc, metaLayer, `SELM-META|${i}|${chunks.length}|${chunk}`, 0, 0, 100));

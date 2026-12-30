@@ -37,7 +37,14 @@ function composeTransform(a, b) {
 }
 
 export function modelToSkpBytes(model, { format = "vff" } = {}) {
-  const builder = format === "classic" ? create() : createVff();
+  const builder = format === "classic"
+    ? create()
+    : createVff({
+      guidSeed: 1,
+      saveTime: 1767225600,
+      definitionTime: 1767225600,
+      modelGuid: "00000000-0000-4000-8000-000000000001",
+    });
   try { builder.setDocumentOptions?.({ lengthUnit: 2, lengthPrecision: 2 }); } catch { /* optional */ }
   const matHandles = new Map();
   for (const m of model.materials.items) {

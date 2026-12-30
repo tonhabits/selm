@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.29.1 — elementId deterministik + hash/byte portabel (gap P1 kecil) + rilis
+- `src/core/design-graph.js`: `seq`/`Date.now()` dihapus, `createDesign().id = dsg_0001`, `nextId(design, prefix)` urut global lintas prefix dengan anti-tabrakan (`wall_0001`..`wall_0017`, `floor_0018`..`label_0027`; panggilan kedua house layout `wall_0028`), id eksplisit dihormati.
+- Normalisasi export: DWG timestamp/GUID tetap + `SELM-META` tanpa `meta.createdAt/updatedAt`; SKP `createVff({guidSeed:1, saveTime, definitionTime, modelGuid})` tetap. Probe dua proses segar (nama `Element ID Export`): IFC `8d4336cb6d06` 72.205 B (round-trip `695a3a34588e`), DWG `6f604033271e` 23.545 B, SKP `95ede8eda1cf` 38.612 B — identik; `tests/element-id.test.js` 4/4 (root 176/176).
+- Bump 1.29.1 di package.json/Cargo.toml/Cargo.lock (selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.29.1; CHANGELOG root + deterministic, `docs/release-notes/v1.29.1.md`, `docs/element-id-deterministic.md` status/bukti, `docs/bim-ifc-native.md` §8, `docs/dwg-native.md`/`docs/skp-import.md` §3/§6/§10, `docs/COMPETITORS.md`, matriks/roadmap/portfolio/rust-app/replacement-matrix sinkron.
+
 ## SELM Deterministic 1.29.0 — DWG native + SKP importer/exporter root JS (gap P1) + rilis
 - `src/core/dwg-native.js`: `DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`; `src/core/skp-import.js`: `SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`; tool `selm.dwg.export`/`import` + `selm.skp.export`/`import`, API `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root 172/172).
 - Angka terkunci: demo house 27 elemen/42 solid/336 vertex/262 face → DWG AC1032 ±23,7 KB, SKP VFF ±38,6 KB (header `fffeff0e53006b00`); round-trip keduanya 27 elemen (17 wall + 5 floor + 5 label)/42 solid/336 v/262 f/504 tri, bounds 10150×8150×2950 mm; wall `Wall 1` A-WALL/brick, floor A-FLOOR/concrete.

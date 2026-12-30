@@ -3,6 +3,15 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.29.1 — elementId deterministik + hash/byte IFC/DWG/SKP portabel lintas proses (gap P1 kecil) + rilis
+
+- **Modul `src/core/design-graph.js`**: `seq` global + `Date.now().toString(36)` dihapus; `createDesign().id = dsg_0001`; `addElement` memakai id eksplisit atau `nextId(design, prefix)` urut deterministik dengan anti-tabrakan (global lintas prefix agar sesuai spec §3). Demo house `selm.house.layout {w:10000,d:8000,bedrooms:2}`: `wall_0001`..`wall_0017`, `floor_0018`..`floor_0022`, `label_0023`..`label_0027` (27 elemen); panggilan kedua → 54 id unik, `wall_0028`.
+- **Normalisasi export**: DWG (`deterministic/src/recovery/autocad/dwg.js` timestamp header/summary + GUID tetap; `document.js` hapus `meta.createdAt/updatedAt` dari `SELM-META`) dan SKP (`deterministic/src/recovery/sketchup/skp.js` `createVff` dengan `guidSeed:1`, `saveTime`/`definitionTime`, `modelGuid` tetap); `DWG_HONESTY_NOTES`/`SKP_HONESTY_NOTES` diperbarui.
+- **Tes**: `tests/element-id.test.js` 4/4; root **176/176**; deterministic **56/56**; `verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.29.1`, `EVIDENCE_OK version=1.29.1 renders=10 gui=22 dwg=31/37`).
+- **Angka terkunci (dua proses Node segar, design `Element ID Export`)**: IFC `8d4336cb6d06` 72.205 B (round-trip `695a3a34588e`), DWG `6f604033271e` 23.545 B, SKP `95ede8eda1cf` 38.612 B (header `fffeff0e53006b00`) — hash + `bytesLength` identik lintas proses; round-trip DWG/SKP tetap 27 elemen/42 solid/336 v/262 f/504 tri, bounds 10150×8150×2950 mm.
+- **Versi 1.29.1** (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.29.1); CHANGELOG deterministic, `docs/release-notes/v1.29.1.md`, `docs/element-id-deterministic.md` status + checklist/bukti, `docs/bim-ifc-native.md` §8, `docs/dwg-native.md` + `docs/skp-import.md` §3/§6/§10, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root docs replace-all-matrix **176/176**.
+- **Catatan jujur**: stabilitas hanya untuk design yang sama (DWG menanam nama design), bukan GUID global; root test butuh `deterministic/node_modules`; `cargo test --workspace` 17/17 lulus di 1.24.1 (Rust non-GUI tidak berubah selain string versi).
+
 ## Unreleased — run reviewer HOME-6 (steady state): 0 PR baru, baseline v1.29.0 reverifikasi PASS (docs-only)
 
 - **PR merged baru sejak verifikasi terakhir (`eb89cd4`): 0.** PR merged terbaru tetap **#46** (`c4f9bd2`, 11:28:28Z);

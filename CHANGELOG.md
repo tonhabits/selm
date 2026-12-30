@@ -29,6 +29,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - Berikutnya (reviewer): verifikasi PR antrean berikutnya (#9 66 segmen, spawn 2900,2320, castRay
   2825/2245; #13 GLB BIN 10.080 B / STL 25.284 B / IFC4 27/42/262; #17 360 frame hash 12 hex;
   #18 9.326 bata / 774 terbuang / 20,144 m³); kandidat spec lanjutan #15 texture PBR / env map.
+- **Verifikasi independen reviewer HOME-6 (`50c513b`)**: sinkron target test **120 → 125/125** benar di empat spec antrean (#9, #13, #17, #18) + pointer matrix (4 baris) + roadmap (3 baris); tidak ada sisa target `115 → 120` di dokumen antrean; klaim 120/120, 56/56, 17/17, VERIFY_OK, versi 1.19.0 cocok dengan verifikasi turn sebelumnya.
 
 ## Unreleased — review run (pasca PR #27, run 2)
 

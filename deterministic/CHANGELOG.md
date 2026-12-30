@@ -3,6 +3,12 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — workflow rilis menerbitkan .sha256
+
+- `.github/workflows/release-archives.yml`: membuat dan mengunggah `selm-<versi>-linux-x86_64.tar.gz.sha256`,
+  `selm-<versi>-windows-x86_64.zip.sha256`, `selm-rs.sha256`, `selm-gui.sha256` di setiap rilis.
+- Rilis `v1.26.0-deterministic` sudah dilengkapi 4 aset `.sha256` (60 aset) dan smoke test dari arsip terunduh.
+
 ## 1.26.0 — siklus 2 kompetitor + IFC4 PSet opsional + spec P0 + rilis
 
 - **IFC4 PSet opsional** (root JS): `meshToIFC(meshes, { psets: true })` menambah 27 `IFCPROPERTYSET`

@@ -1,3 +1,8 @@
+## Unreleased — run reviewer HOME-6: baseline v1.31.0 reverifikasi PASS (0 PR baru) + audit arsip v1.26.0–v1.29.2
+
+- 0 PR merged baru (PR terakhir #54); baseline `6cbb891`: fresh `npm ci` 9 packages 0 vuln, root 186/186, deterministic 56/56, cargo 17/17, `verify.sh` VERIFY_OK (`EVIDENCE_OK version=1.31.0 renders=10 gui=22 dwg=31/37`); health 1.31.0, `/api/feature-tree` `/api/steel-connections` `/api/clash-check` `/api/bcf/summary` 404. Drift tidak ada, rilis v1.31.0 tetap 60 aset.
+- Audit arsip v1.26.0–v1.29.2: 60 aset tiap rilis, `sha256sum -c` 24/24 OK, tar 11 entri + glibc 2.35 + zip 9 entri, notes + smoke-gui.sh identik repo, smoke GUI v1.27.0–v1.29.2 `SMOKE_GUI_OK`. Tidak ada temuan. Docs-only.
+
 # Changelog — SELM Deterministic
 
 ## Unreleased — koreksi fakta spec clash-detection + verifikasi BCF lite

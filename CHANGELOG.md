@@ -3,6 +3,16 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — perbaikan checksum native (issue #40): basename + self-check workflow, unggah ulang aset rilis v1.27.0
+
+- **Workflow `.github/workflows/release-archives.yml`**: checksum `selm-rs`/`selm-gui` kini dibuat dari basename di `dist/`
+  (`cp` binary ke `dist/`, `(cd dist && sha256sum "$b" > "$b.sha256")`), lalu self-check `(cd dist && sha256sum -c *.sha256)`
+  sebelum upload; tidak ada lagi path build `deterministic/rust/target/release/...` di file `.sha256`.
+- **Rilis v1.27.0-deterministic**: `selm-rs.sha256` (`1940e03b4aa1…  selm-rs`) dan `selm-gui.sha256` (`ea476420a118…  selm-gui`)
+  diunggah ulang dengan nama basename (hash binary tidak berubah); diverifikasi dengan mengunduh ulang aset lalu
+  `sha256sum -c selm-rs.sha256 selm-gui.sha256` → `selm-rs: OK`, `selm-gui: OK`. Checksum arsip tetap `0a7a4eaf…` / `55ed7dab…`.
+- **Release notes v1.27.0** ditambah bagian perbaikan pasca-rilis + bukti verifikasi ulang; issue #40 ditutup setelah verifikasi reviewer.
+
 ## Unreleased — run reviewer: 0 PR baru, baseline v1.27.0 reverifikasi PASS, issue #40 masih OPEN (HOME-6)
 
 - **Tidak ada PR merged baru** sejak verifikasi terakhir (`c39d136`); `gh pr list --state open` kosong, satu-satunya

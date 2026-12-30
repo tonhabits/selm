@@ -365,7 +365,7 @@ async function cmdFeedback() {
       contact: flags.contact || "",
       route: flags.route || "",
       source: "cli",
-    }, { edition: "SELM Deterministic 1.22.0", project: flags.project || "SELM CLI" });
+    }, { edition: "SELM Deterministic 1.23.0", project: flags.project || "SELM CLI" });
     if (!made.ok) { console.error("feedback rejected: " + made.errors.join("; ")); process.exit(1); }
     console.log(JSON.stringify(made.entry, null, 2));
     return;
@@ -508,7 +508,7 @@ try {
   else if (cmd === "cashflow") await cmdCashflow();
   else if (cmd === "verify") await cmdVerify();
   else if (cmd === "bridges") await cmdBridges();
-  else if (cmd === "--version" || cmd === "-v" || cmd === "version") console.log("SELM Deterministic 1.22.0");
+  else if (cmd === "--version" || cmd === "-v" || cmd === "version") console.log("SELM Deterministic 1.23.0");
   else if (cmd === "help" || cmd === "--help" || cmd === "-h") printHelp();
   else { console.error(`Unknown command: ${cmd}`); printHelp(); process.exit(1); }
 } catch (e) {

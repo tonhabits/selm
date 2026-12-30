@@ -1,6 +1,6 @@
 # Gap #18 — Brick-by-brick model (18k piece) di JS
 
-Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis reviewer HOME-6, 2026-12-30 UTC).
+Status: **diimplementasikan (1.23.0)** — gap #18 di [`replace-all-matrix.md`](replace-all-matrix.md) (ditulis reviewer HOME-6, 2026-12-30 UTC).
 Gap: baris #18 `docs/replace-all-matrix.md` — "Element graph + takeoff 62.044 bata; **gap**: per-brick solids opsional (berat)".
 
 ## 1. Kenapa gap ini nyata
@@ -137,8 +137,8 @@ UI (tab Basis): kartu **Brick by brick** (`#m5-bricks`) berisi tombol `#btn-bric
   angka ini dikunci test takeoff yang sudah ada), tidak mengubah keluaran export lain.
 - Keluaran byte-identik antar panggilan; `hash` 12 hex ada di `/api/bricks` dan `/api/bricks/summary`.
 - PR wajib membawa: CHANGELOG root + deterministic, `docs/brick-by-brick.md` (status → diimplementasikan
-  + checklist [x] + bukti), baris #18 matrix → ✅, `docs/roadmap.md`, release notes, versi **1.19.0**,
-  tag + rilis `v1.19.0-deterministic`, arsip Linux `.tar.gz` + Windows `.zip` di hari yang sama.
+  + checklist [x] + bukti), baris #18 matrix → ✅, `docs/roadmap.md`, release notes, versi **1.23.0**,
+  tag + rilis `v1.23.0-deterministic`, arsip Linux `.tar.gz` + Windows `.zip` di hari yang sama.
 
 ## 8. Catatan jujur (tulis di CHANGELOG / release notes)
 
@@ -160,3 +160,12 @@ Angka §3 diukur reviewer HOME-6 dengan skrip probe sebelum spec ditulis (runtim
 `_d` 500 / `_e` 640 / `_f` 500 / `_g` 200 / `_h` 640 / `_i` 200; takeoff `brickPieces` 10.306
 (−980, −9,5 %); `wallAreaNetM2` 171,74 / `wallAreaGrossM2` 185,36. Semua angka siap dikunci test.
 - **Verifikasi independen reviewer HOME-6 (`1ce1ff6`)**: probe runtime segar `SelmRuntime` + `selm.house.layout { w: 10000, d: 8000, bedrooms: 2 }` (tanpa temp.auto) mereproduksi semua angka §3 persis — 27 elemen / 17 wall, 680 kursi, **9.326** bata, **774** skipped, volume **20,144** m³, massa **36.259** kg, **111.912** triangle; per-wall `_2` 690/210 · `_3` 615/105 · `_4` 810/90 · `_5` 615/105 · `_6` 425/75 · `_7` 795/105 · `_8` 500/0 · `_9` 640/0 · `_a` 416/84 · `_b` 640/0 · `_c` 500/0 · `_d` 500/0 · `_e` 640/0 · `_f` 500/0 · `_g` 200/0 · `_h` 640/0 · `_i` 200/0; pembanding takeoff `quantities.brickPieces` **10.306**, `wallAreaNetM2` **171,74**, `wallAreaGrossM2` **185,36** (selisih −980 = −9,5 %). Spesifikasi sahih; siap diimplementasikan SELM-3.
+
+## Bukti implementasi (1.23.0)
+
+- **Modul** `src/core/bricks.js`: `BRICK_SPEC` (lengthMm 240, heightMm 60, jointMm 10, pitchXMm 250, pitchZMm 70, bond running, densityKgM3 1800), `BRICK_EXPORT_LIMIT` 2000, `BRICK_HONESTY_NOTES`, `wallCourses`, `brickLayout`, `buildBricks`, `bricksForRuntime`, `bricksSummary`, `bricksToCSV`, `bricksToOBJ`, `validateBricks`.
+- **Angka demo house 10000×8000 bedrooms 2** (cocok persis spec): 27 elemen / 17 wall; 40 kursi per wall = **680 kursi**; **9.326 bata**, **774 skipped**, volume **20.144 m³**, massa **36.259 kg**, **111.912 triangle**; per wall `_2` 690/210 · `_3` 615/105 · `_4` 810/90 · `_5` 615/105 · `_6` 425/75 · `_7` 795/105 · `_8` 500/0 · `_9` 640/0 · `_a` 416/84 · `_b` 640/0 · `_c` 500/0 · `_d` 500/0 · `_e` 640/0 · `_f` 500/0 · `_g` 200/0 · `_h` 640/0 · `_i` 200/0; wall 5800 tanpa bukaan 900 (23/22 per kursi), 4200 tanpa bukaan 640, 1440 200; hash build `21a487923ccb` (probe) deterministik; takeoff `brickPieces` tetap 10.306 (tidak diubah).
+- **CSV/OBJ**: CSV 18 baris (header `wallId,lengthMm,courses,bricks,skipped` + 17 baris); `bricksToOBJ(demo,{limit:100})` → 100 `o`, 800 `v`, 600 `f`, `capped: true`; default cap 2.000 (`?limit=5000` tetap 2.000, `capped: true`); header komentar `# bricks N` + `# capped true|false`; desain kosong → `ok:false` `"No walls in design"`.
+- **Tool/API/UI**: `selm.bricks.build` (`{format?: "summary"|"csv"|"obj", limit?}`); `GET /api/bricks` (JSON + `preview` default 20, `?limit=5` → 5; kosong → 400 `"No walls in design"`), `GET /api/bricks/summary`, `GET /api/bricks/csv` (attachment `selm-bricks.csv`), `GET /api/export/bricks.obj` (attachment `selm-bricks.obj`, cap 2.000); kartu `#m5-bricks` (`#btn-bricks-build`, `#link-bricks-csv`, `#link-bricks-obj`, `#bricks-summary`) di tab Basis + `loadBricksCard`.
+- **Test**: `tests/brick-by-brick.test.js` 5/5; root `npm test` **141/141**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: satu lapis bata per wall (tanpa mortar solid); bata kena bukaan dibuang utuh (tidak dipotong setengah); angka grid 9.326 berbeda dari takeoff kasar 10.306 (biaya tetap pakai takeoff); rumah demo 9.326 bata, bukan 18.000 seperti judul video acuan; OBJ dibatasi 2.000 bata pertama, tanpa GLB/IFC per-bata.

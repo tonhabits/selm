@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.22.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.23.0)
+
+Versi 1.23.0 menambahkan **gap #18 brick-by-brick model di JS** (root JS: `src/core/bricks.js`, tool `selm.bricks.build`, API `GET /api/bricks` + `/api/bricks/summary` + `/api/bricks/csv` + `/api/export/bricks.obj`, kartu Brick by brick di tab Basis) dan bump versi 1.23.0 di seluruh crate/binary (`selm-rs --version` → `1.23.0`). Verifikasi: root `npm test` 141/141; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.22.0 menambahkan **gap #17 data viz deterministik Remotion-style di JS** (root JS: `src/core/data-viz.js`, tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `/api/viz/frame` + `/api/export/viz.html` + `/api/export/viz.svg`, kartu Data viz di tab Basis) dan bump versi 1.22.0 di seluruh crate/binary (`selm-rs --version` → `1.22.0`). Verifikasi: root `npm test` 136/136; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

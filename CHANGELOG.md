@@ -113,6 +113,36 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 - **Verifikasi independen reviewer HOME-6 (`cd73eb9`)**: klaim steady state cocok — HEAD `cdb00ba`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0; target antrean #18 sudah 136 → 141/141. Tidak ada drift.
 
+## 1.23.0 — brick-by-brick model di JS (gap #18) + rilis
+
+- **Gap #18 brick-by-brick model** (root JS): `src/core/bricks.js` (`BRICK_SPEC` 240×60 siar 10 →
+  pitch 250×70 running bond, `BRICK_EXPORT_LIMIT` 2000, `BRICK_HONESTY_NOTES`, `wallCourses`,
+  `brickLayout`, `buildBricks`, `bricksForRuntime`, `bricksSummary`, `bricksToCSV`, `bricksToOBJ`,
+  `validateBricks`), tool `selm.bricks.build` (`{format?: summary|csv|obj, limit?}`), API
+  `GET /api/bricks` (+ `preview` default 20, `?limit=`) + `GET /api/bricks/summary` +
+  `GET /api/bricks/csv` (attachment `selm-bricks.csv`) + `GET /api/export/bricks.obj` (attachment
+  `selm-bricks.obj`, cap 2.000), kartu Brick by brick (`#m5-bricks`, `#btn-bricks-build`,
+  `#link-bricks-csv`, `#link-bricks-obj`, `#bricks-summary`) di tab Basis + `loadBricksCard`;
+  `tests/brick-by-brick.test.js` 5/5.
+- **Angka demo house 10000×8000 bedrooms 2** (terkunci di test): 27 elemen / 17 wall, 40 kursi per
+  wall = 680 kursi, **9.326 bata**, **774 skipped**, volume **20.144 m³**, massa **36.259 kg**,
+  **111.912 triangle**; per wall `_2` 690/210 · `_3` 615/105 · `_4` 810/90 · `_5` 615/105 ·
+  `_6` 425/75 · `_7` 795/105 · `_8` 500/0 · `_9` 640/0 · `_a` 416/84 · `_b` 640/0 · `_c` 500/0 ·
+  `_d` 500/0 · `_e` 640/0 · `_f` 500/0 · `_g` 200/0 · `_h` 640/0 · `_i` 200/0; wall 5800 tanpa
+  bukaan 900 (23/22 per kursi), 4200 tanpa bukaan 640, 1440 200; hash 12 hex deterministik.
+- **Version bump 1.23.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.23.0; `selm-rs --version` → `1.23.0`.
+- **Dokumentasi**: `docs/brick-by-brick.md` status → diimplementasikan (1.23.0) + checklist [x] +
+  bukti, `docs/release-notes/v1.23.0.md`, `docs/replace-all-matrix.md` baris #18 + video 6 → ✅
+  (root 141/141), `docs/roadmap.md`, `docs/reference-parity.md`, deterministic docs/README/roadmap/
+  portfolio/rust-app/replacement-matrix/loop-notes/feedback/rust-validation.
+- **Verifikasi**: root `npm test` **141/141**; deterministic `npm test` 56/56; `cargo test --workspace`
+  17/17; `verify.sh` VERIFY_OK (web 1.23.0, `EVIDENCE_OK version=1.23.0`).
+- **Catatan jujur**: hanya satu lapis bata per wall (tanpa mortar solid); bata kena bukaan dibuang
+  utuh, tidak dipotong setengah; angka grid 9.326 berbeda dari takeoff kasar 10.306 (biaya tetap
+  pakai takeoff); rumah demo 9.326 bata, bukan 18.000 seperti judul video acuan; OBJ dibatasi 2.000
+  bata pertama, tanpa GLB/IFC per-bata.
+
 ## 1.22.0 — data viz deterministik Remotion-style di JS (gap #17) + rilis
 
 - **Gap #17 data viz Remotion-style** (root JS): `src/core/data-viz.js` (`VIZ_DEFAULTS` 30 fps / 4 dtk /

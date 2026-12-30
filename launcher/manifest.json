@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.22.0",
+  "latest": "1.23.0",
   "versions": [
+    {
+      "version": "1.23.0",
+      "tag": "v1.23.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T04:30:00Z",
+      "notes": "## SELM 1.23.0\n\n- **Gap #18 brick-by-brick model di JS**: `src/core/bricks.js` (`BRICK_SPEC` 240×60 siar 10 → pitch 250×70 running bond, `BRICK_EXPORT_LIMIT` 2000, `wallCourses`, `brickLayout`, `buildBricks` 9.326 bata / 774 terbuang / 20,144 m³ / 36.259 kg / 111.912 triangle, `bricksSummary`, `bricksToCSV`, `bricksToOBJ`, `validateBricks`), tool `selm.bricks.build`, API `GET /api/bricks` + `/api/bricks/summary` + `/api/bricks/csv` + `/api/export/bricks.obj`, kartu Brick by brick di tab Basis; `tests/brick-by-brick.test.js` 5/5.\n- Verifikasi: root `npm test` 141/141; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.23.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.23.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.22.0",
       "tag": "v1.22.0-deterministic",

@@ -22,8 +22,8 @@ Dokumen ini adalah ringkasan paritas terkini. Matriks lengkap per fitur, per vid
 | DXF R12/R2000, SVG/PNG, PDF/GLB/IFC4/OBJ/STL/DAE (Rust) | ✅ | `deterministic/benchmarks/rust/rust-validation.md` |
 | SketchUp 2026 + AutoCAD 2021 bridge | ✅ | sync 84 solids → 84 groups, 8 layer, 7 material; DXF R12 dibuka `accoreconsole` exit 0 |
 | SELM-Nano 109.219 params | ✅ | held-out NLL 0,8694 / ppl 2,386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58; generateDSL 30/30 |
-| SELM-3 Rust v1.20.0 (GUI 9 tab, path tracer, walkthrough, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section potongan; walkthrough first-person JS gap #9 + render critic per-room gap #8 + landing page + upgrade pricing gap #7 + driver briefing video gap #5 + bid proposal/pitch deck gap #6 + Excel/ProjectLibre import gap #12 + flood/drainage gap #4 + stress test gap #3 + launcher manager + temporary works; arsip rilis Linux `.tar.gz` + Windows `.zip`) | ✅ | `deterministic/docs/replacement-matrix.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf` |
-| Test root | ✅ | `npm test` 125/125 lulus |
+| SELM-3 Rust v1.21.0 (GUI 9 tab, path tracer, walkthrough, active CAD editing, PDF plot A4/A3/A2 + multi-page + elevasi ortografis + section potongan; model export JS GLB/OBJ+MTL/STL/IFC4 gap #13 + walkthrough first-person JS gap #9 + render critic per-room gap #8 + landing page + upgrade pricing gap #7 + driver briefing video gap #5 + bid proposal/pitch deck gap #6 + Excel/ProjectLibre import gap #12 + flood/drainage gap #4 + stress test gap #3 + launcher manager + temporary works; arsip rilis Linux `.tar.gz` + Windows `.zip`) | ✅ | `deterministic/docs/replacement-matrix.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf` |
+| Test root | ✅ | `npm test` 130/130 lulus |
 | Drawing ref / cost plan ref (gap #21) | ✅ | `src/core/element-refs.js` (`drawingRefsForElement`, `costPlanRefForElement`, `elementRefs`, `SHEET_LABELS`); `GET /api/element/refs?id=` 200/404; chip `data-open-sheet` + `data-open-costplan` di inspector + selected 5D; `tests/element-refs.test.js` 3/3 |
 | Baseline/current toggle (gap #20) | ✅ | `src/core/baseline.js` (`baselineDiff`, `baselineCashFlow`); API `POST /api/baseline` (38 aktivitas, cost per aktivitas) + `/api/baseline/reset` + `baseline` di `/api/state`; toggle Current/Baseline + Capture/Reset di Programme; `tests/baseline.test.js` 4/4 |
 | NRM1 elemental cost plan (gap #11) | ✅ | `src/core/nrm1.js`; `GET /api/nrm1` 14 rows, base = `/api/state` totalCost, project = base × 1,19; `/api/export/nrm1.csv` 36 baris; toggle Package/NRM1; `tests/nrm1.test.js` 4/4 |
@@ -44,6 +44,6 @@ Dokumen ini adalah ringkasan paritas terkini. Matriks lengkap per fitur, per vid
 
 ## Gap yang belum digantikan
 
-glTF/IFC/PDF/STEP/3MF export di JS (Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, Remotion-style data viz, brick-by-brick 18k model.
+PDF/STEP/3MF export di JS (GLB/OBJ/STL/IFC4 sudah di JS 1.21.0; Rust sudah PDF/GLB/IFC4/OBJ/STL/DAE), Blender bridge, Poly Haven texture library, Remotion-style data viz, brick-by-brick 18k model.
 
 Detail dan rencana ada di [`docs/replace-all-matrix.md`](replace-all-matrix.md) bagian 10.

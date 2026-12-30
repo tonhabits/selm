@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.21.0 — gap #13 model export di JS + rilis
+
+- `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc, `MODEL_CONTENT_TYPES`, `modelMeshes`, `meshTriangles`, `exportSummary`, `meshToGLB`, `meshToOBJ`, `meshToSTL`, `meshToIFC`, `validateModelExport`), tool `selm.export.model`, API `GET /api/export/model.{glb,obj,mtl,stl,ifc}` + `/api/export/model/summary` + `/api/export/model?format=`, kartu Model export (`#m5-modelexport`) di tab Basis; `tests/model-export.test.js` 5/5 (root 130/130).
+- Angka acuan cocok: 27 elemen / 42 solid / 336 vertex / 262 face / 504 triangle; bounds 10150×8150×2950; GLB 27 node / 27 mesh / 42 primitive / 84 accessor / buffer 10.080 B; material brick `[0.4621,0.1301,0.0123,1]`, concrete `[0.3231,0.3231,0.3231,1]`; OBJ 336 v / 262 f / 27 o; STL ASCII 504 facet / binary 25.284 B; IFC4 27 proxy / 42 brep / 262 face / 262 loop / 368 point.
+- Bump 1.21.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.21.0; root + deterministic CHANGELOG, `docs/release-notes/v1.21.0.md`, docs + `docs/model-export-js.md` checklist + bukti, rust-validation 1.21.0.
+- Rilis v1.21.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #17 data viz (`docs/data-viz.md`), gap #18 brick-by-brick (`docs/brick-by-brick.md`).
+
 ## SELM Deterministic 1.20.0 — gap #9 walkthrough first-person di JS + rilis
 
 - `src/core/walkthrough.js` (`WALK_DEFAULTS`, `walkSegments`, `walkRooms`, `buildWalkthrough`, `castRay`/`castRays`, `roomAt`, `walkthroughToHTML`, `WALK_HONESTY_NOTES`), tool `selm.walkthrough.build`/`selm.walkthrough.cast`, API `GET /api/walkthrough` + `/api/walkthrough/cast` + `/api/export/walkthrough.html`, kartu Walkthrough (JS) di tab Basis; `tests/walkthrough.test.js` 5/5 (root 125/125).

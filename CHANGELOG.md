@@ -3,6 +3,32 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.21.0 — model export di JS: GLB / OBJ+MTL / STL / IFC4 (gap #13) + rilis
+
+- **Gap #13 model export di JS** (root JS): `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc,
+  `MODEL_CONTENT_TYPES`, `MODEL_HONESTY_NOTES`, `modelMeshes`, `meshTriangles`, `exportSummary`,
+  `meshToGLB` mm→m, `meshToOBJ` + MTL, `meshToSTL` ASCII/binary, `meshToIFC` IFC4 SPF lite,
+  `validateModelExport`), tool `selm.export.model`, API `GET /api/export/model.{glb,obj,mtl,stl,ifc}`
+  + `GET /api/export/model/summary` + `GET /api/export/model?format=` (400 format tak dikenal / desain
+  kosong `"No elements in design"`), kartu Model export (`#m5-modelexport`, 4 link unduh,
+  `#model-export-summary`) di tab Basis + `loadModelExportCard`; `tests/model-export.test.js` 5/5.
+- **Angka demo house 10000×8000 bedrooms 2** (terkunci di test): 27 elemen / 42 solid / 336 vertex /
+  262 face / 504 triangle (brick 444, concrete 60; A-WALL 444, A-FLOOR 60); bounds 10150×8150×2950;
+  GLB 27 node / 27 mesh / 42 primitive / 84 accessor / buffer BIN 10.080 B; material brick
+  `[0.4621,0.1301,0.0123,1]`, concrete `[0.3231,0.3231,0.3231,1]`; OBJ 336 v / 262 f / 27 o; STL
+  ASCII 504 facet / binary 25.284 B; IFC4 27 proxy / 42 brep / 262 face / 262 loop / 368 point.
+- **Version bump 1.21.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.21.0; `selm-rs --version` → `1.21.0`.
+- **Dokumentasi**: `docs/model-export-js.md` status → diimplementasikan (1.21.0) + checklist [x] +
+  bukti, `docs/release-notes/v1.21.0.md`, `docs/replace-all-matrix.md` baris #13 → ✅ (root 130/130),
+  `docs/roadmap.md`, `docs/reference-parity.md`, deterministic docs/README/roadmap/portfolio/
+  rust-app/replacement-matrix/loop-notes/feedback/rust-validation.
+- **Verifikasi**: root `npm test` **130/130**; deterministic `npm test` 56/56; `cargo test --workspace`
+  17/17; `verify.sh` VERIFY_OK (web 1.21.0, `EVIDENCE_OK version=1.21.0`).
+- **Catatan jujur**: tanpa NORMAL/UV/tekstur (warna rata, flat shading viewer); IFC-lite tanpa PSet/
+  klasifikasi IfcWall/IfcSlab/validasi buildingSMART; STL tanpa satuan (konvensi SELM mm); tanpa
+  STEP AP214/3MF/PDF di JS (PDF tetap Rust); ekspor memuat seluruh solid tanpa filter layer/selection.
+
 ## Unreleased — review run (pasca PR #28)
 
 - **Steady state, tidak ada PR merged baru** setelah PR #28 (`1def95b`, render critic per-room gap #8,

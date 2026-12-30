@@ -3,6 +3,17 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.21.0 — model export di JS: GLB / OBJ+MTL / STL / IFC4 (gap #13) + rilis
+
+- **Gap #13 model export di JS** (root JS): `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc,
+  `modelMeshes`, `meshTriangles`, `exportSummary`, `meshToGLB`, `meshToOBJ`, `meshToSTL`, `meshToIFC`,
+  `validateModelExport`), tool `selm.export.model`, API `GET /api/export/model.{glb,obj,mtl,stl,ifc}` +
+  `/api/export/model/summary` + `/api/export/model?format=`, kartu Model export di tab Basis;
+  `tests/model-export.test.js` 5/5.
+- **Version bump 1.21.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.21.0 (dataSchema 2); `selm-rs --version` → `1.21.0`.
+- **Verifikasi**: root `npm test` 130/130; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.20.0 — walkthrough first-person di JS (gap #9) + rilis
 
 - **Gap #9 walkthrough first-person di JS** (root JS): `src/core/walkthrough.js` (`WALK_DEFAULTS`,

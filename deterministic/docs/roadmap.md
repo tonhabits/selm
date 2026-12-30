@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.20.0
+# Roadmap & Status — SELM Deterministic 1.21.0
+
+## Selesai di 1.21.0 (model export di JS gap #13)
+
+- [x] **Gap #13 model export di JS** (root JS): `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc, `modelMeshes`, `meshTriangles`, `exportSummary`, `meshToGLB` mm→m, `meshToOBJ` + MTL, `meshToSTL` ASCII/binary, `meshToIFC` IFC4 SPF lite, `validateModelExport`), tool `selm.export.model`, API `GET /api/export/model.{glb,obj,mtl,stl,ifc}` + `/api/export/model/summary` + `/api/export/model?format=`, kartu Model export di tab Basis; `tests/model-export.test.js` 5/5.
+- [x] **Version bump 1.21.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.21.0.
+- [x] **Verifikasi**: root `npm test` 130/130; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.20.0 (walkthrough first-person di JS gap #9)
 

@@ -31,6 +31,7 @@ import { briefingForRuntime, gatePassForRuntime, briefingToHTML, briefingToSRT }
 import { landingForRuntime, applyUpgradeForRuntime, landingToHTML } from "../core/landing.js";
 import { critiqueDesign, criticRounds, criticToCSV, criticToHTML, CRITIC_THRESHOLDS } from "../core/render-critic.js";
 import { buildWalkthrough, castRay, castRays, walkthroughToHTML } from "../core/walkthrough.js";
+import { modelMeshes, meshToGLB, meshToOBJ, meshToSTL, meshToIFC, exportSummary, validateModelExport, MODEL_FORMATS, MODEL_CONTENT_TYPES } from "../core/model-export.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -575,6 +576,48 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "model/summary") {
+          const design = runtime.project.design;
+          if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+          return sendJson(res, 200, { ok: true, ...exportSummary(design) });
+        }
+        if (kind === "model" || kind.startsWith("model.")) {
+          const design = runtime.project.design;
+          if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+          const format = kind === "model" ? String(url.searchParams.get("format") || "").toLowerCase() : kind.slice("model.".length);
+          if (!MODEL_FORMATS.includes(format) && format !== "mtl") {
+            const err = `Unknown format: ${format || "(none)"}`;
+            return sendJson(res, 400, { ok: false, error: err, errors: [err], formats: MODEL_FORMATS });
+          }
+          const meshes = modelMeshes(design);
+          const attachment = (res2, body, ext, type) => {
+            res2.writeHead(200, { "content-type": type, "content-disposition": `attachment; filename="selm-model.${ext}"` });
+            return res2.end(body);
+          };
+          if (format === "glb") {
+            const scaleRaw = url.searchParams.get("scale");
+            const scale = scaleRaw !== null && Number.isFinite(Number(scaleRaw)) && Number(scaleRaw) > 0 ? Number(scaleRaw) : 0.001;
+            const glb = meshToGLB(meshes, { scale });
+            return attachment(res, Buffer.from(glb.bytes), "glb", MODEL_CONTENT_TYPES.glb);
+          }
+          if (format === "obj") {
+            const obj = meshToOBJ(meshes);
+            return attachment(res, obj.obj, "obj", MODEL_CONTENT_TYPES.obj);
+          }
+          if (format === "mtl") {
+            const obj = meshToOBJ(meshes);
+            return attachment(res, obj.mtl, "mtl", MODEL_CONTENT_TYPES.mtl);
+          }
+          if (format === "stl") {
+            const binary = url.searchParams.get("binary") === "1" || url.searchParams.get("binary") === "true";
+            const stl = meshToSTL(meshes, { binary });
+            return attachment(res, binary ? Buffer.from(stl.bytes) : stl.text, "stl", MODEL_CONTENT_TYPES.stl);
+          }
+          if (format === "ifc") {
+            const ifc = meshToIFC(meshes);
+            return attachment(res, ifc.text, "ifc", MODEL_CONTENT_TYPES.ifc);
+          }
+        }
         if (kind === "walkthrough.html") {
           const walk = buildWalkthrough(runtime.project.design);
           if (!walk.ok) return sendJson(res, 400, { ok: false, error: walk.error, errors: [walk.error] });

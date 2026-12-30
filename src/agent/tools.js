@@ -32,6 +32,7 @@ import { briefingForRuntime, gatePassForRuntime } from "../core/driver-briefing.
 import { landingForRuntime, applyUpgradeForRuntime } from "../core/landing.js";
 import { critiqueDesign, criticRounds, CRITIC_THRESHOLDS } from "../core/render-critic.js";
 import { buildWalkthrough, castRay, castRays, walkthroughToHTML, WALK_DEFAULTS } from "../core/walkthrough.js";
+import { modelMeshes, meshToGLB, meshToOBJ, meshToSTL, meshToIFC, exportSummary, MODEL_FORMATS } from "../core/model-export.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -870,6 +871,39 @@ export function buildTools(runtime) {
     const hasRays = args.rayCount !== undefined && args.rayCount !== null && args.rayCount !== "";
     const rays = hasRays ? castRays(walk, pose, { rayCount: Number(args.rayCount) }) : [];
     return { ok: true, pose, hit, rays, rayCount: rays.length, defaults: { ...WALK_DEFAULTS } };
+  });
+
+  add("selm.export.model", "Export the design as a 3D model in JS: glb, obj (+mtl), stl (ascii or binary) or ifc4; without format returns the export summary only.", {
+    type: "object",
+    properties: { format: { type: "string", enum: [...MODEL_FORMATS, "mtl"] }, scale: { type: "number" }, binary: { type: "boolean" }, summary: { type: "boolean" } },
+  }, async (args = {}) => {
+    const design = runtime.project.design;
+    if (!design.elements.length) return { ok: false, error: "No elements in design", errors: ["No elements in design"] };
+    const summary = exportSummary(design);
+    const format = args.format ? String(args.format).toLowerCase() : "";
+    if (!format) return { ok: true, format: null, summary, hash: summary.hash };
+    if (!MODEL_FORMATS.includes(format) && format !== "mtl") {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: MODEL_FORMATS };
+    }
+    const meshes = modelMeshes(design);
+    if (format === "glb") {
+      const scale = num(args.scale, 0.001);
+      const glb = meshToGLB(meshes, { scale: Number.isFinite(scale) && scale > 0 ? scale : 0.001 });
+      return { ok: true, format, bytes: Buffer.from(glb.bytes).toString("base64"), bytesLength: glb.bytes.length, bufferBytes: glb.bufferBytes, nodes: glb.nodes, primitives: glb.primitives, summary, hash: glb.hash };
+    }
+    if (format === "obj" || format === "mtl") {
+      const obj = meshToOBJ(meshes);
+      if (format === "mtl") return { ok: true, format, text: obj.mtl, summary, hash: obj.hash };
+      return { ok: true, format, text: obj.obj, mtl: obj.mtl, vertices: obj.vertices, faces: obj.faces, triangles: obj.triangles, objects: obj.objects, summary, hash: obj.hash };
+    }
+    if (format === "stl") {
+      const binary = Boolean(args.binary);
+      const stl = meshToSTL(meshes, { binary });
+      if (binary) return { ok: true, format, binary: true, bytes: Buffer.from(stl.bytes).toString("base64"), bytesLength: stl.bytes.length, triangles: stl.triangles, summary, hash: stl.hash };
+      return { ok: true, format, binary: false, text: stl.text, triangles: stl.triangles, summary, hash: stl.hash };
+    }
+    const ifc = meshToIFC(meshes);
+    return { ok: true, format, text: ifc.text, counts: ifc.counts, summary, hash: ifc.hash };
   });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {

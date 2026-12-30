@@ -92,7 +92,7 @@ Total: **3 scene × 4 s × 30 fps = 360 frame** (`sceneFrames` = 120 per scene).
 5. `vizToHTML` → ada `<svg`, `play`/`pause`, slider, `@media print`, **0** URL eksternal.
 6. API: `GET /api/viz` 200 (`timeline.frames` 360), `GET /api/viz/frame?frame=abc` → **400**, `GET /api/viz/frame?frame=999` → **400**, `GET /api/viz/frame?frame=0` → `image/svg+xml` + `data-scene="phases"`, `GET /api/export/viz.html` → attachment `selm-data-viz.html`.
 
-Target root `npm test`: **120 → 125/125** (angka disinkronkan reviewer 2026-12-30 setelah PR #28 — root kini 120/120; sinkronkan bila jumlah tes root berubah sebelum PR dibuka).
+Target root `npm test`: **125 → 130/130** (angka disinkronkan reviewer 2026-12-30 setelah PR #28 — root kini 120/120; sinkronkan bila jumlah tes root berubah sebelum PR dibuka).
 
 ## 5. Kriteria penerimaan
 

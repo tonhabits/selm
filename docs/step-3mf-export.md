@@ -36,7 +36,7 @@ dengan `faces.length === 0`** supaya tidak menghasilkan entitas kosong yang memb
 | API | `GET /api/export/step` (attachment `selm-design.step`), `GET /api/export/3mf` (attachment `selm-design.3mf`), `GET /api/step-3mf/summary`; desain kosong → **400** `"No elements in design"` |
 | UI | kartu `#m5-step3mf` di tab Basis: `#step-summary`, `#tf3-summary`, `#link-step-export`, `#link-tf3-export`, `#btn-step-build`, `#btn-tf3-build` + `loadStep3mfCard()` (pola sama seperti `loadDwgCard`/`loadSkpCard`) |
 | Tes | `tests/step-3mf.test.js` **5 tes** |
-| Versi | 1.30.0 (JS/MCP/CLI/web/Cargo/Cargo.lock + `launcher/manifest.json`), rilis `v1.30.0-deterministic` **8 aset terpasang** (4 arsip/biner + 4 `.sha256`, 4/4 lolos `sha256sum -c`) — 52 aset pendamping (docs/evidence/`smoke-gui.sh`/`release-notes-v1.30.0.md`) **belum diunggah**, lihat §9 |
+| Versi | 1.30.0 (JS/MCP/CLI/web/Cargo/Cargo.lock + `launcher/manifest.json`), rilis `v1.30.0-deterministic` **60 aset** (8 berkas inti dari workflow + 52 aset pendamping diunggah reviewer HOME-6 2026-12-31) + 4 `.sha256` lolos + `smoke-gui.sh` (lihat §9) |
 
 Keluar dari lingkup (jujur, jangan diklaim): STEP **import**, B-rep analitik (NURBS/PLANE eksak), warna
 STEP (AP214 colour), material/cluster 3MF multi-part, `*.model` 3MF production extension, PDF di JS.
@@ -150,7 +150,7 @@ export function meshTo3MF(meshes, { unit = "millimeter", name = "SELM" } = {}) {
 - [x] `docs/replace-all-matrix.md` (baris sisa jujur JS PDF/STEP/3MF → STEP ✅ + 3MF ✅) + `docs/reference-parity.md`
       + `docs/roadmap.md` (baris P2 STEP/3MF) + `CHANGELOG.md` root & `deterministic/CHANGELOG.md` sinkron
 - [x] Versi 1.30.0 di seluruh manifest; rilis `v1.30.0-deterministic` 4 `.sha256` (4/4 lolos)
-- [ ] Rilis `v1.30.0-deterministic` 60 aset + `smoke-gui.sh` + aset release notes (baru **8 aset**; 52 aset pendamping belum diunggah — §9)
+- [x] Rilis `v1.30.0-deterministic` 60 aset + `smoke-gui.sh` + aset release notes (awalnya 8 aset; 52 aset pendamping dilengkapi reviewer HOME-6 2026-12-31 — §9)
 - [x] `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF"
 
 ## 7. Kenapa ini kandidat ringan
@@ -179,3 +179,6 @@ perilaku `glb/obj/stl/ifc`, angka acuan sudah terukur, dan triangulator + `sha12
 - **Live API root `:4782`** (design default server 38 elemen): `/api/health` → 1.30.0; `GET /api/export/step` 200 `model/step` **209.138 B**; `GET /api/export/3mf` 200 **78.557 B**; `GET /api/step-3mf/summary` → `step` 84 solid / 545 face / 691 vertex / 4980 entitas / hash `48cbcdebfdfc`, `tf3` 33 object / 691 vertex / 1044 triangle / hash `beece64cba74`; `GET /api/export/pdf` masih **404** (spec `docs/pdf-export-root.md`, v1.31.0).
 - **TEMUAN (proses rilis, bukan bug kode)**: rilis `v1.30.0-deterministic` (published 2026-12-30T17:40:03Z, workflow `52804656697` success) hanya memuat **8 aset** — `selm-1.30.0-linux-x86_64.tar.gz`, `selm-1.30.0-windows-x86_64.zip`, `selm-rs`, `selm-gui` + 4 `.sha256` (4/4 lolos `sha256sum -c`; arsip tar.gz 11 entri, zip 9 entri tanpa `VCRUNTIME140`; `selm-rs --version` = 1.30.0). Rilis sebelumnya (v1.27–v1.29.2) punya **60 aset** karena workflow hanya mengunggah 8 berkas inti dan 52 aset pendamping diunggah manual. 52 aset itu (docs/*, evidence PDF/PNG, `smoke-gui.sh`, `release-notes-v1.30.0.md`, skrip verifikasi) **belum ada** untuk v1.30.0, jadi klaim "60 aset + smoke arsip" tidak benar.
 - Body release notes identik dengan `docs/release-notes/v1.30.0.md` (4.799 B, sha256 `7e47b12dc1a7`), hanya beda 1 baris kosong di akhir.
+- **TINDAK LANJUT (selesai di run yang sama)**: reviewer HOME-6 mengunggah 52 aset pendamping ke `v1.30.0-deterministic` (pola sama seperti v1.27–v1.29.2: `architecture.md`, `autocad-com.ps1`, `autocad-setup.md`, `CHANGELOG.md`, `README.md`, `roadmap.md`, `sketchup-setup.md`, skrip `deterministic/scripts/*`, evidence `plot-*.pdf/png` + `section-*.pdf/png`, `rust-validation.json/md`, `smoke-gui.sh`, `verify.sh`, `release-notes-v1.30.0.md`) → rilis kini **60 aset**, Latest, published 2026-12-30T17:40:03Z tidak berubah.
+- **Spot-check aset hasil unggah vs repo**: `release-notes-v1.30.0.md` `7e47b12dc1a7`, `smoke-gui.sh` `35643b1aa2b3`, `verify.sh` `400003656d0d`, `plot-752-a3-set.pdf` `85b66045454c` — semuanya identik dengan berkas repo di `main`.
+- **Smoke GUI dari arsip** (extract `selm-1.30.0-linux-x86_64.tar.gz`, `xvfb-run -a bash smoke-gui.sh …/selm-gui`): `SMOKE_GUI alive_at_8s=yes`, `window=SELM Deterministic`, `clean_exit rc=0`, `screenshot=347662 bytes`, **`SMOKE_GUI_OK`**. Catatan: 52 aset pendamping tidak dibuat otomatis oleh workflow `release-archives.yml` (hanya 8 berkas inti); langkah unggah manual tetap diperlukan setiap rilis.

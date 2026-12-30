@@ -3,6 +3,12 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — audit akhir bulan Desember 2026 + matriks kompetitor siklus 4 (5 rival baru)
+
+- Docs-only, tanpa perubahan kode/versi (engine tetap 1.29.2, rilis `v1.29.2-deterministic` tetap 60 aset).
+- `docs/audit-2026-12.md`: rekap bulan (41 PR merged, 35 rilis, 246 commit, root 40 → 176/176, engine 56/56, Rust 17/17, 6 issue verification-finding CLOSED), milestone per hari, drift yang dikoreksi reviewer, risiko terbuka, rencana Jan 2027.
+- `docs/COMPETITORS.md` siklus 4: rival baru ZWCAD, GstarCAD 2027, QCAD Professional, Chief Architect Premier, Sweet Home 3D (semua harga dari halaman resmi 2026-12-30) → tabel 21 rival + SELM.
+- Tidak ada temuan fungsional baru; tidak ada issue `verification-finding`.
 ## Unreleased — audit arsip rilis resmi v1.27.0 + v1.28.0 + v1.29.0 PASS (60 aset, 4/4 .sha256)
 
 - Unduh ulang dari GitHub: masing-masing 60 aset, 4/4 `.sha256` lolos (tar.gz, zip, selm-rs, selm-gui); versi arsip 1.29.0/1.28.0/1.27.0; release notes identik `docs/release-notes/` di main; tar.gz 11 entri, zip 9 entri `unzip -t` OK tanpa VCRUNTIME140; tag ada. Tidak ada temuan; docs-only.

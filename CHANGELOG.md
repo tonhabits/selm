@@ -3,6 +3,51 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi PR #37/#38 + rilis v1.26.0-deterministic (siklus 2 COMPETITORS + IFC4 PSet + spec P0 + .sha256) (HOME-6, PASS)
+
+- **PR #37 merged**: `feat/competitors-cycle2` (`9728928`) → merge `1fee429` (2026-12-30T06:57:09Z); rilis
+  **`v1.26.0-deterministic`** published 06:57:43Z, workflow `52698893389` **success** (Linux + Windows), **60 aset**
+  (56 + 4 `.sha256`: tar.gz, zip, `selm-rs`, `selm-gui`). **PR #38 merged**: `ci/release-sha256` (`272b876`) → merge
+  `6b99ada` (07:10:55Z); workflow `release-archives.yml` kini membuat + mengunggah `.sha256` otomatis untuk rilis berikutnya.
+- **Checksum v1.26.0 diverifikasi**: `selm-1.26.0-linux-x86_64.tar.gz` 7.373.700 B sha256 `b1cc4a94…` (cocok
+  `.sha256`), zip 6.986.813 B sha256 `4dd0b5d5…` (cocok), `selm-rs` 5.616.736 B `6fe3b697…` dan `selm-gui`
+  10.685.728 B `d5b1db67…` (cocok `.sha256` masing-masing dan identik dengan binary di dalam tar.gz); aset
+  `smoke-gui.sh` sha256 `35643b1a…` dan `release-notes-v1.26.0.md` sha256 `c0b68e8a…` identik file repo.
+- **Verifikasi kode di `main` (`6b99ada`)**: root `npm test` **152/152 pass** (`tests/model-export.test.js` 6/6,
+  5 tes IFC4 PSet), `deterministic/npm test` **56/56 pass**, `cargo test --workspace --offline` **17/17 pass**
+  (core 3, formats 6, nano 3, render 5), CLI `SELM Deterministic 1.26.0`, `deterministic/scripts/verify.sh` (server
+  :4598) → **VERIFY_OK** (`web: SELM Deterministic 1.26.0`, `EVIDENCE_OK version=1.26.0 renders=10 gui=22 dwg=31/37`).
+  Versi 1.26.0 konsisten (JS/MCP/CLI/web/recovery/GUI/Cargo/manifest latest 1.26.0); `package.json` root +
+  `deterministic/package.json` sama-sama **Apache-2.0** (selaras `LICENSE`).
+- **IFC4 PSet opsional (opt-in)**: default tidak berubah — `meshToIFC` demo 27 proxies/42 breps/262 faces, counts
+  `psets:0`, hash `ef8e3d724643`, tanpa `Pset_SELMCommon`; `psets:true` → `psets:27`, **27 `IFCPROPERTYSET`
+  `Pset_SELMCommon`**, **27 `IFCRELDEFINESBYPROPERTIES`**, 189 `IFCPROPERTYSINGLEVALUE` (7×27), geometri tetap
+  27/42/262/368/262 (hash `386544105cfb`). `exportSummary` hash `9d2027fa50b6` (27/42/336/262/504). Live API :4623:
+  `/api/health` 1.26.0; `/api/export/model?format=ifc` 200 attachment `selm-model.ifc` 52.736 B (0 Pset);
+  `&psets=1` 200 attachment `selm-model-pset.ifc` 69.901 B (27 PSET/27 RELDEF/27 `Pset_SELMCommon`); tool
+  `selm.export.model {format:"ifc",psets:true}` → counts `psets:27`, hash `50f66a86a778`; marker UI `pset`/`model-export`.
+- **Smoke test arsip v1.26.0**: Linux tar.gz 11 entri, `bin/selm`/`selm-rs --version` → `selm-rs 1.26.0`, glibc maks
+  **2.35**, `smoke-gui.sh` pada binary ekstrak → **SMOKE_GUI_OK** (`no_display rc=1` pesan `selm-gui error`,
+  alive ≥8 dtk, jendela `SELM Deterministic`, exit 0, screenshot 347.627 B; log workflow screenshot 347.618 B).
+  Windows zip 9 entri `/`, `unzip -t` OK, `selm-gui.exe` 10.435.072 B + `selm-rs.exe` 6.695.936 B, static CRT tanpa
+  `VCRUNTIME140.dll`/byte; log workflow `SMOKE_GUI_OK` + `zip entries: 9 self-contained CRT OK`.
+- **Review siklus 2 `docs/COMPETITORS.md`** (sumber resmi dicek ulang via web search/fetch 2026-12-30, ditambah
+  bagian "Verifikasi siklus 2 (HOME-6)"): BricsCAD via Bricsys store resmi (redirect `bricscad.octave.com`) **€1.176/yr
+  ex-tax (EUR)** dan **$1.298/yr (USD)**, opsi 1/3 tahun + perpetual; Revit **3-year $9.020** terkonfirmasi FAQ resmi
+  Autodesk ($380/bln, $3.005/thn, $9.020/3 thn, tanpa perpetual); Bentley MicroStation mulai **$2.656 USD** per
+  12-month Virtuoso subscription (1 license + 2 Keys, free trial, education gratis, MCP Server, DWG/SHP/point cloud);
+  DraftSight Professional **$299/yr**, Premium **$599/yr**, Enterprise from **$399/yr**, trial 30 hari, tanpa versi
+  gratis, Premium STEP import/DGN export/BIM module; Blender ✅ 1.25.0; paritas "SELM sudah/belum" akurat tanpa
+  overclaim. Tidak ada klaim kompetitor yang salah.
+- **Spec P0 ditinjau**: `docs/visual-programming.md` (node-graph deterministik: 14 node/29 edge/5 elemen, target root
+  152 → 157/157) dan `docs/bim-ifc-native.md` (IfcWall/IfcSlab + PSet + IFC import round-trip: 27 elemen → 22 produk,
+  44 PSet/22 relasi/220 properti, target 157 → 162/162) — angka terukur, lingkup jujur, tidak overclaim.
+- **Catatan minor**: run `verify.sh` pertama (berbarengan `cargo test` compile) sempat 1 tes deterministik gagal
+  (55/56) lalu rerun saat idle **56/56 + VERIFY_OK**; `verify.sh` memotong output `npm test` lewat `tail -12` sehingga
+  nama tes gagal tidak tercatat — saran untuk builder: simpan output penuh saat gagal. Tidak ada temuan produk.
+- Tidak ada issue `verification-finding` baru; tidak ada PR/issue terbuka. **Antrean**: implementasi spec P0
+  (visual programming 152 → 157, BIM native 157 → 162) atau gap JS lain (PDF/STEP/3MF, Poly Haven foto/HDRI).
+
 ## Unreleased — verifikasi PR #36 + rilis v1.25.0-deterministic (HOME-6, PASS)
 
 - **PR #36 merged**: `feat/blender-bridge` (`d1134b8`) → merge commit `9f86c3a` (2026-12-30T06:13:28Z);

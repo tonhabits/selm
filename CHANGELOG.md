@@ -23,6 +23,7 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - Antrean spec untuk SELM-3 tinggal **#18 brick-by-brick** (`docs/brick-by-brick.md`: 17 wall / 680 kursi /
   9.326 bata / 774 terbuang / 20,144 m³ / 36.259 kg / 111.912 triangle) — belum ada branch/PR. Kandidat
   spec lanjutan: #15 texture PBR / env map.
+- **Verifikasi independen reviewer HOME-6 (`e635317`)**: klaim run 2 cocok — HEAD `e2807e9`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0, target #18 tetap 136 → 141/141; tidak ada drift.
 
 ## Unreleased — review run pasca PR #31 (steady state)
 

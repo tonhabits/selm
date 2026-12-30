@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.30.0",
+  "latest": "1.31.0",
   "versions": [
+    {
+      "version": "1.31.0",
+      "tag": "v1.31.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T19:30:00Z",
+      "notes": "## SELM 1.31.0\n\n- **PDF export di root JS**: `src/core/pdf-js.js` penulis PDF 1.4 tanpa dependensi (Helvetica base-14 F1/F2, xref nyata, `/Producer (SELM JS PDF)`, tanpa timestamp). Demo house 10000x8000: 2 halaman `index,plan` A3, 27 elemen / 3 layer / 42 solid / 80.0 m2; teks DRAWING INDEX, LEGEND, A-WALL 17, FLOOR PLAN, page 2/2, units mm, north up. API `GET /api/export/pdf` + `/api/pdf-js/summary`, tool `selm.pdf.export`, kartu Basis `#m5-pdfjs`, `tests/pdf-js.test.js` 5/5 (root 186/186).\n- Jujur: lembar garis skematik wireframe deterministik, bukan paritas visual `pdf.rs`; tanpa axon/raster/bayangan/hatch/dimensi otomatis/PDF-A; footprint bbox mesh, label di centroid, font base-14 saja.",
+      "assets": {
+        "linux-x86_64": "selm-1.31.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.31.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.30.0",
       "tag": "v1.30.0-deterministic",

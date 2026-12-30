@@ -15,6 +15,7 @@ import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
 import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.js";
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
+import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -222,6 +223,17 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const tf3 = tf3Summary(design);
         if (!tf3.ok) return sendJson(res, 400, { ok: false, error: tf3.error, errors: [tf3.error] });
         return sendJson(res, 200, { ok: true, step, tf3 });
+      }
+
+      if (req.method === "GET" && path === "/api/pdf-js/summary") {
+        const design = runtime.project.design;
+        if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+        const opts = {};
+        if (url.searchParams.has("sheet")) opts.sheet = url.searchParams.get("sheet");
+        if (url.searchParams.has("pages")) opts.pages = url.searchParams.get("pages");
+        const summary = pdfSummary(design, opts);
+        if (!summary.ok) return sendJson(res, 400, { ok: false, error: summary.error, errors: [summary.error] });
+        return sendJson(res, 200, { ok: true, ...summary });
       }
 
       if (req.method === "GET" && path === "/api/bim/summary") {
@@ -804,6 +816,17 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           res.writeHead(200, { "content-type": TF3_DEFAULTS.MIME, "content-disposition": `attachment; filename="${TF3_DEFAULTS.FILENAME}"` });
           return res.end(Buffer.from(tf3.bytes));
         }
+        if (kind === "pdf") {
+          const design = runtime.project.design;
+          if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+          const opts = {};
+          if (url.searchParams.has("sheet")) opts.sheet = url.searchParams.get("sheet");
+          if (url.searchParams.has("pages")) opts.pages = url.searchParams.get("pages");
+          const pdf = designToPDF(design, opts);
+          if (!pdf.ok) return sendJson(res, 400, { ok: false, error: pdf.error, errors: [pdf.error] });
+          res.writeHead(200, { "content-type": PDF_DEFAULTS.MIME, "content-disposition": `attachment; filename="${PDF_DEFAULTS.FILENAME}"` });
+          return res.end(Buffer.from(pdf.bytes));
+        }
         if (kind === "bim.ifc") {
           const design = runtime.project.design;
           if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
@@ -862,6 +885,14 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           if (format === "3mf") {
             const tf3 = meshTo3MF(meshes);
             return attachment(res, Buffer.from(tf3.bytes), "3mf", MODEL_CONTENT_TYPES["3mf"]);
+          }
+          if (format === "pdf") {
+            const opts = {};
+            if (url.searchParams.has("sheet")) opts.sheet = url.searchParams.get("sheet");
+            if (url.searchParams.has("pages")) opts.pages = url.searchParams.get("pages");
+            const pdf = designToPDF(design, opts);
+            if (!pdf.ok) return sendJson(res, 400, { ok: false, error: pdf.error, errors: [pdf.error] });
+            return attachment(res, Buffer.from(pdf.bytes), "pdf", MODEL_CONTENT_TYPES.pdf);
           }
         }
         if (kind === "walkthrough.html") {

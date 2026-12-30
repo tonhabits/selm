@@ -480,7 +480,18 @@
                         <button class="btn primary small" id="btn-tf3-build">Build 3MF</button>
                         <a class="btn ghost small" id="link-tf3-export" href="/api/export/3mf" download>selm-design.3mf</a>
                       </div>
-                      <div class="hint">STEP AP214 faceted B-rep (42 FACETED_BREP / 262 ADVANCED_FACE / 336 CARTESIAN_POINT) + 3MF core spec zip store (22 object / 336 vertex / 504 triangle). <b>Tanpa</b> B-rep analitik (NURBS), tanpa warna/layer AP214, <b>tanpa</b> import STEP, tanpa material/cluster 3MF; PDF tetap di engine Rust.</div>
+                      <div class="hint">STEP AP214 faceted B-rep (42 FACETED_BREP / 262 ADVANCED_FACE / 336 CARTESIAN_POINT) + 3MF core spec zip store (22 object / 336 vertex / 504 triangle). <b>Tanpa</b> B-rep analitik (NURBS), tanpa warna/layer AP214, <b>tanpa</b> import STEP, tanpa material/cluster 3MF; PDF JS ada di kartu PDF JS (lembar garis skematik).</div>
+                    </div>
+                  </div>
+                  <div class="m5-basis-card" id="m5-pdfjs">
+                    <div class="panel-title">PDF JS <span id="pdf-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="pdf-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-pdf-build">Build PDF summary</button>
+                        <a class="btn ghost small" id="link-pdf-export" href="/api/export/pdf?sheet=A3&amp;pages=index,plan" download>selm-design.pdf</a>
+                      </div>
+                      <div class="hint">PDF 1.4 lembar garis deterministik (index, plan, elevasi, section; Helvetica base-14 F1/F2; tanpa timestamp) — 2 halaman default A3. <b>Bukan</b> paritas visual pdf.rs: tanpa axon/raster/bayangan/hatch/dimensi otomatis, tanpa PDF/A; footprint = bbox mesh, label di centroid.</div>
                     </div>
                   </div>
                   <div class="m5-basis-card" id="m5-blender">

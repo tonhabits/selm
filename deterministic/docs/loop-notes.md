@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.31.0 — PDF export di root JS + rilis
+
+- `src/core/pdf-js.js` baru: penulis PDF 1.4 tanpa dependensi (Helvetica base-14 F1/F2, xref nyata, `/Producer (SELM JS PDF)`, tanpa timestamp), 8 halaman `PAGE_KEYS`, `PDF_HONESTY_NOTES`, `pdfPagesFor`/`designToPDF`/`pdfSummary`/`validatePdf`; `MODEL_FORMATS` + `pdf`, tool `selm.pdf.export`, API `/api/export/pdf` + `/api/pdf-js/summary`, kartu `#m5-pdfjs`.
+- Demo house 10000x8000 `index,plan` A3: 2 halaman 5.572 B hash `84bcb548d539`; determinisme lintas proses `Alpha`/`Beta`; `validatePdf` 3 cek; `tests/pdf-js.test.js` 5/5 -> root 186/186; bump 1.31.0 + manifest latest 1.31.0; issue #49 openskp ^1.11.0 ikut rilis; CHANGELOG + release-notes v1.31.0; jujur: lembar garis skematik, bukan paritas visual `pdf.rs`.
+
 ## SELM Deterministic 1.30.0 — STEP AP214 + 3MF export di root JS + rilis
 
 - `src/core/step-3mf.js` baru: `meshToSTEP`/`meshTo3MF`/`stepFromDesign`/`tf3FromDesign`/`stepSummary`/`tf3Summary`/`validateStep`/`validate3mf`; `MODEL_FORMATS` jadi `glb,obj,stl,ifc,step,3mf`; `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF".

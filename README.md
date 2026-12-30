@@ -44,6 +44,7 @@ Web UI (`npm run web`) punya **Control Deck** yang bisa di-collapse/resize di si
 - **Camera & Lighting** — slider azimuth/elevasi/zoom, preset Iso/Top/Front/Eye/Dusk, auto-rotate, drag-orbit + scroll-zoom, dan slider **jam 0–24** untuk lighting/sky deterministik (siang → dusk → malam).
 - **Tab 4D/5D** — **Gantt 4D** (38 aktivitas, klik bar untuk lompat hari + pilih elemen), **cash flow S-curve 5D** dengan marker hari aktif, **quantity takeoff** (luas lantai, dinding netto, bata 60/m², beton, baja, kayu, kaca, genteng, aspal, atap, jalan, pintu/jendela, tangga, furnitur) + confidence & review flags, dan **BOM / cut list**.
 - **Construction Sheets** — 6 lembar deterministik (A-001 Cover, A-101 Floor Plan, A-102 Roof Plan, A-201 Elevations, A-301 Takeoff & Cost, A-302 BOM/Cut List) dalam SVG + HTML siap print → PDF.
+- **PDF export JS (v1.31.0)** — `src/core/pdf-js.js` penulis PDF 1.4 tanpa dependensi (Helvetica base-14, xref nyata, `/Producer (SELM JS PDF)`, tanpa timestamp); 8 halaman `PAGE_KEYS` (index A-001, plan A-101, elevasi A-201..A-204, section A-301/A-302), `selm.pdf.export`, API `GET /api/export/pdf` + `/api/pdf-js/summary`, kartu `#m5-pdfjs`, `tests/pdf-js.test.js` 5/5 (root 186/186). Lembar garis skematik deterministik, bukan paritas visual `pdf.rs`.
 
 Tool baru: `selm.parametric.update`, `selm.schedule.build`, `selm.schedule.state`, `selm.cost.rates`, `selm.element.update`, `selm.polyhedron.generate`, `selm.takeoff.build`, `selm.cashflow.build`, `selm.sheets.generate`, `selm.autocad.accoreconsole`.
 
@@ -69,7 +70,7 @@ Peta lengkap replace 8 video referensi + SUAPP AI/ELF → SELM ada di [`docs/ref
 ## Quick start
 
 ```bash
-npm test                 # 35 unit + integration tests (node:test)
+npm test                 # 186 unit + integration tests (node:test)
 npm run demo             # bangun rumah contoh, verifikasi, export DXF/SVG, jalankan agent
 npm run nano:train       # latih SELM-Nano (109K params) dari nol di CPU
 npm run nano:generate    # generate DSL tervalidasi

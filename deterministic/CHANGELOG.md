@@ -1,5 +1,13 @@
 # Changelog — SELM Deterministic
 
+## 1.31.0 — PDF export di root JS + rilis (v1.31.0-deterministic)
+
+- Root JS `src/core/pdf-js.js` baru: penulis PDF 1.4 tanpa dependensi (Helvetica base-14 F1/F2, xref nyata, `/Producer (SELM JS PDF)`, tanpa timestamp), `PDF_DEFAULTS`, `PAGE_KEYS` 8 halaman, `PDF_HONESTY_NOTES`, `pdfPagesFor`, `designToPDF`, `pdfSummary`, `validatePdf`; halaman `index` A-001 (tabel 8 lembar + LEGEND 3 kolom), `plan` A-101 (bbox mesh + 5 label centroid + north up), `elev-*` A-201..A-204, `section-a/-b` A-301/A-302; title block `SHEET/rev v1/scale/page i/n/units mm/north up/hash 12 hex/elems/layers/solids/area`.
+- Angka acuan demo house 10000x8000 bedrooms 2: `index,plan` A3 2 halaman `/Count 2`, `/MediaBox [0 0 1190.55 841.89]`, **5.572 B**, hash **`84bcb548d539`**; A4 `[0 0 841.89 595.28]`; A2 `[0 0 1683.78 1190.55]`; `elev-front,section-a` 2 halaman A-201/A-301; determinisme dua panggilan + dua proses segar `Alpha`/`Beta` bytes/hash identik; `validatePdf` 3 cek (`structure`, `pages`, `determinism`).
+- `MODEL_FORMATS` + `pdf`, `MODEL_CONTENT_TYPES.pdf`, `MODEL_HONESTY_NOTES` diganti; tool `selm.pdf.export` + `selm.export.model {format:"pdf"}`; API `GET /api/export/pdf` + `/api/pdf-js/summary` + `/api/export/model?format=pdf`; kartu `#m5-pdfjs` + `loadPdfJsCard`; `tests/pdf-js.test.js` 5/5 -> root **186/186**; deterministic **56/56**; cargo **17/17**; `scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.31.0`, `EVIDENCE_OK version=1.31.0 renders=10 gui=22 dwg=31/37`).
+- Issue #49 ikut rilis: `package.json` `openskp` `^1.12.0` -> `^1.11.0` (registry max 1.11.0, lock 1.11.0); `npm ci` bersih lolos + import 1.11.0 OK.
+- Versi 1.31.0 di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock (selm-* saja) + manifest latest 1.31.0; docs `pdf-export-root.md` §8, `release-notes/v1.31.0.md`, README/rust-app/portfolio/roadmap/replacement-matrix/loop-notes sinkron. Jujur: PDF JS lembar garis skematik (bukan paritas visual `pdf.rs`; tanpa axon/raster/hatch/dimensi/PDF-A); `pdf.rs` Rust tetap ada.
+
 ## Unreleased — fix issue #49: pin openskp ^1.11.0
 
 - `package.json` `openskp` `^1.12.0` → **`^1.11.0`** (samakan dengan `package-lock.json` 1.11.0; versi 1.12.0 tidak ada di registry). `npm ci` di salinan bersih tanpa `node_modules` lolos; root test 181/181.

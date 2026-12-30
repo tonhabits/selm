@@ -14,7 +14,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | Rival | Kategori | Model harga (resmi, 2026-12-30) | Kekuatan utama | Status SELM |
 | --- | --- | --- | --- | --- |
 | **Rhino 9 + Grasshopper** | NURBS/SubD modeling + visual programming | Perpetual US$995 single user; upgrade dari Rhino 8 $595 (promo $395 s/d 1 Mar 2027); trial 90 hari; Grasshopper built-in | NURBS presisi, SubD, Grasshopper algorithmic/parametric, ekosistem plugin | ⚠️ SELM: solid mesh/DSL + parametric generator; **belum** NURBS/SubD, **belum** visual programming node-graph |
-| **Revit** | BIM authoring | Annual $3,005/yr ($251/bln billed annually); monthly $380; 3-year $9,020; tanpa perpetual | BIM penuh, family/parametric, worksharing, IFC export | ⚠️ SELM: 5D cost/EVM/NRM1 + IFC4 export lite; **belum** BIM authoring native, **belum** worksharing |
+| **Revit** | BIM authoring | Annual $3,005/yr ($251/bln billed annually); monthly $380; tanpa perpetual (term 3 tahun tersedia) | BIM penuh, family/parametric, worksharing, IFC export | ⚠️ SELM: 5D cost/EVM/NRM1 + IFC4 export lite; **belum** BIM authoring native, **belum** worksharing |
 | **AutoCAD** | 2D/3D CAD drafting | Annual $2,095/yr (~$175/bln); monthly $260; API AutoLISP/ObjectARX/.NET/VBA | DWG native, 2D drafting matang, ekosistem LISP | ⚠️ SELM: DXF R12/R2000 baca/tulis, bridge COM + accoreconsole; **belum** DWG native tulis, **belum** LISP |
 | **Archicad** | BIM arsitektur | Studio $201/bln ($2,414/yr); Collaborate $237 ($2,840/yr); Max $475 ($5,700/yr) | BIM arsitektur, OPEN BIM/IFC, MEP Designer | ⚠️ SELM: IFC4 export lite, 5D cost; **belum** BIM native/IFC import penuh |
 | **SketchUp** | 3D modeling arsitektur | Pro Annual $33.25/bln/user billed annually (~$399/yr); Studio $71.58/bln | Modeling cepat, Ruby API, 3D Warehouse | ✅ SELM punya Ruby extension + sync 84 groups + screenshot + DXF (teruji); ⚠️ belum Ruby API penuh/SketchUp importer |
@@ -45,12 +45,12 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM sudah setara:** 5D cost + EVM + NRM1 + takeoff + BOM, 10 construction sheets, schedule/Gantt/cash flow, IFC4 export lite (`IfcBuildingElementProxy` + `IfcFacetedBrep`), GLB/OBJ/STL, driver briefing/bid proposal/landing/critic/data-viz.
 - **SELM belum:** BIM authoring native (IfcWall/IfcSlab/IfcSpace + PSet), IFC import, worksharing/cloud, family editor, sertifikasi buildingSMART.
 - **Gap + prioritas:** **P0** spec "BIM authoring native + IFC4 PSet" (`docs/bim-ifc-native.md`): klasifikasi IfcWall/IfcSlab/IfcDoor/IfcWindow + PSet + IFC import round-trip; **P1** worksharing lokal (file-lock/merge deterministik); **P2** cloud opsional.
-- **Sumber:** https://www.autodesk.com/solutions/revit-subscription-faq · https://www.autodesk.com/products/revit/buy · https://help.autodesk.com/view/RVT/2026/ENU/?guid=GUID-6EB68CEC-6C17-4B16-A509-30537F666C1F (diakses 2026-12-30; diverifikasi via web search: annual $3,005, monthly $380, 3-year $9,020).
+- **Sumber:** https://www.autodesk.com/solutions/revit-subscription-faq · https://www.autodesk.com/products/revit/buy · https://help.autodesk.com/view/RVT/2026/ENU/?guid=GUID-6EB68CEC-6C17-4B16-A509-30537F666C1F (diakses 2026-12-30; diverifikasi via web search: annual $3,005/yr atau $251/bln billed annually, monthly $380; total term 3 tahun tidak ditampilkan di halaman statis).
 
 ### 2.3 AutoCAD (Autodesk)
 - **Kekuatan:** DWG native, drafting 2D matang, AutoLISP/ObjectARX/.NET/VBA.
 - **Format:** DWG, DXF, PDF, DWF, NWC.
-- **SELM sudah setara:** DXF R12/R2000 baca/tulis + 3DFACE, bridge COM + accoreconsole headless (DXF R12 dibuka/regenerate/zoom/quit exit 0), SVG/PDF plot (Rust), layer/material/material palette, block/entity graph.
+- **SELM sudah setara:** DXF R12/R2000 baca/tulis + 3DFACE, bridge COM + accoreconsole headless (DXF R12 dibuka/regenerate/zoom/quit exit 0), SVG/PDF plot (Rust), layer/material/material palette, element graph.
 - **SELM belum:** DWG native tulis/baca tanpa konversi, AutoLISP, ObjectARX/.NET API.
 - **Gap + prioritas:** **P1** DWG writer/reader murni (atau via LibreDWG bridge) — `docs/dwg-native.md`; **P2** AutoLISP subset evaluator.
 - **Sumber:** https://www.autodesk.com/products/autocad/buy · https://aps.autodesk.com/developer/overview/autocad-api (diakses 2026-12-30).
@@ -66,7 +66,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 ### 2.5 SketchUp (Trimble)
 - **Kekuatan:** modeling 3D cepat, Ruby API, 3D Warehouse, ekosistem arsitektur.
 - **Format:** `.skp` native, DAE/OBJ/STL/GLB/DXF, IFC via plugin.
-- **SELM sudah setara:** Ruby extension SketchUp 2026 + sync 84 groups + screenshot + DXF export (teruji), SKP recovery Rust, GLB/OBJ/STL/IFC4 JS, walkthrough/critic/landing JS.
+- **SELM sudah setara:** Ruby extension SketchUp 2026 + sync 84 groups + screenshot + DXF export (teruji), SKP recovery JS (openskp, Node recovery bridge; Rust CLI/GUI mendelegasikan ke bridge), GLB/OBJ/STL/IFC4 JS, walkthrough/critic/landing JS.
 - **SELM belum:** Ruby API penuh, impor `.skp` penuh ke design graph, 3D Warehouse.
 - **Gap + prioritas:** **P1** SKP → design graph importer (Rust sudah punya parser SKP untuk recovery; perlu jembatan penuh) — `docs/skp-import.md`; **P2** Ruby API parity subset.
 - **Sumber:** https://sketchup.trimble.com/en/plans-and-pricing · https://ruby.sketchup.com/ (diakses 2026-12-30).
@@ -98,7 +98,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 
 ### 2.9 Allplan (Nemetschek)
 - **Kekuatan:** BIM AEC, IFC interface, dokumentasi, MEP.
-- **Format:** `.nwd`/Allplan native, IFC, DWG/DXF, PDF.
+- **Format:** Allplan native `.ndw`/`.npl`, IFC, DWG/DXF, PDF.
 - **SELM sudah setara:** 5D cost/EVM/NRM1, 10 sheets, IFC4 lite, takeoff.
 - **SELM belum:** BIM native, IFC import, MEP engineering.
 - **Gap + prioritas:** **P1** spec BIM native/IFC4 PSet; **P2** MEP engineering (setelah blockout volumetrik).
@@ -106,7 +106,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 
 ### 2.10 Vectorworks (Nemetschek)
 - **Kekuatan:** BIM + entertainment/landscape, IFC 2x3/4/4x3 buildingSMART certified.
-- **Format:** `.vwx` native, IFC2x3/4/4x3, DWG/DXF, PDF, OBJ/GLB.
+- **Format:** `.vwx` native, IFC2x3/4/4x3, DWG/DXF, PDF, OBJ (glTF/GLB hanya via debug menu/unsupported resmi).
 - **SELM sudah setara:** IFC4 lite, 5D cost, 10 sheets, DXF/SVG/PDF, GLB/OBJ/STL.
 - **SELM belum:** BIM native, sertifikasi buildingSMART, IFC import.
 - **Gap + prioritas:** **P1** target sertifikasi buildingSMART IFC2x3 CV2.0/IFC4 RV1.2 setelah BIM native; **P2** modul entertainment/landscape.
@@ -156,3 +156,16 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Rival/klaim diperbarui (web riset):** Rhino 9 (McNeel) — **perpetual US$995** single user (bukan langganan), upgrade dari Rhino 8/versi lama $595 (promo $395 s/d 1-Mar-2027), trial 90 hari, Windows + Mac, support/service releases termasuk; Grasshopper built-in tanpa lisensi tambahan. Revit (Autodesk) — **annual $3,005/yr** ($251/bln billed annually), monthly $380, 3-year $9,020, tanpa perpetual. Dicek via web search 2026-12-30 terhadap halaman resmi McNeel & Autodesk.
 - **Peningkatan nyata yang menutup gap:** **gap #15 texture PBR + env map di JS (v1.24.0)** — `src/core/texture-pbr.js`: 11 material PBR (albedo linear, roughness, metallic, transmission, ior, pattern 0..5), 11 swatch tile 64×64 PNG prosedural, 3 env map equirect 64×32 (day/dusk/night), MTL, `selm.texture.pbr`, API `/api/texture-pbr/summary` + `/api/textures/{name}.png` + `/api/env/{preset}.png` + `/api/export/materials.mtl`, `tests/texture-pbr.test.js` 5/5. Menutup gap "Poly Haven textures" di level **prosedural** (bukan foto/HDRI asli — tetap gap jujur).
 - **Sumber diakses:** 2026-12-30 UTC.
+
+## 5. Verifikasi reviewer HOME-6 (2026-12-30 UTC)
+
+- **Sumber dicek ulang (web search/fetch 2026-12-30)**: Rhino 9 sales resmi (perpetual US$995 single user; 10 seat $9,950; 50 seat $49,750; upgrade $595/promo $395 s/d 1-Mar-2027; trial 90 hari; Windows+Mac; **Grasshopper included with every copy of Rhino**) · Revit buy (annual $251/bln billed annually = **$3,005/yr**; monthly $380; Flex $99/33 token) · AutoCAD buy (**$2,095/yr**; monthly $260) + APS API · Archicad pricing (Studio $201/bln / $2,414/yr; Collaborate $237 / $2,840; Max $475 / $5,700; MEP Designer Studio $101; BIMcloud $47) · SketchUp pricing (Pro Annual **$33.25/bln/user** billed annually; Studio $71.58/bln) + Ruby API · FreeCAD license (LGPL-2.1-or-later mayoritas) + BIM Workbench · Blender license (GPL) · Tekla subscription (Carbon/Graphite/Diamond, tanpa list price publik) + IFC2x3/4/4.3 export · Allplan Ultimate (from $404/user/bln; 1 bln $606; Basic $140, Concept $241, Professional $299) + IFC interface · Vectorworks Design Suite ($165/bln annual = $1,980/yr; monthly $220; IFC 2x3/4/4x3 buildingSMART certified) · BricsCAD Ultimate (from $1,298/yr; BIM IFC2x3/4) · Fusion ($85/bln; $680/yr; $680/3 thn).
+- **Koreksi reviewer (docs-only)**:
+  1. SketchUp §2.5: "SKP recovery Rust" → **SKP recovery JS (openskp, Node recovery bridge)** — Rust CLI/GUI mendelegasikan ke bridge (deterministic/src/recovery/sketchup/skp.js).
+  2. Allplan §2.9: format native ".nwd" salah (.nwd = Navisworks) → **Allplan native .ndw/.npl** (help.allplan.com: NDW drawing, NPL plan/layout).
+  3. Vectorworks §2.10: "OBJ/GLB" → **OBJ**; glTF/GLB hanya via debug menu dan tidak resmi didukung (forum Vectorworks), jangan diklaim sebagai format resmi.
+  4. Revit §2.2 + ringkasan: total 3 tahun "$9,020" **tidak terverifikasi** di halaman statis (yang tampil $3,005/yr untuk 1 user; term 3 tahun tersedia) → dihapus, diganti "$3,005/yr ($251/bln billed annually), monthly $380".
+  5. AutoCAD §2.3: "block/entity graph" → **element graph** (SELM belum punya blok AutoCAD).
+- **Catatan kecil (tidak diubah, untuk siklus berikut)**: sumber harga BricsCAD memakai toko reseller bricscad.octave.com (bukan halaman resmi Bricsys) — sebaiknya ganti/tambah sumber resmi; root LICENSE Apache-2.0 sedangkan deterministic/package.json menulis MIT — selaraskan; harga adalah list price resmi 2026-12-30 tanpa pajak dan bisa berubah.
+- **Paritas fitur SELM**: klaim "SELM belum" (NURBS/SubD, visual programming, BIM authoring native/IFC PSet, IFC import, render Cycles, cloud, DWG native, STEP/3MF, sertifikasi buildingSMART) **akurat** — tidak ada overclaim "setara". Klaim "SELM sudah" yang dicek repo: 10 construction sheets ✅, DXF R12/R2000 ✅, IFC4 export lite (IfcBuildingElementProxy/IfcFacetedBrep) ✅, 11 material + texture PBR/env prosedural 1.24.0 ✅, SketchUp Ruby extension + sync 84 solids → 84 groups + DXF R12 accoreconsole exit 0 ✅ (docs/reference-parity), SKP recovery via openskp ✅ (JS), brick-by-brick 9.326 ✅.
+- **Sumber baru untuk §4 Siklus 1**: koreksi di atas + URL help.allplan.com (NDW/NPL) dan forum Vectorworks (glTF tidak resmi).

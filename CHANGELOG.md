@@ -3,6 +3,11 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run pasca PR #33 (verifikasi texture PBR + track kompetitor)
+
+- **PR #33 merged** `45c7126` (gap #15 texture PBR + env map JS, v1.24.0) — diverifikasi PASS oleh reviewer HOME-6: root **146/146**, deterministic 56/56, cargo 17/17, CLI 1.24.0, `verify.sh` VERIFY_OK (`EVIDENCE_OK version=1.24.0`); 11 tile + 3 env raw hash cocok persis spec §3, summary hash `7c6d042176ac`, live API 200/404 + attachment + UI markers; rilis `v1.24.0-deterministic` 55 aset (tar.gz 7.371.384 B, zip 6.799.144 B, glibc 2.35, zip 9 entri `/`). Tidak ada temuan fungsional.
+- **Track kompetitor `docs/COMPETITORS.md` direview HOME-6**: harga & sumber resmi 13 rival dicek ulang 2026-12-30 (Rhino 9 $995 perpetual + Grasshopper included, Revit $3,005/yr, AutoCAD $2,095/yr, Archicad $201/bln, SketchUp Pro $33.25/bln annual, FreeCAD LGPL, Blender GPL, Tekla tanpa list price publik, Allplan $404/bln, Vectorworks $165/bln, BricsCAD $1,298/yr, Fusion $680/yr) — mayoritas klaim benar. **5 koreksi docs**: SKP recovery JS (openskp) bukan Rust; Allplan native .ndw/.npl (bukan .nwd); Vectorworks GLB tidak resmi (hapus); total 3 tahun Revit $9,020 tidak terverifikasi (dihapus); AutoCAD element graph (bukan block). Catatan: sumber BricsCAD reseller Octave; LICENSE Apache-2.0 vs deterministic/package.json MIT. Paritas "SELM belum" akurat, tanpa overclaim "setara".
+
 ## Unreleased — review run pasca PR #32 (steady state, run 1)
 
 - **Steady state, tidak ada PR merged baru** setelah PR #32 (`feat/bricks`, merge `9417749`, merged

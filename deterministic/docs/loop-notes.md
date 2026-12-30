@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.24.1 — smoke test GUI rilis + arsip self-contained
+- Uji `selm-gui` dari arsip rilis v1.23.0 dan v1.24.0 di bawah `xvfb-run`: hidup ≥ 8 dtk, jendela `SELM Deterministic` 1280×800 ada, exit 0 setelah `--seconds 12`, stderr kosong; tanpa display exit 1 dengan pesan `selm-gui error:`; screenshot 1280×800 dari cwd `/` berhasil.
+- Temuan: `selm-rs.exe`/`selm-gui.exe` Windows mengimpor `VCRUNTIME140.dll` (tidak ada di zip) → build Windows kini `RUSTFLAGS=-C target-feature=+crt-static`; zip diverifikasi 9 entri wajib + tanpa `VCRUNTIME140`.
+- `deterministic/scripts/smoke-gui.sh` + workflow rilis: Linux mengekstrak arsip dan menjalankan smoke test GUI; build GUI wajib; bump 1.24.1 + manifest latest 1.24.1.
+
 ## SELM Deterministic 1.24.0 — gap #15 texture PBR + env map di JS + rilis
 
 - `src/core/texture-pbr.js` (`PBR_MATERIALS` 11 material, `TEXTURE_DEFAULTS`, `TEXTURE_PATTERNS`, `ENV_PRESETS` day/dusk/night, `patternFactor`, `textureTile`, `textureToPNG`, `envMap`, `pbrSummary`, `materialsMTL`, `validatePBR`), tool `selm.texture.pbr`, API `GET /api/texture-pbr/summary` + `/api/textures` + `/api/textures/{name}.png` + `/api/env/{preset}.png` + `/api/export/materials.mtl`, kartu Textures & PBR (`#m5-textures`) di tab Basis; `tests/texture-pbr.test.js` 5/5 (root 146/146).

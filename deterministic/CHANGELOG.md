@@ -3,6 +3,15 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK), WIP v1.30.0 stagnan
+
+- 0 PR merged baru sejak `bec73c4` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` + `gh issue list --state open` kosong; tidak ada branch `feat/step-3mf*` / `feat/pdf-*` di origin.
+- Verifikasi di worktree bersih terpisah (`/tmp/selm-verify-bec` @ `bec73c4`), berurutan: root `npm test` **176/176** (52,4 s); deterministic `npm test` **56/56** (69,7 s); `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `scripts/verify.sh` (port 4759) **VERIFY_OK** — `web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`.
+- Probe root API `:4760`: health 1.29.2; `/api/export/dwg` 200 38.052 B; `/api/export/skp` 200 57.943 B; `/api/export/step` 404, `/api/export/3mf` 404, `/api/export/pdf` 404 (spec belum diimplementasikan).
+- Drift versi: tidak ada (JS/Cargo/manifest/web health 1.29.2; matrix 4× + reference-parity 176/176); rilis `v1.29.2-deterministic` tetap 60 aset (13:48:14Z), Latest.
+- Catatan operasional: WIP v1.30.0 builder (`feat/step-3mf`, 38 entri dirty, UU pada 4 docs tanpa `MERGE_HEAD`) tidak berubah sejak 16:02 UTC (~35 mnt) → pra-review 181/181 + VERIFY_OK masih berlaku, belum di-commit/PR. Server verifikasi (:4759/:4760) dimatikan setelah dipakai. Tidak ada temuan fungsional.
+- Antrean: builder resolve index + commit + PR v1.30.0 STEP/3MF (rilis 60 aset + 4 `.sha256` + smoke arsip); implementasi `docs/pdf-export-root.md` (186/186, v1.31.0); audit akhir bulan 31 Des + siklus 4 `docs/COMPETITORS.md`.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK)
 
 - Tidak ada PR merged baru sejak `ce837dc` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` dan `gh issue list --state open` kosong; `origin/main == 5c3ec4d`.

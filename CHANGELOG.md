@@ -3,6 +3,20 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.30.0 — STEP AP214 + 3MF export di root JS (gap P2) + rilis
+
+- **Modul baru `src/core/step-3mf.js`**: `STEP_DEFAULTS`, `TF3_DEFAULTS`, `STEP_HONESTY_NOTES`, `TF3_HONESTY_NOTES`, `meshToSTEP`, `meshTo3MF`, `stepFromDesign`, `tf3FromDesign`, `stepSummary`, `tf3Summary`, `validateStep`, `validate3mf`.
+- **STEP AP214** (`meshToSTEP`): `ISO-10303-21;` … `END-ISO-10303-21;`, `FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'))`, `SI_UNIT(.MILLI.,.METRE.)`; `PRODUCT` → `PRODUCT_DEFINITION_FORMATION` → `PRODUCT_DEFINITION` → `PRODUCT_DEFINITION_SHAPE` → `SHAPE_DEFINITION_REPRESENTATION` → `ADVANCED_BREP_SHAPE_REPRESENTATION` → `FACETED_BREP` → `CLOSED_SHELL` → per face `ADVANCED_FACE` + `PLANE` + `AXIS2_PLACEMENT_3D` + `FACE_OUTER_BOUND` + `POLY_LOOP` → `CARTESIAN_POINT`; timestamp header konstan `1970-01-01T00:00:00` (hash stabil).
+- **3MF** (`meshTo3MF`): zip OPC **store-only** ditulis sendiri (local header / central directory / EOCD / CRC32 tabel 256 / waktu fisktur 1980-01-01), entri `[Content_Types].xml`, `_rels/.rels`, `3D/3dmodel.model`, `metadata.json`; `<model unit="millimeter">` dengan `<object type="model">` per elemen ber-geometri + `<build><item objectid=…>`.
+- **Plumbing**: `MODEL_FORMATS` = `["glb","obj","stl","ifc","step","3mf"]`; `MODEL_CONTENT_TYPES` + `step`/`3mf`; `triangulateFaces` diekspor dari `model-export.js`; `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF" (PDF tetap Rust).
+- **API/tool/UI**: `GET /api/export/step` (attachment `selm-design.step`), `GET /api/export/3mf` (attachment `selm-design.3mf`), `GET /api/step-3mf/summary` (`{step, tf3}`), desain kosong → 400 `"No elements in design"`; tool `selm.step.export` / `selm.3mf.export`; kartu Basis `#m5-step3mf` (`#step-summary`, `#tf3-summary`, `#link-step-export`, `#link-tf3-export`, `#btn-step-build`, `#btn-tf3-build`) + `loadStep3mfCard()`.
+- **Angka acuan (demo house 10000×8000 bedrooms 2)**: STEP 42 `FACETED_BREP` / 42 `CLOSED_SHELL` / 262 `ADVANCED_FACE` / 262 `FACE_OUTER_BOUND` / 262 `POLY_LOOP` / 336 `CARTESIAN_POINT` / 22 `PRODUCT(` / **2.461 entitas**, teks **102.243 B**, hash **`0116aa28b03d`**; 3MF 22 object / 336 vertex / 504 triangle, zip **39.311 B**, hash **`4543b3981609`**; determinisme dua panggilan → hash + bytesLength identik.
+- **Finalisasi builder HOME-5** atas WIP reviewer HOME-6: `refDir` STEP diperbaiki (sebelumnya 47 `AXIS2_PLACEMENT_3D` sumbu/ref sejajar — kini 0 dari 284), angka REAL STEP selalu bertitik desimal (`0.`/`10000.`), `[Content_Types].xml` 3MF mendeklarasikan `json` untuk `metadata.json`, kartu UI memakai jumlah produk aktual; tes zip kini mem-parse local header/central directory/EOCD + CRC32 4 entri dan mengunci 0 placement sejajar. Hash pra-review berubah dari `9d2628ccf4f5`/`4067134e55af` ke nilai final di atas.
+- **Tes**: `tests/step-3mf.test.js` **5/5** → root **176 → 181/181**; deterministic **56/56**; `cargo test --workspace --offline` **17/17**; `deterministic/scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`).
+- **Versi 1.30.0** (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.30.0 + `docs/launcher-docs.json`); `docs/release-notes/v1.30.0.md`; `docs/step-3mf-export.md` status implemented + §8 bukti; matrix/reference-parity/roadmap sinkron (181/181).
+- **Catatan jujur**: faceted B-rep (tanpa NURBS/PLANE analitik), tanpa warna/layer AP214, **tanpa import STEP**, 3MF core spec saja (tanpa material/cluster/production extension, tanpa thumbnail), PDF tetap di Rust.
+- **Rilis `v1.30.0-deterministic`**: 60 aset + 4 `.sha256` + smoke arsip, pola sama dengan v1.29.2.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK), 2 spec menunggu builder — 2026-12-30 16:0x UTC
 
 - **PR merged baru sejak verifikasi terakhir (`2daacdd`): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:47:31Z, v1.29.2); `gh pr list --state open` kosong; `gh issue list --state open` kosong.
@@ -97,7 +111,6 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   (v1.29.1 + v1.29.2, PR #47)". **Tidak ada temuan fungsional**; tidak ada issue/PR terbuka. Catatan: `docs/step-3mf-export.md`
   target sudah dikoreksi `b13591d` menjadi 177→181 (WIP v1.30.0 builder belum di-commit/di-push saat verifikasi ini).
 - **Antrean**: v1.30.0 STEP AP214 + 3MF export (WIP builder); audit akhir bulan; sisa gap JS foto/HDRI Poly Haven dll.
-
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.29.2 reverifikasi PASS (steady state, docs-only)
 
 - **PR merged baru sejak verifikasi terakhir (`ce837dc` / #47): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:40:30Z, v1.29.2); `gh pr list --state open` kosong; `gh issue list --state open` kosong; tidak ada branch fitur baru di `git ls-remote --heads origin` (semua `feat/*` masih milik PR lama).

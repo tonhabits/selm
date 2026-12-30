@@ -3,19 +3,21 @@ import { designToSolids } from "./design-graph.js";
 import { resolveMaterial } from "./materials.js";
 import { solidsBounds } from "./solids.js";
 
-export const MODEL_FORMATS = ["glb", "obj", "stl", "ifc"];
+export const MODEL_FORMATS = ["glb", "obj", "stl", "ifc", "step", "3mf"];
 export const MODEL_CONTENT_TYPES = {
   glb: "model/gltf-binary",
   obj: "text/plain; charset=utf-8",
   mtl: "text/plain; charset=utf-8",
   stl: "model/stl",
   ifc: "application/x-step",
+  step: "model/step",
+  "3mf": "application/vnd.ms-package.3dmanufacturing-3dmodel+xml",
 };
 
 export const MODEL_HONESTY_NOTES = [
   "GLB tanpa NORMAL/TEXCOORD/tekstur — warna rata dari material design, viewer melakukan flat shading.",
   "IFC hanya IfcBuildingElementProxy + IfcFacetedBrep; opsi psets=true menambah Pset_SELMCommon + IfcRelDefinesByProperties per elemen (belum klasifikasi IfcWall/IfcSlab, belum validasi buildingSMART).",
-  "STL tidak menyimpan satuan; konvensi SELM = mm. Tidak ada STEP AP214, 3MF, atau PDF di JS (PDF tetap Rust).",
+  "STL tidak menyimpan satuan; konvensi SELM = mm. STEP AP214 dan 3MF ada di JS lewat src/core/step-3mf.js (faceted B-rep, core spec 3MF; tanpa B-rep analitik, tanpa STEP import, tanpa material/cluster 3MF). PDF tetap di engine Rust (tidak di root JS).",
 ];
 
 function sha12(input) {
@@ -153,7 +155,7 @@ export function exportSummary(design) {
   return summary;
 }
 
-function triangulateFaces(vertices, faces) {
+export function triangulateFaces(vertices, faces) {
   const tris = [];
   for (const face of faces) {
     for (let i = 1; i < face.length - 1; i++) tris.push([face[0], face[i], face[i + 1]]);

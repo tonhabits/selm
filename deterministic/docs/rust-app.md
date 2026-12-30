@@ -1,6 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.29.2)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.30.0)
 
-Versi 1.29.2 menambahkan **byte + hash IFC/DWG/SKP deterministik lintas proses** (normalisasi timestamp/GUID/metadata DWG + `createVff` deterministik SKP; `tests/element-id.test.js` 4/4; root 176/176): probe dua proses segar → IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`), DWG `8336a1aeda40` 23.323 B, SKP `bec529924e28` 38.609 B identik. Verifikasi: root `npm test` 176/176; deterministic `npm test` 56/56.
+Versi 1.30.0 menambahkan STEP AP214 + 3MF export di root JS (`src/core/step-3mf.js`; `tests/step-3mf.test.js` 5/5; root 181/181; 42 FACETED_BREP / 262 ADVANCED_FACE / 336 CARTESIAN_POINT; 3MF 22 object / 336 vertex / 504 triangle). Versi 1.29.2 menambahkan **byte + hash IFC/DWG/SKP deterministik lintas proses** (normalisasi timestamp/GUID/metadata DWG + `createVff` deterministik SKP; `tests/element-id.test.js` 4/4; root 176/176): probe dua proses segar → IFC `a4cfa987148e` 72.205 B (round-trip `2baf8f620974`), DWG `8336a1aeda40` 23.323 B, SKP `bec529924e28` 38.609 B identik. Verifikasi: root `npm test` **181/181**; deterministic `npm test` 56/56.
 
 Versi 1.29.1 menambahkan **elementId deterministik** (`src/core/design-graph.js` id `dsg_0001`/`wall_0001`..`floor_0001`..`label_0001`; hash IFC `a4cfa987148e` 72.205 B; `tests/element-id.test.js` 4/4; root 176/176).
 

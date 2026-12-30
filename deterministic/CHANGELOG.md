@@ -1,3 +1,7 @@
+## Unreleased — verifikasi reviewer HOME-6 PR #55 + rilis v1.32.0-deterministic PASS
+
+- Fresh npm ci OK; root 191/191 (feature-tree 5/5), det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.32.0; probe lintas proses hash 666b4fe3aa31 + CSV sha 0437832f24c4 identik; API feature-tree 200 (8 grup/38 elemen/hash a6419c6dadc4), CSV 3265 B sha 58f22e2ff688, toggle 200/400; rilis 60 aset 4/4 .sha256 (tar 772afa38d11b 7.393.282 B, zip 963aff0ef3bd 7.004.917 B), tar 1.32.0 glibc 2.35, smoke-gui SMOKE_GUI_OK, zip tanpa VCRUNTIME140, notes/CHANGELOG/smoke-gui identik repo. Drift matrix 186→191 dikoreksi. Tidak ada temuan.
+
 ## Unreleased — audit arsip v1.26.0 PASS + verifikasi spec rule-check lite
 
 - v1.26.0: 60 aset, 4/4 .sha256 OK, tar 11 entri versi 1.26.0 glibc 2.35, zip 9 entri OK tanpa VCRUNTIME140, notes/smoke-gui identik repo, smoke GUI arsip SMOKE_GUI_OK. Seluruh rilis v1.24–v1.31 sudah teraudit ulang. Spec rule-check cocok (openings geometry.js:343-351, rectOfFloor verify.js:18-26, materials.js, solidsBounds). Docs-only.

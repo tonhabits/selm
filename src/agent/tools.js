@@ -38,6 +38,7 @@ import { buildBricks, bricksSummary, bricksToCSV, bricksToOBJ, BRICK_EXPORT_LIMI
 import { PBR_MATERIALS, TEXTURE_PATTERNS, ENV_PRESETS, textureTile, envMap, pbrSummary, materialsMTL } from "../core/texture-pbr.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
+import { blenderStatus, blenderScript, blenderRun } from "../bridges/blender.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -394,6 +395,28 @@ export function buildTools(runtime) {
     properties: { action: { type: "string" }, params: { type: "object" } },
     required: ["action"],
   }, async ({ action, params = {} }) => autocadCom(action, params));
+
+  add("selm.blender.status", "Check whether Blender is installed for the headless bridge (script-only when absent).", { type: "object", properties: {} }, async () => blenderStatus());
+
+  add("selm.blender.script", "Build the deterministic Blender bpy script (from_pydata + Principled BSDF, 22 solid objects) and save selm-blender.py artifact.", {
+    type: "object",
+    properties: { exportGlb: { type: "boolean" }, saveBlend: { type: "boolean" } },
+  }, async (args = {}) => {
+    const script = blenderScript(runtime.project.design, { exportGlb: args.exportGlb === true, saveBlend: args.saveBlend === true });
+    if (!script.ok) return { ok: false, error: script.error, errors: [script.error] };
+    const path = await writeArtifact(runtime, "selm-blender", script.text, "py");
+    runtime.setArtifact("selm-blender.py", { path, bytes: script.bytes, ext: "py", hash: script.hash });
+    return { ...script, artifact: "selm-blender.py", path };
+  });
+
+  add("selm.blender.run", "Run Blender headless (--background --python selm-blender.py) when Blender is installed; script-only error otherwise.", {
+    type: "object",
+    properties: { exportGlb: { type: "boolean" }, saveBlend: { type: "boolean" }, timeoutMs: { type: "number" } },
+  }, async (args = {}) => blenderRun(runtime.project.design, {
+    exportGlb: args.exportGlb === true,
+    saveBlend: args.saveBlend === true,
+    timeoutMs: num(args.timeoutMs, null),
+  }));
 
   add("selm.agent.run", "Run the parallel agentic orchestrator on a natural-language request.", {
     type: "object",

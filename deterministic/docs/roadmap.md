@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.24.1
+## Selesai di 1.25.0 (Blender bridge gap #14)
+
+- [x] **Gap #14 Blender bridge** (root JS): `src/bridges/blender.js` (`BLENDER_DEFAULTS`, `blenderStatus` cache 15 dtk, `blenderPayload`, `blenderScript` bpy deterministik + opsi `exportGlb`/`saveBlend`, `blenderRun` headless, `validateBlenderBridge`), tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` + `GET /api/export/blender.py` + `POST /api/bridge/blender`, kartu `#m5-blender`; `tests/blender-bridge.test.js` 5/5.
+- [x] **Angka acuan**: 22 objek ber-solid, 5 label dilewati, 336 vertex, 262 face, 504 triangle, 2 material (brick `[0.4621,0.1301,0.0123,1]` r 0.9; concrete `[0.3231,0.3231,0.3231,1]` r 0.85), bounds 10150×8150×2950, hash script `65c6715414d8`; tanpa Blender → `blenderRun` `{ok:false,error:"Blender not found (script-only mode)"}`.
+- [x] **Version bump 1.25.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.25.0.
+- [x] **Verifikasi**: root `npm test` 151/151; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 
 ## Selesai di 1.24.1 (smoke test GUI rilis + arsip self-contained)
 

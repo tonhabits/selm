@@ -3,6 +3,21 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.25.0 — Blender bridge (gap #14) + rilis
+
+- **Gap #14 Blender bridge** (root JS): `src/bridges/blender.js` (`BLENDER_DEFAULTS` BIN env/`blender`,
+  TIMEOUT_MS 30000, UNIT_SCALE 0.001, SCRIPT_VERSION "1.0"; `blenderStatus` cache 15 dtk; `blenderPayload`
+  22 objek ber-solid, 5 label dilewati, 336 vertex, 262 face, 504 triangle, 2 material brick/concrete, bounds
+  [-75,-75,-150]–[10075,8075,2800]; `blenderScript` Python `bpy` deterministik `from_pydata` + Principled BSDF
+  + opsi `exportGlb`/`saveBlend`, hash `65c6715414d8`; `blenderRun` `--background --python` bila terpasang;
+  `validateBlenderBridge`), tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` +
+  `GET /api/export/blender.py` (`text/x-python`, attachment `selm-blender.py`; kosong → 400) +
+  `POST /api/bridge/blender` (`script`/`run`; action tak dikenal → 400), kartu Blender `#m5-blender` di tab Basis;
+  `tests/blender-bridge.test.js` 5/5.
+- **Version bump 1.25.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.25.0 (dataSchema 2); `selm-rs --version` → `1.25.0`.
+- **Verifikasi**: root `npm test` 151/151; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.24.1 — smoke test GUI rilis + arsip self-contained
 
 - **Smoke test GUI dari arsip rilis**: `deterministic/scripts/smoke-gui.sh` — tanpa display harus exit ≠ 0

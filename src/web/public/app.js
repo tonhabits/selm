@@ -1528,6 +1528,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-viz-build")) { loadVizCard(true); return; }
     if (e.target.closest?.("#btn-bricks-build")) { loadBricksCard(true); return; }
     if (e.target.closest?.("#btn-textures-build")) { loadTexturesCard(true); return; }
+    if (e.target.closest?.("#btn-blender-script")) { loadBlenderCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2266,6 +2267,7 @@ function renderBasis() {
   loadVizCard(false);
   loadBricksCard(false);
   loadTexturesCard(false);
+  loadBlenderCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2403,6 +2405,36 @@ async function loadTexturesCard(report) {
     if (report) toast(`Textures: ${p.materials} material · ${p.env} env · hash ${p.hash}`, "ok");
   } catch (e) {
     host.innerHTML = `<div class="hint stress-fail">Textures: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadBlenderCard(report) {
+  const host = $("blender-status");
+  if (!host) return;
+  try {
+    const st = await api("/api/blender/status");
+    const meta = $("blender-meta");
+    if (!report) {
+      host.innerHTML = `<div class="m5-basis-list">
+        <div class="b-item">Blender: <b>${st.installed ? "terpasang " + esc(st.version || "") : "tidak terpasang"}</b> · mode ${esc(st.mode)}</div>
+        <div class="b-item">Script bpy siap dijalankan manual lewat selm-blender.py (Blender tidak dibundel).</div>
+      </div>`;
+      if (meta) meta.textContent = st.mode;
+      return;
+    }
+    const r = await api("/api/bridge/blender", { method: "POST", body: JSON.stringify({ action: "script" }) });
+    if (!r.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc(r.error || "Blender gagal")}</div>`;
+      return;
+    }
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(r.objects)}</b> objek · ${esc(r.vertices)} vertex · ${esc(r.faces)} face · ${esc(r.triangles)} triangle · ${esc(r.materials)} material · ${esc(r.skippedLabels)} label dilewati</div>
+      <div class="b-item">Script ${esc(r.bytes)} B · ${esc(r.lines)} baris · hash ${esc(r.hash)} · ${st.installed ? "Blender " + esc(st.version || "") : "script-only"}</div>
+    </div>`;
+    if (meta) meta.textContent = `${esc(r.objects)} objek · ${esc(r.hash)}`;
+    toast(`Blender: ${r.objects} objek · ${r.triangles} triangle · hash ${r.hash}`, "ok");
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Blender: ${esc(e.message)}</div>`;
   }
 }
 

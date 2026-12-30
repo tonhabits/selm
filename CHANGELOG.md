@@ -232,6 +232,26 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 - **Verifikasi independen reviewer HOME-6 (`cd73eb9`)**: klaim steady state cocok — HEAD `cdb00ba`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0; target antrean #18 sudah 136 → 141/141. Tidak ada drift.
 
+## 1.25.0 — Blender bridge (gap #14) + rilis
+
+- **Gap #14 Blender bridge** (root JS): `src/bridges/blender.js` — `BLENDER_DEFAULTS` (BIN env/`blender`,
+  TIMEOUT_MS 30000, UNIT_SCALE 0.001, SCRIPT_VERSION "1.0"), `BLENDER_HONESTY_NOTES`, `blenderStatus` (deteksi
+  biner + versi, cache 15 dtk), `blenderPayload` (22 objek ber-solid, 5 label dilewati, 336 vertex, 262 face,
+  504 triangle, 2 material brick/concrete, bounds [-75,-75,-150]–[10075,8075,2800]), `blenderScript` (Python `bpy`
+  deterministik: `import bpy`, `read_factory_settings`, `from_pydata`, `Principled BSDF`, `SELM_BLENDER_OK`,
+  opsi `exportGlb` → `export_scene.gltf`, `saveBlend` → `save_as_mainfile`; hash `65c6715414d8`), `blenderRun`
+  (`--background --python` bila Blender terpasang; tanpa Blender `{ok:false,error:"Blender not found (script-only mode)"}`),
+  `validateBlenderBridge`.
+- **Tool/API/UI**: tool `selm.blender.status`/`script` (artifact `selm-blender.py`)/`run`; `GET /api/blender/status`,
+  `GET /api/export/blender.py` (`text/x-python`, attachment `selm-blender.py`; desain kosong → 400), `POST /api/bridge/blender`
+  (`script`/`run`; action tak dikenal → 400); kartu `#m5-blender` (`#btn-blender-script`, `#link-blender-py`,
+  `#blender-status`, `#blender-meta`) di tab Basis + `loadBlenderCard`; `tests/blender-bridge.test.js` 5/5 (root 151/151).
+- **Version bump 1.25.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock (selm-* saja)/manifest latest 1.25.0;
+  CHANGELOG root + deterministic; `docs/release-notes/v1.25.0.md`; `docs/blender-bridge.md` status + checklist + bukti;
+  roadmap/portfolio/replacement-matrix/reference-parity/rust-validation sinkron.
+- **Catatan jujur**: Blender tidak dibundel, tanpa daemon/WebSocket, tanpa render Cycles/EEVEE, tanpa file `.blend`
+  biner di JS; script memakai `from_pydata` (bukan impor GLB/IFC); material Principled BSDF sederhana.
+
 ## 1.24.1 — smoke test GUI rilis + arsip self-contained
 
 - **Smoke test GUI dari arsip rilis**: `deterministic/scripts/smoke-gui.sh` menguji `selm-gui` hasil ekstrak arsip

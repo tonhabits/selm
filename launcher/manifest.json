@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.24.1",
+  "latest": "1.25.0",
   "versions": [
+    {
+      "version": "1.25.0",
+      "tag": "v1.25.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T06:45:00Z",
+      "notes": "## SELM 1.25.0\n\n- **Gap #14 Blender bridge (script bpy + headless run opsional)**: `src/bridges/blender.js` (`BLENDER_DEFAULTS` 30000/0.001/1.0, `blenderStatus` cache 15 dtk, `blenderPayload` 22 objek ber-solid / 5 label dilewati / 336 vertex / 262 face / 504 triangle / 2 material brick+concrete, `blenderScript` Python bpy deterministik `from_pydata` + Principled BSDF + opsi `exportGlb`/`saveBlend`, `blenderRun` `--background --python`), tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` + `GET /api/export/blender.py` + `POST /api/bridge/blender`, kartu Blender `#m5-blender` di Basis, `tests/blender-bridge.test.js` 5/5 (root 151/151). Jujur: Blender tidak dibundel, script-only bila tidak terpasang, tanpa render Cycles/EEVEE.",
+      "assets": {
+        "linux-x86_64": "selm-1.25.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.25.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.24.1",
       "tag": "v1.24.1-deterministic",

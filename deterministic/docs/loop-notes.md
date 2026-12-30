@@ -8,6 +8,12 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.25.0 — gap #14 Blender bridge (script bpy + headless run opsional) + rilis
+- `src/bridges/blender.js`: `BLENDER_DEFAULTS` (BIN env/`blender`, 30000, 0.001, "1.0"), `blenderStatus` cache 15 dtk, `blenderPayload` 22 objek/5 skipped/336 vertex/262 face/504 triangle/2 material/bounds 10150×8150×2950, `blenderScript` bpy deterministik hash `65c6715414d8`, `blenderRun` `--background --python` (script-only error tanpa Blender), `validateBlenderBridge`.
+- Tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` + `GET /api/export/blender.py` + `POST /api/bridge/blender`, kartu `#m5-blender`; `tests/blender-bridge.test.js` 5/5 (root 151/151).
+- Bump 1.25.0 di package.json/Cargo.toml/Cargo.lock (selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.25.0; CHANGELOG root + deterministic, `docs/release-notes/v1.25.0.md`, `docs/blender-bridge.md` status + checklist + bukti, rust-validation 1.25.0.
+- Rilis v1.25.0-deterministic lewat workflow `release-archives.yml` (smoke test GUI dari arsip Linux + CRT statis Windows).
+
 ## SELM Deterministic 1.24.1 — smoke test GUI rilis + arsip self-contained
 - Uji `selm-gui` dari arsip rilis v1.23.0 dan v1.24.0 di bawah `xvfb-run`: hidup ≥ 8 dtk, jendela `SELM Deterministic` 1280×800 ada, exit 0 setelah `--seconds 12`, stderr kosong; tanpa display exit 1 dengan pesan `selm-gui error:`; screenshot 1280×800 dari cwd `/` berhasil.
 - Temuan: `selm-rs.exe`/`selm-gui.exe` Windows mengimpor `VCRUNTIME140.dll` (tidak ada di zip) → build Windows kini `RUSTFLAGS=-C target-feature=+crt-static`; zip diverifikasi 9 entri wajib + tanpa `VCRUNTIME140`.

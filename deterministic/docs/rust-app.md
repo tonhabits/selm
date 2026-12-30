@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.24.1)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.25.0)
+
+Versi 1.25.0 menambahkan **gap #14 Blender bridge** (root JS: `src/bridges/blender.js`, tool `selm.blender.status`/`script`/`run`, API `GET /api/blender/status` + `GET /api/export/blender.py` + `POST /api/bridge/blender`, kartu Blender di tab Basis): script `bpy` deterministik `from_pydata` + Principled BSDF untuk 22 objek ber-solid (336 vertex/262 face/504 triangle/2 material), headless run opsional bila Blender terpasang (`--background --python`), dan `blenderStatus` cache 15 dtk (script-only tanpa Blender). Verifikasi: root `npm test` 151/151; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.24.1 memperkuat rilis: **smoke test GUI dari arsip rilis** (`deterministic/scripts/smoke-gui.sh`: di bawah `xvfb-run`, `selm-gui` harus hidup ≥ 8 dtk dengan jendela `SELM Deterministic`, exit bersih, screenshot 1280×800; tanpa display harus exit 1 dengan pesan `selm-gui error:`) dan **arsip self-contained** (Windows build `+crt-static` sehingga tidak butuh `VCRUNTIME140.dll`; Linux/Windows zip diverifikasi memuat semua entri wajib; build GUI tidak lagi opsional). Verifikasi: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

@@ -35,7 +35,7 @@ LayOut, Ruby API penuh), edit `.skp` in-place, jaminan kompatibilitas semua vers
 | --- | --- |
 | Elemen design | **27** (17 wall, 5 floor, 5 label) |
 | Solid / vertex / face | **42 / 336 / 262** |
-| SKP | format VFF openskp, ukuran **±38,6 KB** (38.623–38.629 B pada probe 2026-12-30; byte dapat bervariasi karena metadata engine; re-probe reviewer HOME-6: 38.629 B), header 8 byte `ff fe ff 0e 53 00 6b 00` |
+| SKP | format VFF openskp, ukuran **±38,6 KB** (38.623–38.637 B pada probe 2026-12-30; byte dapat bervariasi karena metadata engine; re-probe reviewer HOME-6: 38.629 B dan 38.637 B), header 8 byte `ff fe ff 0e 53 00 6b 00` |
 | Round-trip `designFromSkp(skpFromDesign(demo).bytes)` | **27 elemen** (17 wall + 5 floor + 5 label), **42 solid**, **336 vertex**, **262 face**, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` → 10150×8150×2950 mm |
 | Atribut elemen | wall `Wall 1` layer `A-WALL` material `brick` (6 solid); floor layer `A-FLOOR` material `concrete`; label dipulihkan |
 | Determinisme | dua panggilan round-trip → jumlah elemen/solid/vertex/face/bounds identik (byte SKP tidak dijamin identik) |

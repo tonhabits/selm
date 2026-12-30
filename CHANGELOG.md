@@ -12,6 +12,37 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - **Verifikasi**: root `npm test` **162/162**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; Rust non-GUI tidak berubah selain string versi.
 - **Catatan jujur**: bukan `.rvt`/`.pln`, belum IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), belum family editor/worksharing, belum sertifikasi buildingSMART; `meshToIFC` default tetap `IfcBuildingElementProxy`.
 
+## Unreleased — verifikasi ulang independen PR #45 (siklus 3 COMPETITORS + spec P1 DWG/SKP) + koreksi kutipan/rentang (HOME-6)
+
+- **PR #45 merged** `f04a0fe` (branch `docs/competitors-cycle3`, fitur `8963e1a`, 10:59:31Z) — docs-only: siklus 3
+  `docs/COMPETITORS.md` (AutoCAD 2027, rival baru Bonsai Studio + Snaptrude), spec `docs/dwg-native.md` +
+  `docs/skp-import.md`, roadmap/CHANGELOG. Tidak ada perubahan kode/versi (tetap 1.28.0). Root `npm test` **162/162 pass**
+  (re-run 22,4 s di `f04a0fe`), det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.28.0 dari baseline yang sama.
+- **Verifikasi sumber resmi siklus 3 (web fetch/search 2026-12-30)**:
+  - **AutoCAD 2027** — FAQ resmi Autodesk (`autocad-subscription-faq`) + halaman buy: annual **$2,095/yr** (1 user,
+    pay annually), monthly **$260**, 3-year **$6,285/3 tahun** (3 annual payments), termasuk AutoCAD Windows+Mac, Web,
+    7 toolsets. Klaim dokumen **akurat**.
+  - **Bonsai Studio** — `bonsaibim.org/studio.html`, homepage, download, `extensions.blender.org/add-ons/bonsai/`,
+    rilis GitHub IfcOpenShell: Blender add-on gratis/open source authoring IFC native, Python API via IfcOpenShell,
+    drawings/schedules/reports, 4D/5D, COBie/FM, Windows/macOS/Linux, alpha, pre-release terbaru
+    **bonsai-0.9.1-alpha** (unstable), donasi OpenCollective. Kutipan `"Free software, forever"` dirapikan reviewer
+    menjadi kutipan resmi **"Free forever — Bonsai is free software and always will be"** (3 tempat). Klaim lain akurat.
+  - **Snaptrude** — `snaptrude.com/pricing`: Free **$0/bln** (200 credits one-time, 1 proyek, tanpa export/BIM mode),
+    Pro **$50/bln** atau **$600 billed yearly** (bulanan $60), Max **$100/seat/bln billed yearly** (bulanan $125),
+    Enterprise custom; AI design agent (prompt → site analysis/massing/LOD 400 BIM + construction drawings), direct
+    Rhino/Revit export. Klaim dokumen **akurat**.
+- **Probe ulang spec P1 di engine deterministic** (demo house root 10000×8000 bedrooms 2, 27 elemen): DWG **AC1032
+  23.704 B** (dalam rentang 23.609–23.704 B), round-trip **27 elemen** (17 wall + 5 floor + 5 label) / **42 solid** /
+  336 vertex / 262 face, bounds 10150×8150×2950 mm, atribut wall `Wall 1` `A-WALL` `brick` 6 solid + floor `A-FLOOR`
+  `concrete`; SKP VFF header `fffeff0e53006b00` **38.637 B** (di luar rentang awal 38.623–38.629 B → diperluas
+  reviewer ke **38.623–38.637 B**), round-trip 27/42/336/262 sama, atribut sama. Byte DWG/SKP berbeda antar panggilan
+  (jumlah/bounds identik); bytes invalid melempar error engine (wrapper wajib membungkus sesuai spec). Target root
+  162 → 167/167 (atau 172/172 bila keduanya) konsisten; catatan jujur spec benar.
+- **Catatan**: tabel ringkasan berisi 16 rival + baris SELM (acuan); label #14–#17 mengikuti konvensi yang memisahkan
+  Rhino dan Grasshopper (siklus 1). Tidak ada klaim harga/lisensi yang salah; tidak ada issue/PR terbuka. Ditambahkan
+  bagian "Verifikasi siklus 3 (HOME-6)" di `docs/COMPETITORS.md`; commit reviewer sebelumnya `2b71bdc`.
+- **Antrean**: implementasi spec P1 DWG native + SKP importer (root 162 → 172/172, v1.29.0); audit akhir bulan.
+
 ## Unreleased — verifikasi PR #45 (siklus 3 kompetitor + spec P1 DWG/SKP) PASS — 2026-12-30 (HOME-6)
 
 - **PR merged baru: 1.** PR **#45** `docs/competitors-cycle3` → merge **`f04a0fe`** (docs-only, 10:59:31Z); `gh pr list --state open` kosong; `gh issue list --state open` kosong.

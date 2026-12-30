@@ -12,6 +12,36 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - **Verifikasi**: root `npm test` **162/162**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; Rust non-GUI tidak berubah selain string versi.
 - **Catatan jujur**: bukan `.rvt`/`.pln`, belum IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), belum family editor/worksharing, belum sertifikasi buildingSMART; `meshToIFC` default tetap `IfcBuildingElementProxy`.
 
+## Unreleased — verifikasi ulang independen PR #44 + rilis v1.28.0-deterministic (BIM native IFC4) (HOME-6, PASS)
+
+- **Verifikasi ulang independen** di `adedbf7` + `b734ac1` (melengkapi run reviewer sebelumnya): root **162/162 pass**,
+  deterministic **56/56 pass**, cargo **17/17 pass** (core 3, formats 6, nano 3, render 5), CLI 1.28.0, `verify.sh`
+  (port 4601) → **VERIFY_OK** (`web: SELM Deterministic 1.28.0`, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`).
+- **Probe BIM cocok spec**: 27 elemen → 22 produk (17 `IfcWall` + 5 `IfcSlab`, 5 label skip), 42 brep, 262 face,
+  262 loop, 368 titik, 44 PSet (17 WallCommon + 5 SlabCommon + 22 SELMCommon), 22 relasi, 220 properti, teks 72.601 B;
+  `psets:false` → 0 PSet/0 rel/0 prop; round-trip 22 elemen (17 wall + 5 floor), 42 solid, 336 v/262 f/504 tri,
+  bounds 10150×8150×2950 mm; teks acak → `Unsupported IFC subset`; `validateBIM` 4/4 OK.
+- **Hash tidak portabel lintas proses dikonfirmasi ulang**: run segar menghasilkan `0ac0c5ec8312` / `612ff03481bf`
+  (berbeda dari `5b390e240c77` builder dan `715b14ec2ca2` run reviewer sebelumnya) karena suffix acak `elementId`;
+  jumlah & teks 72.601 B identik. Determinisme yang dijamin = per-design (dua panggilan design sama). Wording hash di
+  `docs/bim-ifc-native.md` §8 diperjelas + ditambah §9 "Verifikasi reviewer HOME-6 (2026-12-30, PR #44, rilis v1.28.0)".
+- **API live (:4625)**: `/api/health` 1.28.0; desain kosong → 400 `No elements in design`; `/api/bim/summary` 200
+  (22 produk, 44 PSet); `/api/export/bim.ifc` 200 `application/x-step` attachment `selm-bim.ifc` 72.601 B
+  (17 `IFCWALL`/5 `IFCSLAB`/44 `IFCPROPERTYSET`); `?psets=0` → 0 PSet (51.958 B); `POST /api/bim/import` → 200
+  (22 elemen/42 solid/336 v/262 f/504 tri), teks acak → 400; tool `selm.bim.summary`/`ifc`/`import` ok; UI marker
+  `#m5-bim`/`#btn-bim-build`/`#link-bim-ifc`/`#bim-summary` + `loadBimCard`.
+- **Rilis v1.28.0**: 60 aset; **4 `.sha256` lolos `sha256sum -c *.sha256`** dari folder unduhan (tar.gz `aeb6b86d…`
+  7.376.794 B, zip `3c59f9d4…` 6.989.702 B, `selm-rs` `e8a9d6e9…` 5.616.752 B, `selm-gui` `ea7f3fae…` 10.685.736 B;
+  sidecar native basename 74/75 B — fix #40 terbukti di rilis nyata). Workflow log `52726203112`: `(cd dist && sha256sum -c
+  *.sha256)` → `selm-gui: OK`, `selm-rs: OK`; `SMOKE_GUI_OK`; `zip entries: 9 self-contained CRT OK`. Aset
+  `release-notes-v1.28.0.md` 4.935 B `aa1b2499…` dan `smoke-gui.sh` `35643b1a…` identik repo. Arsip Linux tar.gz 11 entri,
+  `bin/selm`/`selm-rs` 1.28.0, glibc 2.35, binary dalam tar.gz identik aset native; `smoke-gui.sh` ekstrak → **SMOKE_GUI_OK**
+  (screenshot 347.433 B); zip 9 entri `/`, `unzip -t` OK, tanpa `VCRUNTIME140.dll`/byte.
+- **Tidak ada temuan fungsional baru**; tidak ada issue/PR terbuka; drift dokumen/versi tidak ada (COMPETITORS §2.16
+  sudah akurat: BIM native IFC4 ✅ 1.28.0; sisa IFC import umum/family/worksharing/sertifikasi).
+- **Antrean**: siklus 3 `docs/COMPETITORS.md` + spec P1 DWG native/SKP importer; audit akhir bulan; gap JS PDF/STEP/3MF
+  + foto/HDRI Poly Haven.
+
 ## Unreleased — run reviewer HOME-6 (10:1x UTC): verifikasi PR #44 (BIM native IFC4, v1.28.0) PASS
 
 - **PR #44 merged** `adedbf7` (branch `feat/bim-native`, fitur `64ddb1e`, 09:55:50Z): `src/core/bim-native.js`,

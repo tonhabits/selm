@@ -3,6 +3,13 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — smoke test arsip rilis v1.23.0/v1.24.0 (HOME-6)
+
+- **Uji dari ARSIP RILIS** (bukan build lokal, 2026-12-30 UTC): ekstrak `selm-1.23.0-linux-x86_64.tar.gz` + `selm-1.24.0-linux-x86_64.tar.gz`; `bin/selm --version` & `selm-rs --version` → `selm-rs 1.23.0` / `1.24.0`; `verify.sh` aset rilis identik (`sha256 3fd8640b…`) dengan `deterministic/scripts/verify.sh` repo-level (sudah `VERIFY_OK` di 9417749 dan 45c7126); `selm-gui` di `xvfb-run`/Xvfb: proses hidup ≥15 dtk (timeout exit 124), jendela **SELM Deterministic — Rust CAD/BIM** 1280×800 tampil + merespons (38 elemen / 12 layer / 84 solids, status Ready, v1.24.0 Rust + eframe, 37 fps).
+- **Arsip Windows**: `unzip -t` 1.23.0 & 1.24.0 → No errors; 9 file (bin/selm.cmd + bin/selm.ps1, CHANGELOG, docs/architecture.md, docs/rust-app.md, README-RELEASE.md, README.md, selm-gui.exe, selm-rs.exe) — paritas dengan arsip Linux (bin/selm) untuk aplikasi native eframe; tidak ada web asset yang dibutuhkan (README-RELEASE jujur: Node CLI/web/launcher di repo sumber).
+- **Temuan (issue #34, label verification-finding)**: `selm-gui.exe` dan `selm-rs.exe` mengimpor **`VCRUNTIME140.dll`** (MSVC runtime) tetapi zip tidak membundel DLL dan README-RELEASE tidak mencantumkan prasyarat VC++ Redistributable 2015–2022 → di Windows bersih berisiko gagal start. Rekomendasi: build `+crt-static`, atau bundel `VCRUNTIME140.dll`, atau dokumentasikan prasyarat + smoke test di workflow rilis. Catatan minor: `selm-gui` menulis log startup 0 byte (berjalan normal, tidak exit senyap).
+- **Tidak ada temuan** pada arsip Linux (binary, versi, GUI) maupun integritas zip.
+
 ## Unreleased — review run pasca PR #33 (verifikasi texture PBR + track kompetitor)
 
 - **PR #33 merged** `45c7126` (gap #15 texture PBR + env map JS, v1.24.0) — diverifikasi PASS oleh reviewer HOME-6: root **146/146**, deterministic 56/56, cargo 17/17, CLI 1.24.0, `verify.sh` VERIFY_OK (`EVIDENCE_OK version=1.24.0`); 11 tile + 3 env raw hash cocok persis spec §3, summary hash `7c6d042176ac`, live API 200/404 + attachment + UI markers; rilis `v1.24.0-deterministic` 55 aset (tar.gz 7.371.384 B, zip 6.799.144 B, glibc 2.35, zip 9 entri `/`). Tidak ada temuan fungsional.

@@ -294,7 +294,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
 | P1 | Clash detection deterministik (AABB antar elemen, laporan CSV) | Navisworks, Solibri, BIMcollab | **⬜ spec siap 2026-12-31** (reviewer HOME-6): [`clash-detection.md`](clash-detection.md) — `src/core/clash.js`, API `/api/clash-check` + CSV, target v1.34.0 root 196 → 201/201; AABB saja (bukan mesh eksak/federasi NWD) |
 | P1 | BCF 2.1 lite export (topic + viewpoint dari `elementId`) | BIMcollab, Solibri | **⬜ spec siap 2026-12-31** (reviewer HOME-6): [`bcf-lite.md`](bcf-lite.md) — `src/core/bcf.js` (topic dari clash/review, zip store-only, `bcfGuid` sha256, `bcfMarkupXML`), target v1.35.0 root 201 → 206/206; jujur: tanpa snapshot PNG/komentar bertingkat/BCF API/import |
-| P2 | Rule check lite (validasi properti PSet + IDS subset) | Solibri | kandidat (siklus 5) |
+| P2 | Rule check lite (validasi properti PSet + IDS subset) | Solibri | **⬜ spec siap 2026-12-31** (reviewer HOME-6): [`rule-check.md`](rule-check.md) — `src/core/rule-check.js` 6 aturan R01–R06 + `ruleCheckToCSV`, API `/api/rule-check` + CSV, target v1.36.0 root 206 → 211/211; jujur: IDS subset tanpa parser XML IDS, bukan validator kode bangunan |
 | P2 | Markup/annotasi PDF + compare dua versi gambar | Bluebeam Revu | kandidat (siklus 5) |
 | P2 | `diffDesigns(a,b)` lokal (versioning tanpa server) | Speckle | kandidat (siklus 5) |
 | P2 | Cloud sync opsional (tetap local-first) | Fusion, Revit/BIMcloud, Archicad | belum ada spec |

@@ -1,3 +1,7 @@
+## Unreleased — spec P2 `docs/rule-check.md` (gap #29, tindak lanjut opsi rekomendasi reviewer HOME-6)
+
+- Spec rule check lite / IDS subset (docs-only): `src/core/rule-check.js` 6 aturan R01–R06 + `ruleCheckToCSV` + `validateRuleCheck`, tool `selm.rules.check`, API `GET /api/rule-check` + CSV, kartu `#m5-rulecheck`, `tests/rule-check.test.js` 5/5, target v1.36.0 root 206 → 211/211; acuan demo house 27 elemen 80 cek / 1 gagal (`wall_0005` pintu 700 mm). Tanpa bump versi.
+
 ## Unreleased — run reviewer HOME-6: baseline v1.31.0 reverifikasi PASS (0 PR baru) + audit arsip v1.26.0–v1.29.2
 
 - 0 PR merged baru (PR terakhir #54); baseline `6cbb891`: fresh `npm ci` 9 packages 0 vuln, root 186/186, deterministic 56/56, cargo 17/17, `verify.sh` VERIFY_OK (`EVIDENCE_OK version=1.31.0 renders=10 gui=22 dwg=31/37`); health 1.31.0, `/api/feature-tree` `/api/steel-connections` `/api/clash-check` `/api/bcf/summary` 404. Drift tidak ada, rilis v1.31.0 tetap 60 aset.

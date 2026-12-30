@@ -1,0 +1,98 @@
+# Rule check lite / IDS subset (pemeriksaan kepatuhan deterministik) — Spesifikasi & Kriteria
+
+Status: **spec siap, belum diimplementasikan** (gap #29 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P2** "rule check lite / IDS subset" di [`COMPETITORS.md`](COMPETITORS.md) §3 — Solibri, BIMcollab Zoom, Navisworks).
+Disusun reviewer (SELM-2, HOME-6) 2026-12-31 dari kode aktual `main` `adc63a7`.
+Target: **v1.36.0**, root test **206 → 211/211** (5 tes baru `tests/rule-check.test.js`); `deterministic` 56/56 dan cargo 17/17 tidak berubah. Spec ini **menyusul** [`feature-tree.md`](feature-tree.md) (v1.32.0, 186 → 191/191), [`steel-connections.md`](steel-connections.md) (v1.33.0, 191 → 196/196), [`clash-detection.md`](clash-detection.md) (v1.34.0, 196 → 201/201) dan [`bcf-lite.md`](bcf-lite.md) (v1.35.0, 201 → 206/206) — jangan diimplementasikan lebih dulu.
+
+## 1. Kondisi saat ini (terukur di `adc63a7`)
+
+- Elemen desain sudah punya bentuk seragam: `{ id, type, name, layer, material, params, solids }`, `id` deterministik (`wall_0001`, `floor_0001`, `label_0001`), `type` ∈ `wall | floor | label | column | roof | road | stair | asset | mep | conn | temp*` (lihat `src/core/design-graph.js`, `src/core/geometry.js`, `src/core/temporary-works.js`).
+- Data yang dibutuhkan untuk aturan pertama sudah ada di `params`:
+  - dinding: `params.height` (mm), `params.thickness` (mm), `params.length`, `params.openings[]` dengan `kind: "door"|"window"`, `width`, `height`, `sill` (lihat `src/core/geometry.js:343-351`);
+  - lantai: `params.polygon` (4 titik persegi dari `makeHouseLayout`), `params.thickness`; `verify.js` sudah punya pembaca kotak `rectOfFloor` (`src/core/verify.js:18-26`);
+  - fungsi geometri: `solidsBounds` di `src/core/solids.js:114-125`; material terdaftar di `src/core/materials.js`.
+- **Belum ada** modul aturan/kepatuhan, belum ada API/tool/kartu terkait. Tidak ada dependensi baru; semua murni JS.
+
+## 2. Lingkup yang jujur (batas tegas)
+
+Yang **tidak** diklaim: bukan buildingSMART **IDS** penuh (tidak ada parser XML IDS, tidak ada `specification`/`facets`/`applicability`), bukan **validator kode bangunan** resmi (bukan cek SNI/Permen PUPR/NFPA/IBC), bukan pembacaan dokumen/berkas eksternal, bukan `IfcPropertySet` dari model IFC. "IDS subset" di sini berarti **peta nama aturan → cek properti elemen** yang deterministik dan bisa diimpor nanti. Wajib disebut di kartu UI + `RULE_HONESTY_NOTES`.
+
+Konsekuensi jujur: aturan hanya berbasis data yang memang ada di desain (tinggi/tebal dinding, lebar bukaan pintu/jendela, luas ruang dari polygon lantai, awalan layer, nama material) — tidak ada pengecekan struktur, akuistik, atau keselamatan kebakaran.
+
+## 3. Spesifikasi implementasi
+
+### 3.1 Modul `src/core/rule-check.js`
+
+Konstanta + fungsi murni (tanpa state, tanpa clock, tanpa `Math.random`):
+
+```js
+export const RULE_DEFAULTS = {
+  minWallHeightMm: 2400,
+  minDoorWidthMm: 800,
+  minWindowWidthMm: 600,
+  minRoomAreaM2: 3.0,
+  minBedroomAreaM2: 6.0,
+};
+
+export const RULE_HONESTY_NOTES = [
+  "IDS subset: peta aturan tetap berbasis properti elemen, tanpa parser XML IDS",
+  "bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA)",
+  "luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum",
+];
+
+export const RULE_SET = [
+  { id: "R01", title: "Tinggi dinding minimum", severity: "error" },
+  { id: "R02", title: "Lebar pintu minimum", severity: "error" },
+  { id: "R03", title: "Lebar jendela minimum", severity: "warning" },
+  { id: "R04", title: "Luas ruang minimum", severity: "warning" },
+  { id: "R05", title: "Awalan layer sesuai tipe", severity: "warning" },
+  { id: "R06", title: "Material dikenal", severity: "warning" },
+];
+```
+
+Fungsi:
+
+- `roomBoxes(design)` → daftar ruang dari elemen `type: "floor"` yang punya `params.polygon` 4 titik: `{ id, name, w, h, areaMm2 }` (bbox min/max x/y — sama seperti `rectOfFloor` di `verify.js`), urut `id`.
+- `ruleChecks(design, opts = {})` →objek `{ ok, total, passed, failed, results: [...] }`. Tiap hasil: `{ id, title, severity, checked, failures: [{ element, detail }] }`, urut `RULE_SET`. Aturannya:
+  - **R01** — tiap dinding `params.height >= minWallHeightMm`; detail `height=<mm> < min`;
+  - **R02** — tiap `openings[]` dengan `kind === "door"` → `width >= minDoorWidthMm`;
+  - **R03** — tiap `openings[]` dengan `kind === "window"` → `width >= minWindowWidthMm`;
+  - **R04** — tiap ruang → `room.name.startsWith("bedroom")` memakai `minBedroomAreaM2`, lainnya `minRoomAreaM2`; detail `<m2> m2 < <min>`;
+  - **R05** — layer elemen harus berawalan sesuai tipe: `wall→A-WALL`, `floor→A-FLOOR`, `label→A-ANNO`, `column→A-COLS`, `roof→A-ROOF`, `stair→A-STAIR`, `road→C-ROAD`, `asset→A-FURN`, `mep→M-`, `conn→S-CONN`, `temp→T-` (lihat `src/core/geometry.js`, `mep.js`, `temporary-works.js`, `docs/steel-connections.md`); tipe lain dilewati (`checked` dihitung hanya yang relevan);
+  - **R06** — `material` null/undefined dilewati (label); material harus ada di `DEFAULT_MATERIALS` (`src/core/materials.js`) atau `design.materials`.
+- `rulesSummary(design, opts = {})` → `{ ok, rules: RULE_SET.length, total, passed, failed, failures: [{ rule, element, detail }], hash }`; `hash` = 12 hex pertama sha256 dari JSON.stringify(results) (kunci diurut, tanpa timestamp) → deterministik lintas proses.
+- `ruleCheckToCSV(design, opts = {})` → CSV header `rule,title,severity,element,detail,ok`; baris untuk setiap failure + satu baris ringkasan per aturan yang lolos (`element` kosong, `detail` `passed <n>/<n>`, `ok` `true`); quoting standar (`"` digandakan) seperti modul CSV lain.
+- `validateRuleCheck(design, opts = {})` → `{ ok, checks[] }` 3 cek: (1) `results` berisi tepat `RULE_SET.length` aturan urut id, (2) hash 12 hex cocok `rulesSummary().hash`, (3) tidak ada `detail` kosong pada failure.
+
+### 3.2 Plumbing
+
+- Export di permukaan yang sama dengan modul lain (`src/core/index` tidak ada — impor langsung seperti `pdf-js.js`/`step-3mf.js`).
+- Tool (`src/agent/tools.js`): `selm.rules.check` `{ format?: "summary"|"csv" (default "summary") }` → ringkasan JSON atau string CSV.
+- API (`src/web/server.js`): `GET /api/rule-check` → 200 `{ ok: true, summary }`; `GET /api/rule-check.csv` → 200 `text/csv`, attachment `selm-rule-check.csv`. Desain kosong → 200 dengan `rules: 6, total: 0, passed: 0, failed: 0, ok: true` (**bukan** error).
+- UI (`src/web/public/app.js` + `index.html`): kartu `#m5-rulecheck` di tab **Basis** dengan judul "Rule check (lite)", daftar 6 aturan (status ✔/✘ + jumlah checked), tombol `#btn-rule-check` memanggil endpoint, dan catatan jujur `RULE_HONESTY_NOTES`.
+- Tidak ada perubahan pada modul lain; tidak menyentuh `deterministic/`.
+
+### 3.3 Tes `tests/rule-check.test.js` (5 tes, mengikuti pola `tests/pdf-js.test.js`)
+
+1. `RULE_DEFAULTS`, 6 aturan di `RULE_SET` urut `R01..R06`, `RULE_HONESTY_NOTES` ≥ 3.
+2. Demo house 10000×8000 bedrooms 2 (27 elemen) → `total 80`, `passed 79`, `failed 1` (R02 `wall_0005` pintu 700 mm), `results` 6 aturan.
+3. Determinisme dua panggilan + dua proses segar (`Alpha`/`Beta`) → `hash` dan CSV byte identik.
+4. `ruleCheckToCSV` header persis `rule,title,severity,element,detail,ok`, baris gagal R02 ada, quoting aman.
+5. `validateRuleCheck` 3 cek ok; API `GET /api/rule-check` 200 + `GET /api/rule-check.csv` 200 `text/csv`; desain kosong 200 `ok: true`.
+
+## 4. Angka acuan terukur di `adc63a7` (demo house 10000×8000 bedrooms 2, 27 elemen)
+
+- **R01** tinggi dinding: 17 dinding, semua 2800 mm ≥ 2400 → **17/17 lolos**.
+- **R02** lebar pintu: 4 pintu (900, 800, 800, 700) → **1 gagal**: `wall_0005` lebar 700 < 800 mm.
+- **R03** lebar jendela: 4 jendela (1200, 1200, 1200, 1000) → **4/4 lolos** (≥ 600).
+- **R04** luas ruang (bbox polygon lantai): living 26.912 m², kitchen 19.488 m², bedroom_1 13.776 m², bedroom_2 13.776 m², bathroom_1 6.048 m² → **5/5 lolos**.
+- **R05** awalan layer: 17 `A-WALL`, 5 `A-FLOOR`, 5 `A-ANNO` → **27/27 lolos**.
+- **R06** material dikenal: 17 `brick`, 5 `concrete`, 5 label tanpa material (dilewati) → **22/22 lolos**.
+- **Total 80 cek, 79 lolos, 1 gagal** (`ok: false`), 6 aturan; `hash` 12 hex deterministik lintas proses.
+
+## 5. Batas yang diakui
+
+- Bukan IDS penuh / bukan parser XML IDS; aturan adalah 6 cek tetap, belum bisa dikonfigurasi pengguna lewat berkas.
+- Bukan validasi kode bangunan/perizinan; ambang (2400 mm, 800 mm, 600 mm, 3 m², 6 m²) adalah heuristik wajar, bukan kutipan regulasi.
+- Luas ruang dihitung dari bounding box polygon lantai 4 titik, bukan luas polygon/dinding bersih.
+- Pilihan layer: elemen temp memakai awalan `T-` (lihat `temporary-works.md`), `mep` memakai `M-`, `road` default `C-ROAD` bukan `A-*`; jika tipe baru nyata masuk, daftar peta layer perlu ditambah.

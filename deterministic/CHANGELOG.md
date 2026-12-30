@@ -3,6 +3,12 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — perbaikan checksum native (issue #40)
+
+- Workflow rilis membuat `.sha256` native dari basename (`dist/selm-rs`, `dist/selm-gui`) + self-check `(cd dist && sha256sum -c *.sha256)`.
+- Aset rilis v1.27.0 `selm-rs.sha256` (`1940e03b4aa1…  selm-rs`) dan `selm-gui.sha256` (`ea476420a118…  selm-gui`) diunggah ulang
+  (hash sama) dan lolos `sha256sum -c` dari folder unduhan.
+
 ## Unreleased — run reviewer HOME-6: reverifikasi baseline 1.27.0 PASS, issue #40 masih OPEN
 
 - Tidak ada PR merged baru; baseline `c39d136` diverifikasi ulang: root 157/157, deterministic **56/56**,

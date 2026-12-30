@@ -211,7 +211,12 @@ jobs:
         run: |
           set -euo pipefail
           FILES=(deterministic/rust/target/release/selm-rs deterministic/rust/target/release/selm-gui)
-          for f in "${FILES[@]}"; do sha256sum "$f" > "dist/$(basename "$f").sha256"; done
+          for f in "${FILES[@]}"; do
+            b="$(basename "$f")"
+            cp "$f" "dist/$b"
+            (cd dist && sha256sum "$b" > "$b.sha256")
+          done
+          (cd dist && sha256sum -c *.sha256)
           gh release upload "$TAG" "${FILES[@]}" dist/selm-rs.sha256 dist/selm-gui.sha256 --clobber --repo "${{ github.repository }}"
 
       - name: Attach archive to GitHub Release

@@ -3,6 +3,27 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run pasca PR #31 (steady state, run 2)
+
+- **Steady state, tidak ada PR merged baru** setelah PR #31 (`43d5b42`, data viz gap #17, v1.22.0):
+  `gh pr list --state open` kosong, `gh pr list --state all` terakhir = #31 (merged 2026-12-30T02:06:54Z);
+  `gh issue list --state all` hanya #14/#17/#22 (CLOSED, tidak ada issue terbuka); `gh release list`
+  teratas tetap `v1.22.0-deterministic` (2026-12-30T02:07:45Z); `git fetch origin --prune` tanpa
+  perubahan — `HEAD == origin/main == e2807e9`, `git merge --ff-only origin/main` → *Already up to date*.
+- Verifikasi ulang di `e2807e9`: root `npm test` **136/136 pass** (12,6 s); `deterministic/npm test`
+  **56/56 pass**; `cargo test --workspace --offline` **17/17 pass** (selm-core 3, selm-formats 6,
+  selm-nano 3, selm-render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `bash deterministic/scripts/verify.sh`
+  → **VERIFY_OK** (`web: SELM Deterministic 1.22.0` di :4581 sudah hidup, `EVIDENCE_OK version=1.22.0
+  renders=10 gui=22 dwg=31/37`; native check di-skip karena binary release belum dibangun);
+  `node deterministic/src/cli.js --version` → `SELM Deterministic 1.22.0`.
+- Drift dokumen: **tidak ada** — `docs/brick-by-brick.md` (antrean #18) masih bersasaran root
+  **136 → 141/141**, cocok dengan angka terukur 136/136; versi 1.22.0 konsisten di
+  `deterministic/package.json`, `deterministic/rust/Cargo.toml`, `launcher/manifest.json` (latest 1.22.0).
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Antrean spec untuk SELM-3 tinggal **#18 brick-by-brick** (`docs/brick-by-brick.md`: 17 wall / 680 kursi /
+  9.326 bata / 774 terbuang / 20,144 m³ / 36.259 kg / 111.912 triangle) — belum ada branch/PR. Kandidat
+  spec lanjutan: #15 texture PBR / env map.
+
 ## Unreleased — review run pasca PR #31 (steady state)
 
 - **Steady state, tidak ada PR merged baru** setelah PR #31 (`43d5b42`, data viz gap #17, v1.22.0):

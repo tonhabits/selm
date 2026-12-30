@@ -4,8 +4,8 @@ Track ini hidup (arahan owner 30 Des 2026 11:21 WIB): matriks rival CAD/BIM/3D d
 dan tiap siklus (3–5 turn) minimal satu rival/klaim diperbarui dengan **sumber nyata** (web riset) +
 satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 
-- **Terakhir diperbarui:** 2026-12-30 UTC (Siklus 4 — 5 rival baru, 21 rival + SELM)
-- **Sumber harga:** halaman resmi vendor, diakses 2026-12-30; USD list, tanpa pajak, bisa berubah.
+- **Terakhir diperbarui:** 2026-12-31 UTC (Siklus 5 — 6 rival baru: koordinasi/clash, model checking, markup PDF, BCF, data layer, PM — 27 rival + SELM)
+- **Sumber harga:** halaman resmi vendor, diakses 2026-12-30/31; USD/EUR list, tanpa pajak, bisa berubah.
 - **Prinsip:** tidak ada klaim "setara" tanpa bukti; kekuatan rival diakui jujur; fokus SELM =
   deterministik, local-first, tanpa langganan, CLI/MCP/agent, 5D cost/EVM/NRM1, ekspor/impor terbuka.
 
@@ -34,6 +34,12 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | **QCAD Professional** (RibbonSoft) | 2D CAD terjangkau (open source + Pro) | Pro **$48** perpetual (1 tahun update, perpanjangan 70% harga); QCAD/CAM $128; versi komunitas gratis (GPL) | 2D CAD presisi, DXF native, script ECMAScript, Windows/macOS/Linux | ⚠️ SELM: DXF R12/R2000 ✅, PDF plot, CLI/MCP; **belum** UI drafting 2D lengkap, **belum** CAM |
 | **Chief Architect Premier** | Desain rumah residensial + construction documents | **$1,995/yr** billed annually ($166.25/bln, hemat 27%); monthly **$229**; trial 2 minggu tanpa print/save/export | Smart objects (dinding, atap, framing stick/truss otomatis), materials list, site plan/elevation/section, katalog pabrikan | ⚠️ SELM: parametric house generator, 5D cost/EVM/NRM1, PDF sheets; **belum** smart object katalog pabrikan, **belum** framing otomatis |
 | **Sweet Home 3D** | Desain interior/rumah gratis | Gratis **GPL v2+** (versi berbayar di App Store/Microsoft Store dengan 10.000+ model); v7.5 | 2D+3D simultan, katalog furnitur, render foto + video (cahaya/matahari), ekspor PDF/vektor/3D, plugin Java, 29 bahasa, Windows/macOS/Linux/iOS/Android | ⚠️ SELM: 3D view + PDF plot + 5D cost + walkthrough first-person JS ✅ 1.20.0; **belum** katalog furnitur, **belum** render video photorealistic |
+| **Navisworks Manage** (Autodesk) | Koordinasi BIM / clash detection | Manage **$2,835/yr** (bulanan $355, 3 thn $8,500); Simulate **$1,145/yr** (bulanan $145, 3 thn $3,440); **Freedom** viewer gratis (NWD/DWF, Windows) | Clash Detective, TimeLiner 4D, Quantification 2D+3D, agregasi NWD/NWF multi-format, BIM 360 integration | ❌ SELM: **belum** clash detection, **belum** 4D TimeLiner, **belum** NWD; punya 3D view + takeoff/5D + hash deterministik sebagai fondasi |
+| **Solibri** (Nemetschek) | BIM QA / rule-based model checking | Named license per tahun: Starter **€99**, Essential **€1,428**, Advanced **€2,109**, Premium **€2,772**; legacy Office/CheckPoint/Anywhere/Site tidak dijual lagi ke pelanggan baru | Rule-based model checking, clash detection matrix, IDS, BCF issue + CDE, WebChecker, point cloud checking, Security+ air-gapped | ❌ SELM: **belum** rule-based checking/IDS/BCF; punya IFC4 bertipe + PSet + `validate*` (1.28.0) sebagai fondasi |
+| **Bluebeam Revu** | Markup/measure PDF + kolaborasi dokumen | Per user billed annually: Basics **$260**, Core **$330**, Complete **$440**, Max **$590** (harga intro) | Markup PDF 2D/3D, measure perimeter/count/volume, overlay/compare drawing, Studio collaboration, Quantity Link Excel, Batch Link/Slip Sheet, AI via MCP (Max) | ⚠️ SELM: PDF sheet set JS ✅ 1.31.0 + takeoff/quantity + 5D cost; **belum** markup/annotasi, **belum** compare drawing, **belum** kolaborasi multi-user |
+| **BIMcollab Zoom** | Clash + issue management (BCF) | Zoom Single **€60/user/bln** (tahunan, bulanan €105); Zoom Floating **€96** (tahunan) / €168 bulanan; tier gratis (lihat IFC/point cloud + BCF) | BCF issue management + BCF API, clash detection lokal & shared project, IDS property checking, Smart Views/properties, CDE integrations | ❌ SELM: **belum** clash detection, **belum** BCF; punya elementId deterministik + PSet sebagai fondasi |
+| **Speckle** | Open AEC data layer / versioning | Free "Explore": 5 proyek, ≤10 user, 100 versi, riwayat 30 hari, semua importer/connector; **Custom Plans** via quote (unlimited proyek/user, SSO, CDE integrations, Automate); gratis untuk student/educator; komponen inti open source + bisa self-host | Data layer netral objek, connector multiproduk, versioning + history, model validation (beta), Automate, viewer/embed | ⚠️ SELM: local-first + hash/bytes deterministik (elementId, IFC/DWG/SKP) sebagai fondasi versioning; **belum** cloud data layer, **belum** diff/automation |
+| **Procore** | Project management konstruksi | **Tidak ada price list publik** — "upfront annual fee by product based upon your Annual Construction Volume (ACV)", unlimited user/data/24-7 support; Field Productivity dihitung per FTE; >3 juta user | Manajemen proyek/RFI/submittal/dokumen, kolaborasi owner–GC–sub, integrasi ERP | ❌ SELM: di luar fokus (5D cost/EVM/NRM1 + cashflow, bukan PM/RFI); gap P3 |
 | **SELM (acuan)** | Deterministic CAD/BIM companion | Open source / lokal, tanpa langganan | Deterministik mm, DSL + verifier + critic loop, 5D Model, CLI/MCP/agent, Rust path tracer PBR, BIM native IFC4 + PSet + round-trip subset SELM, DWG native AC1032 + SKP VFF root JS, walkthrough/critic/data-viz/brick-by-brick/texture PBR/node-graph JS, rilis Linux/Windows | — |
 
 ## 2. Detail per rival
@@ -219,6 +225,54 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Gap + prioritas:** **P2** library furnitur prosedural lite; **P2** render video tur (walkthrough sudah ada, belum merekam mp4).
 - **Sumber:** https://www.sweethome3d.com/features/ · https://www.sweethome3d.com/license/ · https://www.sweethome3d.com/download/ (diakses 2026-12-30).
 
+### 2.24 Navisworks Manage (Autodesk) — koordinasi BIM + clash detection
+- **Kekuatan:** Clash Detective + manajemen interferensi, agregasi model (Revit/AutoCAD/IFC/point cloud) ke NWD/NWF ringan, TimeLiner 4D + 5D cost roll-up, Quantification 2D (PDF/DWG sheet) + 3D lalu ekspor ke Excel, NWD/DWF publishing, BIM 360 integration; **Navisworks Freedom** viewer gratis untuk pemangku non-BIM (NWD/DWF). Windows-only, tanpa aplikasi lapangan native.
+- **Harga resmi (2026-12-30, halaman buy Autodesk):** Manage **$2,835/yr** (bulanan $355, 3 tahun $8,500); Simulate **$1,145/yr** (bulanan $145, 3 tahun $3,440); Freedom gratis. Simulate **tidak** punya Clash Detective.
+- **SELM sudah setara:** 3D view + element list, takeoff/BOM, 5D cost/EVM/NRM1 + cashflow, deterministik mm + hash, CLI/MCP/agent lokal.
+- **SELM belum:** clash/interference detection, 4D TimeLiner (penjadwalan simulasi), NWD writer, agregasi multi-format, aplikasi mobile lapangan.
+- **Gap + prioritas:** **P1** clash detection deterministik AABB antar elemen (spec kandidat `docs/clash-detection.md`); **P2** NWD (di luar fokus, format proprietary).
+- **Sumber:** https://www.autodesk.com/products/navisworks/buy · https://www.autodesk.com/products/navisworks/compare (diakses 2026-12-30).
+
+### 2.25 Solibri (Nemetschek) — BIM QA / rule-based model checking
+- **Kekuatan:** rule-based model checking (predefined → rule custom + clash detection matrix), IDS property/data validation, BCF issue management + CDE integrations, WebChecker + Autorun/Superrun (automation-ready), quantity/information takeoff (QTO/ITO), point cloud checking, company extensions, AI assistant (Premium), **Security+** air-gapped.
+- **Harga resmi (2026-12-30, store.solibri.com + solibri.com/our-offerings, per tahun per named license, "starting price"):** Starter **€99**, Essential **€1,428**, Advanced **€2,109**, Premium **€2,772**; tersedia named & concurrent; produk legacy (Office/CheckPoint/Anywhere/Site) **tidak dijual lagi** ke pelanggan baru; token package terpisah.
+- **SELM sudah setara:** BIM native IFC4 bertipe + PSet (1.28.0) + `validateBIM`/`validate*` deterministik, takeoff/BOM, 5D cost/NRM1, deterministik mm + hash, tanpa langganan.
+- **SELM belum:** rule-based model checking, clash detection matrix, IDS, BCF issue export/import, WebChecker/automation server, point cloud.
+- **Gap + prioritas:** **P1** rule check lite + **P1** BCF 2.1 lite export (spec kandidat); **P2** IDS subset.
+- **Sumber:** https://store.solibri.com/en · https://www.solibri.com/our-offerings · https://www.solibri.com/products/legacy-products (diakses 2026-12-30).
+
+### 2.26 Bluebeam Revu — markup/measure PDF + kolaborasi dokumen
+- **Kekuatan:** markup PDF 2D/3D + measure (length/area/perimeter/count/angle/volume), overlay & compare drawing, Studio collaboration (host/kelola sesi), CAD plug-ins, Quantity Link ke Excel, Batch Link/Batch Slip Sheet/Batch signature & seal, scripting untuk automasi, **Max**: AI (review/compare drawing, multi-view stitching, MCP integration) + Connected Studio Sessions dengan Revit.
+- **Harga resmi (2026-12-30, halaman pricing Bluebeam, per user billed annually):** Basics **$260**, Core **$330**, Complete **$440**, Max **$590** (harga intro); semua termasuk Revu Windows desktop + web/mobile.
+- **SELM sudah setara:** PDF sheet set deterministik (JS 1.31.0) + takeoff/quantity + BOM + 5D cost, CLI/MCP/agent.
+- **SELM belum:** markup/annotasi & measure interaktif di PDF, overlay/compare antar versi gambar, kolaborasi multi-user, batch signing.
+- **Gap + prioritas:** **P2** annotasi/markup JSON deterministik di atas sheet PDF (bisa di-`hash`); **P2** compare dua `design` (diff elemen by id).
+- **Sumber:** https://www.bluebeam.com/pricing/ (diakses 2026-12-30).
+
+### 2.27 BIMcollab Zoom — clash + issue management berbasis BCF
+- **Kekuatan:** BCF issue management (lokal & shared project) + BCF API, clash detection (lokal + shared, clash box auto-update), IDS-based property checking di shared project, Smart Views/Smart properties, list generation, koneksi point cloud (e57/xyz/pts/txt), CDE integrations; **tier gratis** bisa buka IFC + BCF.
+- **Harga resmi (2026-12-31, bimcollab.com/plans, per user/bulan):** Zoom Single **€60** (bayar tahunan) / €105 (bulanan); Zoom Floating **€96** (tahunan) / €168 (bulanan), 4 user bisa berbagi lisensi; tier Free terpisah.
+- **SELM sudah setara:** elementId deterministik portabel (1.29.2) + PSet IFC4 (1.28.0) + hash/bytes deterministik — fondasi alami untuk issue/topic yang stabil.
+- **SELM belum:** clash detection, BCF export/import, issue tracker, Smart Views, IDS.
+- **Gap + prioritas:** **P1** `bcfFromClashes` — BCF 2.1 lite (topic + viewpoint + komentar) deterministik, dikaitkan ke `elementId`; **P1** clash detection (lihat 2.24).
+- **Sumber:** https://www.bimcollab.com/en/plans/bimcollab-modelchecking/ (diakses 2026-12-31).
+
+### 2.28 Speckle — open AEC data layer + versioning
+- **Kekuatan:** data layer netral objek antar aplikasi (connector multiproduk), versioning + riwayat versi, model validation (beta, configurable) + **Speckle Intelligence** (dashboard/AI layer), **Speckle Automate**, viewer/embed/white-label, CDE integrations (Forma, ProjectWise), SSO + data residency multi-region; komponen inti (server, connector, conversion, viewer) **open source** dan bisa self-host (perubahan model bisnis 2 Feb 2026 beralih dari per-seat ke proyek + usage).
+- **Harga resmi (2026-12-30, speckle.systems/pricing):** Free **Explore** — 5 proyek, ≤10 user, 100 versi/workspace, riwayat 30 hari, semua importer/connector, dashboard unlimited, akses awal Speckle Intelligence, support komunitas, storage default UK; **Custom Plans** (quote) — proyek/user tak terbatas, CDE integrations, Automate, SSO, custom data region, support prioritas; gratis untuk student & educator; API unlimited call (fair usage).
+- **SELM sudah setara:** local-first tanpa akun, hash + bytes deterministik (IFC/DWG/SKP/PDF/STEP/3MF stabil lintas proses) → fondasi versioning tanpa server; CLI/MCP/agent.
+- **SELM belum:** data layer cloud/sinkronisasi, diff antar versi model, automasi (Automate), viewer publish.
+- **Gap + prioritas:** **P2** `diffDesigns(a,b)` lokal (elemen by `elementId` + hash) — memberi "versioning" tanpa server; **P3** sinkronisasi opsional (tetap local-first).
+- **Sumber:** https://speckle.systems/pricing/ · https://docs.speckle.systems/workspaces/billing · https://osarch.org/2026/01/21/speckle-announces-project-and-usage-based-plans/ (diakses 2026-12-30).
+
+### 2.29 Procore — project management konstruksi (di luar fokus SELM)
+- **Kekuatan:** platform manajemen proyek konstruksi (dokumen/RFI/submittal/punch list/kualitas–keselamatan), kolaborasi owner–GC–sub dengan model **unlimited user + unlimited data**, 24/7 support, 18 sertifikasi on-demand, 40k+ komunitas, >3 juta user; integrasi ERP.
+- **Harga resmi (2026-12-30, procore.com/pricing):** **tidak ada price list** — "We charge an upfront annual fee by product and based upon your Annual Construction Volume (ACV) — the aggregate dollar value of the construction work across your projects"; Field Productivity dikecualikan dan dihitung per FTE. Benchmark transparan dari vendor lain (bukan Procore): Fieldwire $0 Basic / $39 Pro / $89 Business Plus per user/bulan (billed annually), JobTread $199/bln + $20/bln per internal user, Houzz Pro $199/bln.
+- **SELM sudah setara:** 5D cost/EVM/NRM1 + cashflow + basis (ambil alih sebagian fungsi pengendalian biaya lokal).
+- **SELM belum (dan di luar fokus):** RFI/submittal/punch list, kolaborasi cloud multi-pihak, manajemen dokumen kontrak.
+- **Gap + prioritas:** **P3** — bukan jalur produk SELM; cukup dicatat sebagai rival di kategori PM, bukan CAD/BIM.
+- **Sumber:** https://www.procore.com/pricing · https://www.fieldwire.com/blog/procore-pricing/ (diakses 2026-12-30).
+
 ## 3. Roadmap dari gap kompetitor (konversi)
 
 | Prioritas | Item | Rival acuan | Status |
@@ -236,7 +290,13 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P2 | STEP AP214 + 3MF export | Rhino, Fusion, FreeCAD, Blender, GstarCAD, DraftSight | **✅ 1.30.0** (`docs/step-3mf-export.md`: `src/core/step-3mf.js`, `tests/step-3mf.test.js` 5/5, root 181/181; STEP 42 `FACETED_BREP`/262 `ADVANCED_FACE`/336 `CARTESIAN_POINT`, 2.461 entitas, hash `0116aa28b03d`; 3MF 22 object/336 vertex/504 triangle, hash `4543b3981609`) |
 | P2 | PDF export root JS (drawing set deterministik) | Revit, Archicad, AutoCAD, Rhino, FreeCAD, Tekla, Allplan, Vectorworks, BricsCAD | **✅ 1.31.0** (`docs/pdf-export-root.md`: `src/core/pdf-js.js`, `tests/pdf-js.test.js` 5/5, root 186/186; 2 halaman A3 5.572 B hash `84bcb548d539`; lembar garis skematik, bukan paritas visual `pdf.rs`) |
 | P2 | Framing/roof generator (truss/stick) | Chief Architect | kandidat (siklus 4) |
-| P2 | Library furnitur prosedural lite | Sweet Home 3D | kandidat (siklus 4) || P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
+| P2 | Library furnitur prosedural lite | Sweet Home 3D | kandidat (siklus 4) |
+| P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
+| P1 | Clash detection deterministik (AABB antar elemen, laporan CSV) | Navisworks, Solibri, BIMcollab | kandidat (siklus 5) — spec `docs/clash-detection.md` belum ditulis |
+| P1 | BCF 2.1 lite export (topic + viewpoint + komentar dari `elementId`) | BIMcollab, Solibri | kandidat (siklus 5) — spec `docs/bcf-lite.md` belum ditulis |
+| P2 | Rule check lite (validasi properti PSet + IDS subset) | Solibri | kandidat (siklus 5) |
+| P2 | Markup/annotasi PDF + compare dua versi gambar | Bluebeam Revu | kandidat (siklus 5) |
+| P2 | `diffDesigns(a,b)` lokal (versioning tanpa server) | Speckle | kandidat (siklus 5) |
 | P2 | Cloud sync opsional (tetap local-first) | Fusion, Revit/BIMcloud, Archicad | belum ada spec |
 | P2 | DGN reader/export lite + geospatial opsional | Bentley MicroStation | belum ada spec |
 | P2 | STEP/3MF export + AutoLISP subset | DraftSight, Fusion, FreeCAD | STEP/3MF export **✅ 1.30.0**; AutoLISP subset belum ada spec |
@@ -290,6 +350,19 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Peningkatan nyata yang menutup gap (siklus ini):** belum ada kode baru dari builder — WIP v1.30.0 STEP AP214 + 3MF (pra-review reviewer 181/181 + `VERIFY_OK`) belum di-commit/PR. Siklus 4 karenanya murni riset + pemetaan gap; item P1 yang menutup gap GstarCAD/DraftSight (STEP/3MF export) sudah berspec di `docs/step-3mf-export.md`, dan item QCAD/ZWCAD (DGN) + Chief Architect (framing otomatis) masuk roadmap §3 sebagai kandidat P2.
 - **Catatan jujur:** semua harga adalah list price resmi 2026-12-30 tanpa pajak dan bisa berubah; klaim "1,98× lebih cepat" adalah klaim vendor ZWSOFT (bukan pengukuran independen).
 - **Verifikasi ulang reviewer HOME-6 (2026-12-31, halaman resmi diakses ulang):** cocok — ZWCAD "From $899, you own it forever", maintenance "$180/year for ZWCAD Standard and $280/year for ZWCAD Professional", klaim "1.98x as fast as AutoCAD" (catatan kaki uji vendor 500+ DWG), ZWCAD Professional $1,399 di halaman harga resmi zwsoft.com/product/zwcad/pricing; GstarCAD 2027 Premium **$784** (list $1120), Standard/Professional/Premium $209/$279/$314 & $524/$664/$784 (list $749/$949) di Eshop_sem; QCAD Professional **$48.00** "Single user perpetual license"; Chief Architect Premier **$1,995**, **$166.25**/bln, **$229**/bln; Sweet Home 3D gratis GNU GPL v2+ (lisensi "version 2 ... or any later version"), v7.5, "over 10,000 3D models". Tidak ada klaim harga yang perlu dikoreksi.
+
+### Siklus 5 — 2026-12-31 UTC (oleh reviewer HOME-6)
+- **Rival baru (6) — semua harga/lisensi dari halaman resmi, diakses 2026-12-30/31:**
+  - **Navisworks Manage (Autodesk)** — Manage **$2,835/yr** (bulanan $355, 3 thn $8,500); Simulate **$1,145/yr** (bulanan $145, 3 thn $3,440); **Freedom** viewer gratis (NWD/DWF). Clash Detective + TimeLiner 4D + Quantification. Sumber: `https://www.autodesk.com/products/navisworks/buy`, `/compare`.
+  - **Solibri (Nemetschek)** — named license per tahun: Starter **€99**, Essential **€1,428**, Advanced **€2,109**, Premium **€2,772**; legacy Office/CheckPoint/Anywhere/Site tidak dijual lagi ke pelanggan baru. Sumber: `https://store.solibri.com/en`, `https://www.solibri.com/our-offerings`, `/products/legacy-products`.
+  - **Bluebeam Revu** — per user billed annually: Basics **$260**, Core **$330**, Complete **$440**, Max **$590** (harga intro); Max menambah AI (MCP, review/compare drawing) + Connected Studio Sessions dengan Revit. Sumber: `https://www.bluebeam.com/pricing/`.
+  - **BIMcollab Zoom** — Zoom Single **€60/user/bln** tahunan (€105 bulanan), Floating **€96** tahunan (€168 bulanan); tier gratis bisa buka IFC + BCF; clash detection + IDS di tier berbayar. Sumber: `https://www.bimcollab.com/en/plans/bimcollab-modelchecking/`.
+  - **Speckle** — Free "Explore": 5 proyek, ≤10 user, 100 versi, riwayat 30 hari, semua connector; Custom Plans via quote; gratis untuk student/educator; komponen inti open source + self-host; model bisnis proyek+usage sejak 2 Feb 2026. Sumber: `https://speckle.systems/pricing/`, `https://docs.speckle.systems/workspaces/billing`, `https://osarch.org/2026/01/21/speckle-announces-project-and-usage-based-plans/`.
+  - **Procore** — **tidak ada price list publik**: "upfront annual fee by product and based upon your Annual Construction Volume (ACV)", unlimited user/data; Field Productivity per FTE; >3 juta user. Sumber: `https://www.procore.com/pricing`, `https://www.fieldwire.com/blog/procore-pricing/`.
+- **Ringkasan tabel**: 27 rival + baris SELM (acuan) setelah 6 baris baru §1 + §2.24–2.29 ditambahkan.
+- **Peningkatan nyata yang menutup gap (siklus ini):** belum ada kode baru dari builder — `main` tetap **`78c8704`** (v1.31.0, root 186/186, engine 56/56, Rust 17/17, `VERIFY_OK`). Siklus 5 karenanya murni riset + pemetaan gap. Spec P1 yang sudah siap tapi belum diimplementasikan tetap: `docs/feature-tree.md` (v1.32.0, 186→191) dan `docs/steel-connections.md` (v1.33.0, 191→196).
+- **Catatan jujur:** semua harga adalah list price resmi 2026-12-30/31 tanpa pajak dan bisa berubah; Solibri "starting price" adalah harga awal per named license per tahun (token/concurrent terpisah); harga Max Bluebeam adalah harga intro; Procore tidak dapat dibandingkan angka (ACV/quote). Klaim fitur diambil dari halaman vendor, bukan pengujian independen.
+- **Sumber dicek ulang:** 6 halaman resmi di atas + halaman harga/compare Navisworks; tidak ada angka yang diambil dari listing reseller pihak ketiga.
 
 ## 5. Verifikasi reviewer HOME-6 (2026-12-30 UTC)
 

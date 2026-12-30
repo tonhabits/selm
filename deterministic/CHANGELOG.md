@@ -15,6 +15,10 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 - **Version bump 1.27.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
   manifest latest 1.27.0 (dataSchema 2); `selm-rs --version` → `1.27.0`.
 - **Verifikasi**: root `npm test` 157/157; deterministic `npm test` 56/56.
+- **Verifikasi reviewer HOME-6 (PR #39, merge `8bc45a7`)**: root `npm test` 157/157, deterministic `npm test`
+  56/56, `cargo test --workspace --offline` 17/17, `scripts/verify.sh` (`SELM_WEB_PORT=4599`) → VERIFY_OK
+  (`web: SELM Deterministic 1.27.0`, `EVIDENCE_OK version=1.27.0`); rilis `v1.27.0-deterministic` 60 aset,
+  4 `.sha256` cocok dengan arsip/binary, zip tanpa `VCRUNTIME140`. PASS, tanpa temuan.
 
 ## Unreleased — workflow rilis menerbitkan .sha256
 

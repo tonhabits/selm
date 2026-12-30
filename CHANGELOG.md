@@ -3,6 +3,39 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi PR #39 + rilis v1.27.0-deterministic (node-graph gap P0) — PASS (HOME-6)
+
+- **PR #39 merged**: `feat/nodegraph` (`ab117ed`) → merge **`8bc45a7`** (2026-12-30T07:39:40Z); rilis
+  **`v1.27.0-deterministic`** published 07:40:51Z, workflow `52704991161` success, **60 aset** (56 + 4 `.sha256`).
+  Tidak ada PR terbuka; issue tonhabits/selm semua CLOSED (#34/#22/#17/#14); tidak ada branch fitur baru di origin.
+- **Verifikasi kode di `8bc45a7`**: root `npm test` **157/157 pass** (`tests/visual-programming.test.js` 5/5),
+  `deterministic/npm test` **56/56 pass**, `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6,
+  nano 3, render 5), `deterministic/scripts/verify.sh` (`SELM_WEB_PORT=4599`, server `cli.js web --port 4599`) →
+  **VERIFY_OK** (`web: SELM Deterministic 1.27.0`, `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`).
+  Versi 1.27.0 konsisten (`deterministic/package.json`, `deterministic/rust/Cargo.toml`, `launcher/manifest.json`
+  latest 1.27.0, web health 1.27.0).
+- **Probe ulang node-graph (bukan hanya mengandalkan tes)**: `exampleNodeGraph()` 14 node / 29 edge; `evalNodeGraph`
+  → order `w,d,h,t,o,vw,vd,vd2,wall1..4,floor,out` (topologis deterministik), counts
+  `{nodes:14,edges:29,walls:4,floors:1,elements:5}`, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` size
+  `[10150,8150,2950]`, hash **`a0e05b5fa702`**, dua panggilan → JSON identik. Elemen `Node Wall 1..4` (brick,
+  A-WALL) + `Node Floor` (concrete, A-FLOOR).
+- **Validasi negatif**: id duplikat → `Duplicate node id: a`; tipe tak dikenal → API `400`; edge menggantung → error
+  endpoint; input wajib hilang → `Node m (math) missing required input: a`; node > 64 → `Too many nodes: 70 > 64`;
+  cycle → API `400`; `math div` b=0 → `Division by zero in node m`; output kosong →
+  `{ok:false,error:"No elements in graph output"}`; `grid` 3×2 → 6 elemen (baris-major).
+- **API live (:4600)**: `/api/health` version 1.27.0; `GET /api/nodegraph/example` 200; `POST /api/nodegraph/eval`
+  200 (hash + counts cocok), graph invalid → 400. Endpoint node-graph hanya ada di server root JS (edisi
+  `deterministic` tidak punya — memang desain, bukan defect). Tool `selm.nodegraph.example`/`selm.nodegraph.eval`
+  terdaftar; UI marker `#m5-nodegraph`, `#btn-nodegraph-eval`, `#nodegraph-summary`, `#nodegraph-meta` +
+  `loadNodegraphCard` ada.
+- **Rilis v1.27.0**: 4 `.sha256` terverifikasi cocok dengan arsip/binary (tar.gz 7.376.203 B, zip 6.987.839 B,
+  `selm-rs` 5.616.752 B, `selm-gui` 10.685.728 B); tar.gz 11 entri, `selm-rs --version` → `selm-rs 1.27.0`;
+  zip 9 file, tanpa byte `VCRUNTIME140`.
+- **Hasil: PASS**, dokumen tidak drift (157/157 root, 56/56 deterministic, 17/17 cargo), tidak ada temuan, tidak ada
+  issue `verification-finding` baru. Bukti lengkap ditambahkan reviewer di `docs/visual-programming.md` §9.
+- **Antrean**: `docs/bim-ifc-native.md` (BIM native IfcWall/IfcSlab + PSet + round-trip, root 157 → 162/162,
+  v1.28.0); lalu audit akhir bulan + siklus 3 `docs/COMPETITORS.md`.
+
 ## Unreleased — verifikasi PR #37/#38 + rilis v1.26.0-deterministic (siklus 2 COMPETITORS + IFC4 PSet + spec P0 + .sha256) (HOME-6, PASS)
 
 - **PR #37 merged**: `feat/competitors-cycle2` (`9728928`) → merge `1fee429` (2026-12-30T06:57:09Z); rilis

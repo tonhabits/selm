@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.19.0
+# Roadmap & Status — SELM Deterministic 1.20.0
+
+## Selesai di 1.20.0 (walkthrough first-person di JS gap #9)
+
+- [x] **Gap #9 walkthrough first-person di JS** (root JS): `src/core/walkthrough.js` (`WALK_DEFAULTS`, `walkSegments`, `walkRooms`, `buildWalkthrough`, `castRay`/`castRays`, `roomAt`, `walkthroughToHTML`), tool `selm.walkthrough.build`/`selm.walkthrough.cast`, API `GET /api/walkthrough` + `/api/walkthrough/cast` + `/api/export/walkthrough.html`, kartu Walkthrough (JS) di tab Basis; `tests/walkthrough.test.js` 5/5.
+- [x] **Version bump 1.20.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.20.0.
+- [x] **Verifikasi**: root `npm test` 125/125; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.19.0 (render critic per-room gap #8)
 

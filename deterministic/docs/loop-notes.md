@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.20.0 — gap #9 walkthrough first-person di JS + rilis
+
+- `src/core/walkthrough.js` (`WALK_DEFAULTS`, `walkSegments`, `walkRooms`, `buildWalkthrough`, `castRay`/`castRays`, `roomAt`, `walkthroughToHTML`, `WALK_HONESTY_NOTES`), tool `selm.walkthrough.build`/`selm.walkthrough.cast`, API `GET /api/walkthrough` + `/api/walkthrough/cast` + `/api/export/walkthrough.html`, kartu Walkthrough (JS) di tab Basis; `tests/walkthrough.test.js` 5/5 (root 125/125).
+- Angka acuan cocok: 66 segmen = 50 wall + 8 door + 8 window; spawn 2900,2320; castRay 0° 2825 wall / 90° 2245 door / 180° 2825 window / 270° 2245 wall; sweep 12 arah `2825 3262 2592 2245 2592 3262 2825 3262 2592 2245 2592 3262`; hash 12 hex deterministik.
+- Bump 1.20.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.20.0; root + deterministic CHANGELOG, `docs/release-notes/v1.20.0.md`, docs + `docs/walkthrough-js.md` checklist + bukti, rust-validation 1.20.0.
+- Rilis v1.20.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #13 model export JS (`docs/model-export-js.md`), gap #17 data viz (`docs/data-viz.md`), gap #18 brick-by-brick (`docs/brick-by-brick.md`).
+
 ## SELM Deterministic 1.19.0 — gap #8 render critic per-room + rilis
 
 - `src/core/render-critic.js` (`CRITIC_THRESHOLDS`, `roomsFromDesign`, `openingsFromDesign`, `critiqueRoom`, `critiqueDesign`, `criticRounds`, `criticToCSV`, `criticToHTML`, `CRITIC_HONESTY_NOTES`), tool `selm.critic.run`/`selm.critic.report`, API `GET /api/critic` (400/404) + `/api/export/critic.csv` + `/api/export/critic.html`, kartu Render critic di tab Basis; `tests/render-critic.test.js` 5/5 (root 120/120).

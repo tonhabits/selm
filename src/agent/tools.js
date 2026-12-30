@@ -31,6 +31,7 @@ import { bidForRuntime, bidToHTML, bidToJSON } from "../core/bid.js";
 import { briefingForRuntime, gatePassForRuntime } from "../core/driver-briefing.js";
 import { landingForRuntime, applyUpgradeForRuntime } from "../core/landing.js";
 import { critiqueDesign, criticRounds, CRITIC_THRESHOLDS } from "../core/render-critic.js";
+import { buildWalkthrough, castRay, castRays, walkthroughToHTML, WALK_DEFAULTS } from "../core/walkthrough.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -835,6 +836,40 @@ export function buildTools(runtime) {
   }, async () => {
     const res = critiqueDesign(runtime.project.design);
     return res.ok ? res : { ok: false, error: res.error, errors: [res.error] };
+  });
+
+  add("selm.walkthrough.build", "Build the deterministic JS first-person walkthrough (2D raycaster segments, rooms, spawn, auto tour) and save the standalone HTML artifact.", {
+    type: "object",
+    properties: {},
+  }, async () => {
+    const walk = buildWalkthrough(runtime.project.design);
+    if (!walk.ok) return { ok: false, error: walk.error, errors: [walk.error] };
+    const html = walkthroughToHTML(walk);
+    const path = await writeArtifact(runtime, "walkthrough", html, "html");
+    runtime.setArtifact("walkthrough.html", { path, bytes: Buffer.byteLength(html), ext: "html", hash: walk.hash });
+    return {
+      ok: true,
+      segmentCounts: walk.segmentCounts,
+      spawn: walk.spawn,
+      doors: walk.doors,
+      rooms: walk.rooms.length,
+      hash: walk.hash,
+      htmlLength: html.length,
+      path,
+    };
+  });
+
+  add("selm.walkthrough.cast", "Cast a single ray or a fan of rays from a pose in the JS walkthrough (2D collider segments incl. doors).", {
+    type: "object",
+    properties: { x: { type: "number" }, y: { type: "number" }, yawDeg: { type: "number" }, rayCount: { type: "number" } },
+  }, async (args = {}) => {
+    const walk = buildWalkthrough(runtime.project.design);
+    if (!walk.ok) return { ok: false, error: walk.error, errors: [walk.error] };
+    const pose = { x: Number(args.x ?? walk.spawn.x), y: Number(args.y ?? walk.spawn.y), yawDeg: Number(args.yawDeg ?? 0) };
+    const hit = castRay(walk, pose);
+    const hasRays = args.rayCount !== undefined && args.rayCount !== null && args.rayCount !== "";
+    const rays = hasRays ? castRays(walk, pose, { rayCount: Number(args.rayCount) }) : [];
+    return { ok: true, pose, hit, rays, rayCount: rays.length, defaults: { ...WALK_DEFAULTS } };
   });
 
   add("selm.takeoff.build", "Build deterministic quantity takeoff + BOM/cut list with review flags and confidence.", { type: "object", properties: {} }, async () => {

@@ -3,6 +3,17 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.20.0 — walkthrough first-person di JS (gap #9) + rilis
+
+- **Gap #9 walkthrough first-person di JS** (root JS): `src/core/walkthrough.js` (`WALK_DEFAULTS`,
+  `walkSegments`, `walkRooms`, `buildWalkthrough`, `castRay`/`castRays`, `roomAt`,
+  `walkthroughToHTML`), tool `selm.walkthrough.build`/`selm.walkthrough.cast`, API
+  `GET /api/walkthrough` + `GET /api/walkthrough/cast` + `GET /api/export/walkthrough.html`, kartu
+  Walkthrough (JS) di tab Basis; `tests/walkthrough.test.js` 5/5.
+- **Version bump 1.20.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.20.0 (dataSchema 2); `selm-rs --version` → `1.20.0`.
+- **Verifikasi**: root `npm test` 125/125; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.19.0 — render critic per-room (gap #8) + rilis
 
 - **Gap #8 render critic per-room** (root JS): `src/core/render-critic.js` (`CRITIC_THRESHOLDS`,

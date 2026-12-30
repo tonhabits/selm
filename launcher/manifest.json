@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.19.0",
+  "latest": "1.20.0",
   "versions": [
+    {
+      "version": "1.20.0",
+      "tag": "v1.20.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T00:30:00Z",
+      "notes": "## SELM 1.20.0\n\n- **Gap #9 walkthrough first-person di JS**: `src/core/walkthrough.js` (`WALK_DEFAULTS`, `walkSegments` 66 segmen = 50 wall + 8 door + 8 window, `walkRooms`, `buildWalkthrough` spawn 2900,2320, `castRay`/`castRays`, `roomAt`, `walkthroughToHTML`), tool `selm.walkthrough.build`/`selm.walkthrough.cast`, API `GET /api/walkthrough` + `GET /api/walkthrough/cast` + `GET /api/export/walkthrough.html`, kartu Walkthrough (JS) di tab Basis; `tests/walkthrough.test.js` 5/5.\n- Verifikasi: root `npm test` 125/125; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.20.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.20.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.19.0",
       "tag": "v1.19.0-deterministic",

@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.22.0 — gap #17 data viz deterministik Remotion-style di JS + rilis
+
+- `src/core/data-viz.js` (`VIZ_DEFAULTS`, `VIZ_SCENES` 3 scene, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`, `vizToHTML`, `vizToJSON`), tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `/api/viz/frame` + `/api/export/viz.html` + `/api/export/viz.svg`, kartu Data viz (`#m5-viz`) di tab Basis; `tests/data-viz.test.js` 6/6 (root 136/136).
+- Angka acuan cocok: 3 scene × 120 frame = 360 frame SVG; phases 5/17/0/5 elemen dengan biaya 18.000.000 / 30.913.200 / 0 / 0 dan hari 0–24 / 18–66 / 60–96 / 90–120; spend 13 titik (hari 60 48.403.440, hari 70 48.913.200); EVM 5 titik (hari 30 24.531.223, hari 60 48.403.440, hari 90/120 48.913.200, spi/cpi 1); peak `{day:11, cost:1433700}`; hash 12 hex deterministik.
+- Bump 1.22.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.22.0; root + deterministic CHANGELOG, `docs/release-notes/v1.22.0.md`, docs + `docs/data-viz.md` checklist + bukti, rust-validation 1.22.0.
+- Rilis v1.22.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #18 brick-by-brick (`docs/brick-by-brick.md`).
+
 ## SELM Deterministic 1.21.0 — gap #13 model export di JS + rilis
 
 - `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc, `MODEL_CONTENT_TYPES`, `modelMeshes`, `meshTriangles`, `exportSummary`, `meshToGLB`, `meshToOBJ`, `meshToSTL`, `meshToIFC`, `validateModelExport`), tool `selm.export.model`, API `GET /api/export/model.{glb,obj,mtl,stl,ifc}` + `/api/export/model/summary` + `/api/export/model?format=`, kartu Model export (`#m5-modelexport`) di tab Basis; `tests/model-export.test.js` 5/5 (root 130/130).

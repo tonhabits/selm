@@ -32,6 +32,7 @@ import { landingForRuntime, applyUpgradeForRuntime, landingToHTML } from "../cor
 import { critiqueDesign, criticRounds, criticToCSV, criticToHTML, CRITIC_THRESHOLDS } from "../core/render-critic.js";
 import { buildWalkthrough, castRay, castRays, walkthroughToHTML } from "../core/walkthrough.js";
 import { modelMeshes, meshToGLB, meshToOBJ, meshToSTL, meshToIFC, exportSummary, validateModelExport, MODEL_FORMATS, MODEL_CONTENT_TYPES } from "../core/model-export.js";
+import { buildDataViz, vizFrame, vizToSVG, vizToHTML, vizToJSON } from "../core/data-viz.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -203,6 +204,28 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/viz") {
+        const viz = buildDataViz(runtime.ensureSchedule());
+        if (!viz.ok) return sendJson(res, 400, { ok: false, error: viz.error, errors: [viz.error] });
+        return sendJson(res, 200, { ok: true, ...vizToJSON(viz) });
+      }
+
+      if (req.method === "GET" && path === "/api/viz/frame") {
+        const viz = buildDataViz(runtime.ensureSchedule());
+        if (!viz.ok) return sendJson(res, 400, { ok: false, error: viz.error, errors: [viz.error] });
+        const raw = url.searchParams.get("frame");
+        if (raw === null || !/^\d+$/.test(String(raw).trim())) {
+          return sendJson(res, 400, { ok: false, error: "frame must be an integer 0..359", errors: ["frame must be an integer 0..359"] });
+        }
+        const frame = Number(raw);
+        if (frame < 0 || frame >= viz.timeline.frames) {
+          return sendJson(res, 400, { ok: false, error: "frame must be an integer 0..359", errors: ["frame must be an integer 0..359"] });
+        }
+        const svg = vizToSVG(viz, { frame });
+        res.writeHead(200, { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store" });
+        return res.end(svg);
       }
 
       if (req.method === "GET" && path === "/api/walkthrough") {
@@ -576,6 +599,28 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "viz.html") {
+          const viz = buildDataViz(runtime.ensureSchedule());
+          if (!viz.ok) return sendJson(res, 400, { ok: false, error: viz.error, errors: [viz.error] });
+          const html = vizToHTML(viz);
+          res.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-disposition": 'attachment; filename="selm-data-viz.html"' });
+          return res.end(html);
+        }
+        if (kind === "viz.svg") {
+          const viz = buildDataViz(runtime.ensureSchedule());
+          if (!viz.ok) return sendJson(res, 400, { ok: false, error: viz.error, errors: [viz.error] });
+          const raw = url.searchParams.get("frame");
+          let frame = 0;
+          if (raw !== null) {
+            if (!/^\d+$/.test(String(raw).trim()) || Number(raw) >= viz.timeline.frames) {
+              return sendJson(res, 400, { ok: false, error: "frame must be an integer 0..359", errors: ["frame must be an integer 0..359"] });
+            }
+            frame = Number(raw);
+          }
+          const svg = vizToSVG(viz, { frame });
+          res.writeHead(200, { "content-type": "image/svg+xml; charset=utf-8", "content-disposition": `attachment; filename="selm-data-viz-frame-${frame}.svg"` });
+          return res.end(svg);
+        }
         if (kind === "model/summary") {
           const design = runtime.project.design;
           if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });

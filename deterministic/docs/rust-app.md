@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.21.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.22.0)
+
+Versi 1.22.0 menambahkan **gap #17 data viz deterministik Remotion-style di JS** (root JS: `src/core/data-viz.js`, tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `/api/viz/frame` + `/api/export/viz.html` + `/api/export/viz.svg`, kartu Data viz di tab Basis) dan bump versi 1.22.0 di seluruh crate/binary (`selm-rs --version` → `1.22.0`). Verifikasi: root `npm test` 136/136; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 Versi 1.21.0 menambahkan **gap #13 model export di JS** (root JS: `src/core/model-export.js`, tool `selm.export.model`, API `GET /api/export/model.{glb,obj,mtl,stl,ifc}` + `/api/export/model/summary`, kartu Model export di tab Basis) dan bump versi 1.21.0 di seluruh crate/binary (`selm-rs --version` → `1.21.0`). Verifikasi: root `npm test` 130/130; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 

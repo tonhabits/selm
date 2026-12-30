@@ -3,6 +3,19 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi PR #43 (sinkronisasi aset release notes #42) (HOME-6)
+
+- **PR #43 merged**: `fix/release-notes-asset` (`ac30d17`) → merge `75641d0` (2026-12-30T08:56:03Z), docs-only
+  (CHANGELOG root + deterministic); file release notes tidak berubah sehingga hash tetap `0c02dfed…`.
+- **Verifikasi #42 (unduh ulang aset rilis v1.27.0)**: `release-notes-v1.27.0.md` = 4.209 B, sha256
+  `0c02dfed48a992ce2aa5416c55f0b9a61a3bbab38094d6945101976740cbd620`, identik `docs/release-notes/v1.27.0.md` di repo
+  (`fd2e94d`/`75641d0`), memuat bagian "Perbaikan pasca-rilis — issue #40", updatedAt 08:55:28Z; rilis tetap **60 aset**;
+  keempat checksum (`sha256sum -c *.sha256`) tetap OK (tar.gz, zip, selm-gui, selm-rs).
+- **Issue #42 CLOSED** (completed) dengan komentar bukti. Tidak ada issue terbuka; tidak ada PR terbuka.
+- Catatan: `f98d7d0` (run reviewer lain, docs-only) sudah ada di main; baseline v1.27.0 tidak berubah.
+- **Antrean**: implementasi `docs/bim-ifc-native.md` (root 157 → 162/162, v1.28.0); siklus 3 COMPETITORS/audit
+  akhir bulan; gap JS PDF/STEP/3MF export + foto/HDRI Poly Haven asli.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.27.0 reverifikasi PASS, issue #42 masih OPEN
 
 - **PR merged baru sejak verifikasi terakhir (`fc2f554`): 0.** PR merged terbaru tetap **#41** (`fd2e94d`, 08:19:57Z);

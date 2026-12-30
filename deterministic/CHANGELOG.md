@@ -8,6 +8,10 @@
 - Issue #49 ikut rilis: `package.json` `openskp` `^1.12.0` -> `^1.11.0` (registry max 1.11.0, lock 1.11.0); `npm ci` bersih lolos + import 1.11.0 OK.
 - Versi 1.31.0 di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock (selm-* saja) + manifest latest 1.31.0; docs `pdf-export-root.md` §8, `release-notes/v1.31.0.md`, README/rust-app/portfolio/roadmap/replacement-matrix/loop-notes sinkron. Jujur: PDF JS lembar garis skematik (bukan paritas visual `pdf.rs`; tanpa axon/raster/hatch/dimensi/PDF-A); `pdf.rs` Rust tetap ada.
 
+## Unreleased — verifikasi PR #50 (pin openskp ^1.11.0, issue #49) PASS
+
+- Fresh `npm ci` di worktree bersih sukses (9 packages, 0 vulnerabilities, openskp 1.11.0); root 181/181, deterministic 56/56, cargo 17/17, verify.sh VERIFY_OK 1.30.0. Issue #49 CLOSED; tidak ada temuan. Docs-only.
+
 ## Unreleased — fix issue #49: pin openskp ^1.11.0
 
 - `package.json` `openskp` `^1.12.0` → **`^1.11.0`** (samakan dengan `package-lock.json` 1.11.0; versi 1.12.0 tidak ada di registry). `npm ci` di salinan bersih tanpa `node_modules` lolos; root test 181/181.

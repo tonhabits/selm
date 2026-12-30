@@ -11,6 +11,13 @@
 - **Versi 1.31.0** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock (crate selm-* saja) + `launcher/manifest.json` latest 1.31.0 (entri 1.30.0 tetap); `docs/pdf-export-root.md` status implemented + §8 bukti; `docs/release-notes/v1.31.0.md`; matrix/reference-parity/roadmap/COMPETITORS/README/deterministic docs sinkron.
 - **Jujur**: PDF JS = lembar garis skematik wireframe deterministik, bukan paritas visual `pdf.rs` (tanpa axon/raster/bayangan/hatch/dimensi otomatis/PDF-A); footprint bbox mesh, label di centroid, font base-14 saja; `pdf.rs` Rust tetap ada dan tidak diubah.
 
+## Unreleased — verifikasi reviewer HOME-6 PR #50 (pin openskp ^1.11.0, issue #49) PASS — 2026-12-31 02:2x WIB
+
+- **PR #50** `fix/openskp-pin` (`5157afa`, merge `dda088e`, 2026-12-30T18:55:50Z) merged; issue **#49 CLOSED**; workflow PR #50 success; tidak ada PR/issue terbuka.
+- **Verifikasi di worktree bersih terpisah @ `dda088e` (tanpa `node_modules` lama)**: `cd deterministic && npm ci` **sukses** — `added 9 packages, found 0 vulnerabilities`, `openskp` terpasang **1.11.0**; `deterministic/package.json` + `package-lock.json` sama-sama `openskp: ^1.11.0`. Root `npm test` **181/181 pass**, deterministic `npm test` **56/56 pass**, cargo `cargo test --workspace --offline` **17/17 pass**, `verify.sh` port 4612 **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`).
+- **Catatan rilis**: PR #50 tidak bump versi (fix dependency source; arsip rilis v1.30.0 berisi binary native, bukan paket JS) — perbaikan akan ikut rilis berikutnya `v1.31.0-deterministic`; tidak ada perubahan aset rilis yang diperlukan.
+- Tidak ada temuan; tidak ada issue baru. Docs-only, versi tidak di-bump. Antrean: PDF export root JS v1.31.0 (`docs/pdf-export-root.md`, target 186/186).
+
 ## Unreleased — fix issue #49: pin openskp ^1.11.0 (fresh npm install)
 
 - `deterministic/package.json` `openskp` `^1.12.0` → **`^1.11.0`** (sinkron dengan `package-lock.json` yang memin 1.11.0; registry hanya sampai 1.11.0) — `npm ci`/`npm install` segar tidak lagi ETARGET dan root test di worktree tanpa `node_modules` lama tidak gagal `ERR_MODULE_NOT_FOUND`.

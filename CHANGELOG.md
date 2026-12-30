@@ -3,6 +3,23 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.27.0 reverifikasi PASS, issue #42 masih OPEN
+
+- **PR merged baru sejak verifikasi terakhir (`fc2f554`): 0.** PR merged terbaru tetap **#41** (`fd2e94d`, 08:19:57Z);
+  `gh pr list --state open` kosong; satu-satunya issue OPEN adalah **#42** (aset `release-notes-v1.27.0.md` rilis stale).
+- **Sync main**: worktree `docs/nrm1-mapping` == `origin/main` == `fc2f554`, `git merge --ff-only origin/main` no-op,
+  working tree bersih.
+- **Reverifikasi baseline `fc2f554`**: root `npm test` **157/157 pass**; `deterministic/npm test` **56/56 pass**;
+  `deterministic/scripts/verify.sh` (server `cli.js web --port 4603`, `SELM_WEB_PORT=4603`) → **VERIFY_OK**
+  (`web: SELM Deterministic 1.27.0`, `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`; native check di-skip,
+  binary rust belum dibangun). Tidak ada perubahan kode engine di run ini.
+- **#42 belum diperbaiki** (dicek ulang): aset `release-notes-v1.27.0.md` di rilis `v1.27.0-deterministic` masih
+  3.363 B (updatedAt 07:40:48Z), sedangkan repo `docs/release-notes/v1.27.0.md` sha256 `0c02dfed…` sudah memuat
+  bagian "Perbaikan pasca-rilis — issue #40". Perlu unggah ulang aset + verifikasi sha256 identik repo.
+- **Drift dokumen/versi: tidak ada** — `deterministic/package.json` 1.27.0, manifest latest 1.27.0, web health 1.27.0.
+- **Antrean**: unggah ulang aset release notes #42; implementasi `docs/bim-ifc-native.md` (root 157 → 162/162, v1.28.0);
+  siklus 3 `docs/COMPETITORS.md` / audit akhir bulan.
+
 ## Unreleased — perbaikan checksum native (issue #40): basename + self-check workflow, unggah ulang aset rilis v1.27.0
 
 - **Workflow `.github/workflows/release-archives.yml`**: checksum `selm-rs`/`selm-gui` kini dibuat dari basename di `dist/`

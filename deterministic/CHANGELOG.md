@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.27.0 PASS, issue #42 masih OPEN
+
+- Tidak ada PR merged baru (terbaru tetap #41 `fd2e94d`); `origin/main` == `fc2f554`.
+- `npm test` **56/56 pass**; `scripts/verify.sh` (port 4603) → **VERIFY_OK** (`web: SELM Deterministic 1.27.0`,
+  `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`).
+- Aset rilis `release-notes-v1.27.0.md` masih 3.363 B (stale vs repo sha256 `0c02dfed…`) → issue #42 masih OPEN.
+
 ## Unreleased — perbaikan checksum native (issue #40)
 
 - Workflow rilis membuat `.sha256` native dari basename (`dist/selm-rs`, `dist/selm-gui`) + self-check `(cd dist && sha256sum -c *.sha256)`.

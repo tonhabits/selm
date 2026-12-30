@@ -80,3 +80,7 @@ Yang **tidak** diklaim: bukan riwayat parametrik sketch → pad → pocket seper
 ## 6. Kenapa ini P1
 
 FreeCAD (LGPL) sudah punya parametric feature tree + BIM Workbench; Revit/BricsCAD punya project browser hierarkis. SELM punya id elemen deterministik (`element-id-deterministic.md`), layer, dan referensi silang drawing/cost plan — pohon fitur adalah lapisan navigasi termurah untuk menutup gap "project browser" tanpa menyentuh kernel geometri, dan tidak mengubah perilaku default apa pun.
+
+## Verifikasi ulang reviewer HOME-6 (2026-12-31 01:4x WIB)
+
+- Klaim kondisi saat ini dicek ulang di `main` `70078a5`: 6 tab 5D Model (`model`, `drawings`, `programme`, `cashflow`, `costplan`, `basis`) ada di `src/web/public/index.html:177-184`; router `state.m5Tab` di `app.js:1951-1962`; `src/core/parametric.js` mengekspor `DEFAULT_PARAMS`, `normalizeParams`, `buildParametricDesign`; `src/core/design-graph.js` memakai `version: 1` + increment; demo house `selm.house.layout {w:10000,d:8000,bedrooms:2}` → **27 elemen**, **12 layer** (`0`, `A-WALL`, `A-FLOOR`, `A-COLS`, `A-BEAM`, `A-STAIR`, `A-ROOF`, `A-DOOR`, `A-WINDOW`, `A-FURN`, `A-ANNO`, `C-ROAD`). Tidak ada koreksi.

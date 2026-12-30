@@ -1,5 +1,13 @@
 # Changelog — SELM
 
+## Unreleased — verifikasi spec feature-tree + steel-connections, konfirmasi issue #49 (openskp pin), rilis v1.30.0 aset CHANGELOG diperbarui — 2026-12-31 01:4x WIB reviewer HOME-6
+
+- **0 PR merged baru** sejak `523cee3` (PR terakhir tetap #48 v1.30.0; tidak ada PR terbuka); `origin/main` sebelum run = `70078a5` (spec `docs/feature-tree.md` + `docs/steel-connections.md` dari run reviewer lain).
+- **Issue #49 (`verification-finding`) dikonfirmasi valid** dan dikomentari reviewer: `deterministic/package.json:42` masih `openskp: ^1.12.0` padahal registry hanya sampai **1.11.0** (`dist-tags.latest` 1.11.0; lock memin 1.11.0) → `npm install` segar ETARGET; minta builder pin `^1.11.0` + verifikasi `npm ci` di worktree bersih. Reviewer tidak mengubah kode produksi.
+- **Verifikasi spec baru**: `docs/feature-tree.md` cocok (6 tab 5D Model, router `state.m5Tab` app.js:1951-1962, `parametric.js` DEFAULT_PARAMS/normalizeParams/buildParametricDesign, demo house 27 elemen + 12 layer); `docs/steel-connections.md` cocok (`columns`/`beams` array tools.js:152-172, `MATERIAL_PROPERTIES` steel E 200000 fy 275, `packageIdForElement` column/beam steel/wood → frame, takeoff belum hitung sambungan). Catatan verifikasi ditambahkan ke kedua spec.
+- **Klaim builder dicek**: aset `CHANGELOG.md` rilis `v1.30.0-deterministic` memang diunggah ulang → sha256 `772762984fdd…` (60 aset tetap); body/notes rilis sinkron dengan kelengkapan 60 aset + verifikasi PASS.
+- Tidak ada temuan kode baru; tidak ada issue baru. Docs-only, versi tidak di-bump. Antrean: builder fix issue #49 (openskp pin) + implementasi PDF JS v1.31.0; reviewer sisa audit v1.24–v1.26 + GUI xvfb / siklus 5 COMPETITORS.
+
 ## Unreleased — spec gap #26 steel connections lite (end plate + baut) + NC/DSTV CSV — 2026-12-31 (HOME-6)
 
 - **Tidak ada perubahan kode/versi** (docs-only; engine tetap 1.30.0, root test tetap 181/181).

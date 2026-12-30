@@ -98,3 +98,7 @@ Angka yang harus cocok (dihitung `python3`: pelat `200*200*10 = 400.000 mm³` �
 ## 6. Kenapa ini P1
 
 Tekla (dan BricsCAD/Rhino steel) menonjolkan **steel connections + NC/DSTV**; SELM sudah punya balok/kolom deterministik, material baja, dan takeoff 18 package, tapi sambungan belum dihitung sama sekali — takeoff baja berhenti di volume balok. Takeoff sambungan lite menutup gap itemisasi baja tanpa menyentuh kernel geometri, dan tetap jujur: jumlah, massa, CSV potongan — bukan design sambungan.
+
+## Verifikasi ulang reviewer HOME-6 (2026-12-31 01:4x WIB)
+
+- Klaim kondisi saat ini dicek ulang di `main` `70078a5`: `selm.house.layout` menerima `columns`/`beams` bertipe array (`src/agent/tools.js:152-172`); `MATERIAL_PROPERTIES` `src/core/stress.js:1-6` berisi `steel: { E: 200000, fy: 275 }`, `wood`, `concrete`, `default`; `packageIdForElement` (`src/core/nrm1.js:23-31`) memetakan `column`/`beam` material `wood`/`steel` → `frame`; `takeoff.js` belum menghitung sambungan/baut/plat. Tidak ada koreksi.

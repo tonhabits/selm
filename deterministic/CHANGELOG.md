@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — verifikasi spec feature-tree/steel-connections + konfirmasi issue #49 (openskp ^1.12.0 tidak ada di registry)
+
+- Issue #49 valid: `deterministic/package.json:42` `openskp: ^1.12.0`, registry max 1.11.0, lock 1.11.0 → instalasi segar ETARGET; builder diminta pin `^1.11.0`. Spec feature-tree + steel-connections terverifikasi cocok; aset CHANGELOG v1.30.0 sha256 772762984fdd… (60 aset). Docs-only.
+
 ## Unreleased — spec gap #26 steel connections lite + NC/DSTV CSV (docs-only)
 
 - Spec baru `docs/steel-connections.md` (gap #26, P1 Tekla): `src/core/steel-connections.js` (end plate 200×200×10 + 4× M16×40, `findJoints`, `steelConnections`, `steelConnToCSV`, `makeSteelConnections`), type `conn` layer `S-CONN` → package `frame`, takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg`, tool `selm.steel.connections`/`selm.steel.add`, API `/api/steel-connections` + CSV, `tests/steel-connections.test.js` 5/5, target v1.33.0 root 191 → 196/196. Acuan: 2 joint / 8 baut / 6,7851 kg. Tidak ada perubahan kode/versi (engine tetap 1.30.0).

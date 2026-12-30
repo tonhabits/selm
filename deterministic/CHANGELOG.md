@@ -1,5 +1,11 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — run reviewer HOME-6 steady state (0 PR baru): baseline v1.31.0 reverifikasi PASS + angka arsip §7
+
+- 0 PR merged baru sejak `f119844` (PR terakhir #52); tidak ada PR/issue terbuka.
+- Reverifikasi baseline di worktree bersih: fresh `npm ci` OK (openskp 1.11.0), root 186/186, det 56/56, cargo 17/17, `verify.sh` port 4797 VERIFY_OK (`EVIDENCE_OK version=1.31.0 renders=10 gui=22 dwg=31/37`); API root pdf 200 6.295 B, step 209.138 B, 3mf 78.557 B, dwg 38.052 B, `/api/feature-tree` + `/api/steel-connections` 404. Rilis v1.31.0 tetap 60 aset. Tidak ada drift, tidak ada temuan.
+- Tambahan audit §7: hash tar.gz terukur v1.24.0 `f3e2c276dba6` / v1.24.1 `4ba83227f86c` / v1.25.0 `d1016404bbb9` / v1.26.0 `b1cc4a941ccf`; `.sha256` v1.26.0 `sha256sum -c` OK; binary `selm-gui` arsip v1.24.0 + v1.26.0 jalan di xvfb (GUI_ALIVE_AT_8S=yes) walau aset `smoke-gui.sh` tidak ada di v1.24.0 → issue #53 tetap untuk checksum.
+
 ## Unreleased — audit arsip v1.24.0–v1.25.0: isi arsip sehat, aset .sha256 tidak ada (issue #53)
 
 - v1.24.0/v1.24.1/v1.25.0: tar 11 entri versi benar glibc 2.35, zip 9 entri OK tanpa VCRUNTIME140, notes identik repo, smoke-gui arsip OK (v1.24.1/v1.25.0). Temuan: 0 aset .sha256 di ketiganya + v1.24.0 tanpa smoke-gui.sh → issue #53 dibuka (hash 12 file dicantumkan). Docs-only.

@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.23.0 — gap #18 brick-by-brick model di JS + rilis
+
+- `src/core/bricks.js` (`BRICK_SPEC`, `BRICK_EXPORT_LIMIT`, `wallCourses`, `brickLayout`, `buildBricks`, `bricksForRuntime`, `bricksSummary`, `bricksToCSV`, `bricksToOBJ`, `validateBricks`), tool `selm.bricks.build`, API `GET /api/bricks` + `/api/bricks/summary` + `/api/bricks/csv` + `/api/export/bricks.obj` (cap 2.000), kartu Brick by brick (`#m5-bricks`) di tab Basis; `tests/brick-by-brick.test.js` 5/5 (root 141/141).
+- Angka acuan cocok: 27 elemen / 17 wall; 40 kursi per wall = 680; 9.326 bata; 774 skipped; 20,144 m³; 36.259 kg; 111.912 triangle; wall `_4` 810/90; wall 1440 200; wall 5800 tanpa bukaan 900 (23/22); wall 4200 640; takeoff `brickPieces` tetap 10.306.
+- Bump 1.23.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.23.0; root + deterministic CHANGELOG, `docs/release-notes/v1.23.0.md`, docs + `docs/brick-by-brick.md` checklist + bukti, rust-validation 1.23.0.
+- Rilis v1.23.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #15 texture PBR + env map (`docs/texture-pbr.md`, spec reviewer `fed4bce`).
+
 ## SELM Deterministic 1.22.0 — gap #17 data viz deterministik Remotion-style di JS + rilis
 
 - `src/core/data-viz.js` (`VIZ_DEFAULTS`, `VIZ_SCENES` 3 scene, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`, `vizToHTML`, `vizToJSON`), tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `/api/viz/frame` + `/api/export/viz.html` + `/api/export/viz.svg`, kartu Data viz (`#m5-viz`) di tab Basis; `tests/data-viz.test.js` 6/6 (root 136/136).

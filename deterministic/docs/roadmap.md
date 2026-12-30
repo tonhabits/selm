@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.22.0
+# Roadmap & Status — SELM Deterministic 1.23.0
+
+## Selesai di 1.23.0 (brick-by-brick model di JS gap #18)
+
+- [x] **Gap #18 brick-by-brick model** (root JS): `src/core/bricks.js` (`BRICK_SPEC` 240×60 siar 10 → pitch 250×70 running bond, `wallCourses`, `brickLayout`, `buildBricks` 9.326 bata / 774 skipped / 20.144 m³ / 36.259 kg / 111.912 triangle, `bricksSummary`, `bricksToCSV`, `bricksToOBJ`, `validateBricks`), tool `selm.bricks.build`, API `GET /api/bricks` + `/api/bricks/summary` + `/api/bricks/csv` + `/api/export/bricks.obj`, kartu Brick by brick di tab Basis; `tests/brick-by-brick.test.js` 5/5.
+- [x] **Version bump 1.23.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.23.0.
+- [x] **Verifikasi**: root `npm test` 141/141; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.22.0 (data viz deterministik Remotion-style di JS gap #17)
 

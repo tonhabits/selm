@@ -1526,6 +1526,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-critic-run")) { runCriticReport(); return; }
     if (e.target.closest?.("#btn-walk-build")) { loadWalkCard(true); return; }
     if (e.target.closest?.("#btn-viz-build")) { loadVizCard(true); return; }
+    if (e.target.closest?.("#btn-bricks-build")) { loadBricksCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2262,6 +2263,7 @@ function renderBasis() {
   loadWalkCard(false);
   loadModelExportCard();
   loadVizCard(false);
+  loadBricksCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2377,6 +2379,28 @@ async function loadWalkCard(report) {
     if (report) toast(`Walkthrough: ${sc.wall} wall · ${sc.door} door · ${sc.window} window · hash ${w.hash}`, "ok");
   } catch (e) {
     host.innerHTML = `<div class="hint stress-fail">Walkthrough: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadBricksCard(report) {
+  const host = $("bricks-summary");
+  if (!host) return;
+  try {
+    const b = await api("/api/bricks");
+    if (!b.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc(b.error || (b.errors || ["Bricks gagal"]).join("; "))}</div>`;
+      return;
+    }
+    const fmtNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(b.walls)}</b> wall · ${esc(b.courses)} kursi · <b>${fmtNum(b.bricks)}</b> bata · ${fmtNum(b.skipped)} terbuang · ${esc(String(b.volumeM3).replace(".", ","))} m³</div>
+      <div class="b-item">${fmtNum(b.massKg)} kg · ${fmtNum(b.triangles)} triangle · hash ${esc(b.hash)}</div>
+    </div>`;
+    const meta = $("bricks-meta");
+    if (meta) meta.textContent = `${fmtNum(b.bricks)} bata · ${esc(b.hash)}`;
+    if (report) toast(`Bricks: ${fmtNum(b.bricks)} bata · ${fmtNum(b.skipped)} terbuang · ${b.volumeM3} m³`, "ok");
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Bricks: ${esc(e.message)}</div>`;
   }
 }
 

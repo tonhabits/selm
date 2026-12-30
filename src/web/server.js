@@ -33,6 +33,7 @@ import { critiqueDesign, criticRounds, criticToCSV, criticToHTML, CRITIC_THRESHO
 import { buildWalkthrough, castRay, castRays, walkthroughToHTML } from "../core/walkthrough.js";
 import { modelMeshes, meshToGLB, meshToOBJ, meshToSTL, meshToIFC, exportSummary, validateModelExport, MODEL_FORMATS, MODEL_CONTENT_TYPES } from "../core/model-export.js";
 import { buildDataViz, vizFrame, vizToSVG, vizToHTML, vizToJSON } from "../core/data-viz.js";
+import { buildBricks, brickLayout, bricksSummary, bricksToCSV, bricksToOBJ, BRICK_EXPORT_LIMIT } from "../core/bricks.js";
 import { launcherState, switchVersion, installVersion, reinstallVersion, uninstallVersion, backupData, dataStatus, logout, deleteAccount, readDoc, listDocs, readPreview, healthPayload, DETERMINISTIC_DIR } from "../../deterministic/src/core/launcher.js";
 import { renderLauncherHTML } from "../../deterministic/src/core/launcher-ui.js";
 
@@ -204,6 +205,48 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/bricks") {
+        const design = runtime.project.design;
+        if (!design.elements.some((e) => e.type === "wall")) {
+          return sendJson(res, 400, { ok: false, error: "No walls in design", errors: ["No walls in design"] });
+        }
+        const b = buildBricks(design);
+        const limitRaw = url.searchParams.get("limit");
+        let limit = 20;
+        if (limitRaw !== null) {
+          const n = Number(limitRaw);
+          if (Number.isFinite(n) && n >= 0) limit = Math.floor(n);
+        }
+        const preview = [];
+        for (const el of design.elements) {
+          if (el.type !== "wall") continue;
+          const layout = brickLayout(el);
+          for (const piece of layout.pieces) {
+            if (preview.length >= limit) break;
+            preview.push({ wallId: layout.wallId, ...piece });
+          }
+          if (preview.length >= limit) break;
+        }
+        return sendJson(res, 200, { ok: true, ...b, preview });
+      }
+
+      if (req.method === "GET" && path === "/api/bricks/summary") {
+        const design = runtime.project.design;
+        if (!design.elements.some((e) => e.type === "wall")) {
+          return sendJson(res, 400, { ok: false, error: "No walls in design", errors: ["No walls in design"] });
+        }
+        return sendJson(res, 200, { ok: true, ...bricksSummary(design) });
+      }
+
+      if (req.method === "GET" && path === "/api/bricks/csv") {
+        const design = runtime.project.design;
+        if (!design.elements.some((e) => e.type === "wall")) {
+          return sendJson(res, 400, { ok: false, error: "No walls in design", errors: ["No walls in design"] });
+        }
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-bricks.csv"' });
+        return res.end(bricksToCSV(design));
       }
 
       if (req.method === "GET" && path === "/api/viz") {
@@ -599,6 +642,21 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path.startsWith("/api/export/")) {
         const kind = path.slice("/api/export/".length);
+        if (kind === "bricks.obj") {
+          const design = runtime.project.design;
+          if (!design.elements.some((e) => e.type === "wall")) {
+            return sendJson(res, 400, { ok: false, error: "No walls in design", errors: ["No walls in design"] });
+          }
+          const raw = url.searchParams.get("limit");
+          let limit = BRICK_EXPORT_LIMIT;
+          if (raw !== null) {
+            const n = Number(raw);
+            if (Number.isFinite(n) && n > 0) limit = Math.min(BRICK_EXPORT_LIMIT, Math.floor(n));
+          }
+          const obj = bricksToOBJ(design, { limit });
+          res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "content-disposition": 'attachment; filename="selm-bricks.obj"' });
+          return res.end(obj.text);
+        }
         if (kind === "viz.html") {
           const viz = buildDataViz(runtime.ensureSchedule());
           if (!viz.ok) return sendJson(res, 400, { ok: false, error: viz.error, errors: [viz.error] });

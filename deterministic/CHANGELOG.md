@@ -3,6 +3,18 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.23.0 — brick-by-brick model di JS (gap #18) + rilis
+
+- **Gap #18 brick-by-brick model** (root JS): `src/core/bricks.js` (`BRICK_SPEC` 240×60 siar 10 →
+  pitch 250×70 running bond, `wallCourses`, `brickLayout`, `buildBricks` 9.326 bata / 774 skipped /
+  20.144 m³ / 36.259 kg / 111.912 triangle, `bricksSummary`, `bricksToCSV`, `bricksToOBJ`,
+  `validateBricks`), tool `selm.bricks.build`, API `GET /api/bricks` + `/api/bricks/summary` +
+  `/api/bricks/csv` + `/api/export/bricks.obj`, kartu Brick by brick di tab Basis;
+  `tests/brick-by-brick.test.js` 5/5.
+- **Version bump 1.23.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.23.0 (dataSchema 2); `selm-rs --version` → `1.23.0`.
+- **Verifikasi**: root `npm test` 141/141; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.22.0 — data viz deterministik Remotion-style di JS (gap #17) + rilis
 
 - **Gap #17 data viz Remotion-style** (root JS): `src/core/data-viz.js` (`VIZ_DEFAULTS`, `VIZ_SCENES`

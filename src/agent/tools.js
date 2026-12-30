@@ -34,6 +34,7 @@ import { critiqueDesign, criticRounds, CRITIC_THRESHOLDS } from "../core/render-
 import { buildWalkthrough, castRay, castRays, walkthroughToHTML, WALK_DEFAULTS } from "../core/walkthrough.js";
 import { modelMeshes, meshToGLB, meshToOBJ, meshToSTL, meshToIFC, exportSummary, MODEL_FORMATS } from "../core/model-export.js";
 import { buildDataViz, vizFrame, vizToSVG, vizToHTML, VIZ_DEFAULTS } from "../core/data-viz.js";
+import { buildBricks, bricksSummary, bricksToCSV, bricksToOBJ, BRICK_EXPORT_LIMIT, BRICK_SPEC } from "../core/bricks.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -872,6 +873,37 @@ export function buildTools(runtime) {
     const hasRays = args.rayCount !== undefined && args.rayCount !== null && args.rayCount !== "";
     const rays = hasRays ? castRays(walk, pose, { rayCount: Number(args.rayCount) }) : [];
     return { ok: true, pose, hit, rays, rayCount: rays.length, defaults: { ...WALK_DEFAULTS } };
+  });
+
+  add("selm.bricks.build", "Build the deterministic brick-by-brick model (running bond grid, 240x60 mm bricks with 10 mm joints) as summary, CSV or capped OBJ.", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv", "obj"] }, limit: { type: "number" } },
+  }, async (args = {}) => {
+    const design = runtime.project.design;
+    if (!design.elements.some((e) => e.type === "wall")) {
+      return { ok: false, error: "No walls in design", errors: ["No walls in design"] };
+    }
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv", "obj"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`] };
+    }
+    const summary = bricksSummary(design);
+    if (format === "summary") return { ok: true, format, ...summary, spec: { ...BRICK_SPEC } };
+    if (format === "csv") return { ok: true, format, ...summary, text: bricksToCSV(design) };
+    const limitRaw = args.limit === undefined || args.limit === null || args.limit === "" ? BRICK_EXPORT_LIMIT : Number(args.limit);
+    const obj = bricksToOBJ(design, { limit: Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : BRICK_EXPORT_LIMIT });
+    return {
+      ok: true,
+      format,
+      ...summary,
+      bricks: obj.bricks,
+      vertices: obj.vertices,
+      faces: obj.faces,
+      triangles: obj.triangles,
+      capped: obj.capped,
+      hash: obj.hash,
+      text: obj.text,
+    };
   });
 
   add("selm.viz.build", "Build the deterministic Remotion-style data viz (3 scenes, 360 SVG frames) and save the standalone HTML player artifact.", {

@@ -1,0 +1,90 @@
+# Gap P1 — SKP importer/exporter di root JS (padanan SketchUp)
+
+Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis builder SELM-3, siklus 3 kompetitor, 2026-12-30 UTC).
+Gap: baris prioritas P1 `docs/COMPETITORS.md` — SketchUp adalah `.skp` native; SELM root JS belum punya jalur SKP
+(engine deterministic sudah punya `openskp`: `designToSkpBytes`/`skpBytesToDesign` di `deterministic/src/core/formats.js`
+dan `deterministic/src/recovery/sketchup/`). Baseline root: **162/162**; target setelah implementasi: **167/167**
+(5 tes baru `tests/skp-import.test.js`; bila dikerjakan bersama `docs/dwg-native.md`: **172/172**).
+
+## 1. Kenapa gap ini nyata
+
+- SketchUp pengguna menyimpan model di `.skp`; SELM sudah punya Ruby extension + sync 84 groups + SKP recovery di
+  deterministic, tetapi root JS (5D Model/CLI/MCP) belum bisa ekspor/impor `.skp` langsung.
+- Engine deterministic sudah terbukti: demo house root 10000×8000 bedrooms 2 → SKP VFF ±38,6 KB, round-trip 27 elemen
+  (17 wall + 5 floor + 5 label), 42 solid, 336 vertex, 262 face, bounds 10150×8150×2950 mm, atribut layer/material/type pulih.
+- Gap ini menutup jalur SKP importer/exporter root JS tanpa dependency baru di root (memakai `openskp` yang sudah ada di deterministic).
+
+## 2. Ruang lingkup
+
+| Bagian | Isi |
+| --- | --- |
+| `src/core/skp-import.js` | `SKP_DEFAULTS` `{ FORMAT:"vff", MIME:"application/vnd.sketchup.skp", FILENAME:"selm-design.skp" }`, `SKP_HONESTY_NOTES` |
+| `skpFromDesign(design)` | ekspor design → `{ ok:true, bytes:Uint8Array, bytesLength, format:"vff", headerHex, elements, solids }`; desain kosong → `{ ok:false, error:"No elements in design" }` |
+| `designFromSkp(bytes, opts)` | impor SKP → `{ ok:true, design, summary }`; bytes tidak valid → `{ ok:false, error:"Unsupported SKP file" }` |
+| `skpSummary(bytes)` | ringkasan hasil impor tanpa mengembalikan seluruh design |
+| `validateSkp(design)` | `{ ok, checks:[...] }` (header/format, round-trip jumlah elemen/solid, bounds) |
+| Engine | memakai `designToSkpBytes`/`skpBytesToDesign` dari `deterministic/src/core/formats.js` (tanpa dependency baru di root) |
+| UI | kartu **SKP importer** di tab Basis: `#m5-skp`, `#btn-skp-build`, `#link-skp-export` (href `/api/export/skp`), `#skp-summary`, `#skp-meta` |
+
+Keluar dari lingkup (jujur, jangan diklaim): seluruh fitur SketchUp native (tekstur/gambar, dynamic components, scenes/styles,
+LayOut, Ruby API penuh), edit `.skp` in-place, jaminan kompatibilitas semua versi `.skp` di luar engine openskp.
+
+## 3. Angka acuan terukur (demo house root 10000×8000 bedrooms 2, `selm.house.layout`)
+
+| Besaran | Nilai |
+| --- | --- |
+| Elemen design | **27** (17 wall, 5 floor, 5 label) |
+| Solid / vertex / face | **42 / 336 / 262** |
+| SKP | format VFF openskp, ukuran **±38,6 KB** (38.623–38.625 B pada probe 2026-12-30; byte dapat bervariasi karena metadata engine), header 8 byte `ff fe ff 0e 53 00 6b 00` |
+| Round-trip `designFromSkp(skpFromDesign(demo).bytes)` | **27 elemen** (17 wall + 5 floor + 5 label), **42 solid**, **336 vertex**, **262 face**, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` → 10150×8150×2950 mm |
+| Atribut elemen | wall `Wall 1` layer `A-WALL` material `brick` (6 solid); floor layer `A-FLOOR` material `concrete`; label dipulihkan |
+| Determinisme | dua panggilan round-trip → jumlah elemen/solid/vertex/face/bounds identik (byte SKP tidak dijamin identik) |
+
+## 4. Spesifikasi implementasi
+
+### 4.1 Modul `src/core/skp-import.js`
+
+- `SKP_DEFAULTS = { FORMAT:"vff", MIME:"application/vnd.sketchup.skp", FILENAME:"selm-design.skp" }`; `SKP_HONESTY_NOTES` (minimal 3 butir jujur).
+- `skpFromDesign(design)`: desain kosong/tanpa elemen → `{ ok:false, error:"No elements in design" }`; panggil engine deterministic
+  untuk menghasilkan `Uint8Array`; hitung `bytesLength`, `headerHex = Buffer.from(bytes).subarray(0,8).toString("hex")`, `elements`, `solids`;
+  bungkus error engine menjadi `{ ok:false, error }`.
+- `designFromSkp(bytes, opts)`: terima `Uint8Array`/`Buffer`/ArrayBuffer; validasi minimal 8 byte dan header `fffeff0e` (VFF SELM);
+  bytes acak/terpotong → `{ ok:false, error:"Unsupported SKP file" }`; impor lewat engine → `{ ok:true, design, summary }` dengan
+  `summary = { elements, walls, floors, labels, solids, vertices, faces, triangles, bounds }`; bounds memakai `solidsBounds`.
+- `skpSummary(bytes)`: `{ ok:true, ...summary, format:"vff", headerHex, bytesLength }` atau `{ ok:false, error }`.
+- `validateSkp(design)`: `{ ok, checks:[{name:"export",ok,detail},{name:"roundtrip",ok,detail},{name:"bounds",ok,detail}] }`.
+
+### 4.2 Tool & API
+
+- Tool `selm.skp.export` (`{ format?: "skp"|"summary" }`): `skp` → `{ ok:true, format:"skp", bytes: base64, bytesLength, headerHex, summary }`; `summary`/kosong → ringkasan.
+- Tool `selm.skp.import` (`{ bytesBase64 }`): hasil `designFromSkp` (ringkasan + design), error jelas untuk base64/bytes invalid.
+- `GET /api/export/skp` → 200 `application/vnd.sketchup.skp`, `content-disposition: attachment; filename="selm-design.skp"`, body byte SKP; desain kosong → 400 `{ ok:false, error:"No elements in design" }`.
+- `POST /api/skp/import` body `{ bytesBase64 }` → 200 `{ ok:true, summary }` atau 400 `{ ok:false, error }`.
+- `GET /api/state`/`/api/health` tidak berubah.
+
+### 4.3 UI
+
+- Kartu **SKP importer** di tab Basis: `#m5-skp`, `#btn-skp-build`, `#link-skp-export` (href `/api/export/skp`), `#skp-summary`, `#skp-meta`.
+- Teks jujur: SKP VFF openskp subset SELM; bukan seluruh fitur SketchUp native (tekstur/dynamic components/LayOut/Ruby API penuh).
+- `app.js`: `loadSkpCard(report)` + handler klik `#btn-skp-build` + init `loadSkpCard(false)`.
+
+### 4.4 Test `tests/skp-import.test.js` (5 tes)
+
+1. `skpFromDesign(demo)` → format VFF, headerHex `fffeff0e...`, `bytesLength` 30.000–50.000 B, 27 elemen/42 solid; desain kosong → `{ ok:false, error:"No elements in design" }`.
+2. `designFromSkp(bytes)` → 27 elemen (17 wall + 5 floor + 5 label), 42 solid, 336 vertex, 262 face, 504 triangle, bounds min `[-75,-75,-150]` max `[10075,8075,2800]`; wall `Wall 1` layer `A-WALL` material `brick`; floor `A-FLOOR`/`concrete`.
+3. Determinisme & `validateSkp`: dua round-trip jumlah/bounds identik; `validateSkp` ok dengan 3 cek; `skpSummary` konsisten; bytes acak → `{ ok:false, error:"Unsupported SKP file" }`.
+4. API: `GET /api/export/skp` 200 `application/vnd.sketchup.skp` attachment `selm-design.skp` + header VFF; `POST /api/skp/import` `{ bytesBase64 }` 200 `{ ok:true, summary }` cocok; bytes acak 400; desain kosong `GET /api/export/skp` 400 `"No elements in design"`.
+5. Tool/UI: `selm.skp.export` (`format:"skp"`/`summary`) + `selm.skp.import` ok; UI memuat `#m5-skp`, `#btn-skp-build`, `#link-skp-export`, `#skp-summary`, `/api/export/skp`; `app.js` memuat `loadSkpCard`.
+
+## 5. Kriteria penerimaan
+
+- Root `npm test` **162 → 167/167** (atau 172/172 bila bersama DWG native), deterministic 56/56, `verify.sh` VERIFY_OK.
+- Tanpa dependency baru di root; dependency engine tetap di `deterministic/node_modules` (root sudah mengimpor modul deterministic untuk launcher).
+- PR wajib membawa: CHANGELOG root + deterministic, `docs/skp-import.md` status + checklist + bukti, `docs/COMPETITORS.md`, `docs/roadmap.md`, release notes, versi rilis berikutnya (1.29.0), tag + rilis `v1.29.0-deterministic`, arsip Linux `.tar.gz` + Windows `.zip` + `.sha256` + smoke arsip.
+
+## 6. Catatan jujur
+
+- Bukan pengganti SketchUp: tanpa tekstur/gambar, dynamic components, scenes/styles, LayOut, Ruby API penuh, atau edit `.skp` in-place.
+- Engine SKP berasal dari `openskp` yang sudah ada di `deterministic/`; subset VFF/classic yang diuji SELM, bukan seluruh varian `.skp` dunia.
+- Byte SKP dapat berbeda antar panggilan (metadata engine); determinisme yang diklaim hanya struktur, jumlah, dan bounds hasil round-trip.
+- Root test membutuhkan `deterministic/node_modules` terpasang (sama seperti tes launcher yang sudah ada).

@@ -15,6 +15,11 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 - 0 PR merged baru setelah `444cd4f` (PR #44 sudah PASS); tanpa issue/PR terbuka.
 - `npm test` root **162/162**, deterministic **56/56**, `cargo test --workspace --offline` **17/17**, `scripts/verify.sh` (port 4611) → **VERIFY_OK** (`web: SELM Deterministic 1.28.0`, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`). Rilis `v1.28.0-deterministic` tetap 60 aset; tidak ada drift dokumen/versi.
 
+## Unreleased — siklus 3 kompetitor + spec P1 DWG native/SKP importer
+
+- `docs/COMPETITORS.md` siklus 3 (2026-12-30): AutoCAD 2027 annual $2,095/yr, monthly $260, 3-year $6,285/3 tahun (sumber resmi Autodesk); rival baru #16 Bonsai Studio (IFC native gratis di Blender, IfcOpenShell, Python API) dan #17 Snaptrude (cloud BIM + AI agent; Free $0, Pro $50/bln/$600/yr, Max $100/seat/bln billed yearly, Enterprise custom); total 17 rival.
+- Spec P1 `docs/dwg-native.md` dan `docs/skp-import.md` ditulis dengan angka terukur dari engine deterministic (`designToDwgBytes`/`designToSkpBytes`: 27 elemen, 42 solid, 336 vertex, 262 face, bounds 10150×8150×2950 mm; DWG AC1032 ±23,7 KB, SKP VFF ±38,6 KB); target root 162 → 167/167 per spec (172/172 bila keduanya).
+
 ## Unreleased — run reviewer HOME-6 (10:1x UTC): verifikasi PR #44 (BIM native IFC4 1.28.0) PASS
 
 - PR #44 `adedbf7` (fitur `64ddb1e`, merged 09:55:50Z) diverifikasi: `npm test` root **162/162**, deterministic **56/56**,

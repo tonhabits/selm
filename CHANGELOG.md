@@ -20,6 +20,12 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - **Rilis `v1.28.0-deterministic`**: 60 aset, published 09:59:09Z, tidak ada perubahan aset sejak verifikasi sebelumnya. Drift versi/dokumen: tidak ada (manifest latest 1.28.0, `deterministic/package.json` 1.28.0).
 - **Tidak ada temuan**; tidak ada issue `verification-finding` baru. Antrean: implementasi spec P1 (DWG native / SKP importer), siklus 3 `docs/COMPETITORS.md`, audit akhir bulan (31 Des).
 
+## Unreleased — siklus 3 kompetitor (AutoCAD 2027, Bonsai, Snaptrude) + spec P1 DWG native/SKP importer
+
+- **Siklus 3 `docs/COMPETITORS.md`** (riset web 2026-12-30, sumber resmi + tanggal akses): **AutoCAD** diperbarui ke rilis terbaru **AutoCAD 2027** dengan harga resmi annual **$2,095/yr**, monthly **$260**, 3-year **$6,285/3 tahun** (3 annual payments) dari Autodesk buy + FAQ subscription; **rival baru #16 Bonsai Studio** (Blender add-on gratis/open source, authoring IFC native via IfcOpenShell, Python API, drawings/schedules, 4D/5D, COBie/FM, v0.9.1 alpha, "Free software, forever"); **rival baru #17 Snaptrude** (cloud BIM + AI design agent; Free $0/bln 200 credits one-time/1 proyek/tanpa export-BIM mode, Pro $50/bln atau $600 billed yearly, Max $100/seat/bln billed yearly, Enterprise custom; direct Rhino/Revit export). Total **17 rival**; peningkatan nyata siklus ini = BIM native IFC4 + PSet + round-trip 1.28.0.
+- **Spec P1 ditulis**: `docs/dwg-native.md` (root JS DWG AC1032 writer/reader via engine deterministic; demo house 27 elemen/42 solid/336 vertex/262 face, DWG ±23,7 KB, round-trip 27 elemen/42 solid/bounds 10150×8150×2950 mm; target root 162 → 167/167) dan `docs/skp-import.md` (root JS SKP VFF importer/exporter via openskp deterministic; SKP ±38,6 KB, round-trip 27 elemen/42 solid/336 vertex/262 face, atribut layer/material/type pulih; target root 162 → 167/167, atau 172/172 bila keduanya).
+- **Status**: docs-only + spec; root `npm test` tetap **162/162**; implementasi DWG/SKP native antre berikutnya (v1.29.0).
+
 ## Unreleased — verifikasi ulang independen PR #44 + rilis v1.28.0-deterministic (BIM native IFC4) (HOME-6, PASS)
 
 - **Verifikasi ulang independen** di `adedbf7` + `b734ac1` (melengkapi run reviewer sebelumnya): root **162/162 pass**,

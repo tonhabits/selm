@@ -1,3 +1,7 @@
+## Unreleased — audit arsip v1.26.0 PASS + verifikasi spec rule-check lite
+
+- v1.26.0: 60 aset, 4/4 .sha256 OK, tar 11 entri versi 1.26.0 glibc 2.35, zip 9 entri OK tanpa VCRUNTIME140, notes/smoke-gui identik repo, smoke GUI arsip SMOKE_GUI_OK. Seluruh rilis v1.24–v1.31 sudah teraudit ulang. Spec rule-check cocok (openings geometry.js:343-351, rectOfFloor verify.js:18-26, materials.js, solidsBounds). Docs-only.
+
 ## Unreleased — verifikasi klaim kompetitor siklus 5 (6 rival baru) cocok dengan halaman resmi
 
 - Navisworks Manage/Simulate + Freedom, Solibri Starter/Essential/Advanced/Premium, Bluebeam Basics/Core/Complete/Max, BIMcollab Zoom Single/Floating, Speckle Free, Procore ACV — semua angka dicek ulang di halaman resmi 2026-12-31, tidak ada koreksi. Docs-only.

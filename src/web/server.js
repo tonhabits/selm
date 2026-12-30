@@ -11,6 +11,7 @@ import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom } from "../bridges/autocad.js";
 import { blenderStatus, blenderScript, blenderRun } from "../bridges/blender.js";
 import { exampleNodeGraph, evalNodeGraph } from "../core/nodegraph.js";
+import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -208,6 +209,12 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/briefing/gatepass") {
         return sendJson(res, 200, gatePassForRuntime(runtime));
+      }
+
+      if (req.method === "GET" && path === "/api/bim/summary") {
+        const design = runtime.project.design;
+        if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+        return sendJson(res, 200, bimSummary(design));
       }
 
       if (req.method === "GET" && path === "/api/nodegraph/example") {
@@ -752,6 +759,15 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           res.writeHead(200, { "content-type": "image/svg+xml; charset=utf-8", "content-disposition": `attachment; filename="selm-data-viz-frame-${frame}.svg"` });
           return res.end(svg);
         }
+        if (kind === "bim.ifc") {
+          const design = runtime.project.design;
+          if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
+          const psets = !["0", "false"].includes(String(url.searchParams.get("psets") || "").toLowerCase());
+          const ifc = bimToIFC(design, { psets });
+          if (!ifc.ok) return sendJson(res, 400, { ok: false, error: ifc.error, errors: [ifc.error] });
+          res.writeHead(200, { "content-type": "application/x-step", "content-disposition": 'attachment; filename="selm-bim.ifc"' });
+          return res.end(ifc.text);
+        }
         if (kind === "model/summary") {
           const design = runtime.project.design;
           if (!design.elements.length) return sendJson(res, 400, { ok: false, error: "No elements in design", errors: ["No elements in design"] });
@@ -1139,6 +1155,13 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/autocad/status") {
         return sendJson(res, 200, await autocadStatus());
+      }
+
+      if (req.method === "POST" && path === "/api/bim/import") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        const result = ifcToDesign(body.text);
+        if (!result.ok) return sendJson(res, 400, { ok: false, error: result.error, errors: [result.error] });
+        return sendJson(res, 200, { ok: true, summary: result.summary, hash: result.hash });
       }
 
       if (req.method === "GET" && path === "/api/blender/status") {

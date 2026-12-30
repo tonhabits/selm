@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.28.0 — BIM authoring native + IFC4 PSet + round-trip impor IFC (gap P0) + rilis
+- `src/core/bim-native.js`: `BIM_IFC_VERSION`, `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`; tool `selm.bim.summary`/`ifc`/`import`, API `GET /api/bim/summary` + `GET /api/export/bim.ifc` (`?psets=0`) + `POST /api/bim/import`, kartu `#m5-bim`; `tests/bim-ifc-native.test.js` 5/5 (root 162/162).
+- Angka terkunci: 22 produk (17 `IfcWall` + 5 `IfcSlab`, 5 label dilewati), 42 brep, 262 face, 44 PSet (17 `Pset_WallCommon` + 5 `Pset_SlabCommon` + 22 `Pset_SELMCommon`), 22 rel, 220 properti, 368 titik, hash `5b390e240c77`; round-trip 22 elemen / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm, hash `fc251ac57101`.
+- Bump 1.28.0 di package.json/Cargo.toml/Cargo.lock (selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.28.0; CHANGELOG root + deterministic, `docs/release-notes/v1.28.0.md`, `docs/bim-ifc-native.md` status + checklist + bukti, `docs/COMPETITORS.md` status, rust-validation 1.28.0.
+
 ## SELM Deterministic 1.27.0 — visual programming node-graph (gap P0) + rilis
 - `src/core/nodegraph.js`: `NODEGRAPH_DEFAULTS`, `NODEGRAPH_TYPES` 10 tipe, `NODEGRAPH_HONESTY_NOTES`, `validateNodeGraph`, `evalNodeGraph`, `exampleNodeGraph` 14 node/29 edge/5 elemen (4 wall + 1 floor, bounds 10150×8150×2950, hash `a0e05b5fa702`); tool `selm.nodegraph.example`/`eval`, API `GET /api/nodegraph/example` + `POST /api/nodegraph/eval`, kartu `#m5-nodegraph`; `tests/visual-programming.test.js` 5/5 (root 157/157).
 - `deterministic/scripts/verify.sh`: output penuh `npm test` disimpan + dicetak saat gagal (catatan reviewer HOME-6).

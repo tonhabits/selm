@@ -1,4 +1,6 @@
-# SELM Deterministic — Native Rust CAD/BIM Application (v1.27.0)
+# SELM Deterministic — Native Rust CAD/BIM Application (v1.28.0)
+
+Versi 1.28.0 menambahkan **BIM authoring native + IFC4 PSet + round-trip impor IFC** (root JS: `src/core/bim-native.js`, tool `selm.bim.summary`/`ifc`/`import`, API `/api/bim/summary` + `/api/export/bim.ifc` + `/api/bim/import`, kartu `#m5-bim`): demo house 27 elemen → 22 produk (17 `IfcWall` + 5 `IfcSlab`, 5 label dilewati), 42 `IfcFacetedBrep`, 262 face, 44 PSet (17 `Pset_WallCommon` + 5 `Pset_SlabCommon` + 22 `Pset_SELMCommon`), 22 rel, 220 properti, hash `5b390e240c77`; round-trip 22 elemen / 42 solid / 336 vertex / 262 face / 504 triangle, bounds 10150×8150×2950 mm; `tests/bim-ifc-native.test.js` 5/5 (root 162/162). Verifikasi: root `npm test` 162/162; deterministic `npm test` 56/56. Jujur: bukan `.rvt`/`.pln`, belum IFC import umum, belum sertifikasi buildingSMART.
 
 Versi 1.27.0 menambahkan **visual programming node-graph** (root JS: `src/core/nodegraph.js`, tool `selm.nodegraph.example`/`eval`, API `/api/nodegraph/example` + `/api/nodegraph/eval`, kartu `#m5-nodegraph`): 10 tipe node, evaluator topologis deterministik, graph contoh 14 node/29 edge → 4 wall + 1 floor, bounds 10150×8150×2950, hash `a0e05b5fa702`; `tests/visual-programming.test.js` 5/5 (root 157/157). `verify.sh` kini mencetak output penuh `npm test` saat gagal. Verifikasi: root `npm test` 157/157; deterministic `npm test` 56/56.
 

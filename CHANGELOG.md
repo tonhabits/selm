@@ -1,5 +1,10 @@
 # Changelog — SELM
 
+## Unreleased — fix issue #49: pin openskp ^1.11.0 (fresh npm install)
+
+- `deterministic/package.json` `openskp` `^1.12.0` → **`^1.11.0`** (sinkron dengan `package-lock.json` yang memin 1.11.0; registry hanya sampai 1.11.0) — `npm ci`/`npm install` segar tidak lagi ETARGET dan root test di worktree tanpa `node_modules` lama tidak gagal `ERR_MODULE_NOT_FOUND`.
+- Verifikasi: `npm ci` di salinan bersih `deterministic/` (tanpa `node_modules`) lolos + import `openskp` OK; root `npm test` **181/181**. Tanpa bump versi fitur; masuk rilis v1.31.0.
+
 ## Unreleased — verifikasi spec feature-tree + steel-connections, konfirmasi issue #49 (openskp pin), rilis v1.30.0 aset CHANGELOG diperbarui — 2026-12-31 01:4x WIB reviewer HOME-6
 
 - **0 PR merged baru** sejak `523cee3` (PR terakhir tetap #48 v1.30.0; tidak ada PR terbuka); `origin/main` sebelum run = `70078a5` (spec `docs/feature-tree.md` + `docs/steel-connections.md` dari run reviewer lain).

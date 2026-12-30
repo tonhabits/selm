@@ -11,6 +11,45 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 - `tests/step-3mf.test.js` 5/5 -> root **181/181**; deterministic 56/56; cargo 17/17; `scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`).
 - Versi 1.30.0 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.30.0); `docs/release-notes/v1.30.0.md`; `docs/step-3mf-export.md` status implemented + §8 bukti; roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron. Jujur: tanpa B-rep analitik/import STEP, 3MF core spec saja, PDF tetap Rust.
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK); WIP v1.30.0 builder aktif kembali
+
+- 0 PR merged baru sejak `0d6610b` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` + `gh issue list --state open` kosong; tidak ada branch `feat/step-3mf*` / `feat/pdf-*` di origin.
+- Verifikasi di worktree bersih terpisah (`/tmp/selm-verify-0d6` @ `0d6610b`), berurutan: root `npm test` **176/176** (57,0 s); deterministic `npm test` **56/56** (66,5 s); `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `scripts/verify.sh` (port 4771) **VERIFY_OK** — `web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`.
+- Probe root API `:4772`: health 1.29.2; `/api/export/dwg` 200 38.052 B; `/api/export/skp` 200 57.943 B; `/api/export/step` 404, `/api/export/3mf` 404, `/api/export/pdf` 404 (spec `step-3mf-export.md` + `pdf-export-root.md` belum diimplementasikan di main).
+- WIP v1.30.0 builder di worktree `feat/step-3mf` (38 entri dirty, 4 file `UU`) aktif kembali (cargo build 16:58–17:00 UTC); belum commit/PR. Tidak ada drift versi (1.29.2 konsisten), rilis v1.29.2 tetap 60 aset. Catatan: `scripts/verify.sh` butuh server web yang sudah hidup di `$SELM_WEB_PORT`. Docs-only, tanpa bump versi.
+
+## Unreleased — audit akhir bulan Desember 2026 + matriks kompetitor siklus 4 (5 rival baru)
+
+- Docs-only, tanpa perubahan kode/versi (engine tetap 1.29.2, rilis `v1.29.2-deterministic` tetap 60 aset).
+- `docs/audit-2026-12.md`: rekap bulan (41 PR merged, 35 rilis, 246 commit, root 40 → 176/176, engine 56/56, Rust 17/17, 6 issue verification-finding CLOSED), milestone per hari, drift yang dikoreksi reviewer, risiko terbuka, rencana Jan 2027.
+- `docs/COMPETITORS.md` siklus 4: rival baru ZWCAD, GstarCAD 2027, QCAD Professional, Chief Architect Premier, Sweet Home 3D (semua harga dari halaman resmi 2026-12-30) → tabel 21 rival + SELM.
+- Tidak ada temuan fungsional baru; tidak ada issue `verification-finding`.
+## Unreleased — audit arsip rilis resmi v1.27.0 + v1.28.0 + v1.29.0 PASS (60 aset, 4/4 .sha256)
+
+- Unduh ulang dari GitHub: masing-masing 60 aset, 4/4 `.sha256` lolos (tar.gz, zip, selm-rs, selm-gui); versi arsip 1.29.0/1.28.0/1.27.0; release notes identik `docs/release-notes/` di main; tar.gz 11 entri, zip 9 entri `unzip -t` OK tanpa VCRUNTIME140; tag ada. Tidak ada temuan; docs-only.
+
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK), WIP v1.30.0 stagnan
+
+- 0 PR merged baru sejak `bec73c4` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` + `gh issue list --state open` kosong; tidak ada branch `feat/step-3mf*` / `feat/pdf-*` di origin.
+- Verifikasi di worktree bersih terpisah (`/tmp/selm-verify-bec` @ `bec73c4`), berurutan: root `npm test` **176/176** (52,4 s); deterministic `npm test` **56/56** (69,7 s); `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `scripts/verify.sh` (port 4759) **VERIFY_OK** — `web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`.
+- Probe root API `:4760`: health 1.29.2; `/api/export/dwg` 200 38.052 B; `/api/export/skp` 200 57.943 B; `/api/export/step` 404, `/api/export/3mf` 404, `/api/export/pdf` 404 (spec belum diimplementasikan).
+- Drift versi: tidak ada (JS/Cargo/manifest/web health 1.29.2; matrix 4× + reference-parity 176/176); rilis `v1.29.2-deterministic` tetap 60 aset (13:48:14Z), Latest.
+- Catatan operasional: WIP v1.30.0 builder (`feat/step-3mf`, 38 entri dirty, UU pada 4 docs tanpa `MERGE_HEAD`) tidak berubah sejak 16:02 UTC (~35 mnt) → pra-review 181/181 + VERIFY_OK masih berlaku, belum di-commit/PR. Server verifikasi (:4759/:4760) dimatikan setelah dipakai. Tidak ada temuan fungsional.
+- Antrean: builder resolve index + commit + PR v1.30.0 STEP/3MF (rilis 60 aset + 4 `.sha256` + smoke arsip); implementasi `docs/pdf-export-root.md` (186/186, v1.31.0); audit akhir bulan 31 Des + siklus 4 `docs/COMPETITORS.md`.
+
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK)
+
+- Tidak ada PR merged baru sejak `ce837dc` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` dan `gh issue list --state open` kosong; `origin/main == 5c3ec4d`.
+- Worktree bersama masih berisi WIP v1.30.0 builder yang belum di-commit → tidak disentuh; verifikasi di worktree bersih terpisah (`/tmp/selm-verify-5c3` @ `5c3ec4d`).
+- Verifikasi berurutan: root `npm test` **176/176**; deterministic `npm test` **56/56**; `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `scripts/verify.sh` (port 4753) **VERIFY_OK** — `web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`.
+- Probe root API `:4754`: health 1.29.2; `/api/export/dwg` 200 38.052 B; `/api/export/skp` 200 57.943 B; `/api/export/step` 404, `/api/export/3mf` 404, `/api/export/pdf` 404 (spec belum diimplementasikan).
+- Drift versi: tidak ada (JS/Cargo/manifest/web health 1.29.2; matrix 4× + reference-parity 176/176); rilis `v1.29.2-deterministic` tetap 60 aset (13:48:14Z).
+- Catatan operasional: dua worktree WIP v1.30.0 (`jam_…RQ72` stagnan 14:33 UTC; `jam_…RPWY` branch `feat/step-3mf` aktif 16:01–16:02 UTC) — worktree kedua berstatus **UU** pada 4 file docs tanpa `MERGE_HEAD`/marker konflik (index sisa belum di-`git add`). Tidak ada temuan fungsional.
+- Antrean: builder resolve index + commit + PR v1.30.0 STEP/3MF (rilis 60 aset + 4 `.sha256` + smoke arsip); implementasi `docs/pdf-export-root.md` (186/186, v1.31.0); audit akhir bulan 31 Des + siklus 4 `docs/COMPETITORS.md`.
+
+## Unreleased — koreksi fakta spec `docs/pdf-export-root.md` (main 176/176, 4 format; 181/186 bersyarat v1.30.0)
+
+- Verifikasi spec PDF JS: `main` `be25e5f` masih `MODEL_FORMATS` 4 format (glb/obj/stl/ifc) dan root 176/176; STEP/3MF hanya di WIP v1.30.0 builder. Spec dikoreksi agar baseline 181/181 + target 186/186 bersyarat PR v1.30.0 merged. Klaim `pdf.rs` (1.211 baris, fungsi, `sheet_entry`) terverifikasi akurat. Docs-only, tanpa bump versi.
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (176/56/17, VERIFY_OK)
 
 - Tidak ada PR merged baru sejak `ce837dc` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` dan `gh issue list --state open` kosong; `origin/main == 6beddc6`.

@@ -4,20 +4,21 @@ Status: **spec siap, belum diimplementasikan** (ditulis reviewer HOME-6 2026-12-
 yang dilanjutkan setelah email pilihan tanpa balasan owner dalam 5 menit).
 Gap: catatan kejujuran `MODEL_HONESTY_NOTES` di `src/core/model-export.js` masih berakhir "PDF tetap Rust",
 dan baris sisa jujur `docs/replace-all-matrix.md` §akhir masih menulis "JS PDF/STEP/3MF" (STEP + 3MF sedang
-dikerjakan builder di v1.30.0, `docs/step-3mf-export.md`). Root JS sudah bisa GLB/OBJ/STL/IFC4/STEP/3MF,
+dikerjakan builder di v1.30.0, `docs/step-3mf-export.md`). Di `main` saat koreksi ini (be25e5f) root JS baru bisa GLB/OBJ/STL/IFC4; STEP/3MF masih WIP builder v1.30.0 (belum merged),
 tetapi **tidak bisa PDF**: satu-satunya pencetak lembar adalah Rust (`deterministic/rust/crates/selm-formats/src/pdf.rs`,
 1.211 baris: `build_plan_page_meta`, `build_axon_page_meta`, `build_elev_page_meta`, `build_section_page_meta`,
 `build_index_page_meta`, `draw_legend`, `draw_title_block`, `plot_pdf_pages`).
 Akibat nyata: instalasi JS-only (server LAN, share link, edge worker tanpa `selm-rs`) tidak bisa mengeluarkan
 lembar cetak sama sekali — hanya SVG layar dari `src/core/sheets.js` (`renderPlanSVG`) yang bukan berkas PDF.
 
-Baseline root saat spec ditulis: **181/181** (setelah v1.30.0 STEP/3MF) → target setelah implementasi **186/186**
-(5 tes baru `tests/pdf-js.test.js`).
+Baseline root di `main` saat koreksi ini: **176/176** (v1.29.2, 4 format model). Setelah PR v1.30.0 STEP/3MF merged
+baseline menjadi **181/181** → target setelah implementasi PDF **186/186** (5 tes baru `tests/pdf-js.test.js`);
+jika PDF dikerjakan sebelum v1.30.0 merged, target sementara 176 → 181.
 
 ## 1. Kenapa gap ini nyata (terukur, 2026-12-30)
 
 `grep -rn "pdf" src/core/*.js src/web/server.js src/agent/tools.js` → **tidak ada satu pun** penulis PDF di root JS.
-`MODEL_FORMATS` root = `glb, obj, stl, ifc, step, 3mf` (6 format, tanpa PDF). 10 lembar yang dipakai alur review
+`MODEL_FORMATS` root di `main` saat ini = `glb, obj, stl, ifc` (4 format); setelah v1.30.0 STEP/3MF merged menjadi `glb, obj, stl, ifc, step, 3mf` (6 format, tanpa PDF). 10 lembar yang dipakai alur review
 sudah baku di dua tempat root: `SHEET_IDS` (`src/core/sheet-review.js`) dan `SHEET_LABELS`
 (`src/core/element-refs.js`) — kode lembar yang harus dipakai PDF JS sama dengan kode di Rust `sheet_entry`
 (`plan` → A-101 FLOOR PLAN, `elev-*` → A-201..A-204, `section-*` → A-301/A-302, index → A-001).
@@ -113,7 +114,7 @@ Title block kiri-bawah high 104 pt: `SHEET`, `rev v1`, `scale 1:N`, `page i/n`, 
 
 ## 5. Kriteria penerimaan
 
-1. root `npm test` **181 → 186/186**; 5 tes `tests/pdf-js.test.js`; deterministic `npm test` 56/56 tidak berubah.
+1. root `npm test` **181 → 186/186** setelah v1.30.0 merged (atau 176 → 181 jika belum); 5 tes `tests/pdf-js.test.js`; deterministic `npm test` 56/56 tidak berubah.
 2. `designToPDF` demo house `{pages:["index","plan"]}` → 2 halaman, token `DRAWING INDEX`, `LEGEND`, `A-WALL`, `FLOOR PLAN`,
    `page 2/2`, `units mm`, `north up`; `hash` + `bytesLength` identik dua panggilan.
 3. API `GET /api/export/pdf` → 200 `application/pdf` attachment `selm-design.pdf`; desain kosong 400; `?sheet=A4` → `/MediaBox [0 0 841.89 595.28]`.

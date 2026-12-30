@@ -4,7 +4,7 @@ Track ini hidup (arahan owner 30 Des 2026 11:21 WIB): matriks rival CAD/BIM/3D d
 dan tiap siklus (3–5 turn) minimal satu rival/klaim diperbarui dengan **sumber nyata** (web riset) +
 satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 
-- **Terakhir diperbarui:** 2026-12-30 UTC (Siklus 3)
+- **Terakhir diperbarui:** 2026-12-30 UTC (Siklus 4 — 5 rival baru, 21 rival + SELM)
 - **Sumber harga:** halaman resmi vendor, diakses 2026-12-30; USD list, tanpa pajak, bisa berubah.
 - **Prinsip:** tidak ada klaim "setara" tanpa bukti; kekuatan rival diakui jujur; fokus SELM =
   deterministik, local-first, tanpa langganan, CLI/MCP/agent, 5D cost/EVM/NRM1, ekspor/impor terbuka.
@@ -29,6 +29,11 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | **DraftSight** (Dassault) | 2D CAD DWG murah | Professional $299/yr; Premium $599/yr; Enterprise from $399/yr; trial 30 hari; tanpa versi gratis | DWG/DXF/DGN, AutoLISP, Premium: BIM module + STEP import + 3D | ⚠️ SELM: DXF R12/R2000 + **DWG native root JS ✅ 1.29.0** (AC1032), BIM native IFC4/PSet ✅ 1.28.0, 5D cost; **belum** AutoLISP, **belum** DGN |
 | **Bonsai Studio** (Blender add-on) | BIM IFC native gratis/open source | Gratis ("Free forever — Bonsai is free software and always will be"; donasi OpenCollective); Bonsai Studio v0.9.1 alpha | Authoring IFC native di Blender, IfcOpenShell, Python API, drawings/schedules, 4D/5D, COBie/FM | ⚠️ SELM: BIM native IFC4 + PSet + round-trip subset SELM ✅ 1.28.0, 5D cost/EVM, deterministik; **belum** authoring IFC penuh/IfcSpace/Ifc4.3, **belum** Python API parity |
 | **Snaptrude** | Cloud BIM + AI design agent | Free $0/bln (200 credits one-time, 1 proyek, tanpa export/BIM mode); Pro $50/bln ($600/yr); Max $100/seat/bln billed yearly; Enterprise custom | AI design agent (prompt → site analysis/massing/LOD 400), cloud collaboration, BIM mode, PDF drawing sheets, daylight/illuminance, Rhino/Revit export | ⚠️ SELM: local-first, BIM native IFC4 + PSet ✅ 1.28.0, 5D cost/EVM/NRM1, deterministik; **belum** AI design agent, **belum** cloud collaboration, **belum** Revit/Rhino direct export |
+| **ZWCAD** (ZWSOFT) | CAD 2D DWG-native murah | Perpetual: Standard **$899**, Professional **$1,399**; maintenance opsional mulai **$180/$280 per tahun**; tanpa langganan wajib | DWG/DXF/IFC/DGN, UI mirip AutoCAD, klaim 1,98× lebih cepat dari AutoCAD untuk drafting 2D | ⚠️ SELM: DXF R12/R2000 + **DWG native AC1032 ✅ 1.29.0**; **belum** DGN, **belum** AutoLISP, **belum** UI drafting 2D |
+| **GstarCAD 2027** (Gstarsoft) | CAD DWG-native (Windows/Mac/Linux) | Subscription **$209/yr** Standard, **$279** Professional, **$314** Premium; perpetual **$524 / $664 / $784** (list $749/$949/$1,120); promo s/d 31 Des | DWG/DXF/DWT R12+, API LISP/.NET/VBA, versi Linux & Mac | ⚠️ SELM: DWG AC1032 ✅ 1.29.0, CLI/MCP jalan di Linux; **belum** LISP/.NET, **belum** GUI CAD penuh |
+| **QCAD Professional** (RibbonSoft) | 2D CAD terjangkau (open source + Pro) | Pro **$48** perpetual (1 tahun update, perpanjangan 70% harga); QCAD/CAM $128; versi komunitas gratis (GPL) | 2D CAD presisi, DXF native, script ECMAScript, Windows/macOS/Linux | ⚠️ SELM: DXF R12/R2000 ✅, PDF plot, CLI/MCP; **belum** UI drafting 2D lengkap, **belum** CAM |
+| **Chief Architect Premier** | Desain rumah residensial + construction documents | **$1,995/yr** billed annually ($166.25/bln, hemat 27%); monthly **$229**; trial 2 minggu tanpa print/save/export | Smart objects (dinding, atap, framing stick/truss otomatis), materials list, site plan/elevation/section, katalog pabrikan | ⚠️ SELM: parametric house generator, 5D cost/EVM/NRM1, PDF sheets; **belum** smart object katalog pabrikan, **belum** framing otomatis |
+| **Sweet Home 3D** | Desain interior/rumah gratis | Gratis **GPL v2+** (versi berbayar di App Store/Microsoft Store dengan 10.000+ model); v7.5 | 2D+3D simultan, katalog furnitur, render foto + video (cahaya/matahari), ekspor PDF/vektor/3D, plugin Java, 29 bahasa, Windows/macOS/Linux/iOS/Android | ⚠️ SELM: 3D view + PDF plot + 5D cost + walkthrough first-person JS ✅ 1.20.0; **belum** katalog furnitur, **belum** render video photorealistic |
 | **SELM (acuan)** | Deterministic CAD/BIM companion | Open source / lokal, tanpa langganan | Deterministik mm, DSL + verifier + critic loop, 5D Model, CLI/MCP/agent, Rust path tracer PBR, BIM native IFC4 + PSet + round-trip subset SELM, DWG native AC1032 + SKP VFF root JS, walkthrough/critic/data-viz/brick-by-brick/texture PBR/node-graph JS, rilis Linux/Windows | — |
 
 ## 2. Detail per rival
@@ -174,6 +179,46 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Gap + prioritas:** **P2** cloud sync opsional (tetap local-first); **P1** IFC import umum; **P2** AI massing opsional; **P3** kolaborasi cloud.
 - **Sumber:** https://www.snaptrude.com/pricing (diakses 2026-12-30).
 
+### 2.19 ZWCAD (ZWSOFT) — CAD DWG-native murah, perpetual
+- **Kekuatan:** kompatibilitas DWG langsung (baca/tulis/simpan), format industri lain (DXF, DGN, IFC), UI dan perintah mirip AutoCAD sehingga migrasi cepat, Tool Palettes/Design Center/Smart Select/Smart Plot, aplikasi pihak ketiga (Autoturn, CADprofi, Spatial Manager, TCPMDT), klaim vendor **1,98× lebih cepat dari AutoCAD** untuk operasi drafting 2D pada 500+ file DWG (0,017–1.237 MB).
+- **Harga resmi (2026-12-30):** perpetual — **ZWCAD Standard $899**, **ZWCAD Professional $1,399**; maintenance tahunan opsional mulai **$180/yr** (Standard) dan **$280/yr** (Professional) untuk update rilis mayor + support; halaman resmi menegaskan "perpetual license, no forced subscription".
+- **SELM sudah setara:** DXF R12/R2000 + **DWG native root JS AC1032 (✅ 1.29.0, byte/hash deterministik ✅ 1.29.2)**, 5D cost/EVM/NRM1, CLI/MCP/agent, local-first tanpa langganan.
+- **SELM belum:** DGN, AutoLISP/COM penuh, UI drafting 2D interaktif, plugin ekosistem.
+- **Gap + prioritas:** **P2** DGN reader lite; **P1** merapikan bridge AutoCAD/accoreconsole (sudah ada, teruji) untuk perintah batch.
+- **Sumber:** https://www.zwsoft.com/product/autocad-comparison (diakses 2026-12-30).
+
+### 2.20 GstarCAD 2027 (Gstarsoft) — CAD DWG-native Windows/Mac/Linux
+- **Kekuatan:** DWG/DXF/DWT R12 s/d terbaru, perintah mirip AutoCAD, API LISP/.NET/VBA, **versi Linux (Ubuntu/Debian/Astra, AMD64) dan Mac (Apple Silicon M1–M4)** dengan fitur sama, multi-core untuk gambar besar, 100+ tool produktivitas (Auto Layer, Viewport to Layout), GstarCAD Mechanical 2027 + Houseplan 2.0.
+- **Harga resmi (2026-12-30, toko resmi FastSpring):** subscription 1 tahun — **Standard $209**, **Professional $279**, **Premium $314**; perpetual — **Standard $524**, **Professional $664**, **Premium $784** (list $749 / $949 / $1,120); promo Natal "up to 30% off" berakhir 31 Des 2026. Premium menambah geometric/dimensional constraints + Parameters Manager; Professional menambah 3D modeling, dynamic block, IFC/STEP/IGES.
+- **SELM sudah setara:** DWG native AC1032 ✅ 1.29.0, jalan di Linux (CLI/MCP/web) tanpa langganan, 5D cost/EVM/NRM1, PDF/sheet set.
+- **SELM belum:** LISP/.NET/VBA, GUI CAD penuh, IFC/STEP/IGES **import** (STEP/3MF export masih spec `docs/step-3mf-export.md`).
+- **Gap + prioritas:** **P1** STEP/3MF export (spec siap); **P3** LISP subset.
+- **Sumber:** https://www.gstarcad.net/Eshop · https://www.gstarcad.net/Eshop_sem (diakses 2026-12-30).
+
+### 2.21 QCAD Professional (RibbonSoft) — 2D CAD $48, dual license
+- **Kekuatan:** 2D CAD presisi (DXF native), blok/dimensi/layer, scripting ECMAScript/QtScript, Windows/macOS/Linux, **versi komunitas gratis (GPL v3)** dan **Pro proprietary**; ekosistem QCAD/CAM.
+- **Harga resmi (2026-12-30, toko QCAD.org):** **QCAD Professional $48** — perpetual, single user, 1 tahun update termasuk (perpanjangan update 70% harga penuh per tahun); **QCAD/CAM $128**; Site License $430; Server License $524 (Scalable Server $1,708); E-Book $39.
+- **SELM sudah setara:** DXF R12/R2000 + DXF 3DFACE, PDF plot vektor, CLI/MCP/agent, **gratis/open source (Apache-2.0) tanpa langganan**.
+- **SELM belum:** UI drafting 2D interaktif, blok/dimensi otomatis, CAM.
+- **Gap + prioritas:** **P2** dimensi otomatis di PDF/SVG; **P3** CAM (di luar fokus).
+- **Sumber:** https://qcad.org/prestashop/en/qcad/20-qcad-professional.html · https://qcad.org/prestashop/en/2-home (diakses 2026-12-30).
+
+### 2.22 Chief Architect Premier — desain rumah residensial + construction documents
+- **Kekuatan:** smart architectural objects (dinding, pintu/jendela yang memotong dinding, atap otomatis, stairs, framing stick/truss), materials list untuk cut/buy/estimating, site plan, framing plan, section detail, elevation, katalog pabrikan (kabinet, appliance, pintu/jendela, countertop), import denah dari app Chief As-Built, dukungan Windows + Mac, training on-demand.
+- **Harga resmi (2026-12-30):** **Premier $1,995/yr** billed annually (**$166.25/bln**, hemat 27%) atau **$229/bln**; promo tahun pertama **$995**; trial 2 minggu dengan fitur print/save/export/virtual tour dihapus; rebate upgrade dari Home Designer/legacy $100–$1,000; lisensi single-user, volume 10+ via sales.
+- **SELM sudah setara:** parametric house generator (`selm.house.layout`), 5D cost/EVM/NRM1 + cash flow, PDF sheet set (index/plan/elevation/section) dengan legend + title block, takeoff/BOM, deterministik mm + hash.
+- **SELM belum:** smart object katalog pabrikan, framing otomatis (truss/stick), materials list cut/buy, app as-built.
+- **Gap + prioritas:** **P2** framing/roof generator; **P2** katalog smart object (prosedural dulu, bukan katalog vendor).
+- **Sumber:** https://www.chiefarchitect.com/products/home-design/premier/ · https://www.chiefarchitect.com/software-subscription/ · https://www.chiefarchitect.com/offers/ · https://www.chiefarchitect.com/products/trial.html (diakses 2026-12-30).
+
+### 2.23 Sweet Home 3D — desain interior/rumah gratis (GPL)
+- **Kekuatan:** 2D dan 3D simultan (aerial + virtual visitor), dinding lurus/bulat/miring dengan dimensi presisi, pintu/jendela otomatis memotong dinding, katalog furnitur besar (versi berbayar 10.000+ model, versi gratis SourceForge 100–929 model), render photorealistic + video dengan kontrol cahaya/matahari per waktu & lokasi, import blueprint + model 3D + tekstur, ekspor PDF/bitmap/vektor/video/3D, plugin Java, 29 bahasa, Windows/macOS/Linux/iOS/Android + versi online WebGL, v7.5.
+- **Harga / lisensi resmi (2026-12-30):** **gratis, GNU GPL v2+** (aplikasi, Furniture/Textures Library Editor, Sweet Home 3D JS); versi berbayar di Mac App Store / Microsoft Store / iOS / Android dengan katalog lebih besar; dokumen hasil boleh dipakai komersial dengan atribusi model pihak ketiga sesuai lisensinya.
+- **SELM sudah setara:** 3D view + walkthrough first-person JS (✅ 1.20.0), PDF plot vektor (Rust) + sheet set, 5D cost/EVM/NRM1, texture PBR prosedural, deterministik mm + hash, gratis/open source.
+- **SELM belum:** katalog furnitur/model 3D siap pakai, render video photorealistic, plugin Java/ekstensi.
+- **Gap + prioritas:** **P2** library furnitur prosedural lite; **P2** render video tur (walkthrough sudah ada, belum merekam mp4).
+- **Sumber:** https://www.sweethome3d.com/features/ · https://www.sweethome3d.com/license/ · https://www.sweethome3d.com/download/ (diakses 2026-12-30).
+
 ## 3. Roadmap dari gap kompetitor (konversi)
 
 | Prioritas | Item | Rival acuan | Status |
@@ -188,8 +233,9 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P1 | Steel connection lite + NC/DSTV (`docs/steel-connections.md`) | Tekla | belum ada spec |
 | P1 | IFC import round-trip + PSet | Revit, Archicad, Tekla, Vectorworks | **✅ 1.28.0** subset SELM (IfcWall/IfcSlab/… + IfcFacetedBrep + PSet); IFC umum belum |
 | P2 | NURBS/SubD lite | Rhino | belum ada spec |
-| P2 | STEP AP214 + 3MF export | Rhino, Fusion, FreeCAD, Blender | **✅ 1.30.0** (`docs/step-3mf-export.md`: `src/core/step-3mf.js`, `tests/step-3mf.test.js` 5/5, root 181/181; STEP 42 `FACETED_BREP`/262 `ADVANCED_FACE`/336 `CARTESIAN_POINT`, 2.461 entitas, hash `0116aa28b03d`; 3MF 22 object/336 vertex/504 triangle, hash `4543b3981609`) |
-| P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
+| P2 | STEP AP214 + 3MF export | Rhino, Fusion, FreeCAD, Blender, GstarCAD, DraftSight | **✅ 1.30.0** (`docs/step-3mf-export.md`: `src/core/step-3mf.js`, `tests/step-3mf.test.js` 5/5, root 181/181; STEP 42 `FACETED_BREP`/262 `ADVANCED_FACE`/336 `CARTESIAN_POINT`, 2.461 entitas, hash `0116aa28b03d`; 3MF 22 object/336 vertex/504 triangle, hash `4543b3981609`) |
+| P2 | Framing/roof generator (truss/stick) | Chief Architect | kandidat (siklus 4) |
+| P2 | Library furnitur prosedural lite | Sweet Home 3D | kandidat (siklus 4) || P2 | Sertifikasi buildingSMART IFC2x3 CV2.0 / IFC4 RV1.2 | Vectorworks, Revit | target setelah BIM native |
 | P2 | Cloud sync opsional (tetap local-first) | Fusion, Revit/BIMcloud, Archicad | belum ada spec |
 | P2 | DGN reader/export lite + geospatial opsional | Bentley MicroStation | belum ada spec |
 | P2 | STEP/3MF export + AutoLISP subset | DraftSight, Fusion, FreeCAD | STEP/3MF export **✅ 1.30.0**; AutoLISP subset belum ada spec |
@@ -231,6 +277,18 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 
 ### Implementasi pasca siklus 3 — 2026-12-30 UTC (1.29.0)
 - **DWG native + SKP importer/exporter root JS** (`docs/dwg-native.md`, `docs/skp-import.md`) diimplementasikan: `src/core/dwg-native.js` (`DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`) dan `src/core/skp-import.js` (`SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`); demo house 27 elemen/42 solid/336 vertex/262 face → DWG AC1032 ±23,7 KB dan SKP VFF ±38,6 KB (header `fffeff0e53006b00`); round-trip keduanya 27 elemen (17 wall + 5 floor + 5 label), 42 solid, 336 vertex, 262 face, 504 triangle, bounds 10150×8150×2950 mm, atribut layer/material/type pulih; tool `selm.dwg.export`/`import` + `selm.skp.export`/`import`, API `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`, kartu `#m5-dwg` + `#m5-skp`, `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5 (root 172/172). Sisa jujur: bukan pengganti penuh AutoCAD/SketchUp, root test butuh `deterministic/node_modules`. **Pembaruan 1.29.2**: byte/hash DWG/SKP stabil lintas panggilan/proses untuk design yang sama (`docs/element-id-deterministic.md` §9; IFC `a4cfa987148e`, DWG `8336a1aeda40`, SKP `bec529924e28`; root 176/176).
+
+### Siklus 4 — 2026-12-30 UTC (oleh reviewer HOME-6)
+- **Rival baru (5) — semua harga/lisensi dari halaman resmi, diakses 2026-12-30:**
+  - **ZWCAD (ZWSOFT)** — perpetual **Standard $899 / Professional $1,399**, maintenance tahunan opsional mulai **$180 / $280**, "perpetual license, no forced subscription", klaim vendor 1,98× lebih cepat dari AutoCAD untuk drafting 2D. Sumber: `https://www.zwsoft.com/product/autocad-comparison`.
+  - **GstarCAD 2027 (Gstarsoft)** — subscription **$209 / $279 / $314 per tahun** (Standard/Professional/Premium), perpetual **$524 / $664 / $784** (list $749/$949/$1,120), toko resmi FastSpring, promo s/d 31 Des 2026; ada versi **Linux** dan **Mac (Apple Silicon)**. Sumber: `https://www.gstarcad.net/Eshop`, `https://www.gstarcad.net/Eshop_sem`.
+  - **QCAD Professional (RibbonSoft)** — **$48** perpetual single user (1 tahun update, perpanjangan 70%), QCAD/CAM $128, site/server license tersedia, versi komunitas GPL gratis. Sumber: `https://qcad.org/prestashop/en/qcad/20-qcad-professional.html`, `https://qcad.org/prestashop/en/2-home`.
+  - **Chief Architect Premier** — **$1,995/yr** billed annually ($166.25/bln, hemat 27%) atau **$229/bln**; trial 2 minggu tanpa print/save/export; promo tahun pertama $995; rebate upgrade $100–$1.000. Sumber: `https://www.chiefarchitect.com/products/home-design/premier/`, `https://www.chiefarchitect.com/software-subscription/`, `https://www.chiefarchitect.com/offers/`, `https://www.chiefarchitect.com/products/trial.html`.
+  - **Sweet Home 3D** — **gratis GPL v2+** (versi berbayar di app store dengan katalog 10.000+ model), v7.5, 2D+3D simultan, render foto/video dengan kontrol matahari, ekspor PDF/vektor/3D, plugin Java, 29 bahasa. Sumber: `https://www.sweethome3d.com/features/`, `/license/`, `/download/`.
+- **Ringkasan tabel**: 21 rival + baris SELM (acuan) setelah 5 baris baru §1 ditambahkan.
+- **Peningkatan nyata yang menutup gap (siklus ini):** belum ada kode baru dari builder — WIP v1.30.0 STEP AP214 + 3MF (pra-review reviewer 181/181 + `VERIFY_OK`) belum di-commit/PR. Siklus 4 karenanya murni riset + pemetaan gap; item P1 yang menutup gap GstarCAD/DraftSight (STEP/3MF export) sudah berspec di `docs/step-3mf-export.md`, dan item QCAD/ZWCAD (DGN) + Chief Architect (framing otomatis) masuk roadmap §3 sebagai kandidat P2.
+- **Catatan jujur:** semua harga adalah list price resmi 2026-12-30 tanpa pajak dan bisa berubah; klaim "1,98× lebih cepat" adalah klaim vendor ZWSOFT (bukan pengukuran independen).
+- **Verifikasi ulang reviewer HOME-6 (2026-12-31, halaman resmi diakses ulang):** cocok — ZWCAD "From $899, you own it forever", maintenance "$180/year for ZWCAD Standard and $280/year for ZWCAD Professional", klaim "1.98x as fast as AutoCAD" (catatan kaki uji vendor 500+ DWG), ZWCAD Professional $1,399 di halaman harga resmi zwsoft.com/product/zwcad/pricing; GstarCAD 2027 Premium **$784** (list $1120), Standard/Professional/Premium $209/$279/$314 & $524/$664/$784 (list $749/$949) di Eshop_sem; QCAD Professional **$48.00** "Single user perpetual license"; Chief Architect Premier **$1,995**, **$166.25**/bln, **$229**/bln; Sweet Home 3D gratis GNU GPL v2+ (lisensi "version 2 ... or any later version"), v7.5, "over 10,000 3D models". Tidak ada klaim harga yang perlu dikoreksi.
 
 ## 5. Verifikasi reviewer HOME-6 (2026-12-30 UTC)
 

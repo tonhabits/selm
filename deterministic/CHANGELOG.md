@@ -3,6 +3,13 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.29.1 — elementId deterministik (root JS) + rilis
+
+- `src/core/design-graph.js`: `nextId` deterministik (tanpa `Date.now().toString(36)`), `createDesign().id` = `dsg_0001`; demo house 27 id identik di dua proses segar (`wall_0001..wall_0017`, `floor_0001..floor_0005`, `label_0001..label_0005`).
+- Teks/hash IFC kini identik lintas proses (72.205 karakter, sha256-12 `a4cfa987148e`); byte DWG/SKP masih bervariasi karena metadata writer pihak ketiga (`R2007Random`, GUID/waktu openskp) — jujur, tidak diklaim lebih.
+- `tests/element-id.test.js` 4/4 baru → root **172 → 176/176**; deterministic **56/56**; `cargo test --workspace --offline` **17/17**; `scripts/verify.sh` **VERIFY_OK** (`SELM Deterministic 1.29.1`).
+- Versi 1.29.1 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + manifest latest 1.29.1), `docs/release-notes/v1.29.1.md`, rilis `v1.29.1-deterministic` 60 aset + `.sha256`.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.0 reverifikasi PASS (steady state)
 
 - Tidak ada PR merged baru sejak `65f90f2` (PR terakhir tetap #46 `c4f9bd2`); `HEAD == origin/main == 65f90f2`; worktree bersih. Tidak ada branch fitur baru dari builder.

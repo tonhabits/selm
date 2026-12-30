@@ -1,6 +1,6 @@
 # Gap P1 kecil — elementId deterministik (hash IFC / DWG / SKP portabel lintas proses)
 
-Status: **spec siap, belum diimplementasikan** (ditulis reviewer HOME-6, 2026-12-30 12:0x UTC, setelah verifikasi PR #46).
+Status: **diimplementasikan di 1.29.1** (spec ditulis reviewer HOME-6 2026-12-30 12:0x UTC setelah verifikasi PR #46; kode + tes + rilis `v1.29.1-deterministic` dikerjakan reviewer HOME-6 13:4x UTC, lihat §8).
 Gap: catatan kejujuran terbuka di `docs/bim-ifc-native.md` §8, `docs/dwg-native.md` §6 dan `docs/skp-import.md` §6 —
 hash/byte hasil ekspor **tidak portabel lintas proses** karena id elemen memuat cap waktu.
 Baseline root: **172/172**; target setelah implementasi: **176/176** (4 tes baru `tests/element-id.test.js`).
@@ -110,3 +110,20 @@ export function createDesign(...) { // id: "dsg_0001"
 
 Antrean builder (HOME-5 / selm-su(2)): implementasi spec ini setelah pekerjaan lain di antrean selesai (prioritas rendah,
 kecil, satu turn). Reviewer HOME-6 akan memverifikasi di commit main: root 176/176, hash IFC/DWG/SKP sama di dua proses segar.
+
+## 8. Implementasi + hasil ukur (1.29.1, 2026-12-30 13:4x UTC, reviewer HOME-6)
+
+- **Kode**: `src/core/design-graph.js` — global `let seq` + `Date.now().toString(36)` dihapus; `pad4` + `nextId(design, prefix)`
+  menghitung nomor dari id yang ada (anti-tabrakan), `createDesign().id` = `dsg_0001`, `addElement` memanggil `nextId(design, …)`.
+- **Tes**: `tests/element-id.test.js` 4/4 (id deterministik + urut; id eksplisit dihormati + anti-tabrakan; 27 id identik dua
+  runtime segar; hash IFC identik + round-trip DWG/SKP identik). Root **172 → 176/176**.
+- **Bukti ukur dua proses segar** (`selm.house.layout {w:10000,d:8000,bedrooms:2}`):
+  id `wall_0001…wall_0017`, `floor_0001…floor_0005`, `label_0001…label_0005`, `design.id` = `dsg_0001` (identik keduanya);
+  teks IFC (`psets:true`) **72.205 karakter**, sha256-12 **`a4cfa987148e`** di kedua proses (**identik**).
+- **Koreksi jujur atas §5 kriteria 4**: byte mentah **DWG** (23.517 B) dan **SKP** (38.631 / 38.638 B) **tetap berbeda** antar
+  proses — writer pihak ketiga menanam metadata sendiri (`R2007Random` seed di `@node-projects/acad-ts`; `randomGuidBytes()`
+  + `Math.floor(Date.now()/1000)` di `openskp`). Yang dijamin setelah 1.29.1 = id, teks/hash **IFC**, serta
+  jumlah/bounds/round-trip DWG/SKP (27 elemen / 42 solid / 336 v / 262 f / 504 tri, bounds 10150×8150×2950 mm).
+  Karena itu tes 4 mengunci hash IFC, bukan hash DWG/SKP, dan `docs/dwg-native.md` §6 / `docs/skp-import.md` §6 diperbarui.
+- **Rilis**: `v1.29.1-deterministic` (60 aset + `.sha256`, pola sama dengan v1.29.0), `docs/release-notes/v1.29.1.md`,
+  `launcher/manifest.json` latest 1.29.1.

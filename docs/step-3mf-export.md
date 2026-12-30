@@ -6,7 +6,7 @@ Gap: catatan kejujuran terbuka `MODEL_HONESTY_NOTES` di `src/core/model-export.j
 `docs/replace-all-matrix.md` §akhir ("JS PDF/STEP/3MF"). STEP dan 3MF sudah lama jadi
 format tukar wajib di alur CAD/CAM-CNC dan slicer 3D print; sekarang SELM hanya bisa
 GLB/OBJ/STL/IFC di root JS.
-Baseline root: **172/172**; target setelah implementasi: **177/177** (5 tes baru `tests/step-3mf.test.js`).
+Baseline root saat spec ditulis: **172/172** → sesudah `elementId` deterministik (1.29.1) baseline menjadi **176/176**; target setelah implementasi: **181/181** (5 tes baru `tests/step-3mf.test.js`).
 
 ## 1. Kenapa gap ini nyata (terukur, 2026-12-30)
 

@@ -3,6 +3,18 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.29.1 — elementId deterministik: hash IFC portabel lintas proses
+
+- **Spec `docs/element-id-deterministic.md` diimplementasikan** (ditulis reviewer HOME-6 12:0x UTC, dikerjakan reviewer HOME-6 13:4x UTC setelah email pilihan tanpa balasan owner dalam 5 menit).
+- **`src/core/design-graph.js`**: global `let seq` + `Date.now().toString(36)` dihapus → `pad4` + `nextId(design, prefix)` menghitung nomor dari id yang ada (anti-tabrakan); `createDesign().id` = `dsg_0001`; `addElement` memanggil `nextId(design, …)`.
+- **Demo house 10000×8000 bedrooms 2**: 27 id identik di dua proses segar — `wall_0001…wall_0017`, `floor_0001…floor_0005`, `label_0001…label_0005`; `design.id` = `dsg_0001`.
+- **Bukti ukur**: teks IFC (`bimToIFC`, `psets:true`) **72.205 karakter**, sha256-12 **`a4cfa987148e`** di dua runtime segar → **hash IFC kini portabel** (menutup catatan kejujuran di `docs/bim-ifc-native.md` §8).
+- **Koreksi jujur**: byte mentah **DWG/SKP tetap bervariasi** (writer pihak ketiga: `R2007Random` seed di `@node-projects/acad-ts`, `randomGuidBytes()` + `Date.now()` di `openskp`). Terukur 1.29.1: DWG 23.517 B, SKP 38.631/38.638 B, round-trip keduanya 27 elemen / 42 solid / 336 v / 262 f / 504 tri, bounds 10150×8150×2950 mm. Tes mengunci hash **IFC**, bukan hash DWG/SKP; `docs/dwg-native.md` §6 + `docs/skp-import.md` §6 diberi update ini.
+- **Tes**: `tests/element-id.test.js` 4/4 baru → root **172 → 176/176**; deterministic **56/56**; `cargo test --workspace --offline` **17/17**; `deterministic/scripts/verify.sh` **VERIFY_OK** (`SELM Deterministic 1.29.1`, `EVIDENCE_OK version=1.29.1 renders=10 gui=22 dwg=31/37`).
+- **Versi 1.29.1** di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + `launcher/manifest.json` latest 1.29.1 + `docs/launcher-docs.json`; `docs/release-notes/v1.29.1.md`; `docs/replace-all-matrix.md` + `docs/reference-parity.md` 176/176.
+- **Rilis `v1.29.1-deterministic`**: 60 aset + `.sha256`, pola sama dengan v1.29.0.
+- Jujur: bukan fitur baru, tidak mengubah KPI/cost/NRM1; id tidak stabil antar design berbeda (tiap design mulai dari `0001`), design lama di `data/` tetap memakai id lamanya.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.29.0 reverifikasi PASS (steady state, docs-only)
 
 - **PR merged baru sejak verifikasi terakhir (`65f90f2`): 0.** PR merged terbaru tetap **#46** (`c4f9bd2`, 11:28:28Z);

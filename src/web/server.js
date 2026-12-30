@@ -16,6 +16,7 @@ import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.j
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
+import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -599,6 +600,27 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           areaM2: designSummary(runtime.project.design).floorAreaM2,
         });
         return sendJson(res, 200, { ok: true, ...plan });
+      }
+
+      if (req.method === "GET" && path === "/api/feature-tree") {
+        const design = runtime.project.design;
+        const tree = buildFeatureTree(design);
+        return sendJson(res, 200, { ok: true, tree, rows: flattenFeatureTree(tree), summary: featureTreeSummary(design) });
+      }
+
+      if (req.method === "GET" && path === "/api/feature-tree.csv") {
+        const csv = featureTreeToCSV(buildFeatureTree(runtime.project.design));
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-feature-tree.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "POST" && path === "/api/feature-tree/toggle") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        const updated = toggleFeatureGroup(runtime.project.design, body.layer, body.visible);
+        if (!updated) return sendJson(res, 400, { ok: false, error: `Unknown layer: ${body.layer}`, errors: [`Unknown layer: ${body.layer}`] });
+        const report = verifyDesign(runtime.project.design);
+        if (!report.ok) return sendJson(res, 400, { ok: false, error: "verifyDesign failed after layer toggle", errors: report.errors || [], report });
+        return sendJson(res, 200, { ok: true, layers: runtime.project.design.layers });
       }
 
       if (req.method === "GET" && path === "/api/earned-value") {

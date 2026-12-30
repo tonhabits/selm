@@ -3,6 +3,7 @@ import { buildEarnedValue, plannedFraction } from "/core/earned-value.js";
 import { baselineCashFlow, baselineDiff } from "/core/baseline.js";
 import { elementRefs } from "/core/element-refs.js";
 import { normalizeReview, reviewSummary } from "/core/sheet-review.js";
+import { flattenFeatureTree, searchFeatureTree } from "/core/feature-tree.js";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -63,6 +64,7 @@ const state = {
   sheetId: "A-101",
   sheetLoaded: null,
   sheetReview: null,
+  featureTreeData: null,
   resetArmed: false,
   resetTimer: null,
   lastM5Paint: 0,
@@ -1948,10 +1950,91 @@ function renderMonthlySpendSVG(months, day) {
   return parts.join("");
 }
 
+const treeCollapsed = new Set();
+
+function drawFeatureTree(data) {
+  const host = $("m5-tree");
+  if (!host) return;
+  const tree = data?.tree;
+  if (!tree) {
+    host.innerHTML = `<li class="m5-tree-empty">Feature tree belum tersedia.</li>`;
+    return;
+  }
+  const summary = data.summary || {};
+  const q = $("m5-tree-search")?.value || "";
+  const searching = Boolean(String(q).trim());
+  const filtered = searchFeatureTree(tree, q);
+  const rows = flattenFeatureTree(filtered);
+  const groups = new Map((tree.children || []).map((g) => [g.layer, g]));
+  const tabBtn = document.querySelector('#m5-tabs button[data-m5="tree"]');
+  if (tabBtn) tabBtn.textContent = `Tree ${summary.groups ?? (tree.children || []).length}`;
+  const meta = $("m5-tree-meta");
+  if (meta) meta.textContent = `${summary.groups ?? 0} grup · ${summary.elements ?? 0} elemen · hash ${summary.hash || "—"}`;
+  const lines = [];
+  let collapsedLayer = null;
+  for (const row of rows) {
+    if (row.depth === 0) continue;
+    if (row.kind === "group") {
+      const group = groups.get(row.layer);
+      const visible = !(state.layersVisible[row.layer] === false || state.design?.layers?.[row.layer]?.visible === false || group?.visible === false);
+      const collapsed = !searching && treeCollapsed.has(row.layer);
+      collapsedLayer = collapsed ? row.layer : null;
+      lines.push(`<li class="m5-tree-row group" data-tree-group="${esc(row.layer)}" style="padding-left:${row.depth * 14}px">
+        <span class="m5-tree-caret">${collapsed ? "▸" : "▾"}</span>
+        <span class="m5-tree-label">${esc(row.label)}</span>
+        <span class="m5-tree-count">${esc(row.count)}</span>
+        <button class="btn ghost small" data-tree-toggle="${esc(row.layer)}" title="${visible ? "Hide layer" : "Show layer"}">${visible ? "Hide" : "Show"}</button>
+      </li>`);
+      continue;
+    }
+    if (collapsedLayer) continue;
+    const el = (state.design?.elements || []).find((e) => e.id === row.id);
+    const refs = el ? elementRefs(el) : null;
+    const chips = refs ? `<span class="m5-tree-refs">${refs.drawings.map((d) => `<button class="btn ghost small ref-chip" data-open-sheet="${esc(d.id)}" title="${esc(d.label)}">${esc(d.id)}</button>`).join("")}<button class="btn ghost small ref-chip" data-open-costplan="${esc(refs.costPlan.nrm1Code)}" title="${esc(refs.costPlan.rowKey)} / ${esc(refs.costPlan.nrm1RowKey)}">${esc(refs.costPlan.nrm1Code)}</button></span>` : "";
+    lines.push(`<li class="m5-tree-row element ${state.selectedId === row.id ? "selected" : ""}" data-tree-element="${esc(row.id)}" style="padding-left:${row.depth * 14}px">
+      <span class="m5-tree-id">${esc(row.id)}</span>
+      <span class="m5-tree-label">${esc(row.label)}</span>
+      <span class="m5-tree-count">${esc(row.type || "")}</span>
+      ${chips}
+    </li>`);
+  }
+  host.innerHTML = lines.length ? lines.join("") : `<li class="m5-tree-empty">Tidak ada fitur cocok dengan pencarian.</li>`;
+}
+
+async function renderFeatureTree() {
+  const host = $("m5-tree");
+  if (!host) return;
+  try {
+    const data = await api("/api/feature-tree");
+    if (!data?.ok) throw new Error(data?.error || "Feature tree gagal");
+    state.featureTreeData = data;
+    drawFeatureTree(data);
+  } catch (e) {
+    host.innerHTML = `<li class="m5-tree-empty">Feature tree: ${esc(e.message)}</li>`;
+  }
+}
+
+async function toggleTreeLayer(layer) {
+  const visibleNow = !(state.layersVisible[layer] === false || state.design?.layers?.[layer]?.visible === false);
+  const visible = !visibleNow;
+  try {
+    const res = await api("/api/feature-tree/toggle", { method: "POST", body: JSON.stringify({ layer, visible }) });
+    if (!res.ok) throw new Error(res.error || "Toggle layer gagal");
+    if (state.design) state.design.layers = res.layers || state.design.layers;
+    state.layersVisible[layer] = visible;
+    renderLayerList();
+    applyLayerVisibility();
+    await renderFeatureTree();
+    toast(`Layer ${layer}: ${visible ? "tampil" : "disembunyikan"}`, "ok");
+  } catch (e) {
+    toast(`Layer ${layer}: ${e.message}`, "err");
+  }
+}
+
 function renderModel5DView() {
   const tab = state.m5Tab || "model";
   $$("#m5-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.m5 === tab));
-  for (const id of ["model", "drawings", "programme", "cashflow", "costplan", "basis"]) {
+  for (const id of ["model", "drawings", "programme", "cashflow", "costplan", "tree", "basis"]) {
     const el = $(`m5-view-${id}`);
     if (el) el.classList.toggle("hidden", id !== tab);
   }
@@ -1960,6 +2043,7 @@ function renderModel5DView() {
   if (tab === "programme") renderProgramme();
   if (tab === "cashflow") renderCashflowView();
   if (tab === "costplan") renderCostPlan();
+  if (tab === "tree") renderFeatureTree();
   if (tab === "basis") renderBasis();
 }
 
@@ -3005,6 +3089,29 @@ function initModel5D() {
     if (!b) return;
     state.m5Tab = b.dataset.m5;
     renderModel5DView();
+  });
+  const treeHost = $("m5-tree");
+  if (treeHost) treeHost.addEventListener("click", (e) => {
+    const toggle = e.target.closest?.("[data-tree-toggle]");
+    if (toggle) { e.stopPropagation(); toggleTreeLayer(toggle.dataset.treeToggle); return; }
+    if (e.target.closest?.("[data-open-sheet],[data-open-costplan]")) return;
+    const group = e.target.closest?.("[data-tree-group]");
+    if (group) {
+      const layer = group.dataset.treeGroup;
+      if (treeCollapsed.has(layer)) treeCollapsed.delete(layer); else treeCollapsed.add(layer);
+      if (state.featureTreeData) drawFeatureTree(state.featureTreeData);
+      return;
+    }
+    const row = e.target.closest?.("[data-tree-element]");
+    if (row) {
+      selectElement(row.dataset.treeElement);
+      if (state.featureTreeData) drawFeatureTree(state.featureTreeData);
+    }
+  });
+  const treeSearch = $("m5-tree-search");
+  if (treeSearch) treeSearch.addEventListener("input", () => {
+    if (state.featureTreeData) drawFeatureTree(state.featureTreeData);
+    else renderFeatureTree();
   });
   $("m5-package-list").addEventListener("change", (e) => {
     const cb = e.target.closest?.("[data-pkg-toggle]");

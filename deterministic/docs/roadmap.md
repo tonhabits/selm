@@ -1,3 +1,12 @@
+## Selesai di 1.32.0 (Feature tree deterministik / project browser)
+
+- [x] `src/core/feature-tree.js`: `FEATURE_TREE_KINDS`, `buildFeatureTree`, `flattenFeatureTree`, `searchFeatureTree`, `featureTreeSummary` (`groups`, `elements`, `maxDepth`, `byLayer`, `emptyGroups`, `hash` 12 hex; SHA-256 pure JS tanpa `node:crypto` agar `/core/feature-tree.js` bisa diimpor browser), `featureTreeToCSV` (header `path,kind,id,type,count`, LF, escape kutip), `toggleFeatureGroup` (hanya layer yang ada; layer tak dikenal → `null`, tidak menambah layer). Grup layer urut `Object.keys(design.layers)` lalu layer tak dikenal alfabetis; daun urut `el.id`; elemen tanpa layer masuk grup `(no layer)`.
+- [x] Demo house 10000×8000: 3 grup (A-WALL 17 / A-FLOOR 5 / A-ANNO 5) / 27 elemen / 9 layer kosong / maxDepth 2 / hash `666b4fe3aa31` (runtime `SELM Project`); CSV 32 baris (header + 31 node) 2.143 B sha256 `0437832f24c4…`; determinisme dua panggilan + elemen ditambah terbalik tetap hash sama, daun urut id.
+- [x] Tool `selm.tree.summary` (+ `{csv:true}`) dan `selm.tree.toggle` (`verifyDesign` tetap `ok`); API `GET /api/feature-tree` (200 `{ok,tree,rows,summary}`), `GET /api/feature-tree.csv` (200 `text/csv`, attachment `selm-feature-tree.csv`), `POST /api/feature-tree/toggle` (200 `{ok,layers}`, layer salah 400); `/api/state` tidak berubah; UI tab `Tree` (`#m5-view-tree`, `#m5-tree-search`, `#m5-tree`, Hide/Show, chip ref, catatan kejujuran) + `renderFeatureTree` di `app.js`.
+- [x] `tests/feature-tree.test.js` 5/5 → root **191/191**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.32.0.
+- [x] **Version bump 1.32.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.32.0.
+- [x] Jujur: pohon fitur read-only deterministik grup layer → elemen; **bukan** riwayat parametrik sketch → pad → pocket / replay rebuild, tanpa sketch solver/constraint, bukan family editor/worksharing.
+
 ## Selesai di 1.31.0 (PDF export di root JS)
 
 - [x] `src/core/pdf-js.js`: `PDF_DEFAULTS`, `PAGE_KEYS` 8 halaman, `PDF_HONESTY_NOTES`, `pdfPagesFor`, `designToPDF`, `pdfSummary`, `validatePdf`; penulis PDF 1.4 tanpa dependensi (Helvetica base-14 F1/F2, xref nyata, `/Producer (SELM JS PDF)`, tanpa timestamp).

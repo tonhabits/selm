@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.32.0 — Feature tree deterministik (project browser) + rilis
+
+- `src/core/feature-tree.js` baru: `FEATURE_TREE_KINDS`, `buildFeatureTree`, `flattenFeatureTree`, `searchFeatureTree`, `featureTreeSummary`, `featureTreeToCSV`, `toggleFeatureGroup`; SHA-256 pure JS (tanpa `node:crypto`) supaya `/core/feature-tree.js` bisa diimpor browser; grup layer urut `Object.keys(design.layers)` lalu unknown alfabetis, daun urut id, `(no layer)`.
+- Demo house 10000x8000: 3 grup (A-WALL 17 / A-FLOOR 5 / A-ANNO 5) / 27 elemen / 9 layer kosong / maxDepth 2 / hash `666b4fe3aa31`; CSV 32 baris (header + 31 node) 2.143 B sha256 `0437832f24c4…`; tool `selm.tree.summary`/`selm.tree.toggle`, API `GET /api/feature-tree` + `/api/feature-tree.csv` + `POST /api/feature-tree/toggle`, tab `Tree` di 5D Model; `tests/feature-tree.test.js` 5/5 → root 191/191; deterministic 56/56; cargo 17/17; bump 1.32.0 + manifest latest 1.32.0; CHANGELOG + release-notes v1.32.0; jujur: read-only deterministik, bukan riwayat parametrik sketch→pad→pocket/replay rebuild.
+
 ## SELM Deterministic 1.31.0 — PDF export di root JS + rilis
 
 - `src/core/pdf-js.js` baru: penulis PDF 1.4 tanpa dependensi (Helvetica base-14 F1/F2, xref nyata, `/Producer (SELM JS PDF)`, tanpa timestamp), 8 halaman `PAGE_KEYS`, `PDF_HONESTY_NOTES`, `pdfPagesFor`/`designToPDF`/`pdfSummary`/`validatePdf`; `MODEL_FORMATS` + `pdf`, tool `selm.pdf.export`, API `/api/export/pdf` + `/api/pdf-js/summary`, kartu `#m5-pdfjs`.

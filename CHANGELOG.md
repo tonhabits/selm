@@ -3,6 +3,34 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — review run pasca PR #32 (steady state, run 1)
+
+- **Steady state, tidak ada PR merged baru** setelah PR #32 (`feat/bricks`, merge `9417749`, merged
+  2026-12-30T03:57:15Z, v1.23.0, sudah diverifikasi PASS): `gh pr list --state open` kosong; `gh issue list
+  --state all` hanya #14/#17/#22 (**CLOSED**); `gh release list` teratas tetap `v1.23.0-deterministic`
+  (2026-12-30T03:58:12Z); tidak ada branch fitur baru di origin (`feat/texture-pbr` belum ada).
+- Sync main: `git fetch origin --prune` tanpa perubahan; `HEAD == origin/main == 7fd212e`;
+  `git merge --ff-only origin/main` → *Already up to date*.
+- Verifikasi di `7fd212e`: root `npm test` **141/141 pass** (53,8 s); `deterministic/npm test` **56/56 pass**
+  (87,7 s); `cargo test --workspace --offline` **17/17 pass** (selm-core 3, selm-formats 6, selm-nano 3,
+  selm-render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `bash deterministic/scripts/verify.sh` →
+  **VERIFY_OK** (`web: SELM Deterministic 1.23.0`, `EVIDENCE_OK version=1.23.0 renders=10 gui=22 dwg=31/37`,
+  `node --check scripts` OK; native check di-skip karena binary release belum dibangun).
+- **Temuan operasional (bukan defect kode)**: port `4581` dipakai bersama — run pertama `verify.sh`
+  melaporkan `web: SELM Deterministic 1.24.0` karena loop builder paralel (worktree
+  `jam_01MB00RPWYWW0EE45X40Z3BYEX/selm`, branch `feat/bricks`, 37 file kotor, sedang menyiapkan v1.24.0
+  gap #15) menjalankan server-nya di port yang sama. Verifikasi diulang terisolasi: server reviewer di
+  `--port 4591` + `SELM_WEB_PORT=4591 bash deterministic/scripts/verify.sh` → `web: SELM Deterministic
+  1.23.0` + VERIFY_OK. Saran: tiap loop memakai port berbeda (atau `SELM_WEB_PORT`) agar health check
+  tidak tertukar antar-worktree.
+- Drift dokumen: **tidak ada** — versi 1.23.0 konsisten di `deterministic/package.json`,
+  `deterministic/rust/Cargo.toml`, `launcher/manifest.json` (latest 1.23.0), `src/web/server.js`,
+  `src/cli.js`, `src/mcp/server.js`, `src/recovery/index.js`; `docs/replace-all-matrix.md` baris #15/#14
+  masih status spec (⚠️ / ❌ 🔗); `docs/COMPETITORS.md` belum ada di main.
+- Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
+- Antrean: **v1.24.0 (gap #15 texture PBR + env map) sedang dikerjakan** builder di worktree terpisah
+  (branch `feat/bricks`), lalu gap #14 Blender bridge (`docs/blender-bridge.md`, 146 → 151/151).
+
 ## Unreleased — review run pasca PR #31 (steady state, run 3)
 
 - **Steady state, tidak ada PR merged baru** setelah PR #31 (`43d5b42`, data viz gap #17, v1.22.0):

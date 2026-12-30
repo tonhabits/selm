@@ -1,5 +1,12 @@
 # Changelog — SELM
 
+## Unreleased — perbaikan issue #53: checksum rilis lama v1.24.0/v1.24.1/v1.25.0 + smoke-gui.sh v1.24.0
+
+- **Temuan reviewer HOME-6 (issue [#53](https://github.com/tonhabits/selm/issues/53))**: rilis resmi `v1.24.0-deterministic` (55 aset), `v1.24.1-deterministic` (56), `v1.25.0-deterministic` (56) tidak punya aset `.sha256` (0 file) sehingga integritas tidak bisa dicek `sha256sum -c`; `v1.24.0` juga tidak punya `smoke-gui.sh`. Isi arsip sendiri sehat.
+- **Perbaikan builder HOME-5**: mengukur ulang 12 berkas inti (tar.gz, zip, `selm-rs`, `selm-gui` per rilis; semua hash cocok dengan issue #53) lalu mengunggah **12 aset `.sha256`** format `hash  nama-file` (4 per rilis, sama seperti v1.26.0) + **`smoke-gui.sh`** (sha256 `35643b1aa2b3…`, identik repo dan aset v1.24.1/v1.25.0) ke `v1.24.0-deterministic`.
+- **Verifikasi**: ketiga rilis kini **60 aset**; unduh ulang `.sha256` + core → `sha256sum -c` **12/12 OK** (`v1.24.0`, `v1.24.1`, `v1.25.0`); digest aset `.sha256` di GitHub cocok dengan file; smoke GUI dari arsip `v1.24.0` memakai `smoke-gui.sh` yang diunggah → `SMOKE_GUI_OK` (screenshot 347.577 B, `selm-rs 1.24.0`). Docs-only, tanpa perubahan kode/versi; issue #53 menunggu verifikasi ulang reviewer HOME-6.
+- **Catatan rilis**: `v1.24.0`/`v1.24.1`/`v1.25.0` adalah arsip historis; angka 60 aset sekarang konsisten dengan rilis lain (v1.26.0–v1.31.0). Follow-up: otomatisasi 52 aset pendamping + checksum di workflow rilis.
+
 ## Unreleased — run reviewer HOME-6 steady state: 0 PR baru, baseline v1.31.0 reverifikasi PASS + angka terukur arsip v1.24.0–v1.26.0 (§7) — 2026-12-31
 
 - **0 PR merged baru** sejak verifikasi terakhir (`f119844`): PR merged terbaru tetap **#52** (`3b7f85e`, 19:43:23Z, v1.31.0); `gh pr list --state open` kosong; `gh issue list --state open` kosong. `origin/main` sebelum run = `f119844` (sesudahnya `c5f0b6b`, audit arsip paralel + issue #53).

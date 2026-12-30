@@ -1,6 +1,6 @@
 # Feature Tree deterministik (Project Browser) — Spesifikasi & Kriteria
 
-Status: **spec siap, belum diimplementasikan** (gap #25 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: FreeCAD "parametric feature tree" di [`COMPETITORS.md`](COMPETITORS.md) §FreeCAD, prioritas **P1**).
+Status: **diimplementasikan di v1.32.0** (spec reviewer HOME-6 2026-12-31; diimplementasikan, diverifikasi, dan dirilis builder HOME-5 2026-12-31). Gap #25 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: FreeCAD "parametric feature tree" di [`COMPETITORS.md`](COMPETITORS.md) §FreeCAD, prioritas **P1**.
 Disusun reviewer (SELM-2, HOME-6) 2026-12-31 dari kode aktual `main` `523cee3`.
 Target: **v1.32.0**, root test **186 → 191/191** (5 tes baru `tests/feature-tree.test.js`), `deterministic` 56/56 dan cargo 17/17 tidak berubah.
 
@@ -80,6 +80,15 @@ Yang **tidak** diklaim: bukan riwayat parametrik sketch → pad → pocket seper
 ## 6. Kenapa ini P1
 
 FreeCAD (LGPL) sudah punya parametric feature tree + BIM Workbench; Revit/BricsCAD punya project browser hierarkis. SELM punya id elemen deterministik (`element-id-deterministic.md`), layer, dan referensi silang drawing/cost plan — pohon fitur adalah lapisan navigasi termurah untuk menutup gap "project browser" tanpa menyentuh kernel geometri, dan tidak mengubah perilaku default apa pun.
+
+## 7. Bukti implementasi (v1.32.0, terukur 2026-12-31)
+
+- **Tes**: `tests/feature-tree.test.js` **5/5** (grup demo house A-WALL 17 / A-FLOOR 5 / A-ANNO 5 total 27 + `(no layer)`; determinisme hash dua panggilan + elemen ditambah terbalik, daun urut id; search `"wall"` + CSV header/escape; toggle existing + unknown null; API/tool/UI). Root **191/191**; deterministic **56/56**; cargo **17/17**; `deterministic/scripts/verify.sh` **VERIFY_OK** (`web: SELM Deterministic 1.32.0`, `EVIDENCE_OK version=1.32.0`).
+- **Modul**: `src/core/feature-tree.js` — `FEATURE_TREE_KINDS`, `buildFeatureTree`, `flattenFeatureTree`, `searchFeatureTree`, `featureTreeSummary` (`groups`, `elements`, `maxDepth`, `byLayer`, `emptyGroups`, `hash` 12 hex; SHA-256 pure JS agar `/core/feature-tree.js` bisa diimpor browser tanpa `node:crypto`), `featureTreeToCSV`, `toggleFeatureGroup`; grup layer urut `Object.keys(design.layers)` lalu layer tak dikenal alfabetis; daun urut `el.id`; `(no layer)` untuk elemen tanpa layer; layer tak dikenal → `null` tanpa menambah layer.
+- **Demo house 10000×8000** (runtime `SELM Project`): **3 grup** (A-WALL 17 / A-FLOOR 5 / A-ANNO 5) / **27 elemen** / maxDepth 2 / 9 layer kosong (`emptyGroups: 9`) / hash `666b4fe3aa31`; CSV header `path,kind,id,type,count` + 31 baris node (root + 3 grup + 27 elemen) = 32 baris, 2.143 B, sha256 `0437832f24c47a47f7af88ef9f9d9e1531119ef955b7ecf4390bfc2ebed62567`; dua panggilan + elemen ditambah terbalik hash identik, daun urut id.
+- **Live API root `:4871`** (default server 38 elemen): `/api/health` → `1.32.0`; `GET /api/feature-tree` 200 `{ok:true,tree,rows,summary}` → 8 grup / 38 elemen / 47 baris / maxDepth 2 / `emptyGroups` 4 / hash `a6419c6dadc4`; `GET /api/feature-tree.csv` 200 `text/csv; charset=utf-8` attachment `selm-feature-tree.csv`, 3.265 B, 47 baris node + header, sha256 `58f22e2ff6884c05f977ec94efbf51ddeaddda814b6324aec4c7e9a4a7d22e70`; `POST /api/feature-tree/toggle` layer salah → 400, `A-WALL` false → 200 `{ok:true,layers}` lalu true → 200.
+- **Tool/UI**: `selm.tree.summary` (`{csv:true}` → CSV) + `selm.tree.toggle` (`verifyDesign` tetap `ok`); `index.html` tab `Tree` (`data-m5="tree"`, `#m5-view-tree`, `#m5-tree-search`, `#m5-tree`, judul `FEATURE TREE`, catatan kejujuran); `app.js` `renderFeatureTree()` memakai `flattenFeatureTree` + `searchFeatureTree` dari `/core/feature-tree.js`, Hide/Show via POST + refresh 3D, pilih elemen lewat `state.selectedId` + `renderInspector()`, chip drawing/cost plan; badge tab `Tree 3` pada demo house.
+- **Versi/rilis**: bump 1.32.0 seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.32.0 + entry baru, `docs/launcher-docs.json`, `tests/launcher.test.js`); rilis `v1.32.0-deterministic` target **60 aset** (8 inti + 52 pendamping) + 4 `.sha256` + smoke arsip (detail final di `docs/release-notes/v1.32.0.md`).
 
 ## Verifikasi ulang reviewer HOME-6 (2026-12-31 01:4x WIB)
 

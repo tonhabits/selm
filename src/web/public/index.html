@@ -180,6 +180,7 @@
                 <button data-m5="programme">Programme</button>
                 <button data-m5="cashflow">Cash flow</button>
                 <button data-m5="costplan">Cost plan</button>
+                <button data-m5="tree">Tree</button>
                 <button data-m5="basis">Basis</button>
               </nav>
               <div class="m5-view" id="m5-view-model">
@@ -289,6 +290,14 @@
                     <div class="m5-costplan-total" id="m5-costplan-total"></div>
                   </div>
                 </div>
+              </div>
+              <div class="m5-view hidden" id="m5-view-tree">
+                <div class="m5-tree-head">
+                  <div class="panel-title">FEATURE TREE <span id="m5-tree-meta"></span></div>
+                  <input id="m5-tree-search" class="mini-select m5-tree-search" type="search" placeholder="Cari layer / id / tipe…" autocomplete="off">
+                </div>
+                <div class="hint m5-tree-honesty">Pohon fitur read-only deterministik: grup layer → elemen, urut id, cari, pilih, dan Hide/Show layer lewat <code>design.layers[*].visible</code>. <b>Bukan</b> riwayat parametrik sketch → pad → pocket / replay rebuild, tanpa sketch solver/constraint, bukan family editor/worksharing.</div>
+                <ul id="m5-tree" class="m5-tree-list"></ul>
               </div>
               <div class="m5-view hidden" id="m5-view-basis">
                 <div class="m5-basis-grid">

@@ -45,6 +45,7 @@ import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.j
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
+import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -538,6 +539,29 @@ export function buildTools(runtime) {
       return { ok: true, format: "summary", pages: res.pages, pageKeys: res.pageKeys, sheet: res.sheet, bytesLength: res.bytesLength, hash: res.hash };
     }
     return { ok: true, format: "pdf", bytes: Buffer.from(res.bytes).toString("base64"), bytesLength: res.bytesLength, pages: res.pages, pageKeys: res.pageKeys, sheet: res.sheet, hash: res.hash, filename: PDF_DEFAULTS.FILENAME, defaults: { ...PDF_DEFAULTS } };
+  });
+
+  add("selm.tree.summary", "Return the deterministic read-only feature tree summary (layer groups → elements, sorted by id) for the current design; { csv: true } returns CSV.", {
+    type: "object",
+    properties: { csv: { type: "boolean" } },
+  }, async (args = {}) => {
+    if (args.csv === true) {
+      return { ok: true, format: "csv", csv: featureTreeToCSV(buildFeatureTree(runtime.project.design)) };
+    }
+    return { ok: true, ...featureTreeSummary(runtime.project.design) };
+  });
+
+  add("selm.tree.toggle", "Show or hide an existing layer group in the deterministic feature tree via design.layers[*].visible; verifyDesign must stay ok.", {
+    type: "object",
+    properties: { layer: { type: "string" }, visible: { type: "boolean" } },
+    required: ["layer"],
+  }, async (args = {}) => {
+    const layer = args.layer;
+    const updated = toggleFeatureGroup(runtime.project.design, layer, args.visible);
+    if (!updated) return { ok: false, error: `Unknown layer: ${layer}`, errors: [`Unknown layer: ${layer}`] };
+    const report = verifyDesign(runtime.project.design);
+    if (!report.ok) return { ok: false, error: "verifyDesign failed after layer toggle", errors: report.errors || [], report };
+    return { ok: true, layer, visible: updated.visible, layers: runtime.project.design.layers, report };
   });
 
   add("selm.blender.status", "Check whether Blender is installed for the headless bridge (script-only when absent).", { type: "object", properties: {} }, async () => blenderStatus());

@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — spec gap #26 steel connections lite + NC/DSTV CSV (docs-only)
+
+- Spec baru `docs/steel-connections.md` (gap #26, P1 Tekla): `src/core/steel-connections.js` (end plate 200×200×10 + 4× M16×40, `findJoints`, `steelConnections`, `steelConnToCSV`, `makeSteelConnections`), type `conn` layer `S-CONN` → package `frame`, takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg`, tool `selm.steel.connections`/`selm.steel.add`, API `/api/steel-connections` + CSV, `tests/steel-connections.test.js` 5/5, target v1.33.0 root 191 → 196/196. Acuan: 2 joint / 8 baut / 6,7851 kg. Tidak ada perubahan kode/versi (engine tetap 1.30.0).
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.30.0 reverifikasi PASS (181/56/17, VERIFY_OK); `npm install` segar gagal ETARGET openskp
 
 - 0 PR merged baru (terakhir tetap #48 v1.30.0), 0 issue terbuka. Baseline `523cee3` diverifikasi di worktree bersih: root **181/181**, deterministic **56/56**, cargo **17/17** (core 3, formats 6, nano 3, render 5), `scripts/verify.sh` (port 4791) → **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`). Live API: `/api/export/step` 200 209.138 B, `/api/export/3mf` 200 78.557 B, `/api/export/pdf` 404 (spec v1.31.0 belum diimplementasikan).

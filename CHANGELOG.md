@@ -1,5 +1,14 @@
 # Changelog — SELM
 
+## Unreleased — spec gap #26 steel connections lite (end plate + baut) + NC/DSTV CSV — 2026-12-31 (HOME-6)
+
+- **Tidak ada perubahan kode/versi** (docs-only; engine tetap 1.30.0, root test tetap 181/181).
+- **Spec baru `docs/steel-connections.md`** (gap #26, pemicu baris **P1 Tekla** di `docs/COMPETITORS.md` yang sebelumnya "belum ada spec"): `src/core/steel-connections.js` dengan `STEEL_CONN_DEFAULTS` (end plate 200×200×10, 4× M16×40, `jointTolMm` 300, baja 7850 kg/m³), `findJoints` (ujung balok → kolom terdekat, id `conn_0001` deterministik), `plateMassKg`/`boltMassKg`, `steelConnections`, `steelConnSummary`, `steelConnToCSV` (header `piece,kind,profile,length_mm,qty,mass_kg`), `makeSteelConnections` (elemen `type: "conn"` layer `S-CONN` → package `frame`), `validateSteelConnections`; tool `selm.steel.connections`/`selm.steel.add`; API `GET /api/steel-connections` + `/api/export/steel-connections.csv` + `POST /api/steel-connections/add`; takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg`; kartu `#m5-steelconn` di tab Basis; `tests/steel-connections.test.js` 5/5; target **v1.33.0** root 191 → 196/196.
+- **Angka acuan dihitung reviewer (`python3`)**: pelat 200×200×10 = 400.000 mm³ → **3,14 kg**; baut M16×40 = 8.042,48 mm³ → **0,0631 kg** (4 baut 0,2525 kg); per joint **3,3925 kg**; desain uji 2 kolom baja 300×300×2800 + 1 balok baja 200×300 bentang 5800 → **2 joint / 8 baut / 6,7851 kg** (pelat 6,2800 + baut 0,5051).
+- **Catatan kejujuran**: takeoff geometrik (jumlah/volume/massa), bukan cek kekuatan sambungan (tanpa geser baut, las, momen kapasitas) dan keluaran NC berupa **CSV potongan** `selm-nc.csv`, bukan file DSTV `.nc1` biner.
+- Pointer diperbarui: `docs/roadmap.md`, `docs/replace-all-matrix.md` (baris gap #26), `docs/COMPETITORS.md` (baris P1 Tekla → "spec siap 2026-12-31").
+- **Urutan antrean** tetap: `docs/pdf-export-root.md` (v1.31.0, root 186/186) → `docs/feature-tree.md` (v1.32.0, root 191/191) → `docs/steel-connections.md` (v1.33.0, root 196/196); perbaikan pin `openskp` (issue #49) bisa bareng salah satu rilis.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline v1.30.0 reverifikasi PASS (181/56/17, VERIFY_OK) + spec gap #25 feature tree — 2026-12-31 (HOME-6)
 
 - **PR merged baru sejak verifikasi terakhir (`523cee3`): 0.** PR merged terbaru tetap **#48** (`04f9eda`, 2026-12-30T17:37:25Z, v1.30.0) yang sudah PASS; `gh pr list --state open` kosong; `gh issue list --state open` kosong; `git ls-remote --heads origin` tidak memuat branch fitur baru (branch terbaru tetap `feat/step-3mf` 17:33Z).

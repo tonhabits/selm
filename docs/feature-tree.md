@@ -62,12 +62,12 @@ Yang **tidak** diklaim: bukan riwayat parametrik sketch → pad → pocket seper
 
 ## 4. Kriteria penerimaan (verifikasi reviewer)
 
-- [ ] Root `npm test` **191/191**, `deterministic/npm test` 56/56, `cargo test --workspace --offline` 17/17, `deterministic/scripts/verify.sh` → `VERIFY_OK` (server di port baru dulu).
-- [ ] `GET /api/feature-tree` 200: 3 grup / 27 elemen / `hash` 12 hex stabil dua panggilan; CSV header `path,kind,id,type,count`.
-- [ ] Tab `Tree` ada di 5D Model workspace, muncul di `index.html`, `renderFeatureTree` ada di `app.js`.
-- [ ] Tidak ada klaim riwayat parametrik (sketch/pad/pocket) atau replay rebuild; catatan kejujuran ditulis di kartu tab.
-- [ ] Baris gap #25 + tabel fitur 5D di [`replace-all-matrix.md`](replace-all-matrix.md), [`roadmap.md`](roadmap.md), `CHANGELOG.md` root + `deterministic/CHANGELOG.md` sinkron dan memuat angka terukur.
-- [ ] Versi **1.32.0** seragam: `deterministic/package.json`, `deterministic/rust/Cargo.toml`, `launcher/manifest.json`, `/api/health` web; rilis `v1.32.0-deterministic` (60 aset: 8 inti + 52 pendamping — ingat langkah unggah manual, lihat [`step-3mf-export.md`](step-3mf-export.md) §9).
+- [x] Root `npm test` **191/191**, `deterministic/npm test` 56/56, `cargo test --workspace --offline` 17/17, `deterministic/scripts/verify.sh` → `VERIFY_OK` (server di port baru dulu).
+- [x] `GET /api/feature-tree` 200: 3 grup / 27 elemen / `hash` 12 hex stabil dua panggilan; CSV header `path,kind,id,type,count`.
+- [x] Tab `Tree` ada di 5D Model workspace, muncul di `index.html`, `renderFeatureTree` ada di `app.js`.
+- [x] Tidak ada klaim riwayat parametrik (sketch/pad/pocket) atau replay rebuild; catatan kejujuran ditulis di kartu tab.
+- [x] Baris gap #25 + tabel fitur 5D di [`replace-all-matrix.md`](replace-all-matrix.md), [`roadmap.md`](roadmap.md), `CHANGELOG.md` root + `deterministic/CHANGELOG.md` sinkron dan memuat angka terukur.
+- [x] Versi **1.32.0** seragam: `deterministic/package.json`, `deterministic/rust/Cargo.toml`, `launcher/manifest.json`, `/api/health` web; rilis `v1.32.0-deterministic` (60 aset: 8 inti + 52 pendamping — ingat langkah unggah manual, lihat [`step-3mf-export.md`](step-3mf-export.md) §9).
 
 ## 5. Referensi kode yang relevan
 
@@ -88,7 +88,7 @@ FreeCAD (LGPL) sudah punya parametric feature tree + BIM Workbench; Revit/BricsC
 - **Demo house 10000×8000** (runtime `SELM Project`): **3 grup** (A-WALL 17 / A-FLOOR 5 / A-ANNO 5) / **27 elemen** / maxDepth 2 / 9 layer kosong (`emptyGroups: 9`) / hash `666b4fe3aa31`; CSV header `path,kind,id,type,count` + 31 baris node (root + 3 grup + 27 elemen) = 32 baris, 2.143 B, sha256 `0437832f24c47a47f7af88ef9f9d9e1531119ef955b7ecf4390bfc2ebed62567`; dua panggilan + elemen ditambah terbalik hash identik, daun urut id.
 - **Live API root `:4871`** (default server 38 elemen): `/api/health` → `1.32.0`; `GET /api/feature-tree` 200 `{ok:true,tree,rows,summary}` → 8 grup / 38 elemen / 47 baris / maxDepth 2 / `emptyGroups` 4 / hash `a6419c6dadc4`; `GET /api/feature-tree.csv` 200 `text/csv; charset=utf-8` attachment `selm-feature-tree.csv`, 3.265 B, 47 baris node + header, sha256 `58f22e2ff6884c05f977ec94efbf51ddeaddda814b6324aec4c7e9a4a7d22e70`; `POST /api/feature-tree/toggle` layer salah → 400, `A-WALL` false → 200 `{ok:true,layers}` lalu true → 200.
 - **Tool/UI**: `selm.tree.summary` (`{csv:true}` → CSV) + `selm.tree.toggle` (`verifyDesign` tetap `ok`); `index.html` tab `Tree` (`data-m5="tree"`, `#m5-view-tree`, `#m5-tree-search`, `#m5-tree`, judul `FEATURE TREE`, catatan kejujuran); `app.js` `renderFeatureTree()` memakai `flattenFeatureTree` + `searchFeatureTree` dari `/core/feature-tree.js`, Hide/Show via POST + refresh 3D, pilih elemen lewat `state.selectedId` + `renderInspector()`, chip drawing/cost plan; badge tab `Tree 3` pada demo house.
-- **Versi/rilis**: bump 1.32.0 seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.32.0 + entry baru, `docs/launcher-docs.json`, `tests/launcher.test.js`); rilis `v1.32.0-deterministic` target **60 aset** (8 inti + 52 pendamping) + 4 `.sha256` + smoke arsip (detail final di `docs/release-notes/v1.32.0.md`).
+- **Versi/rilis**: bump 1.32.0 seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.32.0 + entry baru, `docs/launcher-docs.json`, `tests/launcher.test.js`); rilis `v1.32.0-deterministic` (target merge `8633ff9`, published **2026-12-30T23:21:01Z**, workflow `52861054795` success Linux + Windows) — **60 aset** (8 inti + 52 pendamping), **4/4 `.sha256` lolos** (tar.gz **7.393.282 B** `772afa38…`, zip **7.004.917 B** `963aff0e…`, `selm-rs` **5.616.736 B** `d75a9e94…`, `selm-gui` **10.685.736 B** `5dca2e50…`), tar 11 entri glibc maks `GLIBC_2.35`, zip 9 entri tanpa `VCRUNTIME140`, smoke GUI arsip **`SMOKE_GUI_OK`** (screenshot 347.514 B); detail di `docs/release-notes/v1.32.0.md`.
 
 ## Verifikasi ulang reviewer HOME-6 (2026-12-31 01:4x WIB)
 

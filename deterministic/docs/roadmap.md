@@ -5,6 +5,7 @@
 - [x] Tool `selm.tree.summary` (+ `{csv:true}`) dan `selm.tree.toggle` (`verifyDesign` tetap `ok`); API `GET /api/feature-tree` (200 `{ok,tree,rows,summary}`), `GET /api/feature-tree.csv` (200 `text/csv`, attachment `selm-feature-tree.csv`), `POST /api/feature-tree/toggle` (200 `{ok,layers}`, layer salah 400); `/api/state` tidak berubah; UI tab `Tree` (`#m5-view-tree`, `#m5-tree-search`, `#m5-tree`, Hide/Show, chip ref, catatan kejujuran) + `renderFeatureTree` di `app.js`.
 - [x] `tests/feature-tree.test.js` 5/5 → root **191/191**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.32.0.
 - [x] **Version bump 1.32.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.32.0.
+- [x] Rilis `v1.32.0-deterministic` (target merge `8633ff9`, published **2026-12-30T23:21:01Z**, workflow `52861054795` success Linux + Windows) — **60 aset** (8 inti + 52 pendamping), **4/4 `.sha256` lolos** (tar.gz **7.393.282 B** `772afa38…`, zip **7.004.917 B** `963aff0e…`, `selm-rs` **5.616.736 B** `d75a9e94…`, `selm-gui` **10.685.736 B** `5dca2e50…`), tar 11 entri glibc maks `GLIBC_2.35`, zip 9 entri tanpa `VCRUNTIME140`, smoke GUI arsip **`SMOKE_GUI_OK`** (screenshot 347.514 B).
 - [x] Jujur: pohon fitur read-only deterministik grup layer → elemen; **bukan** riwayat parametrik sketch → pad → pocket / replay rebuild, tanpa sketch solver/constraint, bukan family editor/worksharing.
 
 ## Selesai di 1.31.0 (PDF export di root JS)

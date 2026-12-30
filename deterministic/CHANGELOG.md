@@ -10,6 +10,11 @@ Format: newest first. Each entry is backed by tests or measured evidence recorde
 - Versi 1.28.0 (JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock selm-* + manifest latest 1.28.0); CHANGELOG root + deterministic, `docs/release-notes/v1.28.0.md`, `docs/bim-ifc-native.md` status/checklist/bukti, `docs/COMPETITORS.md`, roadmap/matrix/reference-parity/portfolio/rust-app/replacement-matrix/loop-notes sinkron; root 162/162.
 - Verifikasi: root `npm test` 162/162; deterministic `npm test` 56/56; `verify.sh` VERIFY_OK (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; bukan `.rvt`/`.pln`, belum IFC import umum/sertifikasi buildingSMART.
 
+## Unreleased — siklus 3 kompetitor + spec P1 DWG native/SKP importer
+
+- `docs/COMPETITORS.md` siklus 3 (2026-12-30): AutoCAD 2027 annual $2,095/yr, monthly $260, 3-year $6,285/3 tahun (sumber resmi Autodesk); rival baru #16 Bonsai Studio (IFC native gratis di Blender, IfcOpenShell, Python API) dan #17 Snaptrude (cloud BIM + AI agent; Free $0, Pro $50/bln/$600/yr, Max $100/seat/bln billed yearly, Enterprise custom); total 17 rival.
+- Spec P1 `docs/dwg-native.md` dan `docs/skp-import.md` ditulis dengan angka terukur dari engine deterministic (`designToDwgBytes`/`designToSkpBytes`: 27 elemen, 42 solid, 336 vertex, 262 face, bounds 10150×8150×2950 mm; DWG AC1032 ±23,7 KB, SKP VFF ±38,6 KB); target root 162 → 167/167 per spec (172/172 bila keduanya).
+
 ## Unreleased — run reviewer HOME-6 (10:1x UTC): verifikasi PR #44 (BIM native IFC4 1.28.0) PASS
 
 - PR #44 `adedbf7` (fitur `64ddb1e`, merged 09:55:50Z) diverifikasi: `npm test` root **162/162**, deterministic **56/56**,

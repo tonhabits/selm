@@ -44,6 +44,7 @@ import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
 import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.js";
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
+import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -520,6 +521,23 @@ export function buildTools(runtime) {
       return { ok: true, format: "summary", objects: res.objects, vertices: res.vertices, triangles: res.triangles, bytesLength: res.bytesLength, hash: res.hash };
     }
     return { ok: true, format: "3mf", bytes: Buffer.from(res.bytes).toString("base64"), objects: res.objects, vertices: res.vertices, triangles: res.triangles, bytesLength: res.bytesLength, hash: res.hash, filename: TF3_DEFAULTS.FILENAME, defaults: { ...TF3_DEFAULTS } };
+  });
+
+  add("selm.pdf.export", "Export the design as a deterministic PDF 1.4 drawing set (wireframe schematic) in root JS, or return a summary; format=pdf returns base64 bytes.", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["pdf", "summary"] }, sheet: { type: "string" }, pages: { type: "array", items: { type: "string" } } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (format !== "pdf" && format !== "summary") return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["pdf", "summary"] };
+    const opts = {};
+    if (args.sheet !== undefined) opts.sheet = args.sheet;
+    if (args.pages !== undefined) opts.pages = args.pages;
+    const res = designToPDF(runtime.project.design, opts);
+    if (!res.ok) return { ok: false, error: res.error, errors: [res.error] };
+    if (format === "summary") {
+      return { ok: true, format: "summary", pages: res.pages, pageKeys: res.pageKeys, sheet: res.sheet, bytesLength: res.bytesLength, hash: res.hash };
+    }
+    return { ok: true, format: "pdf", bytes: Buffer.from(res.bytes).toString("base64"), bytesLength: res.bytesLength, pages: res.pages, pageKeys: res.pageKeys, sheet: res.sheet, hash: res.hash, filename: PDF_DEFAULTS.FILENAME, defaults: { ...PDF_DEFAULTS } };
   });
 
   add("selm.blender.status", "Check whether Blender is installed for the headless bridge (script-only when absent).", { type: "object", properties: {} }, async () => blenderStatus());
@@ -1133,7 +1151,7 @@ export function buildTools(runtime) {
 
   add("selm.export.model", "Export the design as a 3D model in JS: glb, obj (+mtl), stl (ascii or binary), ifc4, step (AP214 faceted) or 3mf; without format returns the export summary only.", {
     type: "object",
-    properties: { format: { type: "string", enum: [...MODEL_FORMATS, "mtl"] }, scale: { type: "number" }, binary: { type: "boolean" }, psets: { type: "boolean" }, summary: { type: "boolean" } },
+    properties: { format: { type: "string", enum: [...MODEL_FORMATS, "mtl"] }, scale: { type: "number" }, binary: { type: "boolean" }, psets: { type: "boolean" }, summary: { type: "boolean" }, sheet: { type: "string" }, pages: { type: "array", items: { type: "string" } } },
   }, async (args = {}) => {
     const design = runtime.project.design;
     if (!design.elements.length) return { ok: false, error: "No elements in design", errors: ["No elements in design"] };
@@ -1167,6 +1185,14 @@ export function buildTools(runtime) {
     if (format === "3mf") {
       const tf3 = meshTo3MF(meshes);
       return { ok: true, format, bytes: Buffer.from(tf3.bytes).toString("base64"), bytesLength: tf3.bytes.length, objects: tf3.objects, vertices: tf3.vertices, triangles: tf3.triangles, summary, hash: tf3.hash };
+    }
+    if (format === "pdf") {
+      const opts = {};
+      if (args.sheet !== undefined) opts.sheet = args.sheet;
+      if (args.pages !== undefined) opts.pages = args.pages;
+      const pdf = designToPDF(design, opts);
+      if (!pdf.ok) return { ok: false, error: pdf.error, errors: [pdf.error] };
+      return { ok: true, format, bytes: Buffer.from(pdf.bytes).toString("base64"), bytesLength: pdf.bytesLength, pages: pdf.pages, pageKeys: pdf.pageKeys, sheet: pdf.sheet, filename: pdf.filename, summary, hash: pdf.hash };
     }
     const ifc = meshToIFC(meshes, { psets: args.psets === true });
     return { ok: true, format, text: ifc.text, counts: ifc.counts, summary, hash: ifc.hash };

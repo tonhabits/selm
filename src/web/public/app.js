@@ -1535,6 +1535,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-skp-build")) { loadSkpCard(true); return; }
     if (e.target.closest?.("#btn-step-build")) { loadStep3mfCard(true); return; }
     if (e.target.closest?.("#btn-tf3-build")) { loadStep3mfCard(true); return; }
+    if (e.target.closest?.("#btn-pdf-build")) { loadPdfJsCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2279,6 +2280,7 @@ function renderBasis() {
   loadDwgCard(false);
   loadSkpCard(false);
   loadStep3mfCard(false);
+  loadPdfJsCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2542,6 +2544,24 @@ async function loadStep3mfCard(report) {
     if (report) toast(`STEP: ${s.solids} solid / ${s.faces} face · 3MF: ${t.objects} object / ${t.triangles} triangle`, "ok");
   } catch (err) {
     hostStep.innerHTML = `<div class="hint stress-fail">STEP/3MF: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadPdfJsCard(report) {
+  const host = $("pdf-summary");
+  if (!host) return;
+  try {
+    const s = await api("/api/pdf-js/summary");
+    if (!s || !s.ok) throw new Error((s && s.error) || "PDF summary gagal");
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">PDF 1.4 · <b>${esc(s.pages)}</b> halaman · sheet ${esc(s.sheet)} · ${esc(s.bytesLength)} B · hash ${esc(s.hash)}</div>
+      <div class="b-item">Halaman: ${(s.pageKeys || []).map((k) => esc(k)).join(", ")}</div>
+    </div>`;
+    const meta = $("pdf-meta");
+    if (meta) meta.textContent = `${s.pages} hal · ${s.hash}`;
+    if (report) toast(`PDF JS: ${s.pages} halaman · ${s.bytesLength} B · hash ${s.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">PDF JS: ${esc(err.message)}</div>`;
   }
 }
 

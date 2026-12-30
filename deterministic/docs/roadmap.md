@@ -1,3 +1,11 @@
+## Selesai di 1.31.0 (PDF export di root JS)
+
+- [x] `src/core/pdf-js.js`: `PDF_DEFAULTS`, `PAGE_KEYS` 8 halaman, `PDF_HONESTY_NOTES`, `pdfPagesFor`, `designToPDF`, `pdfSummary`, `validatePdf`; penulis PDF 1.4 tanpa dependensi (Helvetica base-14 F1/F2, xref nyata, `/Producer (SELM JS PDF)`, tanpa timestamp).
+- [x] Demo house 10000x8000 `index,plan` A3: 2 halaman `/Count 2`, `/MediaBox [0 0 1190.55 841.89]`, 5.572 B, hash `84bcb548d539`; A4 `[0 0 841.89 595.28]`, A2 `[0 0 1683.78 1190.55]`; determinisme lintas proses `Alpha`/`Beta`; `validatePdf` 3 cek.
+- [x] `MODEL_FORMATS` + `pdf`, tool `selm.pdf.export` + `selm.export.model {format:"pdf"}`, API `GET /api/export/pdf` + `/api/pdf-js/summary`, kartu `#m5-pdfjs` + `loadPdfJsCard`; `tests/pdf-js.test.js` 5/5 → root **186/186**; deterministic 56/56; cargo 17/17.
+- [x] **Version bump 1.31.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.31.0; issue #49 `openskp` `^1.11.0` ikut rilis.
+- [x] Jujur: PDF JS lembar garis skematik wireframe, bukan paritas visual `pdf.rs` (tanpa axon/raster/hatch/dimensi otomatis/PDF-A; footprint bbox mesh, label centroid, font base-14); `pdf.rs` Rust tetap ada.
+
 ## Selesai di 1.30.0 (STEP AP214 + 3MF export di root JS)
 
 - [x] `src/core/step-3mf.js`: `meshToSTEP` (42 FACETED_BREP / 42 CLOSED_SHELL / 262 ADVANCED_FACE / 262 FACE_OUTER_BOUND / 262 POLY_LOOP / 336 CARTESIAN_POINT, timestamp header konstan `1970-01-01T00:00:00`) + `meshTo3MF` (zip store-only + CRC32, 22 object / 336 vertex / 504 triangle, `unit="millimeter"`); `MODEL_FORMATS` + `MODEL_CONTENT_TYPES` memuat `step`/`3mf`.

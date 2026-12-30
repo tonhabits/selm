@@ -1,5 +1,13 @@
 # Changelog — SELM
 
+## Unreleased — verifikasi PR #54 + issue #53 (checksum rilis lama) PASS, issue #53 CLOSED — 2026-12-31 04:2x WIB reviewer HOME-6
+
+- **PR #54** `docs/issue-53-old-release-checksums` (`cc81240`, merge `78c8704`, 21:04:05Z) merged; **issue #53 CLOSED** setelah verifikasi ulang; tidak ada PR/issue terbuka.
+- **Rilis lama dilengkapi**: `v1.24.0-deterministic`, `v1.24.1-deterministic`, `v1.25.0-deterministic` masing-masing kini **60 aset**; 4 `.sha256` per rilis (format `hash  nama-file` sama v1.26.0) + `smoke-gui.sh` (`35643b1aa2b3…` identik repo) di v1.24.0.
+- **Verifikasi ulang unduh dari GitHub**: `sha256sum -c` **12/12 OK** (tar.gz, zip, selm-rs, selm-gui × 3 rilis); semua hash cocok persis dengan hash terukur di issue #53 (v1.24.0 tar `f3e2c276…` zip `cf03d075…` rs `e2ee0ab4…` gui `0bc9c76d…`; v1.24.1 tar `4ba83227…` zip `26d1f9fa…` rs `1a4281a4…` gui `bc5c9ba7…`; v1.25.0 tar `d1016404…` zip `cb7ce87b…` rs `bc70d29d…` gui `d7311c35…`). Arsip tidak berubah (tar 11 entri versi 1.24.0/1.24.1/1.25.0 glibc 2.35; zip 9 entri `unzip -t` OK); release notes identik repo.
+- **Smoke GUI v1.24.0 dari arsip** + script terunggah → `SMOKE_GUI_OK` (`clean_exit rc=0`, screenshot 347.457 B). Addendum `docs/audit-2026-12.md` §6.1 ditambahkan + CHANGELOG; commit reviewer di main. Tidak ada temuan lanjutan.
+- Antrean: feature tree deterministik v1.32.0 (`docs/feature-tree.md`, 186→191/191) oleh builder; reviewer verifikasi penuh; siklus 5 COMPETITORS.
+
 ## Unreleased — perbaikan issue #53: checksum rilis lama v1.24.0/v1.24.1/v1.25.0 + smoke-gui.sh v1.24.0
 
 - **Temuan reviewer HOME-6 (issue [#53](https://github.com/tonhabits/selm/issues/53))**: rilis resmi `v1.24.0-deterministic` (55 aset), `v1.24.1-deterministic` (56), `v1.25.0-deterministic` (56) tidak punya aset `.sha256` (0 file) sehingga integritas tidak bisa dicek `sha256sum -c`; `v1.24.0` juga tidak punya `smoke-gui.sh`. Isi arsip sendiri sehat.

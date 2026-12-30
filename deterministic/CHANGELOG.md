@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — verifikasi PR #54 + issue #53 (checksum rilis v1.24–v1.25) PASS, issue CLOSED
+
+- Ketiga rilis kini 60 aset + 4 .sha256 + smoke-gui.sh (v1.24.0); sha256sum -c 12/12 OK dari unduhan GitHub, hash cocok issue #53, arsip/notes tidak berubah; smoke GUI v1.24.0 arsip SMOKE_GUI_OK. Issue #53 CLOSED. Docs-only.
+
 ## Unreleased — perbaikan issue #53: checksum rilis lama v1.24.0/v1.24.1/v1.25.0 + smoke-gui.sh v1.24.0
 
 - Issue #53 (reviewer HOME-6): `v1.24.0`/`v1.24.1`/`v1.25.0` tanpa aset `.sha256` (v1.24.0 juga tanpa `smoke-gui.sh`); arsip sehat. Builder mengukur ulang 12 core asset (hash cocok issue), mengunggah 12 `.sha256` (4 per rilis) + `smoke-gui.sh` (`35643b1aa2b3…`) ke `v1.24.0`; ketiga rilis kini 60 aset; `sha256sum -c` 12/12 OK dari unduhan segar; smoke GUI arsip v1.24.0 `SMOKE_GUI_OK` (screenshot 347.577 B). Docs-only, tanpa bump versi; menunggu verifikasi reviewer.

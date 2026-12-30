@@ -151,8 +151,8 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Sumber:** https://www.draftsight.com/how-to-buy (diakses 2026-12-30; diverifikasi via web fetch 2026-12-30).
 
 ### 2.16 SELM — posisi jujur
-- **Unggul:** determinisme mm + hash, local-first tanpa langganan, DSL teks + verifier + critic loop, 5D Model (cost/EVM/NRM1/takeoff/BOM), CLI/MCP/agent, Rust path tracer PBR, walkthrough/critic/data-viz/brick-by-brick/texture PBR di JS, rilis Linux `.tar.gz` + Windows `.zip` tiap versi, launcher manager.
-- **Belum:** NURBS/SubD, visual programming, BIM authoring native/IFC penuh, render Cycles, cloud collaboration, DWG native, STEP/3MF, foto/HDRI Poly Haven asli.
+- **Unggul:** determinisme mm + hash, local-first tanpa langganan, DSL teks + verifier + critic loop, **visual programming node-graph deterministik** (evaluator + graph contoh, gap P0 ✅ 1.27.0), 5D Model (cost/EVM/NRM1/takeoff/BOM), CLI/MCP/agent, Rust path tracer PBR, walkthrough/critic/data-viz/brick-by-brick/texture PBR di JS, rilis Linux `.tar.gz` + Windows `.zip` tiap versi, launcher manager.
+- **Belum:** NURBS/SubD, kanvas node-graph drag-and-drop + plugin ecosystem, BIM authoring native/IFC penuh, render Cycles, cloud collaboration, DWG native, STEP/3MF, foto/HDRI Poly Haven asli.
 
 ## 3. Roadmap dari gap kompetitor (konversi)
 

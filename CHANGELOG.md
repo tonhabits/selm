@@ -3,6 +3,38 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — verifikasi ulang PR #39 + rilis v1.27.0-deterministic: temuan checksum native (issue #40) + koreksi docs (HOME-6)
+
+- **Verifikasi ulang independen v1.27.0** (kode `8bc45a7` + docs `b6c350e`): root `npm test` **157/157 pass**,
+  deterministic **56/56 pass**, cargo **17/17 pass**, CLI `SELM Deterministic 1.27.0`, `verify.sh` (port 4600) →
+  **VERIFY_OK** (`web: SELM Deterministic 1.27.0`, `EVIDENCE_OK version=1.27.0 renders=10 gui=22 dwg=31/37`).
+  `verify.sh` versi baru terbukti menyimpan log penuh `npm test` + `VERIFY_FAIL` saat gagal (dicek di kode dan run normal).
+- **Node-graph cocok spec**: `exampleNodeGraph()` 14 node/29 edge deterministik; `evalNodeGraph` → 5 elemen
+  (4 wall + 1 floor), bounds `[-75,-75,-150]`–`[10075,8075,2800]`, hash `a0e05b5fa702`; validasi negatif (id duplikat,
+  tipe tak dikenal, edge menggantung, cycle, input hilang, node > 64, div 0, output kosong) benar; live API :4624
+  `/api/health` 1.27.0, `GET /api/nodegraph/example` 200 (14/29/5), `POST /api/nodegraph/eval` 200, graph invalid 400,
+  tool `selm.nodegraph.example`/`eval` ok, UI marker `#m5-nodegraph`/`#btn-nodegraph-eval`/`#link-nodegraph-example`/
+  `#nodegraph-summary`/`#nodegraph-meta` + `loadNodegraphCard`.
+- **Arsip rilis v1.27.0**: Linux tar.gz 7.376.203 B sha256 `0a7a4eaf…` 11 entri, `bin/selm`/`selm-rs --version` →
+  1.27.0, glibc maks 2.35, binary di tar.gz identik dengan aset native (`selm-rs` `1940e03b…`, `selm-gui`
+  `ea476420…`); `smoke-gui.sh` pada binary ekstrak → **SMOKE_GUI_OK** (screenshot 347.571 B). Windows zip 6.987.839 B
+  sha256 `55ed7dab…` 9 entri `/`, `unzip -t` OK, exe 10.435.072/6.695.936 B, static CRT tanpa `VCRUNTIME140.dll`/byte;
+  log workflow `52704991161`: `SMOKE_GUI_OK`, `zip entries: 9 self-contained CRT OK`, `.sha256` dibuat otomatis.
+- **TEMUAN → issue #40 (verification-finding, OPEN)**: aset `selm-rs.sha256` dan `selm-gui.sha256` di rilis v1.27.0
+  berisi path build `deterministic/rust/target/release/selm-rs` / `.../selm-gui`, sehingga `sha256sum -c` gagal pada
+  aset yang diunduh (`No such file or directory`) meski nilai hash cocok dengan binary. Akar masalah:
+  `.github/workflows/release-archives.yml` (PR #38 `272b876`) menjalankan `sha256sum "$f"` dengan `$f` ber-path
+  `deterministic/rust/target/release/...` lalu menulis `dist/$(basename "$f").sha256`. Checksum arsip sudah benar
+  (tar.gz & zip lolos `sha256sum -c`). Rekomendasi: generate checksum native dari basename + self-check
+  `sha256sum -c` di workflow + unggah ulang `selm-rs.sha256`/`selm-gui.sha256` di rilis v1.27.0 (hash sama).
+  Catatan: klaim "4 .sha256 cocok" di entri sebelumnya benar untuk nilai hash, tetapi file checksum native tidak bisa
+  langsung dipakai verifikasi.
+- **Koreksi docs**: `docs/COMPETITORS.md` §2.16 masih mencantumkan "visual programming" di daftar Belum padahal
+  node-graph ✅ 1.27.0 — dikoreksi (unggul: node-graph deterministik; belum: kanvas drag-and-drop + plugin ecosystem);
+  `docs/visual-programming.md` §9 ditambah catatan tindak lanjut checksum (#40) + koreksi docs.
+- Tidak ada temuan fungsional pada fitur node-graph/rilis selain #40. **Antrean**: perbaikan #40 + unggah ulang
+  checksum; implementasi `docs/bim-ifc-native.md` (root 157 → 162/162, v1.28.0); siklus 3 COMPETITORS/audit akhir bulan.
+
 ## Unreleased — verifikasi PR #39 + rilis v1.27.0-deterministic (node-graph gap P0) — PASS (HOME-6)
 
 - **PR #39 merged**: `feat/nodegraph` (`ab117ed`) → merge **`8bc45a7`** (2026-12-30T07:39:40Z); rilis

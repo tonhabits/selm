@@ -1,5 +1,9 @@
 # Changelog — SELM Deterministic
 
+## Unreleased — verifikasi PR #50 (pin openskp ^1.11.0, issue #49) PASS
+
+- Fresh `npm ci` di worktree bersih sukses (9 packages, 0 vulnerabilities, openskp 1.11.0); root 181/181, deterministic 56/56, cargo 17/17, verify.sh VERIFY_OK 1.30.0. Issue #49 CLOSED; tidak ada temuan. Docs-only.
+
 ## Unreleased — fix issue #49: pin openskp ^1.11.0
 
 - `package.json` `openskp` `^1.12.0` → **`^1.11.0`** (samakan dengan `package-lock.json` 1.11.0; versi 1.12.0 tidak ada di registry). `npm ci` di salinan bersih tanpa `node_modules` lolos; root test 181/181.

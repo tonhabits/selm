@@ -3,6 +3,14 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS + pra-review WIP v1.30.0 (STEP/3MF)
+
+- Tidak ada PR merged baru sejak `eb84574` (PR terakhir tetap #47, v1.29.2); `gh pr list --state open` dan `gh issue list --state open` kosong; tidak ada branch `feat/step-3mf*` di origin.
+- Verifikasi baseline `eb84574` di worktree bersih terpisah (berurutan): root `npm test` **176/176**; deterministic `npm test` **56/56**; `cargo test --workspace --offline` **17/17** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `scripts/verify.sh` (port 4693) **VERIFY_OK** — `web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`.
+- Pra-review WIP v1.30.0 STEP AP214 + 3MF (uncommitted di worktree builder @ `b13591d`, belum ada PR) di worktree bersih terpisah: root **181/181** (5 tes `tests/step-3mf.test.js`), deterministic **56/56**, cargo **17/17**, `scripts/verify.sh` (port 4702) **VERIFY_OK** — `web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`; versi 1.30.0 konsisten di JS/Cargo/manifest, `181/181` sinkron di matrix + reference-parity + README/CHANGELOG ini, `docs/release-notes/v1.30.0.md` ada.
+- Probe angka WIP cocok spec: STEP 42 `FACETED_BREP` / 42 `CLOSED_SHELL` / 262 `ADVANCED_FACE` / 262 `POLY_LOOP` / 336 `CARTESIAN_POINT`, 2.461 entitas, 99.531 B, hash `9d2628ccf4f5` stabil; 3MF zip store 39.250 B, 22 object / 336 vertex / 504 triangle, hash `4067134e55af` stabil & byte sama; validate 3/3 keduanya; `MODEL_FORMATS` berisi `step` + `3mf`.
+- Catatan operasional: `scripts/verify.sh` membaca `/api/health` di port yang diminta — server lama yang tertinggal di port itu membuat health terbaca versi lama (kasus port `4681`, 1.29.1). Pakai port baru per run, matikan server verifikasi sesudahnya. Rilis `v1.29.2-deterministic` tetap 60 aset.
+
 ## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS (steady state)
 
 - Tidak ada PR merged baru sejak `ce837dc` (PR terakhir tetap #47, v1.29.2); `HEAD == origin/main == ce837dc`; worktree bersih; tidak ada branch fitur baru dari builder.

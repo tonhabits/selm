@@ -3,6 +3,42 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## Unreleased — run reviewer HOME-6: 0 PR baru, baseline 1.29.2 reverifikasi PASS; pra-review WIP v1.30.0 STEP/3MF (181/181)
+
+- **PR merged baru sejak verifikasi terakhir (`eb84574`): 0.** PR merged terbaru tetap **#47** (`ce837dc`, 13:47:31Z, v1.29.2);
+  `gh pr list --state open` kosong; `gh issue list --state open` kosong; tidak ada branch fitur baru di origin
+  (`git ls-remote --heads origin` tanpa `feat/step-3mf*`).
+- **Sync main**: `git fetch origin --prune`; `origin/main == eb84574`. Verifikasi dijalankan di **worktree bersih terpisah**
+  (`/tmp/selm-verify-eb8` @ `eb84574`) karena worktree bersama masih berisi WIP v1.30.0 builder (tidak disentuh).
+- **Verifikasi baseline `eb84574`** (berurutan): root `npm test` **176/176 pass**; deterministic `npm test` **56/56 pass**;
+  `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`);
+  `deterministic/scripts/verify.sh` (server `deterministic/src/cli.js web --port 4693`, `SELM_WEB_PORT=4693`) → **VERIFY_OK**
+  (`web: SELM Deterministic 1.29.2`, `EVIDENCE_OK version=1.29.2 renders=10 gui=22 dwg=31/37`, `scripts syntax OK`).
+- **Pra-review WIP v1.30.0 STEP AP214 + 3MF (uncommitted di worktree builder @ `b13591d`, belum ada PR)**: patch + 3 file baru
+  di-apply ke worktree bersih terpisah (`/tmp/selm-wip-review`) tanpa menyentuh worktree bersama → root `npm test`
+  **181/181 pass** (5 tes `tests/step-3mf.test.js`), deterministic **56/56 pass**, cargo **17/17 pass**,
+  `verify.sh` (port 4702) **VERIFY_OK** (`web: SELM Deterministic 1.30.0`, `EVIDENCE_OK version=1.30.0 renders=10 gui=22 dwg=31/37`);
+  versi 1.30.0 konsisten (JS/Cargo/manifest latest), `181/181` tersinkron di matrix (4) + reference-parity + README/CHANGELOG deterministic,
+  `docs/release-notes/v1.30.0.md` ada.
+- **Probe angka cocok spec `docs/step-3mf-export.md`** (demo house 10000×8000 bedrooms 2): STEP `ISO-10303-21;` … `END-ISO-10303-21;`,
+  `AUTOMOTIVE_DESIGN`, `.MILLI.`, **42 `FACETED_BREP` / 42 `CLOSED_SHELL` / 262 `ADVANCED_FACE` / 262 `FACE_OUTER_BOUND` /
+  262 `POLY_LOOP` / 336 `CARTESIAN_POINT`**, 2.461 entitas, teks 99.531 B, hash `9d2628ccf4f5` identik di dua panggilan;
+  3MF zip **store** `PK` 39.250 B, **22 object / 336 vertex / 504 triangle**, hash `4067134e55af` identik & byte sama;
+  `validateStep` 3/3 + `validate3mf` 3/3 OK; `MODEL_FORMATS` = glb,obj,stl,ifc,**step,3mf** + `MODEL_CONTENT_TYPES.step`/
+  `application/vnd.ms-package.3dmanufacturing-3dmodel+xml`; `MODEL_HONESTY_NOTES` tidak lagi mengklaim "tidak ada STEP/3MF".
+- **Live API WIP :4701** (root, design default 38 elemen): `/api/health` 1.30.0; `GET /api/export/step` → 200 `model/step`
+  attachment `selm-design.step` 203.727 B; `GET /api/export/3mf` → 200 `application/vnd.ms-package...` attachment `selm-design.3mf`
+  78.496 B (zip `PK`); `GET /api/step-3mf/summary` → 200 (step 84 solid/545 face); tool `selm.step.export` + `selm.3mf.export` ada;
+  kartu UI `#m5-step3mf` + `#step-summary`/`#tf3-summary`/`#link-step-export`/`#link-tf3-export`/`#btn-step-build`/`#btn-tf3-build`
+  di `index.html` + `loadStep3mfCard` di `app.js`. **Hasil pra-review: siap di-merge** (belum ada PR → belum ada keputusan PASS formal).
+- **Catatan operasional (bukan bug kode)**: `scripts/verify.sh` membaca `/api/health` di port yang diminta, jadi **server lama
+  yang tertinggal di port itu** membuat verifikasi melaporkan versi lama — run pukul 13:37 menyalakan server di `4681` dengan kode
+  1.29.1 sehingga health awal terbaca `1.29.1` walau `cli.js --version` 1.29.2. Pakai port baru yang belum terpakai per run
+  (dicek `ss -ltnp`) dan matikan server verifikasi setelah selesai.
+- **Drift versi/dokumen baseline `eb84574`**: tidak ada (1.29.2 di JS/Cargo/manifest/web health; matrix + parity 176/176).
+  Rilis `v1.29.2-deterministic` tetap **60 aset** (published 2026-12-30T13:48:14Z), tidak ada aset berubah.
+- **Perubahan repo run ini**: docs-only (entri CHANGELOG ini + `deterministic/CHANGELOG.md`), versi tidak di-bump.
+
 ## Unreleased — verifikasi ulang independen v1.29.1 + v1.29.2 (PR #47, determinisme elementId/IFC/DWG/SKP) (HOME-6, PASS)
 
 - **PR #47 merged** `ce837dc` (branch `feat/element-id-deterministic`, fitur `98db4eb` + `3aba484` + merge `9ee8145`,

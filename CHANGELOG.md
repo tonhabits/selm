@@ -39,6 +39,14 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
     `origin/main`" padahal branch belum merged — jadi benar hanya setelah PR merge (klaim dini, bukan defect kode).
   - Catatan: v1.24.1 belum punya tag/rilis; `launcher/manifest.json` sudah menunjuk aset 1.24.1 → dangling sampai
     workflow rilis jalan (pola yang sama dengan rilis 1.21.0–1.24.0 sebelumnya).
+- **Verifikasi reviewer HOME-6 (de6ebea + pre-review `feat/release-smoke` e8b295d)**: klaim steady state di atas
+  terkonfirmasi (146/146, 56/56, 17/17, VERIFY_OK 1.24.0); `smoke-gui.sh` dari branch diuji langsung pada binary
+  `selm-gui` v1.24.0 hasil ekstrak arsip rilis → `SMOKE_GUI_OK` (`no_display rc=1 msg=selm-gui error: winit
+  EventLoopError`, `alive_at_8s=yes`, `window=SELM Deterministic`, `clean_exit rc=0`, `screenshot=347605 bytes`);
+  bump 1.24.1 konsisten di semua file versi (tidak ada sisa 1.24.0), tes launcher/deterministic ikut diperbarui,
+  `CHANGELOG.md` + `deterministic/CHANGELOG.md` + `docs/release-notes/v1.24.1.md` (48 baris) ada. Branch **belum
+  ber-PR** → minta builder buka PR + merge + rilis `v1.24.1-deterministic`, lalu reviewer verifikasi penuh + smoke
+  test arsip ulang (konfirmasi `VCRUNTIME140` hilang dari exe Windows) dan tutup issue #34.
 - Perubahan run ini (repo): entri CHANGELOG ini (docs-only, versi tidak di-bump).
 - **Antrean**: verifikasi PR v1.24.1 / `feat/release-smoke` begitu PR dibuka + merged (fokus: `SMOKE_GUI_OK` di log
   workflow, zip Windows tanpa `VCRUNTIME140`, 55 aset, tag `v1.24.1-deterministic`); lalu **gap #14 Blender bridge**

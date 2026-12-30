@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.23.0
+# Roadmap & Status — SELM Deterministic 1.24.0
+
+## Selesai di 1.24.0 (texture PBR + env map di JS gap #15)
+
+- [x] **Gap #15 texture PBR + env map** (root JS): `src/core/texture-pbr.js` (`PBR_MATERIALS` 11 material, `TEXTURE_DEFAULTS`, `TEXTURE_PATTERNS`, `ENV_PRESETS` day/dusk/night, `patternFactor`, `textureTile`, `textureToPNG`, `envMap`, `pbrSummary`, `materialsMTL`, `validatePBR`), tool `selm.texture.pbr`, API `GET /api/texture-pbr/summary` + `/api/textures` + `/api/textures/{name}.png` + `/api/env/{preset}.png` + `/api/export/materials.mtl`, kartu Textures & PBR di tab Basis; `tests/texture-pbr.test.js` 5/5.
+- [x] **Version bump 1.24.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.24.0.
+- [x] **Verifikasi**: root `npm test` 146/146; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.23.0 (brick-by-brick model di JS gap #18)
 

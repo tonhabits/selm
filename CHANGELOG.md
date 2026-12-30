@@ -141,6 +141,36 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   141/141) — belum ada branch/PR. Kandidat spec lanjutan: #15 texture PBR / env map.
 - **Verifikasi independen reviewer HOME-6 (`cd73eb9`)**: klaim steady state cocok — HEAD `cdb00ba`, tidak ada PR/issue terbuka, release teratas `v1.22.0-deterministic`, root 136/136, det 56/56, cargo 17/17, `verify.sh` VERIFY_OK 1.22.0; target antrean #18 sudah 136 → 141/141. Tidak ada drift.
 
+## 1.24.0 — texture PBR + env map di JS (gap #15) + track kompetitor + rilis
+
+
+- **Gap #15 texture PBR + env map** (root JS): `src/core/texture-pbr.js` (`PBR_MATERIALS` 11 material
+  dengan albedoLinear/roughness/metallic/transmission/ior/emission/opacity/pattern, `TEXTURE_DEFAULTS`
+  64×64 tile 2000 mm + env 64×32, `TEXTURE_PATTERNS` 0..5, `ENV_PRESETS` day/dusk/night,
+  `PBR_HONESTY_NOTES`, `patternFactor` port deterministik `pattern_factor` Rust, `textureTile`,
+  `textureToPNG` (zlib, tanpa dependency), `envMap`, `pbrSummary`, `materialsMTL`, `validatePBR`),
+  tool `selm.texture.pbr`, API `GET /api/texture-pbr/summary` + `GET /api/textures` +
+  `GET /api/textures/{name}.png` (404 tak dikenal) + `GET /api/env/{preset}.png` (404 tak dikenal) +
+  `GET /api/export/materials.mtl`, kartu Textures & PBR (`#m5-textures`, `#btn-textures-build`,
+  `#link-texture-brick`, `#link-env-day`, `#textures-summary`) di tab Basis + `loadTexturesCard`;
+  `tests/texture-pbr.test.js` 5/5.
+- **Angka acuan** (terkunci di test): 11 material, pattern brick 1 / tile 2 / grass 3 / concrete+
+  asphalt+plaster 4 / wood 5; 11 raw hash tile cocok persis tabel spec (brick `c02fdaeb9105`,
+  concrete `18232b5877d2`, glass `408ccbb2b033`, water `7b3592a6d303`, dst); 3 env raw hash (day
+  `0b5a0e46be25`, dusk `0433eb99a179`, night `e1a6bdb26d2e`); usage demo brick 17 / concrete 5.
+- **Version bump 1.24.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.24.0; `selm-rs --version` → `1.24.0`.
+- **Dokumentasi**: `docs/texture-pbr.md` status → diimplementasikan (1.24.0) + checklist [x] + bukti,
+  `docs/release-notes/v1.24.0.md`, `docs/replace-all-matrix.md` baris #15 + video 4 → ✅ (root
+  146/146), `docs/roadmap.md`, `docs/reference-parity.md`, deterministic docs/README/roadmap/
+  portfolio/rust-app/replacement-matrix/loop-notes/feedback/rust-validation.
+- **Verifikasi**: root `npm test` **146/146**; deterministic `npm test` 56/56; `cargo test --workspace`
+  17/17; `verify.sh` VERIFY_OK (web 1.24.0, `EVIDENCE_OK version=1.24.0`).
+- **Track kompetitor hidup** (`docs/COMPETITORS.md`): matriks 13 rival (Rhino 9 + Grasshopper, Revit, AutoCAD, Archicad, SketchUp, FreeCAD, Blender, Tekla, Allplan, Vectorworks, BricsCAD, Fusion 360, SELM) dengan harga resmi + URL sumber + tanggal akses 2026-12-30, kekuatan/format/fitur kunci, posisi SELM jujur, gap + prioritas P0–P3 → item roadmap; Siklus 1: verifikasi web Rhino 9 perpetual $995 / upgrade $595 ($395 promo s/d 1-Mar-2027) dan Revit $3.005/tahun ($380/bln, 3 thn $9.020), peningkatan nyata penutup gap = texture PBR + env map prosedural 1.24.0.
+- **Catatan jujur**: tekstur dan env map prosedural (rumus deterministik), bukan foto/HDRI Poly Haven;
+  tanpa fetch jaringan; tanpa normal/roughness map per kanal atau UV per-solid; ray tracer PBR penuh
+  tetap di Rust (`selm-render`); hash dikunci pada raw RGBA bukan byte PNG.
+
 ## 1.23.0 — brick-by-brick model di JS (gap #18) + rilis
 
 - **Gap #18 brick-by-brick model** (root JS): `src/core/bricks.js` (`BRICK_SPEC` 240×60 siar 10 →

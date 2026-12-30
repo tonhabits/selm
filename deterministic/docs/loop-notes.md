@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.24.0 — gap #15 texture PBR + env map di JS + rilis
+
+- `src/core/texture-pbr.js` (`PBR_MATERIALS` 11 material, `TEXTURE_DEFAULTS`, `TEXTURE_PATTERNS`, `ENV_PRESETS` day/dusk/night, `patternFactor`, `textureTile`, `textureToPNG`, `envMap`, `pbrSummary`, `materialsMTL`, `validatePBR`), tool `selm.texture.pbr`, API `GET /api/texture-pbr/summary` + `/api/textures` + `/api/textures/{name}.png` + `/api/env/{preset}.png` + `/api/export/materials.mtl`, kartu Textures & PBR (`#m5-textures`) di tab Basis; `tests/texture-pbr.test.js` 5/5 (root 146/146).
+- Angka acuan cocok persis: 11 material & pattern 1/2/3/4/5/0; patternFactor 6×9 cocok; 11 raw hash tile cocok (brick `c02fdaeb9105`, concrete `18232b5877d2`, dst); 3 env raw hash cocok (day `0b5a0e46be25`, dusk `0433eb99a179`, night `e1a6bdb26d2e`); usage demo brick 17/concrete 5; summary hash `7c6d042176ac`. Catatan implementasi: piksel tile memakai albedo linear eksak dari hex (bukan 4-desimal tabel) agar semua hash cocok.
+- Bump 1.24.0 di package.json/Cargo.toml/Cargo.lock (hanya crate selm-*)/MCP/CLI/web/recovery/GUI + manifest latest 1.24.0; root + deterministic CHANGELOG, `docs/release-notes/v1.24.0.md`, docs + `docs/texture-pbr.md` checklist + bukti, rust-validation 1.24.0.
+- Rilis v1.24.0-deterministic dengan arsip Linux/Windows hasil workflow `release-archives.yml` (event release, concurrency per tag).
+- Berikutnya: gap #14 Blender bridge (`docs/blender-bridge.md`, spec reviewer `d99302b`).
+
 ## SELM Deterministic 1.23.0 — gap #18 brick-by-brick model di JS + rilis
 
 - `src/core/bricks.js` (`BRICK_SPEC`, `BRICK_EXPORT_LIMIT`, `wallCourses`, `brickLayout`, `buildBricks`, `bricksForRuntime`, `bricksSummary`, `bricksToCSV`, `bricksToOBJ`, `validateBricks`), tool `selm.bricks.build`, API `GET /api/bricks` + `/api/bricks/summary` + `/api/bricks/csv` + `/api/export/bricks.obj` (cap 2.000), kartu Brick by brick (`#m5-bricks`) di tab Basis; `tests/brick-by-brick.test.js` 5/5 (root 141/141).

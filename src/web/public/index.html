@@ -412,6 +412,18 @@
                       <div class="hint">Grid bata merah 240×60 mm siar 10 (pitch 250×70, running bond) per wall; bata kena bukaan dibuang utuh (tidak dipotong); satu lapis, tanpa mortar solid. Angka grid berbeda dari takeoff kasar — biaya tetap pakai takeoff. OBJ dibatasi 2.000 bata pertama.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-textures">
+                    <div class="panel-title">Textures &amp; PBR <span id="textures-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="textures-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-textures-build">Build textures</button>
+                        <a class="btn ghost small" id="link-texture-brick" href="/api/textures/brick.png" download>selm-texture-brick.png</a>
+                        <a class="btn ghost small" id="link-env-day" href="/api/env/day.png" download>selm-env-day.png</a>
+                      </div>
+                      <div class="hint">11 material PBR (albedo linear, roughness, metallic, transmission, ior, emission, opacity, pattern 0..5), swatch tile 64×64 PNG prosedural + env map equirect 64×32 (day/dusk/night). Tekstur prosedural deterministik, <b>bukan</b> foto/HDRI Poly Haven; tanpa fetch jaringan; ray tracer PBR tetap di Rust.</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

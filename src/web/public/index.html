@@ -424,6 +424,17 @@
                       <div class="hint">11 material PBR (albedo linear, roughness, metallic, transmission, ior, emission, opacity, pattern 0..5), swatch tile 64×64 PNG prosedural + env map equirect 64×32 (day/dusk/night). Tekstur prosedural deterministik, <b>bukan</b> foto/HDRI Poly Haven; tanpa fetch jaringan; ray tracer PBR tetap di Rust.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-blender">
+                    <div class="panel-title">Blender <span id="blender-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="blender-status" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-blender-script">Build Blender script</button>
+                        <a class="btn ghost small" id="link-blender-py" href="/api/export/blender.py" download>selm-blender.py</a>
+                      </div>
+                      <div class="hint">Script bpy deterministik (from_pydata + Principled BSDF, 22 objek ber-solid, 5 label dilewati) untuk Blender headless: <code>blender --background --python selm-blender.py</code>. <b>Blender tidak dibundel</b>; tanpa Blender terpasang bridge berjalan script-only. Tanpa render Cycles/EEVEE, tanpa file .blend biner di JS.</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

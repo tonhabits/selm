@@ -9,6 +9,7 @@ import { renderPlanSVG, renderAxonSVG } from "../core/render.js";
 import { designToDXF } from "../core/dxf.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom } from "../bridges/autocad.js";
+import { blenderStatus, blenderScript, blenderRun } from "../bridges/blender.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -693,6 +694,13 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "content-disposition": 'attachment; filename="selm-materials.mtl"' });
           return res.end(mtl.text);
         }
+        if (kind === "blender.py") {
+          const flag = (name) => ["1", "true"].includes(String(url.searchParams.get(name) || "").toLowerCase());
+          const script = blenderScript(runtime.project.design, { exportGlb: flag("exportGlb"), saveBlend: flag("saveBlend") });
+          if (!script.ok) return sendJson(res, 400, { ok: false, error: script.error, errors: [script.error] });
+          res.writeHead(200, { "content-type": "text/x-python", "content-disposition": 'attachment; filename="selm-blender.py"' });
+          return res.end(script.text);
+        }
         if (kind === "bricks.obj") {
           const design = runtime.project.design;
           if (!design.elements.some((e) => e.type === "wall")) {
@@ -1116,6 +1124,24 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/autocad/status") {
         return sendJson(res, 200, await autocadStatus());
+      }
+
+      if (req.method === "GET" && path === "/api/blender/status") {
+        return sendJson(res, 200, await blenderStatus());
+      }
+
+      if (req.method === "POST" && path === "/api/bridge/blender") {
+        const body = JSON.parse((await readBody(req)) || "{}");
+        const action = body.action || "script";
+        if (action === "script") {
+          const script = blenderScript(runtime.project.design, { exportGlb: body.exportGlb === true, saveBlend: body.saveBlend === true });
+          return sendJson(res, script.ok ? 200 : 400, script);
+        }
+        if (action === "run") {
+          const result = await blenderRun(runtime.project.design, { exportGlb: body.exportGlb === true, saveBlend: body.saveBlend === true, timeoutMs: body.timeoutMs });
+          return sendJson(res, 200, result);
+        }
+        return sendJson(res, 400, { ok: false, error: `Unknown action: ${action}`, errors: [`Unknown action: ${action}`] });
       }
 
       if (req.method === "GET" && (path === "/" || path === "/index.html")) {

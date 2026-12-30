@@ -1,6 +1,6 @@
 # Gap #14 — Blender bridge (script bpy + headless run)
 
-Status: **spesifikasi siap, menunggu implementasi SELM-3** (ditulis reviewer HOME-6, 2026-12-30 UTC).
+Status: **diimplementasikan di 1.25.0** (spesifikasi reviewer HOME-6, 2026-12-30 UTC; implementasi SELM-3/PR #36).
 Gap: baris #14 `docs/replace-all-matrix.md` — "Blender bridge | MCP ada; Blender belum | ❌ | MCP tool Blender".
 
 ## 1. Kenapa gap ini nyata
@@ -87,3 +87,20 @@ Kartu **Blender** di tab Basis (`#m5-blender`, tombol `#btn-blender-script`, sta
 ## 7. Verifikasi angka acuan
 
 Diukur reviewer HOME-6 di `7cd2236` dengan runtime segar `SelmRuntime` + `selm.house.layout 10000×8000 bedrooms 2` + `modelMeshes`: 27 elemen (17 wall, 5 floor, 5 label), 22 objek ber-solid, 5 label dilewati, 336 vertex, 262 face (20 tri + 242 quad), 504 triangle, 2 material (brick/concrete), bounds [-75,-75,-150]–[10075,8075,2800]. Angka siap dikunci test.
+
+
+## 8. Checklist implementasi (1.25.0)
+
+- [x] `src/bridges/blender.js` — `BLENDER_DEFAULTS` (BIN env/`blender`, TIMEOUT_MS 30000, UNIT_SCALE 0.001, SCRIPT_VERSION "1.0"), `BLENDER_HONESTY_NOTES`, `blenderStatus` cache 15 dtk, `blenderPayload`, `blenderScript` (deterministik, `hash` 12 hex), `blenderRun` (temp `selm-blender-<hash>.py`, `--background --python`, tail stdout 4000/stderr 2000, cleanup), `validateBlenderBridge`.
+- [x] Tool `selm.blender.status`, `selm.blender.script` (artifact `selm-blender.py`), `selm.blender.run`.
+- [x] API `GET /api/blender/status`, `GET /api/export/blender.py` (`text/x-python`, attachment `selm-blender.py`; desain kosong → 400 `"No mesh objects in design"`; `?exportGlb=1`/`?saveBlend=1`), `POST /api/bridge/blender` (`script`/`run`; action tak dikenal → 400).
+- [x] UI kartu **Blender** (`#m5-blender`, `#btn-blender-script`, `#link-blender-py`, `#blender-status`, `#blender-meta`) di tab Basis + `loadBlenderCard`.
+- [x] `tests/blender-bridge.test.js` 5/5; root `npm test` **151/151**; deterministic 56/56.
+
+## 9. Bukti (1.25.0)
+
+- Demo house 10000×8000 bedrooms 2: 27 elemen `modelMeshes` (17 wall, 5 floor, 5 label) → **22 objek**, **5 `skippedLabels`**, **336 vertex**, **262 face**, **504 triangle**, **2 material** (brick linear `[0.4621, 0.1301, 0.0123, 1]` roughness 0.9; concrete `[0.3231, 0.3231, 0.3231, 1]` roughness 0.85), bounds min `[-75,-75,-150]` max `[10075,8075,2800]` (10150×8150×2950).
+- `blenderScript(demo)`: hash `65c6715414d8` (deterministik, dua panggilan identik), 13.942 B, 41 baris; memuat `import bpy`, `read_factory_settings`, `from_pydata`, `Principled BSDF`, `SELM_BLENDER_OK`; `export_scene.gltf` hanya dengan `exportGlb:true`; `save_as_mainfile` hanya dengan `saveBlend:true`.
+- `blenderStatus()` tanpa Blender → `{ ok:false, installed:false, bin:"blender", version:null, mode:"script-only" }`; `blenderRun(demo)` → `{ ok:false, error:"Blender not found (script-only mode)" }` (tidak throw).
+- API live: `GET /api/blender/status` 200; `GET /api/export/blender.py` 200 `text/x-python` attachment `selm-blender.py`; desain kosong → 400; `POST /api/bridge/blender` action `script` 200 (22 objek / 504 triangle / hash), action tak dikenal → 400; UI markers ada di HTML + `loadBlenderCard` di `app.js`.
+- Jujur: Blender tidak dibundel; headless run hanya bila Blender terpasang; tanpa render Cycles/EEVEE; tanpa file `.blend` biner di JS; script memakai `from_pydata` (bukan impor GLB/IFC).

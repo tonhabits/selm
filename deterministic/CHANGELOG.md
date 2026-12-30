@@ -3,6 +3,17 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## 1.22.0 — data viz deterministik Remotion-style di JS (gap #17) + rilis
+
+- **Gap #17 data viz Remotion-style** (root JS): `src/core/data-viz.js` (`VIZ_DEFAULTS`, `VIZ_SCENES`
+  3 scene = 360 frame SVG, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`, `vizToHTML`,
+  `vizToJSON`), tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `GET /api/viz/frame` +
+  `GET /api/export/viz.html` + `GET /api/export/viz.svg`, kartu Data viz di tab Basis;
+  `tests/data-viz.test.js` 6/6.
+- **Version bump 1.22.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.22.0 (dataSchema 2); `selm-rs --version` → `1.22.0`.
+- **Verifikasi**: root `npm test` 136/136; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
+
 ## 1.21.0 — model export di JS: GLB / OBJ+MTL / STL / IFC4 (gap #13) + rilis
 
 - **Gap #13 model export di JS** (root JS): `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc,

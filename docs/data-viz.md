@@ -1,6 +1,6 @@
 # Data Viz Deterministik (Remotion-style) di JS — Spesifikasi
 
-Status: **spesifikasi siap dikerjakan** — gap #17 di [`replace-all-matrix.md`](replace-all-matrix.md) (video 9 `T7DA5wbz08w` — Remotion data viz); di JS baru ada `selm.animate.generate` (AIA HTML kamera orbit) + SVG chart statis (Gantt, cash flow, EVM), belum ada **generator data viz berbasis timeline** (scene + frame + play).
+Status: **diimplementasikan (1.22.0)** — gap #17 di [`replace-all-matrix.md`](replace-all-matrix.md) (video 9 `T7DA5wbz08w` — Remotion data viz); di JS baru ada `selm.animate.generate` (AIA HTML kamera orbit) + SVG chart statis (Gantt, cash flow, EVM), belum ada **generator data viz berbasis timeline** (scene + frame + play).
 Pemilik implementasi: SELM-3. Disusun reviewer (SELM-2) dari kode aktual `main` `9ad2f5a`.
 
 ## 1. Kondisi saat ini (terukur di `9ad2f5a`)
@@ -92,15 +92,15 @@ Total: **3 scene × 4 s × 30 fps = 360 frame** (`sceneFrames` = 120 per scene).
 5. `vizToHTML` → ada `<svg`, `play`/`pause`, slider, `@media print`, **0** URL eksternal.
 6. API: `GET /api/viz` 200 (`timeline.frames` 360), `GET /api/viz/frame?frame=abc` → **400**, `GET /api/viz/frame?frame=999` → **400**, `GET /api/viz/frame?frame=0` → `image/svg+xml` + `data-scene="phases"`, `GET /api/export/viz.html` → attachment `selm-data-viz.html`.
 
-Target root `npm test`: **125 → 130/130** (angka disinkronkan reviewer 2026-12-30 setelah PR #28 — root kini 120/120; sinkronkan bila jumlah tes root berubah sebelum PR dibuka).
+Target root `npm test`: **130 → 136/136** (6 tes `tests/data-viz.test.js`); root kini **136/136**.
 
 ## 5. Kriteria penerimaan
 
-- [ ] `src/core/data-viz.js` ada dengan ekspor §3; `package.json` tetap tanpa dependency; tidak ada encoder video/`ffmpeg`/`canvas` baru.
-- [ ] Tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `GET /api/viz/frame` + `GET /api/export/viz.html` + `GET /api/export/viz.svg`, kartu `#m5-viz` di tab Basis.
-- [ ] `tests/data-viz.test.js` ≥ 5 tes lulus; root `npm test` hijau; `deterministic/npm test` 56/56 dan `cargo test --workspace` 17/17 tidak berubah.
-- [ ] PR menyertakan: entri `CHANGELOG.md` root (+ `deterministic/CHANGELOG.md` bila versi naik), `docs/release-notes/vX.Y.Z.md`, bump versi konsisten (package.json, Cargo.toml, MCP/CLI/web/recovery, GUI About, `launcher/manifest.json`), `docs/data-viz.md` status → "diimplementasikan (x.y.z)" + centang, baris video 9 di `docs/replace-all-matrix.md` (⚠️ → ✅) + `docs/reference-parity.md` + `docs/roadmap.md`; tag + rilis `vX.Y.0-deterministic` + arsip Linux/Windows pada hari yang sama (aturan owner 2026-12-29 16:05 UTC).
-- [ ] Hal yang **tidak** diklaim: **tidak ada** file MP4/WebM (tidak ada encoding video), tanpa TTS/narasi, tanpa data publik eksternal (PLATEAU/GSI/e-Stat/OSM — semua angka dari `schedule` SELM sendiri), tanpa WebGL/GPU; "video" = SVG per frame + pemutar JS di browser.
+- [x] `src/core/data-viz.js` ada dengan ekspor §3; `package.json` tetap tanpa dependency; tidak ada encoder video/`ffmpeg`/`canvas` baru.
+- [x] Tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `GET /api/viz/frame` + `GET /api/export/viz.html` + `GET /api/export/viz.svg`, kartu `#m5-viz` di tab Basis.
+- [x] `tests/data-viz.test.js` 6 tes lulus; root `npm test` hijau; `deterministic/npm test` 56/56 dan `cargo test --workspace` 17/17 tidak berubah.
+- [x] PR menyertakan: entri `CHANGELOG.md` root (+ `deterministic/CHANGELOG.md` bila versi naik), `docs/release-notes/vX.Y.Z.md`, bump versi konsisten (package.json, Cargo.toml, MCP/CLI/web/recovery, GUI About, `launcher/manifest.json`), `docs/data-viz.md` status → "diimplementasikan (x.y.z)" + centang, baris video 9 di `docs/replace-all-matrix.md` (⚠️ → ✅) + `docs/reference-parity.md` + `docs/roadmap.md`; tag + rilis `vX.Y.0-deterministic` + arsip Linux/Windows pada hari yang sama (aturan owner 2026-12-29 16:05 UTC).
+- [x] Hal yang **tidak** diklaim: **tidak ada** file MP4/WebM (tidak ada encoding video), tanpa TTS/narasi, tanpa data publik eksternal (PLATEAU/GSI/e-Stat/OSM — semua angka dari `schedule` SELM sendiri), tanpa WebGL/GPU; "video" = SVG per frame + pemutar JS di browser.
 
 ## 6. Catatan implementasi yang disarankan (dari `main` `9ad2f5a`)
 
@@ -113,3 +113,13 @@ Target root `npm test`: **125 → 130/130** (angka disinkronkan reviewer 2026-12
 ## 7. Verifikasi angka acuan (reviewer HOME-6, `9ad2f5a`)
 
 Diukur ulang di runtime segar (`selm.house.layout` 10000×8000 bedrooms 2): 27 elemen; `costByPhase` sitework 18.000.000 (5 elemen) / structure 30.913.200 (17) / envelope 0 (0) / fitout 0 (5); `costByType` floor 18.000.000 / wall 30.913.200 / label 0; durationDays 120, startDate 2026-01-05, endDate 2026-05-05, totalCost 48.913.200; fase → hari 0–24 / 18–66 / 60–96 / 90–120; `buildCashFlow` → `daily` 121, `cumulative` 121, `buckets` 12, `points` 13, puncak harian **1.433.700** di hari **11**, hari berbiaya **64**; `cumulative` tiap 10 hari `0, 11.220.300, 18.152.614, 24.531.223, 34.440.171, 43.294.320, 48.403.440, 48.913.200` (flat ≥ hari 70); `buildEarnedValue` hari 30 → 24.531.223, hari 60 → 48.403.440, hari 90/120 → 48.913.200, `spi`/`cpi` 1.
+
+## Bukti implementasi (1.22.0)
+
+- **Modul** `src/core/data-viz.js`: `VIZ_DEFAULTS` (FPS 30, SCENE_SECONDS 4, WIDTH 1280, HEIGHT 720, MARGIN 64, SAMPLE_DAYS 10, EVM_DAYS `[0,30,60,90,120]`), `VIZ_SCENES` (phases / spend / evm), `VIZ_HONESTY_NOTES`, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`, `vizToHTML`, `vizToJSON`.
+- **Angka demo house 10000×8000 bedrooms 2** (cocok persis spec): durationDays 120, startDate 2026-01-05, endDate 2026-05-05, totalCost 48.913.200; phases sitework 5 elemen / Rp 18.000.000 / hari 0–24, structure 17 / Rp 30.913.200 / 18–66, envelope 0 / Rp 0 / 60–96, fitout 5 / Rp 0 / 90–120; spend 13 titik (hari 60 Rp 48.403.440, hari 70 Rp 48.913.200); EVM 5 titik (hari 30 Rp 24.531.223, hari 60 Rp 48.403.440, hari 90/120 Rp 48.913.200, spi/cpi 1); peak `{day:11, cost:1433700}`; daily/cumulative 121 angka.
+- **Timeline**: 3 scene × 4 dtk × 30 fps = 360 frame (sceneFrames 120); `phases` 0–119, `spend` 120–239, `evm` 240–359; hash 12 hex deterministik (`b5254f98e4a1` pada runtime probe); `{elements:[]}` → `{ok:false,error:"No schedule elements"}`.
+- **SVG/HTML**: `vizToSVG` 1280×720 `viewBox="0 0 1280 720"`, `data-scene`, `data-frame`, 4 `rect[data-bar]` termasuk bar nol envelope, label `Rp 18.000.000` / `Rp 30.913.200` / `Rp 0`, 13 `data-point` + 121 bar harian di scene spend, 3 seri PV/EV/AC × 5 titik + SPI/CPI di scene evm, 0 URL eksternal; `vizToHTML` pemutar mandiri dengan `<svg`, Play/Pause, slider 0..359, tab 3 scene, `@media print` 3 frame kunci, 0 URL eksternal.
+- **Tool/API/UI**: `selm.viz.build` (artifact `data-viz.html`, opsional `frame`), `selm.viz.frame` (frame 0..359 wajib); `GET /api/viz` (200; kosong → 400), `GET /api/viz/frame?frame=N` (200 `image/svg+xml`; `abc`/`999` → 400), `GET /api/export/viz.html` (attachment `selm-data-viz.html`), `GET /api/export/viz.svg` (attachment `selm-data-viz-frame-N.svg`); kartu `#m5-viz` (`#btn-viz-build`, `#link-viz-html`, `#viz-frame`, `#viz-frame-slider`, `#viz-summary`) di tab Basis + `loadVizCard`/`drawVizFrame`.
+- **Test**: `tests/data-viz.test.js` 6/6; root `npm test` **136/136**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK.
+- **Catatan jujur**: tanpa file MP4/WebM (tanpa encoder video), tanpa TTS/narasi, tanpa WebGL/GPU, tanpa data publik eksternal (PLATEAU/GSI/e-Stat/OSM) — semua angka dari schedule SELM sendiri; "video" = SVG per frame + pemutar JS di browser. Catatan kecil: label biaya fase memakai nilai penuh `Rp 18.000.000` untuk sitework (spec §4.3 sempat menulis 12.000.000 — angka terkunci di §4.3 tes 1 adalah 18.000.000).

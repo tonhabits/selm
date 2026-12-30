@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.21.0",
+  "latest": "1.22.0",
   "versions": [
+    {
+      "version": "1.22.0",
+      "tag": "v1.22.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-30T02:30:00Z",
+      "notes": "## SELM 1.22.0\n\n- **Gap #17 data viz Remotion-style di JS**: `src/core/data-viz.js` (`VIZ_DEFAULTS` 30 fps / 4 dtk / 1280×720 / margin 64 / sampel 10 hari, `VIZ_SCENES` 3 scene = 360 frame SVG, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`, `vizToHTML`, `vizToJSON`), tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `/api/viz/frame` + `/api/export/viz.html` + `/api/export/viz.svg`, kartu Data viz di tab Basis; `tests/data-viz.test.js` 6/6.\n- Verifikasi: root `npm test` 136/136; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.",
+      "assets": {
+        "linux-x86_64": "selm-1.22.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.22.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.21.0",
       "tag": "v1.21.0-deterministic",

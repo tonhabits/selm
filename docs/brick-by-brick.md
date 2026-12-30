@@ -131,7 +131,7 @@ UI (tab Basis): kartu **Brick by brick** (`#m5-bricks`) berisi tombol `#btn-bric
 
 ## 7. Kriteria penerimaan
 
-- root `npm test` **125 → 130/130** (5 tes baru), `deterministic/npm test` 56/56, `cargo test
+- root `npm test` **136 → 141/141** (5 tes baru), `deterministic/npm test` 56/56, `cargo test
   --workspace` 17/17 tidak berubah, `deterministic/scripts/verify.sh` VERIFY_OK.
 - Tanpa dependency baru; **tidak** mengubah `buildTakeoff` (`brickPieces` tetap 10.306 untuk demo —
   angka ini dikunci test takeoff yang sudah ada), tidak mengubah keluaran export lain.

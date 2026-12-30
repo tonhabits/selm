@@ -387,6 +387,19 @@
                       <div class="hint">GLB (mm→m, material baseColorFactor) / OBJ+MTL (mm, quad) / STL ASCII+binary (mm) / IFC4 SPF lite (IfcBuildingElementProxy + IfcFacetedBrep). Tanpa NORMAL/UV/tekstur/PSet; tanpa STEP/3MF/PDF (PDF tetap Rust).</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-viz">
+                    <div class="panel-title">Data viz <span id="viz-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="viz-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-viz-build">Build data viz</button>
+                        <a class="btn ghost small" id="link-viz-html" href="/api/export/viz.html" download>selm-data-viz.html</a>
+                      </div>
+                      <input type="range" id="viz-frame-slider" min="0" max="359" value="0" style="width:100%">
+                      <div id="viz-frame"></div>
+                      <div class="hint">Data viz Remotion-style deterministik: 3 scene (phases/spend/evm) × 4 dtk × 30 fps = 360 frame SVG + pemutar JS. Bukan file MP4/WebM (tanpa encoder video), tanpa TTS/narasi, tanpa data publik eksternal — semua angka dari schedule SELM.</div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

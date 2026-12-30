@@ -1,4 +1,10 @@
-# Roadmap & Status — SELM Deterministic 1.21.0
+# Roadmap & Status — SELM Deterministic 1.22.0
+
+## Selesai di 1.22.0 (data viz deterministik Remotion-style di JS gap #17)
+
+- [x] **Gap #17 data viz Remotion-style** (root JS): `src/core/data-viz.js` (`VIZ_DEFAULTS`, `VIZ_SCENES` 3 scene = 360 frame SVG, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`, `vizToHTML`, `vizToJSON`), tool `selm.viz.build`/`selm.viz.frame`, API `GET /api/viz` + `/api/viz/frame` + `/api/export/viz.html` + `/api/export/viz.svg`, kartu Data viz di tab Basis; `tests/data-viz.test.js` 6/6.
+- [x] **Version bump 1.22.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` + manifest latest 1.22.0.
+- [x] **Verifikasi**: root `npm test` 136/136; deterministic `npm test` 56/56; `cargo test --workspace` 17/17.
 
 ## Selesai di 1.21.0 (model export di JS gap #13)
 

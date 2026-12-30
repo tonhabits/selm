@@ -33,6 +33,7 @@ import { landingForRuntime, applyUpgradeForRuntime } from "../core/landing.js";
 import { critiqueDesign, criticRounds, CRITIC_THRESHOLDS } from "../core/render-critic.js";
 import { buildWalkthrough, castRay, castRays, walkthroughToHTML, WALK_DEFAULTS } from "../core/walkthrough.js";
 import { modelMeshes, meshToGLB, meshToOBJ, meshToSTL, meshToIFC, exportSummary, MODEL_FORMATS } from "../core/model-export.js";
+import { buildDataViz, vizFrame, vizToSVG, vizToHTML, VIZ_DEFAULTS } from "../core/data-viz.js";
 import { sketchupStatus, sketchupExec } from "../bridges/sketchup-client.js";
 import { autocadStatus, autocadCom, autocadExportDXF, accoreConsoleRun } from "../bridges/autocad.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -871,6 +872,54 @@ export function buildTools(runtime) {
     const hasRays = args.rayCount !== undefined && args.rayCount !== null && args.rayCount !== "";
     const rays = hasRays ? castRays(walk, pose, { rayCount: Number(args.rayCount) }) : [];
     return { ok: true, pose, hit, rays, rayCount: rays.length, defaults: { ...WALK_DEFAULTS } };
+  });
+
+  add("selm.viz.build", "Build the deterministic Remotion-style data viz (3 scenes, 360 SVG frames) and save the standalone HTML player artifact.", {
+    type: "object",
+    properties: { frame: { type: "number" } },
+  }, async (args = {}) => {
+    const viz = buildDataViz(runtime.ensureSchedule());
+    if (!viz.ok) return { ok: false, error: viz.error, errors: [viz.error] };
+    const html = vizToHTML(viz);
+    const path = await writeArtifact(runtime, "data-viz", html, "html");
+    runtime.setArtifact("data-viz.html", { path, bytes: Buffer.byteLength(html), ext: "html", hash: viz.meta.hash });
+    const out = {
+      ok: true,
+      hash: viz.meta.hash,
+      frames: viz.timeline.frames,
+      scenes: viz.timeline.scenes.map((s) => s.id),
+      path,
+      artifact: "data-viz.html",
+      htmlLength: html.length,
+      meta: viz.meta,
+      timeline: viz.timeline,
+    };
+    if (args.frame !== undefined && args.frame !== null && args.frame !== "") {
+      const frame = Number(args.frame);
+      if (!Number.isInteger(frame) || frame < 0 || frame >= viz.timeline.frames) {
+        return { ok: false, error: "frame must be an integer 0..359", errors: ["frame must be an integer 0..359"] };
+      }
+      out.frame = frame;
+      out.scene = vizFrame(viz, frame).scene;
+      out.svg = vizToSVG(viz, { frame });
+    }
+    return out;
+  });
+
+  add("selm.viz.frame", "Render one deterministic data viz frame (0..359) as a standalone SVG string.", {
+    type: "object",
+    properties: { frame: { type: "number" } },
+    required: ["frame"],
+  }, async (args = {}) => {
+    const viz = buildDataViz(runtime.ensureSchedule());
+    if (!viz.ok) return { ok: false, error: viz.error, errors: [viz.error] };
+    const frame = Number(args.frame);
+    if (!Number.isInteger(frame) || frame < 0 || frame >= viz.timeline.frames) {
+      return { ok: false, error: "frame must be an integer 0..359", errors: ["frame must be an integer 0..359"] };
+    }
+    const map = vizFrame(viz, frame);
+    const svg = vizToSVG(viz, { frame });
+    return { ok: true, frame, scene: map.scene, localFrame: map.localFrame, t: map.t, svg, bytes: svg.length, hash: viz.meta.hash, defaults: { ...VIZ_DEFAULTS } };
   });
 
   add("selm.export.model", "Export the design as a 3D model in JS: glb, obj (+mtl), stl (ascii or binary) or ifc4; without format returns the export summary only.", {

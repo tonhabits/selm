@@ -3,6 +3,33 @@
 Format: newest first. Root entries cover the SELM workspace (root JS 5D Model + `deterministic/` engine);
 the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](deterministic/CHANGELOG.md).
 
+## 1.22.0 — data viz deterministik Remotion-style di JS (gap #17) + rilis
+
+- **Gap #17 data viz Remotion-style** (root JS): `src/core/data-viz.js` (`VIZ_DEFAULTS` 30 fps / 4 dtk /
+  1280×720 / margin 64 / sampel 10 hari / EVM_DAYS [0,30,60,90,120], `VIZ_SCENES` 3 scene = 360 frame
+  SVG, `VIZ_HONESTY_NOTES`, `vizSeries`, `buildDataViz`, `vizFrame`, `vizToSVG`, `vizToHTML`,
+  `vizToJSON`), tool `selm.viz.build` (artifact `data-viz.html`) + `selm.viz.frame`, API `GET /api/viz`
+  + `GET /api/viz/frame` (400 non-numerik / di luar 0..359) + `GET /api/export/viz.html`
+  (attachment `selm-data-viz.html`) + `GET /api/export/viz.svg` (attachment `selm-data-viz-frame-N.svg`),
+  kartu Data viz (`#m5-viz`, `#btn-viz-build`, `#link-viz-html`, `#viz-frame`, `#viz-frame-slider`,
+  `#viz-summary`) di tab Basis + `loadVizCard`/`drawVizFrame`; `tests/data-viz.test.js` 6/6.
+- **Angka demo house 10000×8000 bedrooms 2** (terkunci di test): 120 hari, 2026-01-05 → 2026-05-05,
+  total 48.913.200; phases 5/17/0/5 elemen dengan biaya 18.000.000 / 30.913.200 / 0 / 0 dan hari
+  0–24 / 18–66 / 60–96 / 90–120; spend 13 titik (hari 60 → 48.403.440, hari 70 → 48.913.200);
+  EVM 5 titik (hari 30 → 24.531.223, hari 60 → 48.403.440, hari 90/120 → 48.913.200, spi/cpi 1);
+  peak `{day:11, cost:1433700}`; timeline 3 scene × 120 frame = 360, hash 12 hex deterministik.
+- **Version bump 1.22.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*);
+  manifest latest 1.22.0; `selm-rs --version` → `1.22.0`.
+- **Dokumentasi**: `docs/data-viz.md` status → diimplementasikan (1.22.0) + checklist [x] + bukti,
+  `docs/release-notes/v1.22.0.md`, `docs/replace-all-matrix.md` video 9 + baris #17 → ✅ (root
+  136/136), `docs/roadmap.md`, `docs/reference-parity.md`, deterministic docs/README/roadmap/
+  portfolio/rust-app/replacement-matrix/loop-notes/feedback/rust-validation.
+- **Verifikasi**: root `npm test` **136/136**; deterministic `npm test` 56/56; `cargo test --workspace`
+  17/17; `verify.sh` VERIFY_OK (web 1.22.0, `EVIDENCE_OK version=1.22.0`).
+- **Catatan jujur**: tanpa file MP4/WebM (tanpa encoder video), tanpa TTS/narasi, tanpa WebGL/GPU,
+  tanpa data publik eksternal (PLATEAU/GSI/e-Stat/OSM) — semua angka dari schedule SELM sendiri;
+  "video" = SVG mandiri per frame + pemutar JS di browser.
+
 ## 1.21.0 — model export di JS: GLB / OBJ+MTL / STL / IFC4 (gap #13) + rilis
 
 - **Gap #13 model export di JS** (root JS): `src/core/model-export.js` (`MODEL_FORMATS` glb/obj/stl/ifc,

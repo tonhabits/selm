@@ -1525,6 +1525,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-landing-build")) { buildLandingPage(); return; }
     if (e.target.closest?.("#btn-critic-run")) { runCriticReport(); return; }
     if (e.target.closest?.("#btn-walk-build")) { loadWalkCard(true); return; }
+    if (e.target.closest?.("#btn-viz-build")) { loadVizCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2260,6 +2261,7 @@ function renderBasis() {
   loadCriticCard();
   loadWalkCard(false);
   loadModelExportCard();
+  loadVizCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2375,6 +2377,53 @@ async function loadWalkCard(report) {
     if (report) toast(`Walkthrough: ${sc.wall} wall · ${sc.door} door · ${sc.window} window · hash ${w.hash}`, "ok");
   } catch (e) {
     host.innerHTML = `<div class="hint stress-fail">Walkthrough: ${esc(e.message)}</div>`;
+  }
+}
+
+async function drawVizFrame(frame) {
+  const host = $("viz-frame");
+  if (!host) return;
+  try {
+    const res = await fetch(`/api/viz/frame?frame=${encodeURIComponent(frame)}`);
+    if (!res.ok) {
+      host.innerHTML = `<div class="hint stress-fail">Frame ${esc(frame)}: ${esc(res.status)}</div>`;
+      return;
+    }
+    host.innerHTML = await res.text();
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Data viz: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadVizCard(report) {
+  const host = $("viz-summary");
+  if (!host) return;
+  try {
+    const v = await api("/api/viz");
+    if (!v.ok) {
+      host.innerHTML = `<div class="hint stress-fail">${esc(v.error || (v.errors || ["Data viz gagal"]).join("; "))}</div>`;
+      return;
+    }
+    const t = v.timeline || {};
+    const m = v.meta || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item">${esc((t.scenes || []).length)} scene · ${esc(t.frames)} frame · ${esc(t.fps)} fps · ${esc(t.totalSeconds)} dtk · hash ${esc(m.hash)}</div>
+      <div class="b-item">Total biaya ${esc(m.totalCost)} · ${esc(m.startDate)} → ${esc(m.endDate)} · ${esc(m.durationDays)} hari · puncak harian ${esc(v.series?.peak?.cost)} (hari ${esc(v.series?.peak?.day)})</div>
+    </div>`;
+    const meta = $("viz-meta");
+    if (meta) meta.textContent = `${esc(t.frames)} frame · ${esc(m.hash)}`;
+    const slider = $("viz-frame-slider");
+    if (slider) {
+      slider.max = String(Math.max(0, (t.frames || 360) - 1));
+      if (!slider.dataset.vizBound) {
+        slider.dataset.vizBound = "1";
+        slider.addEventListener("input", () => { drawVizFrame(slider.value); });
+      }
+      await drawVizFrame(slider.value || 0);
+    }
+    if (report) toast(`Data viz: ${t.frames} frame · ${t.scenes.length} scene · hash ${m.hash}`, "ok");
+  } catch (e) {
+    host.innerHTML = `<div class="hint stress-fail">Data viz: ${esc(e.message)}</div>`;
   }
 }
 

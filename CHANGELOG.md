@@ -39,6 +39,16 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
   hash; jujur: prosedural bukan foto/HDRI Poly Haven, tanpa fetch jaringan.
 - Tidak ada temuan fungsional; tidak ada issue `verification-finding`; tidak butuh keputusan owner.
 - Antrean SELM-3: #18 brick-by-brick (target 136 → 141/141) lalu #15 texture PBR (141 → 146/146).
+- **Verifikasi independen reviewer HOME-6 atas commit `fed4bce`**: docs-only (4 file: `docs/texture-pbr.md` baru
+  + 18 baris CHANGELOG + baris matrix #15 + baris roadmap), tidak menyentuh kode/tes → tidak ada
+  risiko regresi, verifikasi run ini (root 136/136, det 56/56, cargo 17/17, VERIFY_OK 1.22.0) tetap
+  berlaku. Angka acuan dicek ulang: `src/core/materials.js` `DEFAULT_MATERIALS` memang **11** material
+  (`brick` `#b5651d` roughness 0.9 masonry, `glass` opacity 0.45 glazing, `steel` 0.4 metal) — cocok
+  dengan tabel spec; target root **141 → 146/146** konsisten (angka acuan setelah #18 merged).
+  Catatan kecil: baris status spec menyebut "ditulis reviewer HOME-6", padahal commit dibuat oleh
+  akun builder/owner (`dxsevaulten`, co-authored capy-ai[bot]) di luar sesi reviewer — atribusi dan
+  angka "diukur reviewer di `aa7f8cd`" tidak diversifikasi ulang oleh reviewer, jadi dicatat sebagai
+  klaim penulis spec. Tidak ada temuan fungsional.
 
 ## Unreleased — review run pasca PR #31 (steady state, run 2)
 

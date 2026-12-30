@@ -3,6 +3,12 @@
 Format: newest first. Each entry is backed by tests or measured evidence recorded in
 `benchmarks/rust/rust-validation.*` and `docs/`.
 
+## Unreleased — verifikasi PR #45 (docs siklus 3 + spec P1 DWG/SKP) PASS (HOME-6)
+
+- PR #45 merged `f04a0fe` (docs-only: `docs/COMPETITORS.md` siklus 3, `docs/dwg-native.md`, `docs/skp-import.md`).
+- Root `npm test` 162/162; deterministic `npm test` 56/56; cargo `17/17`; `verify.sh` VERIFY_OK (`web: SELM Deterministic 1.28.0`, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`).
+- Probe ulang engine deterministic: DWG AC1032 23.609 B (round-trip 27 elemen/42 solid), SKP VFF 38.629 B (round-trip 27 elemen/42 solid); rentang angka di kedua spec dilebarkan.
+
 ## 1.28.0 — BIM authoring native + IFC4 PSet + round-trip impor IFC (gap P0) + rilis
 
 - `src/core/bim-native.js`: `BIM_IFC_VERSION` "IFC4", `BIM_CLASS_MAP` 10 tipe, `BIM_PSET_NAMES`, `BIM_HONESTY_NOTES`, `bimClassify`, `bimPSets`, `bimToIFC`, `ifcToDesign`, `bimSummary`, `validateBIM`; tool `selm.bim.summary`/`ifc`/`import`, API `GET /api/bim/summary` + `GET /api/export/bim.ifc` (`?psets=0`) + `POST /api/bim/import`, kartu `#m5-bim`; `tests/bim-ifc-native.test.js` 5/5 (root 162/162).

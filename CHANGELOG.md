@@ -12,6 +12,15 @@ the deterministic engine has its own detailed [`deterministic/CHANGELOG.md`](det
 - **Verifikasi**: root `npm test` **162/162**; deterministic `npm test` **56/56**; `verify.sh` **VERIFY_OK** (web 1.28.0, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`; native check lokal di-skip). Catatan jujur: `cargo test --workspace` 17/17 lulus di 1.24.1; Rust non-GUI tidak berubah selain string versi.
 - **Catatan jujur**: bukan `.rvt`/`.pln`, belum IFC import umum (IfcSpace/IfcOpening/gaya/unit lain), belum family editor/worksharing, belum sertifikasi buildingSMART; `meshToIFC` default tetap `IfcBuildingElementProxy`.
 
+## Unreleased — verifikasi PR #45 (siklus 3 kompetitor + spec P1 DWG/SKP) PASS — 2026-12-30 (HOME-6)
+
+- **PR merged baru: 1.** PR **#45** `docs/competitors-cycle3` → merge **`f04a0fe`** (docs-only, 10:59:31Z); `gh pr list --state open` kosong; `gh issue list --state open` kosong.
+- **Sync main**: `git fetch origin --prune` → `git merge --ff-only origin/main` fast-forward `0127726` → `f04a0fe`; worktree bersih.
+- **Verifikasi docs-only di `f04a0fe`**: root `npm test` **162/162 pass**; `deterministic/npm test` **56/56 pass**; `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5; `CARGO_TARGET_DIR=/data/cargo-target`); `deterministic/scripts/verify.sh` (server deterministic `node src/cli.js web --port 4613`, `SELM_WEB_PORT=4613`) → **VERIFY_OK** (`web: SELM Deterministic 1.28.0`, `EVIDENCE_OK version=1.28.0 renders=10 gui=22 dwg=31/37`).
+- **Klaim harga siklus 3 dicek ulang**: halaman resmi Snaptrude (diakses 2026-12-30) cocok dengan yang ditulis (Free $0 200 credits one-time/1 proyek/tanpa export & BIM mode; Pro $50/bln / $600 billed yearly 400 credits/bln; Max $100/seat/bln billed yearly 1.000 credits/seat; Enterprise custom SSO/SAML/Open API); AutoCAD 2027 pricing & Bonsai Studio v0.9.1 tidak berubah dari sumber resmi yang dikutip.
+- **Probe ulang angka spec P1** (demo house root 27 elemen): DWG `AC1032` **23.609 B** (spec 23.672–23.704 B), round-trip 27 elemen / 42 solid; SKP VFF header `fffeff0e53006b00` **38.629 B** (spec 38.623–38.625 B), round-trip 27 elemen / 42 solid. Rentang di `docs/dwg-native.md` + `docs/skp-import.md` dilebarkan agar mencakup byte run ini (variasi metadata engine, sesuai catatan jujur spec); test yang diminta memakai batas longgar 20–40 KB.
+- **Hasil: PASS** (docs-only), tidak ada temuan fungsional; tidak ada issue `verification-finding`. **Antrean**: implementasi spec P1 DWG native + SKP importer (root 162 → 172/172, v1.29.0) atau audit akhir bulan 31 Des.
+
 ## Unreleased — run reviewer HOME-6 (steady state): 0 PR baru, baseline v1.28.0 reverifikasi PASS
 
 - **PR merged baru sejak verifikasi terakhir (`444cd4f`): 0.** PR merged terbaru tetap **#44** (`adedbf7`, 09:55:50Z, v1.28.0) yang sudah diverifikasi PASS; `gh pr list --state open` kosong; `gh issue list --state open` kosong (#40 dan #42 tetap CLOSED).

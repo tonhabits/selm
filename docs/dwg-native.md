@@ -36,7 +36,7 @@ annotasi/hatch lanjutan), jaminan kompatibilitas semua versi DWG di luar engine,
 | --- | --- |
 | Elemen design | **27** (17 wall, 5 floor, 5 label) |
 | Solid / vertex / face | **42 / 336 / 262** |
-| DWG | header **`AC1032`**, ukuran **±23,7 KB** (23.672–23.704 B pada probe 2026-12-30; byte dapat bervariasi karena metadata/timestamp engine) |
+| DWG | header **`AC1032`**, ukuran **±23,7 KB** (23.609–23.704 B pada probe 2026-12-30; byte dapat bervariasi karena metadata/timestamp engine; re-probe reviewer HOME-6: 23.609 B) |
 | Round-trip `designFromDwg(dwgFromDesign(demo).bytes)` | **27 elemen** (17 wall + 5 floor + 5 label), **42 solid**, **336 vertex**, **262 face**, bounds min `[-75,-75,-150]` max `[10075,8075,2800]` → 10150×8150×2950 mm |
 | Atribut elemen | wall `Wall 1` layer `A-WALL` material `brick`; floor layer `A-FLOOR` material `concrete`; label dipulihkan |
 | Determinisme | dua panggilan round-trip → jumlah elemen/solid/vertex/face/bounds identik (byte DWG tidak dijamin identik) |

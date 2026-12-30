@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor siklus 5 (6 rival baru) cocok dengan halaman resmi
+
+- Navisworks Manage/Simulate + Freedom, Solibri Starter/Essential/Advanced/Premium, Bluebeam Basics/Core/Complete/Max, BIMcollab Zoom Single/Floating, Speckle Free, Procore ACV — semua angka dicek ulang di halaman resmi 2026-12-31, tidak ada koreksi. Docs-only.
+
 ## Unreleased — spec P2 `docs/rule-check.md` (gap #29, tindak lanjut opsi rekomendasi reviewer HOME-6)
 
 - Spec rule check lite / IDS subset (docs-only): `src/core/rule-check.js` 6 aturan R01–R06 + `ruleCheckToCSV` + `validateRuleCheck`, tool `selm.rules.check`, API `GET /api/rule-check` + CSV, kartu `#m5-rulecheck`, `tests/rule-check.test.js` 5/5, target v1.36.0 root 206 → 211/211; acuan demo house 27 elemen 80 cek / 1 gagal (`wall_0005` pintu 700 mm). Tanpa bump versi.

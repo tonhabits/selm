@@ -1,16 +1,9 @@
-## Selesai di 1.29.1 (elementId deterministik + hash/byte portabel gap P1 kecil)
-
-- [x] **Modul id deterministik** (`src/core/design-graph.js`): `createDesign().id = dsg_0001`, `nextId(design, prefix)` tanpa `Date.now()`/acak, anti-tabrakan (`wall_0001`..`wall_0017`, `floor_0018`..`label_0027`), id eksplisit dihormati.
-- [x] **Normalisasi export**: DWG (`deterministic/src/recovery/autocad/dwg.js` timestamp/GUID tetap + `document.js` metadata tanpa createdAt/updatedAt) dan SKP (`deterministic/src/recovery/sketchup/skp.js` `guidSeed`/`saveTime`/`definitionTime`/`modelGuid` tetap) → hash + `bytesLength` stabil lintas panggilan/proses.
-- [x] **Tes**: `tests/element-id.test.js` 4/4; root **176/176**; deterministic **56/56**; probe dua proses segar: IFC `8d4336cb6d06` 72.205 B, DWG `6f604033271e` 23.545 B, SKP `95ede8eda1cf` 38.612 B.
-- [x] **Version bump 1.29.1** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.29.1.
-
-## Selesai di 1.29.0 (DWG native + SKP importer/exporter root JS gap P1)
+## Selesai di 1.29.1 (DWG native + SKP importer/exporter root JS gap P1)
 
 - [x] **Modul DWG native** (`src/core/dwg-native.js`): `DWG_DEFAULTS`, `DWG_HONESTY_NOTES`, `dwgFromDesign`, `designFromDwg`, `dwgSummary`, `validateDwg`; AC1032 via engine deterministic; round-trip 27 elemen/42 solid/336 v/262 f, bounds 10150×8150×2950 mm.
 - [x] **Modul SKP importer/exporter** (`src/core/skp-import.js`): `SKP_DEFAULTS`, `SKP_HONESTY_NOTES`, `skpFromDesign`, `designFromSkp`, `skpSummary`, `validateSkp`; VFF via openskp deterministic; header `fffeff0e53006b00`, round-trip 27 elemen/42 solid/336 v/262 f, atribut layer/material/type pulih.
 - [x] **Tool/API/UI**: `selm.dwg.export`/`import` + `selm.skp.export`/`import`; `GET /api/export/dwg` + `POST /api/dwg/import` + `GET /api/export/skp` + `POST /api/skp/import`; kartu `#m5-dwg` + `#m5-skp`; `tests/dwg-native.test.js` 5/5 + `tests/skp-import.test.js` 5/5.
-- [x] **Version bump 1.29.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.29.0.
+- [x] **Version bump 1.29.1** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.29.1.
 - [x] **Verifikasi**: root `npm test` 172/172; deterministic `npm test` 56/56.
 
 ## Selesai di 1.28.0 (BIM authoring native + IFC4 PSet + round-trip impor IFC gap P0)

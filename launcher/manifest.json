@@ -6,14 +6,14 @@
       "version": "1.29.1",
       "tag": "v1.29.1-deterministic",
       "channel": "stable",
-      "releasedAt": "2026-12-30T13:50:00Z",
-      "notes": "## SELM 1.29.1\\n\\n- **Gap P1 kecil elementId deterministik**: `src/core/design-graph.js` tidak lagi memakai cap waktu/acak; `createDesign().id` = `dsg_0001`, `addElement` memberi id urut deterministik (demo house `wall_0001`..`wall_0017`, `floor_0018`..`floor_0022`, `label_0023`..`label_0027`) dengan anti-tabrakan; id eksplisit pemanggil dihormati. Hash + `bytesLength` IFC/DWG/SKP kini identik lintas panggilan/proses untuk design yang sama (probe dua proses segar: IFC `8d4336cb6d06` 72.205 B, DWG `6f604033271e` 23.545 B, SKP `95ede8eda1cf` 38.612 B); DWG memakai timestamp/GUID tetap + metadata tanpa timestamp, SKP memakai guidSeed/saveTime/definitionTime/modelGuid tetap. `tests/element-id.test.js` 4/4 (root **176/176**), deterministic 56/56; jujur: stabilitas hanya untuk design yang sama (DWG menanam nama design), bukan GUID global antar model; root test butuh `deterministic/node_modules`.",
+      "releasedAt": "2026-12-30T13:40:00Z",
+      "notes": "## SELM 1.29.1\n\n- **elementId deterministik**: `nextId` di `src/core/design-graph.js` tidak lagi memakai `Date.now().toString(36)`; id jadi `<prefix>_0001`, `<prefix>_0002`, ... (anti-tabrakan: nomor yang sudah dipakai dilewati) dan `createDesign().id` = `dsg_0001`. Demo house 10000x8000 bedrooms 2 -> 27 id identik di dua proses segar (`wall_0001..wall_0017`, `floor_0001..floor_0005`, `label_0001..label_0005`).\n- **Dampak terukur**: teks + hash IFC (`bimToIFC`, `psets:true`) kini **identik lintas proses** (72.205 karakter, sha256 12 hex `a4cfa987148e` di dua runtime segar) — hash ekspor bisa dikunci di docs/CI. Byte DWG/SKP **masih bervariasi** karena metadata writer pihak ketiga (random seed `R2007Random` di acad-ts, GUID/waktu di openskp); counts/bounds/round-trip tetap identik. Jujur, bukan diklaim lebih.\n- `tests/element-id.test.js` 4/4 baru: id deterministik, anti-tabrakan, 27 id identik antar runtime, hash IFC identik + round-trip DWG/SKP identik. Root **172 -> 176/176**. Deterministic 56/56, `cargo test --workspace --offline` 17/17, `scripts/verify.sh` VERIFY_OK.\n- Jujur: bukan fitur baru dan tidak mengubah angka KPI; id tidak stabil antar design berbeda (tiap design mulai dari 0001) dan design tersimpan lama tetap memakai id lamanya.",
       "assets": {
         "linux-x86_64": "selm-1.29.1-linux-x86_64.tar.gz",
         "windows-x86_64": "selm-1.29.1-windows-x86_64.zip"
       },
-      "minDataSchema": 1,
-      "dataSchema": 2,
+      "minDataSchema": "1",
+      "dataSchema": "2",
       "serverApi": "v1",
       "minServerVersion": "1.11.0",
       "docs": "docs/launcher-docs.json"

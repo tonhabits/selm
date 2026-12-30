@@ -1,17 +1,17 @@
 import { solidsBounds } from "./solids.js";
 import { DEFAULT_MATERIALS } from "./materials.js";
 
-const pad = (n) => String(n).padStart(4, "0");
+// Deterministic element ids: no clock, no randomness. Ids depend only on the
+// prefix and what the design already holds, so two fresh processes building the
+// same design produce identical ids (and therefore identical export bytes).
+// SPEC: docs/element-id-deterministic.md
+const pad4 = (n) => String(n).padStart(4, "0");
 
 function nextId(design, prefix = "el") {
+  const used = new Set((design?.elements || []).map((e) => e.id));
   let n = 1;
-  const used = new Set();
-  for (const el of design?.elements || []) {
-    const m = String(el.id || "").match(/_(\d+)$/);
-    if (m) used.add(Number(m[1]));
-  }
-  while (used.has(n)) n++;
-  return `${prefix}_${pad(n)}`;
+  while (used.has(`${prefix}_${pad4(n)}`)) n++;
+  return `${prefix}_${pad4(n)}`;
 }
 
 export function createDesign({ name = "Untitled", units = "mm" } = {}) {

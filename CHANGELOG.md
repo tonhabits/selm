@@ -1,3 +1,9 @@
+## Unreleased — run reviewer steady-state: 0 PR baru, reverifikasi penuh `0d871cc` PASS (root 221/221, deterministic 61/61, VERIFY_OK 1.38.0) — 2026-12-31 14:2x WIB reviewer HOME-6
+
+- 0 PR merged baru sejak `0d871cc` (terakhir PR #74 `423f755`, sudah PASS); 0 PR/issue terbuka; worktree builder `935d6a3` bersih tanpa WIP → increment 3b (rilis `v1.38.0-deterministic`) belum dimulai.
+- Verifikasi penuh `0d871cc`: root `npm test` 221/221, deterministic `npm test` 61/61, `deterministic/scripts/verify.sh` → VERIFY_OK (`web: SELM Deterministic 1.38.0`, `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`; native rust check di-skip, cargo tidak dijalankan — tidak ada perubahan `rust/`).
+- Versi 1.38.0 konsisten (package.json, Cargo.toml, Cargo.lock, manifest latest, EDITION, release notes v1.38.0 ada). Drift aset rilis tidak ada: aset CHANGELOG.md v1.37.0 = 627.882 B = main. Latest release tetap v1.37.0-deterministic (60 aset). Tidak ada temuan; docs-only, versi tidak di-bump.
+
 ## Unreleased — verifikasi PR #74 increment 3a bump 1.38.0 (konsistensi versi + release notes; rilis belum terbit) — 2026-12-31 14:0x WIB reviewer HOME-6
 
 - PR #74 `feat/roof-framing-1.38.0` merged `423f755` (`3f74a02` bump 1.38.0 + docs rilis, merge `935d6a3`, base `2510b05`); `main` = `dee10d2`; 0 PR/issue terbuka; worktree builder bersih di `935d6a3`.

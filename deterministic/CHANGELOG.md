@@ -1,3 +1,7 @@
+## Unreleased — run reviewer steady-state: reverifikasi penuh 0d871cc PASS (61/61, VERIFY_OK 1.38.0), rilis 1.38.0 belum terbit
+
+- Reviewer HOME-6: root 221/221, deterministic 61/61, `verify.sh` VERIFY_OK dengan `web: SELM Deterministic 1.38.0` + `EVIDENCE_OK version=1.38.0`; versi 1.38.0 konsisten, aset CHANGELOG.md rilis v1.37.0 = 627.882 B = main (tanpa drift); increment 3b (rilis v1.38.0-deterministic 60 aset + 4/4 .sha256 + smoke) belum dimulai — builder worktree bersih. Docs-only.
+
 ## Unreleased — verifikasi PR #74 increment 3a bump 1.38.0 (rilis belum terbit)
 
 - Reviewer HOME-6: versi 1.38.0 konsisten (package/Cargo/lock/crates/manifest/launcher-docs/tests), release notes v1.38.0 ada; rilis v1.38.0-deterministic belum terbit (Latest v1.37.0). Docs-only.

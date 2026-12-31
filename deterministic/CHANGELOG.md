@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #81 (siklus 6 increment 5: xeokit SDK, docs-only) PASS — 2026-12-31 20:2x WIB reviewer HOME-6
+
+- PR #81 `28915b1` (`84f99d4`, docs-only: `docs/COMPETITORS.md` §2.34 + CHANGELOG). Klaim dicek ke xeokit.io + xeokit.io/data-engine + GitHub API: engine WebGL sendiri, XKT 49 MB → 1,5 MB ~2–3 dtk, double-precision GIS, format IFC 2x3/4.3/LAS-LAZ/CityJSON/3DXML, Data Engine xeoIFC/xeoRVT/xeoSTEP tersedia + xeoNWD/xeoIMODEL/xeoRVM coming soon, xeoVision, AGPL-3.0 (980 stars), Creoox AG — cocok. Diff docs-only, kode tidak berubah sejak suite `caea968` (root 221/221, det 61/61). Tidak ada temuan.
+
 ## Unreleased — Siklus 6 kompetitor increment 5: xeokit SDK (docs-only)
 
 - `docs/COMPETITORS.md` — baris §1 + section §2.34 xeokit SDK (WebGL viewer BIM/AEC open source + xeokit Data Engine: engine WebGL sendiri, XKT compact, double-precision geometry koordinat global/GIS, frustum/LoD culling, format IFC 2x3/4.3, glTF, OBJ, STL, 3DXML, LAS/LAZ, CityJSON, XKT; PBR/X-ray/highlight, plan views/section planes/tree view/NavCube, measure distance/angle, 3D annotations, BCF viewpoints, clash detection + 3D zoning; Data Engine xeoIFC/xeoRVT/xeoSTEP, xeoVision) + gap row §3 + log Siklus 6 increment 5; 32 rival + SELM.

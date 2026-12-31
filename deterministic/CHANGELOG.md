@@ -1,3 +1,7 @@
+## Unreleased — verifikasi rilis v1.34.0-deterministic (clash detection) PASS
+
+- Reviewer HOME-6: PR #59/#60 merged (`721943d`/`2802dc4`); root 201/201, det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.34.0; probe 31 clash hash 906be0a81f85 CSV 2.181 B sha256 212584be…; rilis 60 aset 4/4 checksum, smoke GUI SMOKE_GUI_OK, zip tanpa VCRUNTIME140. Docs-only.
+
 ## 1.34.0 — Clash detection deterministik (AABB antar elemen) + CSV + rilis
 
 - **Modul root JS**: `src/core/clash.js` (`CLASH_DEFAULTS`, `elementBox`, `findClashes`, `clashSummary`, `clashToCSV`, `clashBoxes`, `validateClash`); SHA-256 pure JS (tanpa `node:crypto`); urutan deterministik `pairKey = a|b`, id `clash_0001…`; label/anotasi dilewati; `maxPairs` → `truncated`.

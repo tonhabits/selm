@@ -1,3 +1,8 @@
+## Unreleased — spec viewer BCF viewpoints + pengukuran 3D lite (docs-only, target v1.39.0)
+
+- `docs/bcf-viewer-measure.md` — spesifikasi lengkap gap P2 (xeokit SDK/That Open Company/Qonic) di atas BCF 2.1 lite + clash AABB: modul `src/core/viewpoint-measure.js` (`orbitCamera`/`cameraToOrbit`, `viewpointFromDesign`, `bcfViewpointWithCamera`, `parseBcfViewpoint`, `measureDistance`, `measureAngle`, `measuresToCSV`, `validate*`), tool/API/UI kartu `#m5-viewer`, 5 tes `tests/bcf-viewer-measure.test.js` (root 221 → 226), target v1.39.0; batas jujur (bukan WebGL/perspektif/snapshot/import BCF/snap vertex).
+- `docs/COMPETITORS.md` gap row P2 xeokit → spec ✅. Docs-only, tanpa kode/bump versi/rilis.
+
 ## Unreleased — verifikasi PR #84 (siklus 6 increment 6: Qonic, docs-only) + klaim harga/lisensi PASS — 2026-12-31 21:4x WIB reviewer HOME-6
 
 - PR #84 `795457a` (`9977b25`, docs-only: COMPETITORS §2.35 Qonic + CHANGELOG). Klaim dicek ke qonic.com/pricing + help.qonic.com: cocok (Unlimited Users 10k m² Core €258/bln, tahunan €2.787; Coordination €103/Drawings €65/Planning €77/semua add-on €208; 645 token; 20k €419/168/105/126/1.047; 50k €796; 100k €1.293; 500k €3.989; Per User Core €123/bln/€1.323 thn, Coordination €49/Drawings €31/Planning €37/add-on €99; Free 1 full user, unlimited viewers, tanpa export/library customization/token). Ditambah baris verifikasi di §2.35; tidak ada koreksi.

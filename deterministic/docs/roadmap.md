@@ -1,3 +1,9 @@
+## Selesai di 1.39.0 (viewer BCF viewpoints + pengukuran 3D lite + bump versi)
+- [x] `src/core/viewpoint-measure.js` + `src/core/bcf.js` `opts.viewpoints` + tool `selm.viewpoint.*`/`selm.measure.*` + API `/api/viewpoints`/`/api/measures`/`/api/export/measures.csv` + kartu Basis `#m5-viewer`.
+- [x] `tests/bcf-viewer-measure.test.js` 5/5 → root **226/226**; deterministic **62/62** (reviewer terakhir); `verify-evidence.py` `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`.
+- [x] **Version bump 1.39.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.39.0 + entry baru, launcher-docs, tests/launcher, rust-validation) + `docs/release-notes/v1.39.0.md` + CHANGELOG/docs sinkron; rilis `v1.39.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI **menyusul di increment 3b**.
+- Jujur: kamera ortogonal lokal di atas proyeksi 2D canvas (bukan WebGL/perspektif), titik ukur center AABB elemen tanpa snap vertex/edge, tanpa snapshot/import BCF, bukan survey-grade; UI diverifikasi wiring + runtime/HTTP bukan e2e browser.
+
 ## Selesai di 1.38.0 (roof framing lite + bump versi + rilis)
 
 - [x] `src/core/roof-framing.js`: `TRUSS_DEFAULTS` beku (`spacingMm 600`, `memberW 90`, `memberH 200`, `timberDensityKgM3 500`, `maxTrusses 200`, `minSpanMm 600`, `layer "S-TRUSS"`, `hashLen 12`), `TRUSS_HONESTY_NOTES`, `roofSpecOf`, `trussPositions`, `trussMembers`, `roofFraming`, `roofFramingSummary`, `roofFramingToCSV`, `validateRoofFraming`, `makeRoofFraming`; SHA-256 pure JS tanpa `node:crypto`.

@@ -1,3 +1,8 @@
+## Unreleased — SELM 1.39.0: viewer BCF viewpoints + pengukuran 3D lite (bump versi + docs rilis, increment 3a)
+
+- Fitur: `src/core/viewpoint-measure.js` + `bcf.js` `opts.viewpoints`, tool `selm.viewpoint.save/list/apply` + `selm.measure.distance/angle`, API `/api/viewpoints` + `/api/measures` + `/api/export/measures.csv`, UI kartu Basis `#m5-viewer`; `tests/bcf-viewer-measure.test.js` 5/5 → root **226/226**; demo house `vp_0001` hash `c5288f15b992`, distance `5000.0 mm (5.000 m)` hash `1c393cb7e99c`, angle `90.0°` hash `d3348bc05aa2`.
+- Bump versi **1.39.0** seragam: `deterministic/package.json`, `Cargo.toml`/`Cargo.lock` 6 crate `selm-*`, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.39.0 + entry baru, `docs/launcher-docs.json`, `tests/launcher.test.js`, `rust-validation.json`/`.md`; `docs/release-notes/v1.39.0.md`; docs roadmap/portfolio/rust-app/loop-notes/matrix/parity sinkron. Rilis `v1.39.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI menyusul increment 3b. Jujur: kamera ortogonal lokal di atas proyeksi 2D canvas (bukan WebGL/perspektif/FOV), titik ukur center AABB elemen tanpa snap vertex/edge, tanpa snapshot/import BCF, bukan survey-grade; UI diverifikasi wiring + runtime/HTTP bukan e2e browser.
+
 ## Unreleased — verifikasi klaim kompetitor Archicad (§2.4) + cek sinkron rilis v1.38.0 (51/52, CHANGELOG drift) — 2026-12-31 23:2x WIB reviewer HOME-6
 
 - Archicad §2.4 dicek ke graphisoft.com/archicad + pricing: cocok (OPEN BIM/IFC/BCF/IDS, BIMcloud, MEP Designer, .pln/IFC/DWG/DXF/PDF/gbXML; Studio mulai $201/bln/$2.414 thn, Collaborate $237/bln referensi). Ditambah baris verifikasi di §2.4.

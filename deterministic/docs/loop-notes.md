@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.39.0 — viewer BCF viewpoints + pengukuran 3D lite + bump versi
+- **Increment 1**: `src/core/viewpoint-measure.js` + `bcf.js` `opts.viewpoints` + `tests/bcf-viewer-measure.test.js` 5/5; root 226/226.
+- **Increment 2**: tool `selm.viewpoint.save/list/apply` + `selm.measure.distance/angle`, API `/api/viewpoints` + `/api/measures` + `/api/export/measures.csv`, UI kartu `#m5-viewer` + playback/measure; tes wiring + runtime + HTTP probe; root 226/226.
+- **Increment 3a**: bump versi 1.39.0 seragam + `docs/release-notes/v1.39.0.md` + CHANGELOG/docs sinkron; rilis `v1.39.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI menyusul 3b.
+
 ## SELM Deterministic 1.38.0 — roof framing lite (kuda-kuda kayu gable) + bump versi
 
 - **Increment 1** (PR #72 `8b3f432`): `src/core/roof-framing.js` + `tests/roof-framing.test.js` 5/5; 20 truss / 80 anggota / 420260.616 mm / 7.5647 m³ / 3782.35 kg / hash `d6be3d562241`; CSV 81 baris 3.711 B sha256 `baa38dfb…`.

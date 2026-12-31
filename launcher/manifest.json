@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.38.0",
+  "latest": "1.39.0",
   "versions": [
+    {
+      "version": "1.39.0",
+      "tag": "v1.39.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-31T00:00:00Z",
+      "notes": "## SELM 1.39.0\n\n- **Viewer BCF viewpoints + pengukuran 3D lite**: `src/core/viewpoint-measure.js` (`VIEWPOINT_DEFAULTS`, `VIEWPOINT_HONESTY_NOTES`, `boundsCenter`, `orbitCamera`/`cameraToOrbit`, `viewpointFromDesign`, `viewpointsSummary`, `validateViewpoints`, `bcfViewpointWithCamera`, `parseBcfViewpoint`, `facePoint`, `measureDistance`, `measureAngle`, `measuresSummary`, `measuresToCSV`, `validateMeasures`); `src/core/bcf.js` menerima `opts.viewpoints` map `topic.key → camera`; tool `selm.viewpoint.save/list/apply` + `selm.measure.distance/angle`, API `GET/POST/DELETE /api/viewpoints`, `GET/POST/DELETE /api/measures`, `GET /api/export/measures.csv`, kartu Basis `#m5-viewer`; `tests/bcf-viewer-measure.test.js` 5/5 (root 221 → 226/226). Jujur: kamera ortogonal lokal (bukan WebGL/perspektif), titik ukur center AABB elemen tanpa snap vertex/edge, tanpa snapshot PNG/import BCF, bukan survey-grade.",
+      "assets": {
+        "linux-x86_64": "selm-1.39.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.39.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.38.0",
       "tag": "v1.38.0-deterministic",

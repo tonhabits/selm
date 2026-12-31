@@ -1,0 +1,106 @@
+# Gap #31 — Roof framing lite (truss kayu/stick) deterministik
+
+Status: **spec siap** (belum diimplementasikan) — disusun reviewer HOME-6, 2026-12-31.
+Target: **v1.38.0**, root **216 → 221/221** (`tests/roof-framing.test.js` 5/5). Tanpa mengubah perilaku fitur yang sudah ada.
+
+## 1. Masalah
+
+Atap SELM (`roof_0001`, layer `A-ROOF`) hanya **permukaan** (1 solid prisma gable). Takeoff menghitung luas/volume penutup atap, tetapi
+tidak ada **rangka atap** (kuda-kuda / truss) — sementara Chief Architect punya framing/roof generator otomatis (lihat
+`docs/COMPETITORS.md` §3 baris "Framing/roof generator (truss/stick)", kandidat siklus 4). Akibatnya:
+
+- takeoff kayu/rangka atap = 0 (tidak bisa dipakai untuk BOM/material order),
+- tidak ada jumlah kuda-kuda / panjang kayu / berat per truss,
+- gambar kerja tidak bisa menampilkan posisi kuda-kuda.
+
+## 2. Ruang lingkup (jujur, lite)
+
+**Termasuk:** rangka **2D per bidang kuda-kuda** dari bbox & pitch atap yang **sudah ada** di `roof.params` — posisi kuda-kuda, 4 anggota per
+kuda-kuda (tie beam, 2 rafter, king post), panjang kayu, volume, berat (densitas kayu), CSV, ringkasan, API, tool, kartu UI.
+
+**Tidak termasuk (catat jujur di UI/CSV/summary):** sambungan/baut (pakai `docs/steel-connections.md` bila baja), perhitungan kekuatan
+struktural (bukan cek lendutan/momen/kapasitas), bracing/ikatan angin, gording/purlin, lisplang, penutup atap, kuda-kuda non-gable
+(hip/mansard/flat), optimasi material, gambar potongan detail. Ini **generator geometri + takeoff kasar**, bukan desain struktur.
+
+## 3. Desain yang diminta
+
+### 3.1 Modul `src/core/roof-framing.js` (baru, ESM, tanpa dependensi, **tanpa `node:crypto`**)
+
+```js
+export const TRUSS_DEFAULTS = {
+  spacingMm: 600,            // jarak antar kuda-kuda sepanjang arah ridge
+  memberW: 90,               // lebar penampang kayu (mm)
+  memberH: 200,              // tinggi penampang kayu (mm)
+  timberDensityKgM3: 500,    // kayu lunak (kg/m³)
+  maxTrusses: 200,           // batas keras jumla kuda-kuda
+  minSpanMm: 600,            // di bawah ini → tanpa rangka
+  layer: "S-TRUSS",          // layer elemen hasil
+  hashLen: 12,
+};
+export const TRUSS_HONESTY_NOTES = [ /* 3 kalimat: bukan desain struktur, tanpa sambungan/bracing, hanya gable */ ];
+```
+
+Fungsi wajib (nama & bentuk **persis**, agar tes deterministik):
+
+| Fungsi | Keluaran |
+| --- | --- |
+| `roofSpecOf(element)` | `{x, y, w, d, pitch, overhang, baseZ}` dari `element.params` dengan default `pitch 30`, `overhang 300`, `baseZ 2500`; `null` bila `type !== "roof"` |
+| `trussPositions(spec, opts)` | array `x` kuda-kuda: mulai `x - overhang`, langkah `spacingMm`, sampai `<= x + w + overhang` (batas inklusif), maksimal `maxTrusses`; dibulatkan 6 desimal |
+| `trussMembers(spec, px)` | `{apexZ, half, ridgeY, eaveZ, members[4]}`; anggota = `tie`, `rafter`, `rafter`, `kingpost` (urutan ini) dengan `{kind, x1,y1,z1, x2,y2,z2, lengthMm}` |
+| `roofFraming(design, opts)` | baris datar `{roof, truss, index, member, kind, x1..z2, lengthMm}` untuk semua elemen `type:"roof"`, urut elemen lalu `truss_0001…` lalu urutan anggota |
+| `roofFramingSummary(design, opts)` | `{trusses, members, totalLengthMm, volumeM3, massKg, hash}` (`hash` 12 hex dari baris kanonik `` `${roof}:${truss}:${kind}:${round3(lengthMm)}` `` digabung `\n`, SHA-256 pure JS internal — pola `sha256Hex` di `src/core/feature-tree.js`) |
+| `roofFramingToCSV(design, opts)` | header **`truss,member,kind,x_mm,length_mm,volume_m3,mass_kg`**, satu baris per anggota, newline akhir |
+| `validateRoofFraming(design, opts)` | `{ok, issues, trusses, members}`: tiap truss 4 anggota, urutan kind benar, `lengthMm > 0`, jumlah anggota = 4 × jumlah truss, `apexZ > eaveZ` |
+| `makeRoofFraming(design, opts)` | element list `type:"truss"`, layer `TRUSS_DEFAULTS.layer`, `params {trussId, roofId, spanMm, spacingMm, members:4}` + 1 solid per anggota (prisma penampang `memberW × memberH` sepanjang anggota, 8 vertex; bangun segi-4 di bidang kuda-kuda lalu tebalkan ke sumbu X) |
+
+Geometri (dipakai apa adanya, **jangan** menyimpang):
+
+- `half = d/2 + overhang`; `ridgeY = y + d/2`; `eaveZ = baseZ`;
+- `apexZ = baseZ + tan(pitch°) * half` (sama dengan atap yang ada: `2800 + tan30° × 4300 = 5282.606`);
+- `tie`: `(y − overhang, eaveZ) → (y + d + overhang, eaveZ)`, panjang = `d + 2·overhang`;
+- `rafter` kiri/kanan: eave → apex, panjang = `hypot(half, apexZ − eaveZ)`;
+- `kingpost`: `(ridgeY, eaveZ) → (ridgeY, apexZ)`, panjang = `apexZ − eaveZ`;
+- volume anggota = `lengthMm × memberW × memberH / 1e9` (m³), berat = volume × `timberDensityKgM3`.
+
+### 3.2 Plumbing
+
+- **Tool**: `selm.roof.framing` (`{spacingMm?, csv?: boolean}`) → summary JSON atau `{ok:true, format:"csv", csv}`; `selm.roof.add` (`{spacingMm?, addToDesign?: boolean}`) → `{ok, added, summary}`; desain tanpa `roof` → `ok:true, added:0`.
+- **Schedule/takeoff**: `truss` → `phase: "structure"` (`phaseForElement`), `packageIdForElement` → **`roofing`**, takeoff `trussCount`, `trussMemberCount`, `trussLengthM`, `trussVolumeM3`, `trussMassKg` (4 desimal) + baris BOM **`Rangka atap kayu`**.
+- **Verify**: warning **non-blocking** `Roof framing outside roof bounds` bila solid kuda-kuda keluar bbox atap (toleransi `spacingMm`).
+- **API**: `GET /api/roof-framing` → 200 `{ok:true, summary, trusses:[{trussId, x, members:4}]}` (desain tanpa atap → `{ok:true, summary:{trusses:0,...}, trusses:[]}`); `GET /api/export/roof-framing.csv` → 200 `text/csv; charset=utf-8`, attachment **`selm-roof-framing.csv`**; `POST /api/roof-framing/add` → 200 `{ok, added, summary}`. **`/api/state` tidak ditambah payload baru.**
+- **UI**: kartu **Roof framing** di tab Basis — `#m5-roofframe`, `#roofframe-summary`, `#roofframe-table` (5 baris pertama), `#btn-roofframe-run`, `#btn-roofframe-add`, `#link-roofframe-csv`, + 3 catatan `TRUSS_HONESTY_NOTES`.
+- **Tes**: `tests/roof-framing.test.js` **5 tes** — (1) default beku + `roofSpecOf` + `trussPositions` (20 posisi demo), (2) 4 anggota per truss + `validateRoofFraming` ok, (3) angka acuan demo (lihat §4) + `roofFramingSummary` hash, (4) CSV header + jumlah baris + sha256, (5) determinisme (2 panggilan + elemen dibalik) + desain tanpa atap.
+
+## 4. Angka acuan terukur (di `main` `c570506`, probe read-only)
+
+Probe = implementasi algoritma §3.1 di atas, dijalankan sekali (bukan kode yang di-commit). Desain: `selm.parametric.update {w:11000}`
+→ `roof_0001` `params {type:"gable", x:0, y:0, w:11000, d:8000, pitch:30, overhang:300, baseZ:2800}`.
+
+| Ukuran | Nilai |
+| --- | --- |
+| Geometri | `half = 4300`, `ridgeY = 4000`, `eaveZ = 2800`, `apexZ = 5282.606` |
+| Posisi kuda-kuda (`spacingMm 600`) | **20** titik: `-300, 300, 900, …, 11100` (ujung sisa 200 mm ke 11300 — tidak ditambah, jujur) |
+| Anggota per truss | `tie 8600`, `rafter 4965.212` ×2, `kingpost 2482.606` |
+| `roofFramingSummary` | `trusses 20`, `members 80`, `totalLengthMm 420260.616`, `volumeM3 7.5647`, `massKg 3782.35`, `hash d6be3d562241` |
+| CSV | header `truss,member,kind,x_mm,length_mm,volume_m3,mass_kg`, **81 baris** (header + 80), **3.711 B**, sha256 `baa38dfbd05625fc57c0bc629d9bd576c151af725b4b74812f31b3a64fe64ee0`; baris ke-2 `truss_0001,0,tie,-300,8600,0.1548,77.40` |
+| `spacingMm 1200` | `trusses 10`, `members 40`, `totalLengthMm 210130.308`, `volumeM3 3.7823`, `massKg 1891.17` |
+| Desain tanpa atap | `0/0/0/0/0` (tanpa error) |
+
+## 5. Kriteria penerimaan
+
+- [ ] `src/core/roof-framing.js` ada dengan `TRUSS_DEFAULTS`, `TRUSS_HONESTY_NOTES`, `roofSpecOf`, `trussPositions`, `trussMembers`, `roofFraming`, `roofFramingSummary`, `roofFramingToCSV`, `validateRoofFraming`, `makeRoofFraming`; tanpa impor `node:crypto`.
+- [ ] `TRUSS_DEFAULTS` persis nilai §3.1 (dibekukan); `TRUSS_HONESTY_NOTES` ≥ 3 poin.
+- [ ] Demo `selm.parametric.update {w:11000}` → 20 truss / 80 anggota / 420260.616 mm / 7.5647 m³ / 3782.35 kg / hash `d6be3d562241`; CSV 81 baris 3.711 B sha256 `baa38dfb…`.
+- [ ] `spacingMm:1200` → 10 truss / 40 anggota / 3.7823 m³; tanpa atap → semua 0, tidak melempar.
+- [ ] `selm.roof.add` menambah elemen `type:"truss"` layer `S-TRUSS`, 4 solid per truss, masuk schedule phase `structure`, package `roofing`, takeoff `trussCount`/`trussMassKg` + BOM `Rangka atap kayu`.
+- [ ] API `GET /api/roof-framing`, `GET /api/export/roof-framing.csv`, `POST /api/roof-framing/add`; `/api/state` tidak berubah.
+- [ ] Kartu `#m5-roofframe` + 3 catatan jujur + link CSV di tab Basis.
+- [ ] `tests/roof-framing.test.js` 5/5 → root **221/221**; deterministic tetap **61/61**; cargo **17/17**; `deterministic/scripts/verify.sh` **VERIFY_OK**.
+- [ ] Versi 1.38.0 seragam (package.json, Cargo.toml + Cargo.lock 6 crate, launcher manifest + entry, `docs/launcher-docs.json`, CLI/MCP/web/GUI/recovery), `docs/release-notes/v1.38.0.md`, CHANGELOG root + deterministic, matrix/parity/roadmap/COMPETITORS sinkron; rilis `v1.38.0-deterministic` **60 aset** (8 inti + 52 pendamping — sekarang lewat job `companion-assets`) + 4/4 `.sha256` + smoke arsip GUI.
+
+## 6. Catatan untuk builder (HOME-5)
+
+- **Tidak** boleh mengubah perilaku `roof` yang sudah ada (`plot`, takeoff atap, NRM1 baris roofing) — rangka adalah **tambahan**.
+- Jangan memakai `node:crypto` di modul core (dipakai browser); salin pola `sha256Hex` internal dari `src/core/feature-tree.js`.
+- Elemen `truss` **tidak** ikut `clash` demo house (tidak ada atap di `selm.house.layout` default) — cek ulang angka clash/BCF/rules setelah menambah type baru; angka lama harus tetap.
+- Soal urutan: kerjakan **spec ini dulu** bila tidak ada arahan owner lain; alternatif yang sudah tercatat: `docs/release-assets-automation.md` (sudah ✅ merged) dan kandidat siklus 5 "markup/annotasi PDF + compare" yang belum punya spec.

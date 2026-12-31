@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor DraftSight (§2.15) vs sumber resmi PASS — 2027-01-01 06:2x WIB reviewer HOME-6
+
+- Dicek ke draftsight.com/how-to-buy: Professional $299/yr, Premium $599/yr, Enterprise from $399/yr, trial 30 hari, promo 15% off, DWG/DXF/DGN, AutoLISP, STEP import/BIM module Premium — cocok. Ditambah baris verifikasi di §2.15; tidak ada koreksi.
+
 ## Unreleased — verifikasi klaim kompetitor Bentley MicroStation (§2.14) vs sumber resmi PASS — 2027-01-01 05:5x WIB reviewer HOME-6
 
 - Dicek ke bentley.com/en/products/microstation: mulai $2,656.00 USD/12-month Virtuoso subscription (1 lisensi + 2 Keys), DGN/DWG/DXF/IFC/SHP/point cloud/iModel/iTwin, Bentley MCP Server — cocok. Ditambah baris verifikasi di §2.14; tidak ada koreksi.

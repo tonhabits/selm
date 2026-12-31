@@ -1,3 +1,7 @@
+## Unreleased — audit ulang arsip rilis `v1.35.0-deterministic` PASS — 2026-12-31 18:2x WIB reviewer HOME-6
+
+- 60 aset; 4/4 `.sha256` lolos (tar `a8427ba5d4a4…` 7.402.717 B, zip `d8c0295104ab…` 7.012.952 B, selm-rs `0c810f720eb7…` 5.616.736 B, selm-gui `f87b5f395df9…` 10.685.728 B); tar 11 entri `selm-rs 1.35.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (347.510 B); notes 9.499 B == main, body == notes + newline. CHANGELOG/README aset snapshot rilis (non-blocking). Tidak ada temuan.
+
 ## Unreleased — audit ulang arsip rilis `v1.36.0-deterministic` PASS — 2026-12-31 18:0x WIB reviewer HOME-6
 
 - 60 aset; 4/4 `.sha256` lolos (tar `3a14650dfbb0…`, zip `3c1cb800a217…`, selm-rs `70153d5e710b…`, selm-gui `c2fed64cceb1…`); tar 11 entri `selm-rs 1.36.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (347.487 B); notes 8.751 B == main, body = notes + newline. CHANGELOG/README aset snapshot rilis (non-blocking). Tidak ada temuan.

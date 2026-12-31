@@ -267,7 +267,12 @@ jobs:
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -euo pipefail
-          mapfile -t FILES < <(node deterministic/scripts/release-assets.mjs --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const a of JSON.parse(s)) console.log(a.path);})')
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+          node deterministic/scripts/release-assets.mjs --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const a of JSON.parse(s)) console.log(a.name+"\t"+a.path);})' | while IFS=$'\t' read -r name path; do
+            cp "$path" "$STAGE/$name"
+          done
+          mapfile -t FILES < <(find "$STAGE" -maxdepth 1 -type f | sort)
           echo "companion files: ${#FILES[@]}"
           test "${#FILES[@]}" -eq 52
           gh release upload "$TAG" "${FILES[@]}" --clobber --repo "${{ github.repository }}"

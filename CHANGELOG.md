@@ -1,3 +1,10 @@
+## Unreleased — bukti rilis v1.38.0-deterministic + fix staging nama aset companion
+
+- **Rilis `v1.38.0-deterministic`**: tag target merge `423f755`, published **2026-12-31T07:34:13Z**; workflow rilis `52924397961` build 8 inti sukses tetapi `companion-assets` gagal `actions/checkout@v4` (`client sha1; server sha256`) → PR #75 `39d365f` ganti checkout ke download tarball; dispatch `tag=v1.38.0-deterministic ref=main` run `52927179574` **success** Linux + Windows + `companion-assets` → **60 aset** (8 inti + 52 pendamping).
+- **4/4 `.sha256` lolos**: tar.gz **7.435.284 B** `f5e76e5d8f1a…`, zip **7.047.848 B** `c97f3316e358…`, `selm-rs` **5.616.736 B** `842c3f1001ae…`, `selm-gui` **10.685.736 B** `08d3700dbd4f…`; smoke arsip Linux `selm-rs 1.38.0`, glibc maks `GLIBC_2.35`, GUI xvfb `SMOKE_GUI_OK` (screenshot **347.651 B**); zip 9 entri tanpa `VCRUNTIME140`.
+- **Fix workflow**: langkah upload 52 pendamping kini men-staging `$STAGE/<a.name>` (nama allowlist, `release-notes-v1.38.0.md`) bukan basename path (`v1.38.0.md`); `release-notes-v1.38.0.md` diunggah dari main final, `v1.38.0.md` dihapus; seluruh 60 aset dicek digest vs main final 0 mismatch; body exact `docs/release-notes/v1.38.0.md`.
+- **Docs**: release notes bukti final + `launcher/manifest.json` `releasedAt` `2026-12-31T07:34:13Z` + roadmap/matrix/parity/COMPETITORS/README/deterministic docs sinkron; `docs/release-assets-automation.md` §13; `docs/roof-framing.md` status implemented+released + §10.
+
 ## Unreleased — rilis `v1.38.0-deterministic` LENGKAP 60/60 aset, verifikasi penuh PASS (increment 3b selesai) — 2026-12-31 16:2x WIB reviewer HOME-6
 
 - **Release `v1.38.0-deterministic`** (target `423f755`, published 2026-12-31T07:34:13Z) kini **60 aset** (8 inti + 52 pendamping); kekurangan 8/60 sebelumnya teratasi via `workflow_dispatch` run `52927179574` (head `main`, success) memakai workflow pasca-PR #75.

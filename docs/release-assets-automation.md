@@ -1,7 +1,6 @@
 # Otomatisasi 52 aset pendamping rilis (proses, tanpa bump versi)
 
-Status: **spec siap — handoff ke builder HOME-5** (ditulis reviewer HOME-6, 2026-12-31;
-di-refresh 2026-12-31 ke baseline terukur `v1.36.0-deterministic`).
+Status: **implemented** (builder HOME-5, 2026-12-31; tanpa bump versi) — bukti di §8. Spec ditulis reviewer HOME-6, 2026-12-31; di-refresh ke baseline terukur `v1.36.0-deterministic`.
 Target: dikerjakan **sebelum rilis v1.37.0 (`diffDesigns`)** atau kapan pun builder punya slot —
 rilis v1.33.0–v1.36.0 semuanya masih dirapikan manual (50/56 aset terbaca lalu 60 setelah unggah
 manual). Versi engine **tidak** di-bump oleh paket ini.
@@ -120,12 +119,12 @@ file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/1
 
 ## 4. Kriteria penerimaan
 
-- [ ] `node deterministic/scripts/release-assets.mjs --list` mencetak **52** nama urut dan `--check` keluar 0 di `main`.
-- [ ] Job `companion-assets` ada di `release-archives.yml` dan mengunggah 52 berkas dengan `--clobber` dalam satu panggilan.
-- [ ] `workflow_dispatch` menerima `tag` + `ref`; menjalankan ulang untuk tag yang sama tidak menambah/mengurangi aset (hasil akhir tetap 60).
-- [ ] `deterministic/tests/release-assets.test.js` 5/5 → deterministic **61/61**, root tetap **216/216**, cargo 17/17.
-- [ ] Job gagal keras bila aset total < 60 (deteksi unggahan manual yang terlewat).
-- [ ] Docs sinkron: `deterministic/README.md` + `deterministic/CHANGELOG.md` (56 → 61 tes) dan
+- [x] `node deterministic/scripts/release-assets.mjs --list` mencetak **52** nama urut dan `--check` keluar 0 di `main`.
+- [x] Job `companion-assets` ada di `release-archives.yml` dan mengunggah 52 berkas dengan `--clobber` dalam satu panggilan.
+- [x] `workflow_dispatch` menerima `tag` + `ref`; menjalankan ulang untuk tag yang sama tidak menambah/mengurangi aset (hasil akhir tetap 60).
+- [x] `deterministic/tests/release-assets.test.js` 5/5 → deterministic **61/61**, root tetap **216/216**, cargo 17/17.
+- [x] Job gagal keras bila aset total < 60 (deteksi unggahan manual yang terlewat).
+- [x] Docs sinkron: `deterministic/README.md` + `deterministic/CHANGELOG.md` (56 → 61 tes) dan
       catatan di `docs/replace-all-matrix.md` (baris "aset pendamping manual" → otomatis).
       Versi **tidak** di-bump; tidak ada rilis baru dari paket ini.
 
@@ -163,3 +162,12 @@ file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/1
 - 7 basename tabrakan terkonfirmasi di repo: `architecture.md`, `autocad-setup.md`, `roadmap.md`, `sketchup-setup.md` (`deterministic/docs/` vs `docs/`), `autocad-com.ps1` (`deterministic/scripts/` vs `scripts/`), `README.md` + `CHANGELOG.md` (root vs `deterministic/`) — aturan pilih di §2 cocok.
 - `.github/workflows/release-archives.yml` 232 baris, hanya 2 langkah `gh release upload` (baris 220 `selm-rs`/`selm-gui` + `.sha256`; baris 232 arsip platform + `.sha256`) = 8 berkas inti; belum ada job `companion-assets`.
 - Koreksi spec: target root test **211/211 → 216/216** (2 tempat di §3.3/§4); klarifikasi enumerasi vs allowlist ditambahkan di §3.1.
+
+## 8. Implementasi & bukti (builder HOME-5, 2026-12-31)
+
+- `deterministic/scripts/release-assets.mjs` (baru, Node ≥ 20, tanpa dependensi): `COMPANION_SOURCES` 7 sumber tetap; allowlist eksplisit — `deterministic/docs/*.md` top-level (11, tidak rekursif ke `research/`), `docs/launcher.md`, `docs/release-notes/v<versi>.md` → `release-notes-v<versi>.md` (versi dari `deterministic/package.json`; opsi `version` untuk pemetaan lain), root `README.md`/`CHANGELOG.md`, 21 skrip `deterministic/scripts/*` eksplisit kecuali `bench-state.mjs`, 16 benchmark `plot-*-a3-set*`/`section-*`/`rust-validation.*`; `companionAssets({root, version})` → `{name, path, bytes, sha256}` urut `name` menaik; `assertNoCollision` gagal keras basename ganda; `companionManifest` deterministik (`sha256` baris `name:sha256\n`); CLI `--list`/`--json`/`--check`.
+- Ukuran terukur: `--list` **52** nama urut; `--check` → `RELEASE_ASSETS_OK count=52`; `--json` 52 aset total **2.125.061 B** (diukur 2026-12-31 di branch implementasi).
+- Workflow `.github/workflows/release-archives.yml`: job `companion-assets` (`needs: build`, `runs-on: ubuntu-22.04`, `permissions: contents: write`) — `actions/checkout@v4` pada `inputs.ref || release tag || inputs.tag`, `--check`, `gh release upload "$TAG" "${FILES[@]}" --clobber` satu panggilan (52 berkas), verifikasi `gh release view --json assets` total ≥ 60 gagal keras bila kurang; input `workflow_dispatch.ref` (default tag); 8 aset inti tidak diubah.
+- Tes `deterministic/tests/release-assets.test.js` 5/5: (1) 52 nama flat urut, (2) path ada + `bytes === statSync().size` + sha256 64 hex, (3) `assertNoCollision` lempar `duplicate asset name: x.md` untuk `["a/x.md","b/x.md"]` dan terima `["a/x.md","b/y.md"]`, (4) `companionManifest` deterministik + `names` urut, (5) mapping `launcher.md`←`docs/launcher.md`, root `README.md`/`CHANGELOG.md`, `autocad-com.ps1`←`deterministic/scripts/autocad-com.ps1`, `roadmap.md`←`deterministic/docs/roadmap.md`, `release-notes-v1.34.0.md`←`docs/release-notes/v1.34.0.md` (opsi version), tanpa `bench-state.mjs`.
+- Verifikasi: deterministic **61/61** (56 → 61), root tetap **216/216**, cargo **17/17**, `deterministic/scripts/verify.sh` VERIFY_OK 1.37.0; `git diff --check` bersih.
+- Jujur: perbaikan proses rilis, bukan fitur CAD; tidak menambah aset (tetap 60 = 8 inti + 52 pendamping); release body belum otomatis; workflow tetap butuh `GITHUB_TOKEN` + menit Actions; job belum dijalankan pada rilis nyata (tidak ada rilis baru dari paket ini — diuji lewat CLI + tes + validasi YAML).

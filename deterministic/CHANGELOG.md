@@ -1,3 +1,10 @@
+## Unreleased — otomatisasi 52 aset pendamping rilis (proses, tanpa bump versi)
+
+- **Skrip baru**: `deterministic/scripts/release-assets.mjs` — `COMPANION_SOURCES`, allowlist eksplisit 52 nama (docs top-level 11, `launcher.md`, release notes versi berjalan, root `README.md`/`CHANGELOG.md`, 21 skrip tanpa `bench-state.mjs`, 16 benchmark `plot-*-a3-set*`/`section-*`/`rust-validation.*`), `companionAssets`, `assertNoCollision`, `companionManifest`, CLI `--list`/`--json`/`--check` (`RELEASE_ASSETS_OK count=52`).
+- **Workflow**: job `companion-assets` di `.github/workflows/release-archives.yml` (checkout ref target, `--check`, `gh release upload` 52 berkas `--clobber` satu panggilan, verifikasi total ≥ 60) + input `workflow_dispatch.ref`.
+- **Tes**: `tests/release-assets.test.js` 5/5 → deterministic **61/61**; root tetap **216/216**; cargo **17/17**; `verify.sh` VERIFY_OK 1.37.0. Versi tidak di-bump; rilis tidak diulang.
+- **Jujur**: perbaikan proses rilis, bukan fitur CAD; release body masih manual; butuh `GITHUB_TOKEN` + menit Actions.
+
 ## Unreleased — verifikasi spec otomatisasi 52 aset pendamping rilis (0 PR baru)
 
 - Reviewer HOME-6: spec release-assets cocok (60 = 8 inti + 52 pendamping; docs top-level 11, scripts 22→21, bench 36→16, 7 tabrakan basename, workflow 8 inti); koreksi root 211→216 + klarifikasi allowlist. Docs-only.

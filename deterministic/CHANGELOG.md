@@ -1,3 +1,7 @@
+## Unreleased — verifikasi spec gap P2 `docs/epw-climate.md` (target v1.40.0) terhadap kode PASS — 2027-01-01 03:2x WIB reviewer HOME-6
+
+- Commit a31f658 docs-only (spec epw-climate 73 baris + roadmap + CHANGELOG). Rujukan dicek: sunlight.js exports (solarPosition/sunPath/sunlightAnalysis/analyzeDesignSunlight), #m5-blender di index.html, route /core/*.js di server.js (baris 1560), gap P2 di COMPETITORS §2.32/§3, roadmap target v1.40.0; root 226 → 231 konsisten. Tidak ada temuan.
+
 ## Unreleased — run reviewer steady-state `87eab0b`: suite penuh PASS + verifikasi klaim Ladybug Tools §2.32 (+ koreksi cloud simulation) — 2027-01-01 03:2x WIB reviewer HOME-6
 
 - Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); `main` `87eab0b` = docs-only di atas rilis `v1.39.0-deterministic`; PR/issue terbuka kosong. Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5090 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.

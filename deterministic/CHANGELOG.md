@@ -1,3 +1,7 @@
+## Unreleased — suite penuh pasca-PR #86 di main `adcf71a` PASS (root 226/226, det 62/62) — 2026-12-31 22:5x WIB reviewer HOME-6
+
+- Root `npm test` **226/226 pass** (124,9 dtk; 221 lama + 5 viewpoint-measure); deterministic `npm test` **62/62 pass** (63,6 dtk; 61 lama + 1 release-assets workflow). Tidak ada regresi; tidak ada temuan.
+
 ## Unreleased — implementasi increment 2 spec viewer BCF viewpoints + pengukuran 3D lite (plumbing/UI)
 
 - Tool (`src/agent/tools.js`): `selm.viewpoint.save`, `selm.viewpoint.list`, `selm.viewpoint.apply`, `selm.measure.distance`, `selm.measure.angle`; `selm.bcf.export` memakai kamera viewpoint tersimpan (map `topic.key → camera`).

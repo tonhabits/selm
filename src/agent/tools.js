@@ -49,6 +49,7 @@ import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGr
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
 import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } from "../core/clash.js";
 import { BCF_DEFAULTS, BCF_HONESTY_NOTES, bcfFromDesign, bcfSummary, validateBcf } from "../core/bcf.js";
+import { RULE_DEFAULTS, RULE_HONESTY_NOTES, ruleChecks, rulesSummary, ruleCheckToCSV, validateRuleCheck } from "../core/rule-check.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -705,6 +706,34 @@ export function buildTools(runtime) {
       defaults: { ...BCF_DEFAULTS },
       honestyNotes: BCF_HONESTY_NOTES.slice(),
       validation,
+    };
+  });
+
+  add("selm.rules.check", "Run deterministic rule check lite (6 fixed rules R01-R06 over element properties); returns summary JSON, or format=csv returns CSV.", {
+    type: "object",
+    properties: {
+      format: { type: "string", enum: ["summary", "csv"] },
+    },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const summary = rulesSummary(runtime.project.design);
+    const validation = validateRuleCheck(runtime.project.design);
+    if (format === "csv") {
+      return { ok: validation.ok, format: "csv", csv: ruleCheckToCSV(runtime.project.design), validation };
+    }
+    const results = ruleChecks(runtime.project.design).results;
+    return {
+      ...summary,
+      ok: validation.ok,
+      format: "summary",
+      summary: { ...summary, results },
+      results,
+      validation,
+      defaults: { ...RULE_DEFAULTS },
+      honestyNotes: RULE_HONESTY_NOTES.slice(),
     };
   });
 

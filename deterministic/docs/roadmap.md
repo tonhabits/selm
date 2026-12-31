@@ -1,3 +1,13 @@
+## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
+
+- [x] `src/core/rule-check.js`: `RULE_DEFAULTS` (`minWallHeightMm: 2400`, `minDoorWidthMm: 800`, `minWindowWidthMm: 600`, `minRoomAreaM2: 3.0`, `minBedroomAreaM2: 6.0`), `RULE_HONESTY_NOTES`, `RULE_SET` 6 aturan R01–R06, `roomBoxes` (bbox polygon lantai 4 titik), `ruleChecks`, `rulesSummary` (hash 12 hex sha256 `JSON.stringify(results)`), `ruleCheckToCSV` (header `rule,title,severity,element,detail,ok`), `validateRuleCheck` (3 cek).
+- [x] Demo house 10000×8000 bedrooms 2 bathrooms 1 (27 elemen): R01 17/17; R02 4 pintu → 1 gagal `wall_0005` `width=700 < 800`; R03 4/4; R04 5/5; R05 27/27; R06 22/22 → **79 cek, 78 lolos, 1 gagal**, hash `89cff6fd1a93`; CSV 7 baris 354 B sha256 `6c4898f563fb…`; kosong 6 aturan / 0 cek / `ok:true` hash `41e0a866e31e`, CSV 333 B sha256 `fb82f52aa245…`; koreksi spec: 17+4+4+5+27+22 = 79 (bukan 80), dengan 1 gagal → passed 78.
+- [x] Tool `selm.rules.check` (`{format:"summary"|"csv"}`); API `GET /api/rule-check` 200 `{ok:true,summary}` (memuat `results`), `GET /api/rule-check.csv` 200 `text/csv; charset=utf-8` attachment `selm-rule-check.csv`, desain kosong 200 `ok:true`; `/api/state` tidak berubah; kartu Basis `#m5-rulecheck` + `#rulecheck-summary` + `#rulecheck-list` + `#btn-rule-check` + `#link-rule-check-csv` + 3 catatan jujur.
+- [x] `tests/rule-check.test.js` 5/5 → root **211/211**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.36.0; live API health 1.36.0.
+- [x] **Version bump 1.36.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.36.0.
+- [x] Rilis `v1.36.0-deterministic` — **60 aset** (8 inti + 52 pendamping) + **4/4 `.sha256` lolos** + smoke GUI arsip `SMOKE_GUI_OK`; detail `docs/release-notes/v1.36.0.md`.
+- [x] Jujur: IDS subset — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS; bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA); luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum; 6 aturan tetap belum bisa dikonfigurasi pengguna lewat berkas.
+
 ## Selesai di 1.35.0 (BCF 2.1 lite + rilis)
 
 - [x] `src/core/bcf.js`: `BCF_DEFAULTS` (`version: "2.1"`, `author: "selm@local"`, `topicType: "Clash"`, `topicStatus: "Open"`, `priority: "Normal"`, `stamp: "1970-01-01T00:00:00"`, `maxTopics: 200`, `scale: 1.0`, `aspect: 1.7777778`), `BCF_HONESTY_NOTES`, `bcfGuid` (sha256 `selm-bcf:` → `8-4-4-4-12`), `bcfTopicsFromClashes`, `bcfTopicsFromReview`, `bcfViewpoint`, `bcfMarkupXML`, `bcfFromDesign` (zip store-only via `zipStore` dari `step-3mf.js`), `bcfSummary`, `validateBcf`; `zipStore` diekspor dari `step-3mf.js`.

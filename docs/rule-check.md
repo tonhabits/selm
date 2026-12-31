@@ -1,6 +1,6 @@
 # Rule check lite / IDS subset (pemeriksaan kepatuhan deterministik) — Spesifikasi & Kriteria
 
-Status: **spec siap, belum diimplementasikan** (gap #29 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P2** "rule check lite / IDS subset" di [`COMPETITORS.md`](COMPETITORS.md) §3 — Solibri, BIMcollab Zoom, Navisworks).
+Status: **terimplementasi di v1.36.0** (gap #29 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P2** "rule check lite / IDS subset" di [`COMPETITORS.md`](COMPETITORS.md) §3 — Solibri, BIMcollab Zoom, Navisworks).
 Disusun reviewer (SELM-2, HOME-6) 2026-12-31 dari kode aktual `main` `adc63a7`.
 Target: **v1.36.0**, root test **206 → 211/211** (5 tes baru `tests/rule-check.test.js`); `deterministic` 56/56 dan cargo 17/17 tidak berubah. Spec ini **menyusul** [`feature-tree.md`](feature-tree.md) (v1.32.0, 186 → 191/191), [`steel-connections.md`](steel-connections.md) (v1.33.0, 191 → 196/196), [`clash-detection.md`](clash-detection.md) (v1.34.0, 196 → 201/201) dan [`bcf-lite.md`](bcf-lite.md) (v1.35.0, 201 → 206/206) — jangan diimplementasikan lebih dulu.
 
@@ -75,7 +75,7 @@ Fungsi:
 ### 3.3 Tes `tests/rule-check.test.js` (5 tes, mengikuti pola `tests/pdf-js.test.js`)
 
 1. `RULE_DEFAULTS`, 6 aturan di `RULE_SET` urut `R01..R06`, `RULE_HONESTY_NOTES` ≥ 3.
-2. Demo house 10000×8000 bedrooms 2 (27 elemen) → `total 80`, `passed 79`, `failed 1` (R02 `wall_0005` pintu 700 mm), `results` 6 aturan.
+2. Demo house 10000×8000 bedrooms 2 (27 elemen) → `total 79`, `passed 78`, `failed 1` (R02 `wall_0005` pintu 700 mm), `results` 6 aturan (koreksi angka spec: jumlah per aturan 17+4+4+5+27+22 = 79, bukan 80).
 3. Determinisme dua panggilan + dua proses segar (`Alpha`/`Beta`) → `hash` dan CSV byte identik.
 4. `ruleCheckToCSV` header persis `rule,title,severity,element,detail,ok`, baris gagal R02 ada, quoting aman.
 5. `validateRuleCheck` 3 cek ok; API `GET /api/rule-check` 200 + `GET /api/rule-check.csv` 200 `text/csv`; desain kosong 200 `ok: true`.
@@ -88,7 +88,7 @@ Fungsi:
 - **R04** luas ruang (bbox polygon lantai): living 26.912 m², kitchen 19.488 m², bedroom_1 13.776 m², bedroom_2 13.776 m², bathroom_1 6.048 m² → **5/5 lolos**.
 - **R05** awalan layer: 17 `A-WALL`, 5 `A-FLOOR`, 5 `A-ANNO` → **27/27 lolos**.
 - **R06** material dikenal: 17 `brick`, 5 `concrete`, 5 label tanpa material (dilewati) → **22/22 lolos**.
-- **Total 80 cek, 79 lolos, 1 gagal** (`ok: false`), 6 aturan; `hash` 12 hex deterministik lintas proses.
+- **Total 79 cek, 78 lolos, 1 gagal** (`ok: false`), 6 aturan; `hash` 12 hex deterministik lintas proses. Catatan koreksi: spec semula menulis total 80 / passed 79; jumlah per aturan `17 + 4 + 4 + 5 + 27 + 22 = 79`, dengan 1 gagal → passed 78; implementasi dan tes memakai angka terukur ini.
 
 ## 5. Batas yang diakui
 
@@ -100,3 +100,12 @@ Fungsi:
 ## Verifikasi ulang reviewer HOME-6 (2026-12-31 05:5x WIB)
 
 - Klaim kondisi saat ini dicek ulang di `main` `75b4ac6`: `params.openings[]` berisi `kind`, `offset`, `width`, `height`, `sill`, `label` (`src/core/geometry.js:343-351`); `rectOfFloor` (`src/core/verify.js:18-26`) membaca `params.room` atau `params.polygon` 4 titik; `DEFAULT_MATERIALS` ada di `src/core/materials.js`; `solidsBounds` `src/core/solids.js:114-125`. Target 206→211 konsisten menyusul feature-tree (186→191), steel-connections (191→196), clash (196→201), BCF (201→206). Tidak ada koreksi.
+
+## 6. Bukti implementasi (v1.36.0, terukur 2026-12-31)
+
+- **Modul**: `src/core/rule-check.js` — `RULE_DEFAULTS` (`minWallHeightMm: 2400`, `minDoorWidthMm: 800`, `minWindowWidthMm: 600`, `minRoomAreaM2: 3.0`, `minBedroomAreaM2: 6.0`), `RULE_HONESTY_NOTES` (3 poin), `RULE_SET` 6 aturan R01–R06, `roomBoxes`, `ruleChecks`, `rulesSummary` (hash 12 hex sha256 `JSON.stringify(results)`), `ruleCheckToCSV` (header `rule,title,severity,element,detail,ok`), `validateRuleCheck`; SHA-256 pure JS (tanpa `node:crypto`).
+- **Tes**: `tests/rule-check.test.js` **5/5** (defaults/aturan/honesty; demo house 79 cek/78 lolos/1 gagal + `roomBoxes`; determinisme dua panggilan + elemen dibalik + dua proses segar `Alpha`/`Beta`; CSV header/failure R02/ringkasan lolos/quoting aman; `validateRuleCheck` + tool + API + UI markers + desain kosong) → root **211/211**; `deterministic/npm test` 56/56; `cargo test --workspace --offline` 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.36.0 (`web: SELM Deterministic 1.36.0`, `EVIDENCE_OK version=1.36.0 renders=10 gui=22 dwg=31/37`).
+- **Angka acuan** (demo house 10000×8000 bedrooms 2 bathrooms 1, 27 elemen): R01 17/17; R02 4 pintu → 1 gagal `wall_0005` `width=700 < 800`; R03 4/4; R04 5/5 (living 26.912, kitchen 19.488, bedroom_1 13.776, bedroom_2 13.776, bathroom_1 6.048 m²); R05 27/27; R06 22/22; **total 79 cek, 78 lolos, 1 gagal**, hash **`89cff6fd1a93`**; CSV 7 baris, **354 B**, sha256 `6c4898f563fb4f0d41c10b6d75f1f2acc6ee4c50d2e6f2a462264c64b715f28a`; kosong 6 aturan / 0 cek / `ok:true` hash `41e0a866e31e`, CSV 333 B sha256 `fb82f52aa24507a76e0d1a6494d5b5a1d227c95ff2c034e256733b3bd330722c`.
+- **Tool/API/UI**: `selm.rules.check` (`{format:"summary"|"csv"}` → ringkasan JSON atau CSV); `GET /api/rule-check` 200 `{ok:true,summary}` (summary memuat `results` 6 aturan); `GET /api/rule-check.csv` 200 `text/csv; charset=utf-8` attachment `selm-rule-check.csv`; desain kosong 200 `ok:true`; `/api/state` tanpa payload rule check; kartu Basis `#m5-rulecheck` + `#rulecheck-summary` + `#rulecheck-list` + `#btn-rule-check` + `#link-rule-check-csv` + 3 catatan jujur + `loadRuleCheckCard()`.
+- **Version bump 1.36.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.36.0 + entry baru, `docs/launcher-docs.json`, `tests/launcher.test.js`); rilis `v1.36.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` (detail `docs/release-notes/v1.36.0.md`).
+- **Jujur**: IDS subset — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS; bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA); luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum.

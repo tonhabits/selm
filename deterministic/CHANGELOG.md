@@ -1,3 +1,8 @@
+## Unreleased — rilis `v1.39.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip (increment 3b)
+
+- Rilis https://github.com/tonhabits/selm/releases/tag/v1.39.0-deterministic (tag/commit `a8546a1`, published **2026-12-31T17:04:31Z**, workflow `53004969870` success Linux + Windows): **60 aset** (8 inti + 52 pendamping), 4/4 `.sha256` lolos (tar.gz 7.448.545 B `1c873d50b03f…`, zip 7.061.260 B `f93df99281e7…`, `selm-rs` 5.616.736 B `222913c6c66b…`, `selm-gui` 10.685.736 B `15d7cadad2f9…`), tar 11 entri `selm-rs 1.39.0` glibc 2.35, zip 9 entri tanpa VCRUNTIME140, smoke GUI xvfb `SMOKE_GUI_OK` (347.534 B).
+- 52/52 pendamping digest == main final 0 mismatch; body 4.552 B == `docs/release-notes/v1.39.0.md` exact; `launcher/manifest.json` `releasedAt` `2026-12-31T17:04:31Z`; reviewer HOME-6 audit arsip PASS (`76443c7`).
+
 ## Unreleased — audit arsip rilis `v1.39.0-deterministic` (increment 3b) PASS 60/60 aset — 2027-01-01 00:2x WIB reviewer HOME-6
 
 - Release `v1.39.0-deterministic` (published 2026-12-31T17:04:31Z, workflow 53004969870 head a8546a1): 60 aset; 52/52 pendamping digest == main a8546a1; 4/4 `.sha256` lolos (tar `1c873d50b03f…` 7.448.545 B, zip `f93df99281e7…` 7.061.260 B, selm-rs `222913c6c66b…` 5.616.736 B, selm-gui `15d7cadad2f9…` 10.685.736 B); tar 11 entri `selm-rs 1.39.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (347.557 B); body 4.553 B == notes 4.552 B + newline, notes == main. Sisa: verify.sh 1.39.0 + probe API/UI viewer.

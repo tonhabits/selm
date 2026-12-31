@@ -1,3 +1,8 @@
+## Unreleased — verifikasi klaim lisensi FreeCAD (COMPETITORS §2.6) vs wiki resmi + pra-review WIP increment 2 roof framing (read-only) — 2026-12-31 13:2x WIB reviewer HOME-6
+
+- Sumber resmi wiki.freecad.org/License: kode sumber LGPL-2.1-or-later (LGPL2+), dokumentasi CC-BY-3.0, file pengguna bebas — klaim "gratis LGPL-2.1-or-later" cocok. Catatan verifikasi ditambahkan di docs/COMPETITORS.md §2.6; docs-only, versi tidak di-bump.
+- Pra-review read-only WIP increment 2 roof framing di worktree builder (9 berkas dirty, belum ada PR): tools/API/takeoff/verify/schedule/nrm1 + tes terlihat konsisten dengan spec (truss→roofing, timber+truss structure, field takeoff truss*); UI `#m5-*` belum ada; belum diverifikasi sampai PR merged.
+
 ## Unreleased — verifikasi PR #72 roof framing increment 1 PASS (modul core + tes 5/5, hash d6be3d562241)
 
 - **PASS increment 1**: PR #72 `feat/roof-framing-core` merged `8b3f432` (`52d4a7a`, base `abb9ebf`); `main` = `8b3f432`; 0 PR/issue terbuka; belum bump versi/rilis (tetap `1.37.0`).

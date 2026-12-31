@@ -98,6 +98,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** parametric feature tree interaktif dengan sketch solver/constraint/replay rebuild (sketch→pad→pocket), IFC import BIM Workbench, STEP/IGES import (export STEP AP214 + 3MF ✅ 1.30.0).
 - **Gap + prioritas:** **P1** feature tree deterministik read-only ✅ 1.32.0; **P1** steel connections lite ✅ 1.33.0 (end plate + baut, takeoff + CSV potongan); **P2** STEP import/export (export ✅ 1.30.0; import belum).
 - **Sumber:** https://wiki.freecad.org/License · https://wiki.freecad.org/BIM_Workbench (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, wiki.freecad.org/License dicek ulang)**: kode sumber FreeCAD berlisensi **LGPL-2.1-or-later (LGPL2+)** (boleh LGPL3), dokumentasi/situs CC-BY-3.0; pengguna bebas memakai/mendistribusikan gratis termasuk komersial; file yang dihasilkan tidak terikat lisensi. Klaim lisensi cocok; tidak ada koreksi.
 
 ### 2.7 Blender (Blender Foundation)
 - **Kekuatan:** DCC 3D lengkap, Cycles render, Python bpy, komunitas besar, gratis GPL.

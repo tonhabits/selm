@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor Vectorworks (§2.10) vs sumber resmi PASS + klarifikasi cakupan sertifikasi IFC — 2027-01-01 07:5x WIB reviewer HOME-6
+
+- Dicek ke vectorworks.net/en-US/design-suite/buy + design-suite + app-help.vectorworks.net 2026 (IFC overview, Exporting OBJ, Preparing to export) + forum.vectorworks.net: harga $220/bln atau $165/bln ($1.980/thn), Design Suite = Fundamentals + Architect + Landmark + Spotlight, IFC 2x3/4/4x3 didukung, sertifikasi buildingSMART IFC2x3 CV2.0 & IFC4 RV1.2, OBJ/DWG/DXF resmi, glTF/GLB hanya via Debug menu. Klarifikasi di §2.10: 4x3 didukung tetapi tidak termasuk sertifikasi. Ditambah baris verifikasi; tidak ada koreksi harga.
+
 ## Unreleased — verifikasi klaim kompetitor Procore (§2.29) vs sumber resmi PASS — 2027-01-01 07:2x WIB reviewer HOME-6
 
 - Dicek ke procore.com/pricing: tidak ada price list, upfront annual fee per produk berbasis ACV, Field Productivity per FTE, unlimited users/data + 24/7 support — cocok. Ditambah baris verifikasi di §2.29; tidak ada koreksi.

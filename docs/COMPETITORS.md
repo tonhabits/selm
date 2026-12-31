@@ -137,12 +137,13 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Verifikasi reviewer HOME-6 (2027-01-01, sumber resmi dicek ulang)**: **cocok** + **harga resmi ditambahkan** — halaman shop resmi kini menampilkan **VERSION 2027** dan harga per user excl. VAT: **Ultimate** 12 bulan **€353/bln** (total **€4.236/thn**; US **$404/bln**, total **$4.848/thn**), 1 bulan **€530/bln** (US **$606/bln**), 36 bulan sama dengan 12 bulan; tangga edisi resmi (`allplan.com/package-overview`): Basic **€123**, Concept **€210**, Professional **€263**, Ultimate **€353** per user per bulan. Trial 14 hari tersedia. Klaim kualitatif §2.9 (BIM AEC + IFC interface + dokumentasi + MEP) tetap konsisten; klaim format `.ndw`/`.npl`/IFC/DWG/DXF/PDF **tidak dicek ulang** di pass ini (halaman bantuan format tidak dibuka).
 
 ### 2.10 Vectorworks (Nemetschek)
-- **Kekuatan:** BIM + entertainment/landscape, IFC 2x3/4/4x3 buildingSMART certified.
+- **Kekuatan:** BIM + entertainment/landscape, IFC 2x3/4/4x3 (buildingSMART certified: IFC2x3 CV2.0 & IFC4 RV1.2 — 4x3 didukung tetapi tidak termasuk sertifikasi).
 - **Format:** `.vwx` native, IFC2x3/4/4x3, DWG/DXF, PDF, OBJ (glTF/GLB hanya via debug menu/unsupported resmi).
 - **SELM sudah setara:** BIM native IFC4 bertipe/PSet + round-trip subset SELM ✅ 1.28.0, IFC4 lite, 5D cost, 10 sheets, DXF/SVG/PDF, GLB/OBJ/STL.
 - **SELM belum:** sertifikasi buildingSMART, IFC import umum.
 - **Gap + prioritas:** **P2** target sertifikasi buildingSMART IFC2x3 CV2.0/IFC4 RV1.2; **P1** IFC import umum; **P2** modul entertainment/landscape.
 - **Sumber:** https://www.vectorworks.net/en-US/design-suite/buy · https://app-help.vectorworks.net/2026/eng/VW2026_Guide/IFC/Concept_IFC_overview.htm (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2027-01-01, sumber resmi dicek ulang)**: vectorworks.net/en-US/design-suite/buy menampilkan Monthly $220/bln dan Annual $165/bln ($1.980 ditagih tahunan); vectorworks.net/en-US/design-suite mengonfirmasi Design Suite = Fundamentals + Architect + Landmark + Spotlight (entertainment). Halaman help IFC 2026 cocok untuk versi 2x3/4/4x3 dan sertifikasi buildingSMART International untuk IFC2x3 Coordination View 2.0 (export + import) dan IFC4 Reference View 1.2 (export + import) — **klarifikasi**: 4x3 didukung tetapi tidak disebut certified; export OBJ resmi terdokumentasi (Exporting OBJ), DWG/DXF resmi (Preparing to export); glTF/GLB hanya via Debug menu dan tidak didukung resmi (forum.vectorworks.net). .vwx native & PDF tidak diuji ulang di sini. Tidak ada koreksi harga.
 
 ### 2.11 BricsCAD (Bricsys)
 - **Kekuatan:** DWG native, BIM IFC2x3/4, LISP, harga lebih rendah dari AutoCAD.

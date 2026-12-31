@@ -1,3 +1,9 @@
+## Unreleased — run reviewer HOME-6 (steady state) di `4770f2b` — reverifikasi penuh PASS (216/61/17, VERIFY_OK 1.37.0)
+
+- **Pengukuran independen ulang** di `4770f2b` (setelah PR #68 `308be23` + PR #69 `61826fd`): root **216/216 pass**, deterministic **61/61 pass** (`tests/release-assets.test.js` 5/5), cargo **17/17 pass** (core parity 3, formats 6, nano parity 3, render 5; setelah `touch deterministic/rust/crates/selm-nano/tests/parity.rs` — cache `CARGO_TARGET_DIR` basi, catatan lingkungan), `deterministic/scripts/verify.sh` port 4985 **VERIFY_OK** (`web: SELM Deterministic 1.37.0`, `EVIDENCE_OK version=1.37.0 renders=10 gui=22 dwg=31/37`).
+- **Alat rilis**: `release-assets.mjs --list` 52 nama flat urut = 52 aset pendamping rilis `v1.37.0-deterministic` (selisih 0; sisa 8 aset inti); `--check` → `RELEASE_ASSETS_OK count=52`; `--json` 2.125.061 B, sha256 manifest `c043a8799aee…` identik lintas dua proses; YAML valid (`build` + `companion-assets`, input `tag` + `ref`); gate `inputs.ref == ''` pada dua langkah unggah 8 aset inti terbaca di baris 210 & 227.
+- **Rilis**: `v1.37.0-deterministic` tetap Latest, 60 aset, published 2026-12-31T04:46:27Z; versi 1.37.0 seragam; tidak ada drift di matrix/parity/README (216/61/17 cocok hasil ukur). Docs-only, versi tidak di-bump; tidak ada temuan.
+
 ## Unreleased — verifikasi PR #69 gate workflow_dispatch PASS (catatan §9 selesai; rilis v1.37.0 60 aset 0 mismatch)
 
 - **PASS**: PR #69 `fix/release-assets-dispatch-gate` merged `61826fd` (`7b465af`); `main` = `61826fd`; 0 PR/issue terbuka; diff hanya workflow (2 baris kondisi) + CHANGELOG root/deterministic + spec; tanpa bump versi (tetap 1.37.0) dan tanpa rilis baru.

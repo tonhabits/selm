@@ -1,3 +1,9 @@
+## Unreleased — implementasi increment 1 spec viewer BCF viewpoints + pengukuran 3D lite (core + 5 tes)
+
+- `src/core/viewpoint-measure.js` — modul core pure JS deterministik: `VIEWPOINT_DEFAULTS`, `VIEWPOINT_HONESTY_NOTES`, `boundsCenter`, `orbitCamera`/`cameraToOrbit` (kamera ortogonal dari az/el/zoom/target), `viewpointFromDesign`, `viewpointsSummary`, `validateViewpoints`, `bcfViewpointWithCamera`, `parseBcfViewpoint`, `facePoint`, `measureDistance`, `measureAngle`, `measuresSummary`, `measuresToCSV`, `validateMeasures`.
+- `src/core/bcf.js` — export `sha256Hex`/`xmlEscape`, `bcfFromDesign`/`bcfSummary` menerima `opts.viewpoints` map `topic.key → camera` dan memakai `bcfViewpointWithCamera`; perilaku default tanpa `viewpoints` tidak berubah (tes BCF 5/5 tetap pass).
+- `tests/bcf-viewer-measure.test.js` 5/5 (round-trip kamera + determinisme, parse BCF + `bcfFromDesign` kamera tersimpan, `facePoint`/`measureDistance`, `measureAngle`/validasi/CSV, validasi viewpoint/summary/desain kosong); root **221 → 226/226 pass** (100 dtk). Belum ada tool/API/UI (increment 2). Tanpa bump versi/rilis.
+
 ## Unreleased — verifikasi klaim kompetitor Sweet Home 3D (§2.23) vs sumber resmi PASS — 2026-12-31 22:0x WIB reviewer HOME-6
 
 - Dicek ke sweethome3d.com (license/download/features/translations) + SourceForge news: GPL v2+, versi penuh 10.000+ model/400 tekstur, berbayar Mac App Store & Microsoft Store (10.836 furnitur/423 tekstur), gratis SourceForge 100 furnitur/26 tekstur, Windows/macOS/Linux/iOS/Android + WebGL online, 29 bahasa, halaman unduh 7.5.17 — cocok. Nuansa: SourceForge news Okt 2026 mengumumkan 7.6.1 sementara halaman unduh masih 7.5.17. Ditambah baris verifikasi di §2.23; tidak ada koreksi.

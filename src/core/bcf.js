@@ -1,6 +1,7 @@
 import { findClashes } from "./clash.js";
 import { SHEET_IDS, normalizeReview } from "./sheet-review.js";
 import { zipStore } from "./step-3mf.js";
+import { bcfViewpointWithCamera } from "./viewpoint-measure.js";
 
 export const BCF_DEFAULTS = {
   version: "2.1",
@@ -33,7 +34,7 @@ const SHA256_K = [
 
 const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
 
-function sha256Hex(input) {
+export function sha256Hex(input) {
   const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input instanceof Uint8Array ? input : new Uint8Array(input);
   const bitLen = bytes.length * 8;
   const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
@@ -104,7 +105,7 @@ function resolveOpts(opts = {}) {
   };
 }
 
-function xmlEscape(v) {
+export function xmlEscape(v) {
   return String(v ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -295,7 +296,9 @@ function buildZip(design, opts = {}) {
   const entries = [{ name: "bcf.version", data: `${o.version}\n` }];
   for (const topic of topics) {
     entries.push({ name: `${topic.guid}/markup.bcf`, data: bcfMarkupXML([topic], opts) });
-    entries.push({ name: `${topic.guid}/viewpoint.bcfv`, data: bcfViewpoint(topic, opts) });
+    const savedCamera = opts && opts.viewpoints && typeof opts.viewpoints === "object" ? opts.viewpoints[topic.key] : null;
+    const vpData = savedCamera ? bcfViewpointWithCamera(topic, savedCamera, opts) : bcfViewpoint(topic, opts);
+    entries.push({ name: `${topic.guid}/viewpoint.bcfv`, data: vpData });
   }
   return zipStore(entries);
 }

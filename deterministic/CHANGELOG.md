@@ -1,3 +1,9 @@
+## Unreleased — run reviewer HOME-6: verifikasi PR #85 (spec viewer BCF viewpoints + pengukuran 3D lite, docs-only) + suite penuh di main `d12c0ec` PASS — 2026-12-31 21:4x WIB
+
+- PR #85 `d12c0ec` (`dbeb346`, docs-only 4 berkas / +76 -1: `docs/bcf-viewer-measure.md` baru, gap row P2 xeokit → spec ✅, CHANGELOG). 0 PR/issue terbuka, tanpa bump versi/rilis (`v1.38.0-deterministic` tetap latest).
+- Verifikasi mandiri di `d12c0ec`: root `npm test` 221/221 pass; deterministic `npm test` 62/62 pass; `SELM_WEB_PORT=5021 bash deterministic/scripts/verify.sh` → VERIFY_OK (`web: SELM Deterministic 1.38.0`, `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`). Klaim kondisi kode di spec dicek (bcf.js kamera tetap 15000/-1,-1,-1, export clash lengkap, `view3d` + `draw3D()` ada, `MODEL_FORMATS` 7, `#m5-bcf` ada, bcf 5 tes + clash 5 tes) → cocok.
+- Temuan P3 docs: `docs/audit-2026-12.md` memakai ulang nomor §28 dan §29 (duplikat dari run paralel); tidak di-renumber, run ini pakai §31.
+
 ## Unreleased — spec viewer BCF viewpoints + pengukuran 3D lite (docs-only, target v1.39.0)
 
 - `docs/bcf-viewer-measure.md` — spesifikasi lengkap gap P2 (xeokit SDK/That Open Company/Qonic) di atas BCF 2.1 lite + clash AABB: modul `src/core/viewpoint-measure.js` (`orbitCamera`/`cameraToOrbit`, `viewpointFromDesign`, `bcfViewpointWithCamera`, `parseBcfViewpoint`, `measureDistance`, `measureAngle`, `measuresToCSV`, `validate*`), tool/API/UI kartu `#m5-viewer`, 5 tes `tests/bcf-viewer-measure.test.js` (root 221 → 226), target v1.39.0; batas jujur (bukan WebGL/perspektif/snapshot/import BCF/snap vertex).

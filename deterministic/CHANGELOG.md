@@ -1,3 +1,8 @@
+## Unreleased — workflow sinkronisasi aset/body rilis (tanpa rebuild)
+
+- Workflow baru `.github/workflows/sync-release-assets.yml` (`workflow_dispatch`: `tag`, `ref` default `main`, `update_body` default `false`) — sinkron 52 aset pendamping dari source tarball (tanpa `actions/checkout`), staging nama aset benar, `gh release upload --clobber`, verifikasi total ≥ 60; opsional ganti body dari `docs/release-notes/<tag>.md`.
+- Tes `deterministic/tests/release-assets.test.js` +1 (6/6) memeriksa fragmen workflow; `docs/release-assets-automation.md` §14. Tanpa bump versi/rilis baru; workflow belum dijalankan nyata (dispatch pertama perlu verifikasi manual).
+
 ## Unreleased — verifikasi PR #81 (siklus 6 increment 5: xeokit SDK, docs-only) PASS — 2026-12-31 20:2x WIB reviewer HOME-6
 
 - PR #81 `28915b1` (`84f99d4`, docs-only: `docs/COMPETITORS.md` §2.34 + CHANGELOG). Klaim dicek ke xeokit.io + xeokit.io/data-engine + GitHub API: engine WebGL sendiri, XKT 49 MB → 1,5 MB ~2–3 dtk, double-precision GIS, format IFC 2x3/4.3/LAS-LAZ/CityJSON/3DXML, Data Engine xeoIFC/xeoRVT/xeoSTEP tersedia + xeoNWD/xeoIMODEL/xeoRVM coming soon, xeoVision, AGPL-3.0 (980 stars), Creoox AG — cocok. Diff docs-only, kode tidak berubah sejak suite `caea968` (root 221/221, det 61/61). Tidak ada temuan.

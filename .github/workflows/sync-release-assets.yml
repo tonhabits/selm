@@ -1,0 +1,94 @@
+name: Sync release companion assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to sync (e.g. v1.38.0-deterministic)"
+        required: true
+      ref:
+        description: "Git ref to sync the 52 companion assets from"
+        required: false
+        default: "main"
+      update_body:
+        description: "Also replace release body with docs/release-notes/<tag without -deterministic>.md (only for releases whose body equals the notes file)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-release-assets-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  sync-assets:
+    name: Sync companion assets (52 files)
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download companion asset source (SHA-256 repo safe, tarball)
+        shell: bash
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/${{ github.repository }}/archive/${REF}.tar.gz" -o src.tar.gz
+          tar -xzf src.tar.gz --strip-components=1
+          rm -f src.tar.gz
+          ls deterministic/package.json
+
+      - name: Verify companion allowlist (52 files)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node deterministic/scripts/release-assets.mjs --list | wc -l
+          node deterministic/scripts/release-assets.mjs --check
+
+      - name: Upload 52 companion assets to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          STAGE="$(mktemp -d)"
+          trap 'rm -rf "$STAGE"' EXIT
+          node deterministic/scripts/release-assets.mjs --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{for(const a of JSON.parse(s)) console.log(a.name+"\t"+a.path);})' | while IFS=$'\t' read -r name path; do
+            cp "$path" "$STAGE/$name"
+          done
+          mapfile -t FILES < <(find "$STAGE" -maxdepth 1 -type f | sort)
+          echo "companion files: ${#FILES[@]}"
+          test "${#FILES[@]}" -eq 52
+          gh release upload "$TAG" "${FILES[@]}" --clobber --repo "${{ github.repository }}"
+
+      - name: Verify release asset total (>= 60)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          COUNT=$(gh release view "$TAG" --repo "${{ github.repository }}" --json assets --jq '.assets | length')
+          echo "release assets total: $COUNT"
+          if [ "$COUNT" -lt 60 ]; then
+            echo "expected at least 60 release assets, got $COUNT" >&2
+            exit 1
+          fi
+
+      - name: Optionally update release body from repo notes
+        if: inputs.update_body == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG%-deterministic}"
+          NOTES="docs/release-notes/${VERSION}.md"
+          test -f "$NOTES"
+          gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file "$NOTES"
+          BYTES=$(gh release view "$TAG" --repo "${{ github.repository }}" --json body --jq '.body | length')
+          echo "release body chars: $BYTES"

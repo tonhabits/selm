@@ -1,3 +1,9 @@
+## Unreleased — run reviewer steady-state `0d3f9b1`: suite penuh PASS + verifikasi klaim Solibri (§2.25) — 2027-01-01 06:0x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `0d3f9b1` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5110 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`). Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.25 Solibri vs `store.solibri.com/en` + `solibri.com/our-offerings` (diakses 2027-01-01): cocok — Starter €99, Essential €1,428, Advanced €2,109, Premium €2,772 per tahun per lisensi, Named & Concurrent, Security+ on request, legacy products tidak dijual lagi, token package terpisah (1.750/17.500 token). Ditambah baris verifikasi di §2.25; tidak ada koreksi klaim.
+- Audit: `docs/audit-2026-12.md` §53.
+
 ## Unreleased — verifikasi klaim kompetitor BricsCAD (§2.11) vs sumber resmi PASS — 2027-01-01 04:5x WIB reviewer HOME-6
 
 - Dicek ke bricscad.octave.com + bricsys configurator: €1,176/tahun (EUR) dan $1.298/tahun (USD ex-tax), opsi 1-year/3-year (-10%)/lifetime perpetual, LISP, DWG/DXF/IFC/STEP — cocok. Ditambah baris verifikasi di §2.11; tidak ada koreksi.

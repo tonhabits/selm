@@ -78,6 +78,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Gap + prioritas:** **P1** DWG native selesai 1.29.0 (`docs/dwg-native.md`); **P2** AutoLISP subset evaluator.
 - **Harga (terverifikasi siklus 3):** rilis terbaru **AutoCAD 2027**; annual **$2,095/yr** untuk 1 user (pay annually), monthly **$260**, 3-year **$6,285/3 tahun** (3 annual payments); sumber resmi Autodesk buy + FAQ subscription.
 - **Sumber:** https://www.autodesk.com/products/autocad/buy · https://www.autodesk.com/solutions/autocad-subscription-faq · https://aps.autodesk.com/developer/overview/autocad-api (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `autodesk.com/products/autocad/buy`, `autodesk.com/solutions/autocad-subscription-faq`, `autodesk.com/products/autocad/overview` cocok — rilis terbaru **AutoCAD 2027**; annual **$2,095/yr** untuk 1 user (pay annually), monthly **$260/bln**, 3-year **$6,285/3 tahun** (3 annual payments). Fitur DWG native + AutoLISP/ObjectARX/.NET/VBA dan format DWG/DXF/PDF/DWF/NWC sesuai dokumentasi produk Autodesk; tidak ada koreksi.
 
 ### 2.4 Archicad (Graphisoft/Nemetschek)
 - **Kekuatan:** BIM arsitektur matang, OPEN BIM/IFC, MEP Designer, BIMcloud.

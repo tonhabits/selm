@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor AutoCAD (§2.3) vs sumber resmi PASS — 2026-12-31 23:5x WIB reviewer HOME-6
+
+- Dicek ke autodesk.com/products/autocad/buy + FAQ + overview: AutoCAD 2027 terbaru, annual $2,095/yr (1 user, pay annually), monthly $260/bln, 3-year $6,285/3 tahun (3 annual payments); fitur/format cocok. Ditambah baris verifikasi di §2.3; tidak ada koreksi. Catatan: PR #88 bump 1.39.0 sudah diverifikasi run lain; rilis v1.39.0 belum terbit.
+
 ## Unreleased — verifikasi PR #88 (increment 3a: bump 1.39.0 + docs rilis) + suite penuh di main `6442818` PASS — 2026-12-31 16:4x UTC reviewer HOME-6
 
 - PR #88 `capy/bump-versi-1390-docs` merged `6442818` (30 berkas / +132 -39, docs+bump string versi): versi 1.39.0 seragam (package, Cargo.toml/Cargo.lock, CLI/MCP/web/recovery/GUI, launcher manifest + entry, release notes v1.39.0), tanpa perubahan kode produksi aplikasi.

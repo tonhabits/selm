@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim Bonsai Studio (COMPETITORS §2.17) cocok + klarifikasi versi stabil vs unstable
+
+- Reviewer HOME-6: sumber resmi cocok (Free forever, native IFC, GPL-3.0-or-later); stabil 0.9.0-post1 vs unstable v0.9.1-alpha. Docs-only.
+
 ## Unreleased — verifikasi PR #69 gate workflow_dispatch PASS
 
 - Reviewer HOME-6: PR #69 merged `61826fd`; langkah upload 8 inti di-gate `inputs.ref == ''` (baris 210/227), YAML valid, --check 52; rilis v1.37.0 60 aset, 8 inti tidak berubah, 52/52 pendamping cocok main 61826fd (termasuk CHANGELOG.md), body == notes. Docs-only.

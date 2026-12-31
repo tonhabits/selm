@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim Bonsai Studio (COMPETITORS §2.17) vs sumber resmi — 2026-12-31 12:5x WIB reviewer HOME-6
+
+- Sumber resmi dicek ulang (bonsaibim.org, bonsaibim.org/studio.html, extensions.blender.org/add-ons/bonsai/ + /versions/, releases IfcOpenShell/bonsai_unstable_repo, builds.ifcopenshell.org): klaim "Free forever", native IFC, Blender add-on, IfcOpenShell/Python, drawings/schedules/reports, structural analysis, MEP, 4D/5D costing, COBie/FM, Windows/macOS/Linux, alpha cocok. Klarifikasi: kanal stabil Blender Extensions terbaru 0.9.0-post1 (15 Okt 2026, GPL-3.0-or-later); v0.9.1-alpha adalah build harian unstable (29–30 Des 2026) / builds.ifcopenshell.org v0.9.1 (9 Des 2026). Catatan verifikasi ditambahkan di docs/COMPETITORS.md §2.17; docs-only, versi tidak di-bump.
+
 ## Unreleased — run reviewer HOME-6 (steady state) di `4770f2b` — reverifikasi penuh PASS (216/61/17, VERIFY_OK 1.37.0)
 
 - **Pengukuran independen ulang** di `4770f2b` (setelah PR #68 `308be23` + PR #69 `61826fd`): root **216/216 pass**, deterministic **61/61 pass** (`tests/release-assets.test.js` 5/5), cargo **17/17 pass** (core parity 3, formats 6, nano parity 3, render 5; setelah `touch deterministic/rust/crates/selm-nano/tests/parity.rs` — cache `CARGO_TARGET_DIR` basi, catatan lingkungan), `deterministic/scripts/verify.sh` port 4985 **VERIFY_OK** (`web: SELM Deterministic 1.37.0`, `EVIDENCE_OK version=1.37.0 renders=10 gui=22 dwg=31/37`).

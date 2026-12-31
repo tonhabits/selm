@@ -1,3 +1,12 @@
+## 1.35.0 — BCF 2.1 lite export (topic + viewpoint dari clash/review) + rilis
+
+- **Modul root JS**: `src/core/bcf.js` (`BCF_DEFAULTS`, `BCF_HONESTY_NOTES`, `bcfGuid`, `bcfTopicsFromClashes`, `bcfTopicsFromReview`, `bcfViewpoint`, `bcfMarkupXML`, `bcfFromDesign`, `bcfSummary`, `validateBcf`); SHA-256 pure JS; zip store-only via `zipStore` yang diekspor dari `step-3mf.js`; escape XML `& < > " '`; `MODEL_FORMATS` tetap 7 format.
+- **Angka referensi**: demo house 31 clash → 31 topik / 31 viewpoint / 63 entri / 53.654 B / hash `b10cfe475efb`; topik pertama `clash_0001` GUID `D433E08B-3463-1142-9BF4-93CAFACB0163`; review `A-101 cleared` note `cek ulang` → 1 topik `Sheet A-101 cleared` 3 entri 1.697 B hash `343fa1c4eaaf`; kosong 0 topik / 1 entri / 124 B hash `b98b9d57c30e`; `maxTopics: 2` → 2 topik / 5 entri / 3.578 B hash `05c561dff57c` `truncated: true`; `tests/bcf-lite.test.js` 5/5 → root **206/206**.
+- **Tool/API/UI**: `selm.bcf.export` (+ `{format:"bcf"}` base64), `GET /api/bcf/summary` 200 `{ok:true,summary}`, `GET /api/export/bcf` 200 `application/octet-stream` attachment `selm-issues.bcf`, desain kosong 200 topik 0; kartu Basis `#m5-bcf` + `#bcf-summary` + `#btn-bcf-build` + `#link-bcf-export` + 3 catatan jujur; `/api/state` tidak berubah.
+- **Verifikasi**: root 206/206; deterministic **56/56**; cargo **17/17**; `deterministic/scripts/verify.sh` VERIFY_OK 1.35.0 (`web: SELM Deterministic 1.35.0`, `EVIDENCE_OK version=1.35.0 renders=10 gui=22 dwg=31/37`).
+- **Version bump 1.35.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.35.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.35.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.35.0.md`.
+- **Jujur**: BCF 2.1 lite, bukan GUID IFC asli, tanpa snapshot PNG/komentar bertingkat/DocumentReference/BCF API/import; id elemen SELM di `IfcGuid` (pemetaan lite); sudut dinding AABB ikut menjadi topik.
+
 ## Unreleased — run reviewer HOME-6: baseline `1a443fb` reverifikasi PASS (56/56 det, 17/17 cargo, VERIFY_OK 1.34.0) + catatan cache cargo
 
 - Reviewer HOME-6: 0 PR merged baru (PR terakhir #59/#60 v1.34.0 sudah PASS); root 201/201, det 56/56, cargo 17/17, `verify.sh` (:4941) VERIFY_OK `web: SELM Deterministic 1.34.0`, `EVIDENCE_OK version=1.34.0 renders=10 gui=22 dwg=31/37`; live API root `/api/clash-check` 200 (49 clash / 4.8101 m³ / hash `0d76e98299bc`), `/api/bcf/summary` 404. Docs-only.

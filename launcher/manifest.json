@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.34.0",
+  "latest": "1.35.0",
   "versions": [
+    {
+      "version": "1.35.0",
+      "tag": "v1.35.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-31T00:00:00Z",
+      "notes": "## SELM 1.35.0\n\n- **BCF 2.1 lite export**: `src/core/bcf.js` — `BCF_DEFAULTS` (`version:\"2.1\"`, `author:\"selm@local\"`, `topicType:\"Clash\"`, `topicStatus:\"Open\"`, `priority:\"Normal\"`, `stamp:\"1970-01-01T00:00:00\"`, `maxTopics:200`, `scale:1.0`, `aspect:1.7777778`), `BCF_HONESTY_NOTES`, `bcfGuid` (sha256 `selm-bcf:` → GUID `8-4-4-4-12` huruf besar), `bcfTopicsFromClashes` (31 clash demo house → 31 topik urut `clash_0001…`), `bcfTopicsFromReview` (sheet `cleared` → `Sheet A-101 cleared`), `bcfViewpoint` (OrthogonalCamera + Selection `IfcGuid`), `bcfMarkupXML` (escape `& < > \" '`), `bcfFromDesign` (zip store-only via `zipStore` dari `step-3mf.js`: `bcf.version` + `<guid>/markup.bcf` + `<guid>/viewpoint.bcfv`), `bcfSummary`, `validateBcf`. Tool `selm.bcf.export` (+ `{format:\"bcf\"}` base64), API `GET /api/export/bcf` (attachment `selm-issues.bcf`) + `GET /api/bcf/summary`, kartu Basis `#m5-bcf` + `#btn-bcf-build`, `tests/bcf-lite.test.js` 5/5 (root 206/206). Demo house: 31 topik / 31 viewpoint / 63 entri / 53.654 B / hash `b10cfe475efb`; kosong 0 topik / 1 entri / 124 B / hash `b98b9d57c30e`.\n- Jujur: BCF 2.1 lite — tanpa header `bcf.version` lengkap, tanpa komentar bertingkat, tanpa DocumentReference, tanpa snapshot PNG, tanpa federasi model IFC, tanpa BCF API server, tanpa import BCF; GUID topik turunan sha256 dari kunci topik, **bukan** GUID IFC; id elemen SELM ditulis di atribut `IfcGuid` sebagai pemetaan lite (bukan IFC GlobalId).",
+      "assets": {
+        "linux-x86_64": "selm-1.35.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.35.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.34.0",
       "tag": "v1.34.0-deterministic",

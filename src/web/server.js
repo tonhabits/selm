@@ -19,6 +19,7 @@ import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
 import { findClashes, clashSummary, clashToCSV, clashBoxes } from "../core/clash.js";
+import { bcfFromDesign, bcfSummary } from "../core/bcf.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -643,6 +644,25 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const csv = clashToCSV(findClashes(runtime.project.design));
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-clashes.csv"', "cache-control": "no-store" });
         return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/bcf/summary") {
+        const source = url.searchParams.get("source") || "both";
+        const opts = { source, review: runtime.project.sheetReview || {} };
+        return sendJson(res, 200, { ok: true, summary: bcfSummary(runtime.project.design, opts) });
+      }
+
+      if (req.method === "GET" && path === "/api/export/bcf") {
+        const source = url.searchParams.get("source") || "both";
+        const opts = { source, review: runtime.project.sheetReview || {} };
+        const bytes = bcfFromDesign(runtime.project.design, opts);
+        res.writeHead(200, {
+          "content-type": "application/octet-stream",
+          "content-disposition": 'attachment; filename="selm-issues.bcf"',
+          "cache-control": "no-store",
+          "content-length": bytes.length,
+        });
+        return res.end(bytes);
       }
 
       if (req.method === "GET" && path === "/api/steel-connections") {

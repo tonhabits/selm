@@ -8,6 +8,13 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.35.0 — BCF 2.1 lite export + rilis
+
+- `src/core/bcf.js` baru: `BCF_DEFAULTS`, `BCF_HONESTY_NOTES`, `bcfGuid`, `bcfTopicsFromClashes`, `bcfTopicsFromReview`, `bcfViewpoint`, `bcfMarkupXML`, `bcfFromDesign`, `bcfSummary`, `validateBcf`; SHA-256 pure JS; zip store-only via `zipStore` yang diekspor dari `step-3mf.js`; escape XML `& < > " '`.
+- Demo house 10000×8000 bedrooms 2 bathrooms 1: 31 clash → 31 topik / 31 viewpoint / 63 entri / 53.654 B / hash `b10cfe475efb`; topik pertama `clash_0001` GUID `D433E08B-3463-1142-9BF4-93CAFACB0163`; review `A-101 cleared` note `cek ulang` → 1 topik `Sheet A-101 cleared` 3 entri 1.697 B hash `343fa1c4eaaf`; kosong 0 topik / 1 entri / 124 B hash `b98b9d57c30e`; `maxTopics: 2` → 2 topik / 5 entri / 3.578 B hash `05c561dff57c` `truncated: true`.
+- Tool `selm.bcf.export` (+ `{format:"bcf"}` base64); API `GET /api/bcf/summary` + `GET /api/export/bcf` (attachment `selm-issues.bcf`); kartu Basis `#m5-bcf` + `#btn-bcf-build` + `#link-bcf-export` + 3 catatan jujur; `/api/state` tidak berubah.
+- `tests/bcf-lite.test.js` 5/5 → root 206/206; deterministic 56/56; cargo 17/17; verify.sh VERIFY_OK 1.35.0; bump 1.35.0 + manifest latest 1.35.0; CHANGELOG + release-notes v1.35.0; rilis `v1.35.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip; jujur: BCF 2.1 lite, GUID turunan sha256 bukan GUID IFC, tanpa snapshot PNG/komentar bertingkat/BCF API/import.
+
 ## SELM Deterministic 1.34.0 — Clash detection deterministik (AABB) + rilis
 
 - `src/core/clash.js` baru: `CLASH_DEFAULTS`, `elementBox`, `findClashes`, `clashSummary`, `clashToCSV`, `clashBoxes`, `validateClash`; SHA-256 pure JS (tanpa `node:crypto`) agar modul aman diimpor browser; urutan deterministik `pairKey = a|b`, id `clash_0001…`; label/anotasi dilewati; `maxPairs` → `truncated`.

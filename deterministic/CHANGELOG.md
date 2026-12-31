@@ -1,3 +1,7 @@
+## Unreleased — verifikasi reviewer HOME-6 PR #57/#58 + rilis v1.33.0-deterministic PASS
+
+- Fresh npm ci OK; root 196/196 (steel-connections 5/5), det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.33.0; probe lintas proses 2 joint conn_0001/conn_0002, summary totalMassKg 6.7851, CSV 256 B sha 486054f3c5aa identik; API steel-connections 200; rilis 60 aset 4/4 .sha256 (tar 7.395.823 B e3b4a35c4f68, zip 7.007.911 B e905e395ce5f), tar 1.33.0 glibc 2.35, smoke-gui SMOKE_GUI_OK, zip tanpa VCRUNTIME140, notes/CHANGELOG/smoke-gui/verify.sh/README identik repo. Tidak ada temuan.
+
 ## 1.33.0 — Steel connections lite (end plate + baut) + CSV potongan + rilis
 
 - **Modul root JS**: `src/core/steel-connections.js` (`STEEL_CONN_DEFAULTS`, `findJoints`, `plateMassKg`, `boltMassKg`, `steelConnections`, `steelConnSummary`, `steelConnToCSV`, `makeSteelConnections`, `validateSteelConnections`); elemen `conn` layer `S-CONN` + blockout pelat 200×200×10; `conn` → package NRM1 `frame` + phase structure; takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg`; BOM `Sambungan baja`; warning verify non-blocking `Steel connection outside beam/column bounds`.

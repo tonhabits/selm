@@ -1,3 +1,9 @@
+## Unreleased — Siklus 6 kompetitor increment 3: Ladybug Tools (docs-only)
+
+- `docs/COMPETITORS.md` — baris §1 + section §2.32 Ladybug Tools (environmental design + building performance simulation: Ladybug EPW climate/sunpath/shadow/solar radiation/solar envelope/comfort, Honeybee EnergyPlus/OpenStudio/Radiance/Therm/Window, Butterfly OpenFOAM CFD, Dragonfly urban energy/heat island, Grasshopper/Rhino/Revit via Pollination) + log Siklus 6 increment 3; 30 rival + SELM.
+- Harga/lisensi resmi (2026-12-31): inti open source gratis (Ladybug/Dragonfly AGPL-3.0, Honeybee/Butterfly GPL-3.0 via GitHub API); plugin Pollination Grasshopper $0, Rhino $1.375/thn ($125/bln), Revit $2.750/thn ($250/bln), bundle $3.575/thn ($325/bln), trial 30 hari; authorized users $275–$5.500/thn; cloud simulation plan terpisah; diskon edukasi 90%/80%, nonprofit 25%; belum ada SSO.
+- Gap: P3 integrasi engine BEM/daylight/CFD (EnergyPlus/OpenStudio, Radiance, OpenFOAM); P2 kandidat EPW climate/sunpath/solar radiation lite + comfort chart; SELM sudah punya sunlight JS dasar (`src/core/sunlight.js`). Docs-only, tanpa bump versi/rilis.
+
 ## Unreleased — verifikasi arsip rilis final `v1.38.0-deterministic` 60/60 aset PASS — 2026-12-31 15:5x WIB reviewer HOME-6
 
 - Rilis `v1.38.0-deterministic` final (`9c751d9`, rerun `52930700329`): 60 aset, nama benar (`release-notes-v1.38.0.md`, bukan `v1.38.0.md`), 52/52 digest pendamping == main `9c751d9`, 4/4 `.sha256` inti PASS, body 8.304 B == notes 8.303 B + newline, CHANGELOG/README/notes == main.

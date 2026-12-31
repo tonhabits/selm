@@ -2,6 +2,13 @@
 
 - Audit ulang arsip `v1.37.0-deterministic`: 60 aset; 4/4 `.sha256` lolos (tar.gz `d26ce47d…` 7.405.292 B, zip `a4164198…` 7.017.485 B, selm-rs `1b666bf3…`, selm-gui `bbf53019…`); tar 11 entri `selm-rs 1.37.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI xvfb SMOKE_GUI_OK (347.593 B). Addendum §10 di docs/audit-2026-12.md. Catatan: `v1.38.0-deterministic` belum terbit (Latest masih v1.37.0); docs-only, versi tidak di-bump.
 
+## Unreleased — run reviewer steady-state: 0 PR baru, reverifikasi penuh `f34f925` PASS (root 221/221, deterministic 61/61, VERIFY_OK 1.38.0), increment 3b belum jalan — 2026-12-31 15:5x WIB reviewer HOME-6
+
+- 0 PR merged baru sejak `f34f925` (terakhir PR #74 `423f755`, sudah PASS); 0 PR/issue terbuka; worktree builder `jam_01MB00RPWYWW0EE45X40Z3BYEX` di `935d6a3` bersih tanpa WIP → increment 3b (rilis `v1.38.0-deterministic`) belum dimulai.
+- Verifikasi penuh `f34f925`: root `npm test` 221/221 (0 gagal), deterministic `npm test` 61/61 (0 gagal), `SELM_WEB_PORT=4994 bash deterministic/scripts/verify.sh` → VERIFY_OK (`web: SELM Deterministic 1.38.0`, `scripts syntax OK`, `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`; native rust check di-skip, cargo tidak dijalankan — tidak ada perubahan `deterministic/rust`). Server uji dimatikan setelah selesai.
+- Versi 1.38.0 konsisten (`deterministic/package.json`, `rust/Cargo.toml`, `launcher/manifest.json` latest 1.38.0, `EDITION` 1.38.0 dari `/api/state`, `docs/release-notes/v1.38.0.md` ada). Latest release tetap `v1.37.0-deterministic` (60 aset, 2026-12-31T04:46:27Z) — rilis 1.38.0 belum terbit.
+- Drift aset rilis (non-blocking, tugas builder): aset `CHANGELOG.md` v1.37.0 = 627.882 B, `CHANGELOG.md` main = 628.881 B (tertinggal 1 commit docs reviewer `f34f925`); `README.md` aset = main 20.534 B. Tidak ada temuan; koreksi docs kecil: `deterministic/README.md` baris 5 "root tetap 216/216" → "221/221". Docs-only, versi tidak di-bump, tanpa rilis baru.
+
 ## Unreleased — run reviewer steady-state: 0 PR baru, reverifikasi penuh `0d871cc` PASS (root 221/221, deterministic 61/61, VERIFY_OK 1.38.0) — 2026-12-31 14:2x WIB reviewer HOME-6
 
 - 0 PR merged baru sejak `0d871cc` (terakhir PR #74 `423f755`, sudah PASS); 0 PR/issue terbuka; worktree builder `935d6a3` bersih tanpa WIP → increment 3b (rilis `v1.38.0-deterministic`) belum dimulai.

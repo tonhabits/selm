@@ -2,6 +2,10 @@
 
 - Reviewer HOME-6: 60 aset, 4/4 sha OK, tar 11 entri 1.37.0 glibc 2.35, zip 9 entri tanpa VCRUNTIME140, smoke GUI SMOKE_GUI_OK (347.593 B). v1.38.0 belum terbit. Docs-only.
 
+## Unreleased — run reviewer steady-state: reverifikasi penuh f34f925 PASS (61/61, root 221/221, VERIFY_OK 1.38.0)
+
+- Reviewer HOME-6: root 221/221, deterministic 61/61, `verify.sh` VERIFY_OK (`web: SELM Deterministic 1.38.0`, `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`); versi 1.38.0 konsisten; rilis `v1.38.0-deterministic` belum terbit (Latest v1.37.0, 60 aset), aset CHANGELOG.md rilis tertinggal 1 commit docs (627.882 B vs main 628.881 B — sinkronisasi tugas builder). Koreksi docs: `deterministic/README.md` root 216/216 → 221/221. Docs-only, versi tidak di-bump.
+
 ## Unreleased — run reviewer steady-state: reverifikasi penuh 0d871cc PASS (61/61, VERIFY_OK 1.38.0), rilis 1.38.0 belum terbit
 
 - Reviewer HOME-6: root 221/221, deterministic 61/61, `verify.sh` VERIFY_OK dengan `web: SELM Deterministic 1.38.0` + `EVIDENCE_OK version=1.38.0`; versi 1.38.0 konsisten, aset CHANGELOG.md rilis v1.37.0 = 627.882 B = main (tanpa drift); increment 3b (rilis v1.38.0-deterministic 60 aset + 4/4 .sha256 + smoke) belum dimulai — builder worktree bersih. Docs-only.

@@ -2,6 +2,128 @@
 
 - `docs/COMPETITORS.md`: rival baru **Dalux** (Denmark) — BIM Viewer gratis + Field Basic gratis (snagging/task tak terbatas, pengguna tak terbatas) + produk berbayar quote via sales (Field QA/safety offline 24 bahasa, Box CDE, Tender, FM); 1,7 juta pengguna platform, Field 2,5 juta+ unduhan app; plugin Revit 2020–2027/Navisworks/Tekla/ArchiCAD, komentar + audit trail, impor clash Navisworks/Solibri, Solibri live connector/BCF, ukur 2D/point-to-point/laser/3-axis laser; gap P3 hosted/CDE/mobile/plugin/federasi/laser, P2 kandidat impor BCF/komentar + audit trail review lokal; tabel §1 jadi 34 rival + SELM; sumber resmi dalux.com diakses 2026-12-31.
 - Docs-only, tanpa kode/tes/versi baru; rilis `v1.39.0-deterministic` tetap 60 aset (sinkron CHANGELOG via workflow `sync-release-assets.yml`).
+## Unreleased — run reviewer steady-state di main `8e13543`: 0 PR merged baru + suite penuh PASS + verifikasi klaim That Open (§2.33) — 2027-01-01 06:3x UTC reviewer HOME-6
+
+- PR merged baru: **0** (PR #89 `docs/release-v1.39.0-evidence` tetap yang terakhir, sudah PASS; `gh pr list --state open` + `gh issue list --state open` kosong). Latest release tetap `v1.39.0-deterministic` → tanpa bump/tag. `main` tidak bergerak sejak `8e13543` (docs-only BIMcollab §2.27).
+- Sync main: `git fetch origin --prune`; `HEAD == origin/main == 8e13543`; worktree bersih.
+- Verifikasi mandiri di `8e13543`: root `npm test` **226/226 pass, 0 fail**; `SELM_WEB_PORT=5150 bash deterministic/scripts/verify.sh` (server `node src/cli.js web --port 5150` di `deterministic/` dinyalakan dulu, dimatikan sesudahnya) → deterministic **62/62 pass**, `scripts syntax OK`, web `SELM Deterministic 1.39.0`, `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`, **VERIFY_OK** (native rust di-skip, binary rilis belum dibangun); `node deterministic/scripts/release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- Verifikasi klaim kompetitor That Open Company (§2.33): **PASS** — 1 credit = 1 USD tanpa seat, tarif People 0.18 credit/jam / Cloud API 0.04 per 1.000 call / Frontend API 0.70 per 1.000 call / Runs min 0.001 + 0.0002 credit/detik, contoh 120 jam ≈ 30 credit dan dengan agen seharian ≈ 115 credit; Free = demo + 1 proyek ≤2 GB, read-only setelah trial 30 hari, ≤300 menit/bulan processing cloud; Pro "From $100 in credits", kredit berlaku 24 bulan, bonus top-up +5/+10/+15%; Enterprise proposal custom; That Open Engine MIT. Update angka: GitHub stars 804, npm @thatopen/components 547.641 dan @thatopen/fragments 950.219 unduhan (1–30 Des 2026). Tidak ada koreksi klaim.
+- Tidak ada temuan blocking; tidak ada issue. Addendum audit §60.
+
+## Unreleased — run reviewer steady-state di main `ebe0e53`: 0 PR merged baru + suite penuh PASS + verifikasi klaim BIMcollab Zoom (§2.27) — 2027-01-01 09:0x WIB reviewer HOME-6
+
+- PR merged baru: **0** (PR #89 `docs/release-v1.39.0-evidence` tetap yang terakhir, sudah PASS; `gh pr list --state open` + `gh issue list --state open` kosong). Latest release tetap `v1.39.0-deterministic` → tanpa bump/tag. `main` tidak bergerak sejak `ebe0e53` (docs-only).
+- Sync main: `git fetch origin --prune` + `git reset --hard origin/main` → `HEAD == origin/main == ebe0e53`; worktree bersih.
+- Verifikasi mandiri di `ebe0e53`: root `npm test` **226/226 pass, 0 fail**; `SELM_WEB_PORT=5140 bash deterministic/scripts/verify.sh` (server `node src/cli.js web --port 5140` di `deterministic/` dinyalakan dulu, dimatikan sesudahnya) → deterministic **62/62 pass**, `scripts syntax OK`, web `SELM Deterministic 1.39.0`, `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`, **VERIFY_OK** (native rust di-skip, binary rilis belum dibangun).
+- Verifikasi klaim kompetitor BIMcollab Zoom (§2.27): **PASS** — Zoom Single €60/bln (tahunan) atau €105 (bulanan), Zoom Floating €96 (tahunan) / €168 (bulanan) dibagi 4 user, tier Free = IFC + BCF + issue management shared project tanpa clash detection lokal/IDS; klarifikasi: IDS check di shared project butuh langganan platform BIMcollab (Basic €12,50 / Advanced €18,75 / Enterprise €25 per user/bulan, min 10 user). Tidak ada koreksi harga.
+- Tidak ada temuan blocking; tidak ada issue.
+
+## Unreleased — run reviewer steady-state di main `d58d82a`: 0 PR merged baru + suite penuh PASS + verifikasi klaim xeokit (§2.34) — 2027-01-01 08:2x WIB reviewer HOME-6
+
+- PR merged baru: **0** (PR #89 `docs/release-v1.39.0-evidence` tetap yang terakhir, sudah PASS; `gh pr list --state open` + `gh issue list --state open` kosong). Latest release tetap `v1.39.0-deterministic`, tanpa bump/tag.
+- Sync main: `git rebase --abort` (sisa rebase terputus run sebelumnya, kontennya sudah ada di main) + `git reset --hard origin/main` → `HEAD == origin/main == d58d82a`; worktree bersih.
+- Verifikasi mandiri di `d58d82a`: root `npm test` **226/226 pass, 0 fail**; `SELM_WEB_PORT=5130 bash deterministic/scripts/verify.sh` → deterministic **62/62 pass**, `scripts syntax OK`, web `SELM Deterministic 1.39.0`, `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`, **VERIFY_OK**; `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5); `node deterministic/scripts/release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Catatan env: dep-info cargo sempat rusak setelah disk cleanup (target/debug/deps/*.d hilang) → diperbaiki dengan `touch` file `.d` yang dilaporkan, bukan regresi kode.
+- Verifikasi klaim kompetitor xeokit (§2.34): **PASS** — AGPL-3.0 (GitHub license field), commercial license via Creoox AG tanpa price list publik (`/pricing/`, `/enterprise/` 404), Data Engine xeoIFC/xeoRVT/xeoSTEP + xeoNWD/xeoIMODEL/xeoRVM coming, managed service atau on-prem/standalone binary, XKT 49 MB → 1,5 MB ~2–3 dtk, double-precision geometry, IFC 2x3 & 4.3/glTF/OBJ/STL/3DXML/LAS-LAZ/CityJSON/XKT. Koreksi kecil: 980 GitHub stars; nama "Enterprise Suite" tidak terverifikasi di halaman publik.
+
+## Unreleased — verifikasi klaim kompetitor Vectorworks (§2.10) vs sumber resmi PASS + klarifikasi cakupan sertifikasi IFC — 2027-01-01 07:5x WIB reviewer HOME-6
+
+- Dicek ke vectorworks.net/en-US/design-suite/buy + design-suite + app-help.vectorworks.net 2026 (IFC overview, Exporting OBJ, Preparing to export) + forum.vectorworks.net: harga $220/bln atau $165/bln ($1.980/thn), Design Suite = Fundamentals + Architect + Landmark + Spotlight, IFC 2x3/4/4x3 didukung, sertifikasi buildingSMART IFC2x3 CV2.0 & IFC4 RV1.2, OBJ/DWG/DXF resmi, glTF/GLB hanya via Debug menu. Klarifikasi di §2.10: 4x3 didukung tetapi tidak termasuk sertifikasi. Ditambah baris verifikasi; tidak ada koreksi harga.
+
+## Unreleased — verifikasi klaim kompetitor Procore (§2.29) vs sumber resmi PASS — 2027-01-01 07:2x WIB reviewer HOME-6
+
+- Dicek ke procore.com/pricing: tidak ada price list, upfront annual fee per produk berbasis ACV, Field Productivity per FTE, unlimited users/data + 24/7 support — cocok. Ditambah baris verifikasi di §2.29; tidak ada koreksi.
+
+## Unreleased — verifikasi klaim kompetitor Navisworks Manage (§2.24) vs sumber resmi PASS — 2027-01-01 06:5x WIB reviewer HOME-6
+
+- Dicek ke autodesk.com/products/navisworks/buy + compare: Manage $2,835/yr ($355/bln, 3 thn $8.500), Simulate $1,145/yr ($145/bln, 3 thn $3.440), Freedom gratis NWD/DWF, Clash Detective/Quantification/TimeLiner di Manage, Simulate tanpa Clash Detective — cocok. Ditambah baris verifikasi di §2.24; tidak ada koreksi.
+
+## Unreleased — verifikasi klaim kompetitor DraftSight (§2.15) vs sumber resmi PASS — 2027-01-01 06:2x WIB reviewer HOME-6
+
+- Dicek ke draftsight.com/how-to-buy: Professional $299/yr, Premium $599/yr, Enterprise from $399/yr, trial 30 hari, promo 15% off, DWG/DXF/DGN, AutoLISP, STEP import/BIM module Premium — cocok. Ditambah baris verifikasi di §2.15; tidak ada koreksi.
+
+## Unreleased — verifikasi klaim kompetitor Bentley MicroStation (§2.14) vs sumber resmi PASS — 2027-01-01 05:5x WIB reviewer HOME-6
+
+- Dicek ke bentley.com/en/products/microstation: mulai $2,656.00 USD/12-month Virtuoso subscription (1 lisensi + 2 Keys), DGN/DWG/DXF/IFC/SHP/point cloud/iModel/iTwin, Bentley MCP Server — cocok. Ditambah baris verifikasi di §2.14; tidak ada koreksi.
+
+## Unreleased — run reviewer steady-state `832f143`: suite penuh PASS + verifikasi klaim Allplan (§2.9) + harga resmi ditambahkan — 2027-01-01 06:3x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `832f143` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5120 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.9 Allplan vs `allplan.com` shop + package-overview (diakses 2027-01-01): cocok — VERSION 2027, Ultimate €353/user/bln (total €4.236/thn excl. VAT; 1 bulan €530), US $404/user/bln (total $4.848/thn; 1 bulan $606), Basic €123 / Concept €210 / Professional €263 / Ultimate €353, trial 14 hari. Baris "Harga resmi" + "Verifikasi reviewer HOME-6" ditambahkan; klaim format `.ndw`/`.npl` tidak dicek ulang (dicatat jujur).
+- Audit: `docs/audit-2026-12.md` §54.
+
+## Unreleased — verifikasi klaim kompetitor Fusion 360 (§2.12) + koreksi harga 3-year ringkasan — 2027-01-01 05:2x WIB reviewer HOME-6
+
+- Dicek ke autodesk.com/products/fusion-360/buy + subscription FAQ + compare: Fusion $85/bln, $680/thn, 3-year $2.040 (3 annual payments), single user tanpa perpetual; FAQ halaman buy menyebut $680/3 thn (inkonsisten). Ringkasan tabel dikoreksi ke $2.040/3 tahun + catatan inkonsistensi; ditambah baris verifikasi di §2.12.
+
+## Unreleased — run reviewer steady-state `0d3f9b1`: suite penuh PASS + verifikasi klaim Solibri (§2.25) — 2027-01-01 06:0x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `0d3f9b1` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5110 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`). Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.25 Solibri vs `store.solibri.com/en` + `solibri.com/our-offerings` (diakses 2027-01-01): cocok — Starter €99, Essential €1,428, Advanced €2,109, Premium €2,772 per tahun per lisensi, Named & Concurrent, Security+ on request, legacy products tidak dijual lagi, token package terpisah (1.750/17.500 token). Ditambah baris verifikasi di §2.25; tidak ada koreksi klaim.
+- Audit: `docs/audit-2026-12.md` §53.
+
+## Unreleased — verifikasi klaim kompetitor BricsCAD (§2.11) vs sumber resmi PASS — 2027-01-01 04:5x WIB reviewer HOME-6
+
+- Dicek ke bricscad.octave.com + bricsys configurator: €1,176/tahun (EUR) dan $1.298/tahun (USD ex-tax), opsi 1-year/3-year (-10%)/lifetime perpetual, LISP, DWG/DXF/IFC/STEP — cocok. Ditambah baris verifikasi di §2.11; tidak ada koreksi.
+
+## Unreleased — run reviewer steady-state `5b44b2a`: suite penuh PASS + verifikasi klaim Speckle (§2.28) — 2027-01-01 05:0x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `5b44b2a` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5110 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.28 Speckle vs `speckle.systems/pricing` + `docs.speckle.systems/workspaces/billing` (diakses 2027-01-01): cocok — Explore gratis (5 proyek, ≤10 user, 100 versi/workspace, riwayat 30 hari, semua importer/connector, dashboard unlimited, intro Speckle Intelligence, support komunitas, storage UK), Custom Plans/Enterprise (proyek+user tak terbatas, full version history, CDE integrations, Automate, SSO, data residency multi-region, white-label embeds), gratis untuk student/educator, API unlimited call fair usage. Klarifikasi: istilah plan berbayar "Custom Plans" (pricing) vs "Enterprise" (billing docs); batas plan gratis kini ditegakkan keras (sync/API dijeda saat limit tercapai, versi >30 hari tidak dapat diambil); versi immutable. Ditambah baris verifikasi di §2.28; tidak ada koreksi klaim.
+- Audit: `docs/audit-2026-12.md` §52.
+
+## Unreleased — run reviewer steady-state `e4882f0`: suite penuh PASS + verifikasi klaim Bluebeam Revu (§2.26) — 2027-01-01 04:0x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `e4882f0` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5101 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.26 Bluebeam Revu vs `bluebeam.com/pricing` + `store.bluebeam.com/s/buy-more` (diakses 2027-01-01): cocok — Basics $260, Core $330, Complete $440, Max $590 (intro) per user per tahun, fitur per tier cocok, tanpa free tier, tanpa plan bulanan; catatan tambahan Revu 20 perpetual EOL 31 Des 2026. Ditambah baris verifikasi di §2.26; tidak ada koreksi klaim.
+- Audit: `docs/audit-2026-12.md` §51.
+
+## Unreleased — verifikasi klaim kompetitor GstarCAD 2027 (§2.20) vs sumber resmi PASS — 2027-01-01 04:2x WIB reviewer HOME-6
+
+- Dicek ke gstarcad.net/Eshop + Eshop_sem: subscription $209/$279/$314, perpetual $524/$664/$784 (list $749/$949/$1.120), promo Natal up to 30% off s/d 31 Des, Mac M1–M4, Linux, Mechanical 2027, Houseplan 2.0, fitur constraints/3D/IFC/STEP/IGES — cocok. Ditambah baris verifikasi di §2.20; tidak ada koreksi.
+
+## Unreleased — verifikasi klaim kompetitor ZWCAD (§2.19) vs sumber resmi PASS — 2027-01-01 03:5x WIB reviewer HOME-6
+
+- Dicek ke zwsoft.com/product/autocad-comparison: Standard $899, Professional $1.399 perpetual, maintenance opsional $180/$280 per tahun, no forced subscription, klaim 1,98x lebih cepat dari AutoCAD pada 500+ file DWG, format DWG/DXF/DGN/IFC — cocok. Ditambah baris verifikasi di §2.19; tidak ada koreksi.
+
+## Unreleased — run reviewer steady-state `d63b037`: suite penuh PASS + verifikasi klaim Tekla Structures §2.8 (+ koreksi "tanpa list price publik") — 2027-01-01 03:5x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); `gh pr list --state open` + `gh issue list --state open` kosong; `main` `d63b037` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5095 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.8 Tekla Structures vs `tekla.com/products/tekla-structures/subscription` + `help.trimble.com` (plans + licensing FAQ): cocok — Carbon/Graphite/Diamond (+ Trial), ekspor steel CNC & MIS (NC/DSTV) di ketiga tier, semua tier termasuk Trimble Connect Business Premium + Tekla Model Sharing, lisensi Named User (offline maks 72 jam), IFC2x3/4/4.3 sebagai reference model. **Koreksi**: "tidak ada list price publik" hanya benar untuk halaman global — halaman regional resmi mencantumkan harga annual (hari ini: `/ae/` $1.150/$3.806/$7.365 per tahun +VAT; `/in/` ₹1,01.700/₹3,50.200/₹6,51.000 +TAX). Dikoreksi di §2.8 + baris tabel ringkasan + log sumber.
+
+## Unreleased — verifikasi spec gap P2 `docs/epw-climate.md` (target v1.40.0) terhadap kode PASS — 2027-01-01 03:2x WIB reviewer HOME-6
+
+- Commit a31f658 docs-only (spec epw-climate 73 baris + roadmap + CHANGELOG). Rujukan dicek: sunlight.js exports (solarPosition/sunPath/sunlightAnalysis/analyzeDesignSunlight), #m5-blender di index.html, route /core/*.js di server.js (baris 1560), gap P2 di COMPETITORS §2.32/§3, roadmap target v1.40.0; root 226 → 231 konsisten. Tidak ada temuan.
+
+## Unreleased — run reviewer steady-state `87eab0b`: suite penuh PASS + verifikasi klaim Ladybug Tools §2.32 (+ koreksi cloud simulation) — 2027-01-01 03:2x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); `main` `87eab0b` = docs-only di atas rilis `v1.39.0-deterministic`; PR/issue terbuka kosong. Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5090 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.32 Ladybug Tools vs `pollination.solutions/pricing` + `docs.pollination.solutions`: harga cocok (Grasshopper $0, Rhino $1.375/thn, Revit $2.750/thn, bundle $3.575/thn, authorized users 1/10/50/250 = $275/$1.375/$2.750/$5.500 per tahun, trial 30 hari, diskon edukasi 90%/80%). **Koreksi**: cloud simulation Pollination sudah tidak ditawarkan (dokumen resmi) → klaim "butuh plan cloud terpisah" dihapus/dikoreksi.
+- Perbaikan docs: `docs/audit-2026-12.md` punya dua section `## 44.` → Snaptrude jadi **§45**, addendum run ini **§46**.
+
+## Unreleased — verifikasi klaim kompetitor Snaptrude (§2.18) vs sumber resmi PASS — 2027-01-01 02:5x WIB reviewer HOME-6
+
+- Dicek ke snaptrude.com/pricing: Free $0 (200 credits one-time, 1 proyek, tanpa export/BIM mode), Pro $50/bln ($600/thn, 400 credits/bln, BIM mode, exports, daylight), Max $100/seat/bln (1.000 credits, teams, custom RFAs, 3 transfers), Enterprise custom (SSO/SAML/MFA, Open API), direct Rhino/Revit export — cocok. Ditambah baris verifikasi di §2.18; tidak ada koreksi.
+
+## Unreleased — run reviewer steady-state `9eb2140`: suite penuh PASS + spec gap P2 climate/sunpath/solar/comfort lite — 2027-01-01 02:5x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 sudah PASS §40); `main` `9eb2140` = docs-only di atas rilis `v1.39.0-deterministic`. Verifikasi ulang: root 226/226, deterministic 62/62, `deterministic/scripts/verify.sh` (server :5073 dinyalakan dulu) → `VERIFY_OK` (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Spec baru `docs/epw-climate.md` (gap P2, Ladybug Tools §2.32): `src/core/climate.js` (sunPosition, sunPath, solarByOrientation, comfortMonths, climateSummary, climateToCSV, validateClimate), tool `selm.climate.summary`/`selm.climate.sun`, API `/api/climate` + `/api/climate/sunpath` + `/api/export/climate.csv`, kartu `#m5-climate`, `tests/climate.test.js` 5 tes (root 226 → 231/231, target v1.40.0).
+
+## Unreleased — verifikasi klaim Chief Architect Premier (§2.22) + koreksi durasi trial — 2027-01-01 02:2x WIB reviewer HOME-6
+
+- Dicek ke chiefarchitect.com (subscription/offers/trial/premier): harga $1,995/yr ($166.25/bln, hemat 27%) atau $229/bln, promo $995 tahun pertama, rebate $100–$1.000, single-user, fitur cocok. Koreksi: trial gratis tanpa print/save/export/virtual tour dan FAQ menyatakan trial tidak kedaluwarsa; "2 minggu" adalah garansi uang kembali langganan tahunan (bukan durasi trial). Dikoreksi di COMPETITORS §2.22 + tabel + log siklus.
+
+## Unreleased — verifikasi klaim kompetitor Blender (§2.7) vs sumber resmi PASS — 2027-01-01 01:5x WIB reviewer HOME-6
+
+- Dicek ke blender.org/about/license + features: GPL v2 atau lebih baru (Cycles Apache 2.0), Cycles path tracer, Python API/bpy, format .blend/glTF/GLB/OBJ/STL/FBX + IFC via addon — cocok. Ditambah baris verifikasi di §2.7; tidak ada koreksi.
+
+## Unreleased — verifikasi klaim kompetitor SketchUp (§2.5) vs sumber resmi PASS — 2027-01-01 01:2x WIB reviewer HOME-6
+
+- Dicek ke sketchup.trimble.com/en/plans-and-pricing + sketchup.com: Pro Annual $33.25/bln/user (billed annually ≈ $399/thn), Studio Annual $71.58/bln/user (Windows only), Go $10.75/bln; fitur/format cocok. Ditambah baris verifikasi di §2.5; tidak ada koreksi.
+
+## Unreleased — verifikasi kode rilis `v1.39.0-deterministic` di main `d6e67d4`: verify.sh VERIFY_OK + probe API/UI viewer PASS — 2027-01-01 00:5x WIB reviewer HOME-6
+
+- PR #89 `d6e67d4` docs-only (bukti rilis). `SELM_WEB_PORT=5050 bash deterministic/scripts/verify.sh` → VERIFY_OK (web 1.39.0, scripts syntax OK, EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37; det 62/62). Probe root: GET/POST /api/viewpoints (hash db2b0825cfd2, summary 0a96d9ab1bc9), POST/GET /api/measures distance 5000 mm hash 1c393cb7e99c + angle 90° hash d3348bc05aa2, 400 payload salah; UI #m5-viewer/vp-list/btn-vp-save/btn-measure-distance ada. Tidak ada temuan; rilis v1.39.0 final terverifikasi.
 
 ## Unreleased — rilis `v1.39.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip (increment 3b)
 

@@ -196,6 +196,7 @@ Bukti lengkap: `deterministic/docs/replacement-matrix.md`, `deterministic/benchm
 - **Benchmark**: 752 High St 9 apartments 639.094 m² (-0.001%), 38 window rows, 9 entry doors, frame 153.104 m², glazed 115.93 m², entry door 19.44 m²; independent vector 637.54 m² (-0.243%), max 0.47%, mean abs 0.37%, deck 70.80 m².
 - **Nano**: 109.219 params, bit-identik JS; held-out NLL 0.8694 / ppl 2.386 / top-1 82,27% / top-5 94,17%; grammar-masked 58/58; generateDSL 30/30.
 - **Local LLM comparison**: Qwen2.5 0.5B/1.5B ONNX q4 CPU; `deterministic/benchmarks/rust/llm-comparison.{json,md}`.
+- **Rilis**: 60 aset = 8 inti + 52 pendamping; sejak paket otomatisasi (tanpa bump versi) job `companion-assets` di `.github/workflows/release-archives.yml` mengunggah 52 pendamping dari allowlist eksplisit (`deterministic/scripts/release-assets.mjs`, `--list`/`--json`/`--check`, `workflow_dispatch.ref`, verifikasi total ≥ 60), `deterministic/tests/release-assets.test.js` 5/5 → deterministic **61/61**, root tetap **216/216**; jujur: perbaikan proses rilis, bukan fitur CAD, release body masih manual.
 - **File bukti**: `deterministic/docs/replacement-matrix.md`, `deterministic/docs/roadmap.md`, `deterministic/docs/rust-app.md`, `deterministic/benchmarks/752-high-st-benchmark.md`, `deterministic/benchmarks/752-high-st-vector-benchmark.md`, `deterministic/benchmarks/rust/rust-validation.md`, `deterministic/benchmarks/rust/plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a3-set.pdf`.
 
 ## 10. Gap jujur & roadmap

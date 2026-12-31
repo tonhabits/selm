@@ -6,9 +6,16 @@
 - [x] `tests/diff-designs.test.js` 5/5 → root **216/216**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.37.0; live API health 1.37.0.
 - [x] **Version bump 1.37.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.37.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.37.0-deterministic` (target merge `da084e89b5a47bea86c2bbbf381ce8389cdb643560e6c1edd3751df763124976`, published **2026-12-31T04:46:27Z**, workflow `52903692427` success Linux + Windows; **60 aset** (8 inti + 52 pendamping) + **4/4 `.sha256` lolos** (tar.gz **7.405.292 B** `d26ce47d40f4…`, zip **7.017.485 B** `a416419885b1…`, `selm-rs` **5.616.736 B** `1b666bf39b2a…`, `selm-gui` **10.685.736 B** `bbf53019126a…`) + smoke GUI arsip `SMOKE_GUI_OK` (screenshot 347.422 B); detail `docs/release-notes/v1.37.0.md`).
 - [x] Jujur: diff data elemen per id (fields type/name/layer/material/phase/params/solids; solids sebagai nilai JSON) — bukan git/version control, bukan riwayat banyak versi/branch/merge, bukan sinkronisasi cloud Speckle/ACC, bukan diff geometris per-vertex/overlay 3D, bukan auto-merge; baseline hanya salinan memori tanpa file disk/clock.
+## Selesai (proses rilis, tanpa bump versi) — otomatisasi 52 aset pendamping
+
+- [x] `deterministic/scripts/release-assets.mjs`: allowlist eksplisit **52** nama (11 docs top-level, `launcher.md`, release notes versi berjalan, root `README.md`/`CHANGELOG.md`, 21 skrip tanpa `bench-state.mjs`, 16 benchmark `plot-*-a3-set*`/`section-*`/`rust-validation.*`), `companionAssets`, `assertNoCollision`, `companionManifest`, CLI `--list`/`--json`/`--check` → `RELEASE_ASSETS_OK count=52`.
+- [x] Job `companion-assets` di `.github/workflows/release-archives.yml` (`needs: build`, checkout ref target, unggah 52 berkas `--clobber` satu panggilan, verifikasi total aset ≥ 60 gagal keras bila kurang) + input `workflow_dispatch.ref`; 8 aset inti tidak diubah.
+- [x] `deterministic/tests/release-assets.test.js` 5/5 → deterministic **61/61** (root tetap **216/216**), cargo **17/17**, `verify.sh` VERIFY_OK 1.37.0; tanpa bump versi, tanpa rilis baru.
+- [x] Docs sinkron: `docs/release-assets-automation.md` (status implemented + checklist + bukti §8), `docs/replace-all-matrix.md` §9, `deterministic/README.md`, `deterministic/CHANGELOG.md`, root `CHANGELOG.md`.
+
 ## Berikutnya (belum dikerjakan)
 
-- [ ] **Otomatisasi 52 aset pendamping rilis** (proses, tanpa bump versi) — spec [`release-assets-automation.md`](release-assets-automation.md) (reviewer HOME-6, refresh 2026-12-31 ke baseline `v1.36.0-deterministic`): `deterministic/scripts/release-assets.mjs` allowlist eksplisit **52** nama (bukan glob — `bench-state.mjs` dan `plot-*-axon/index/a4` tidak diunggah), job `companion-assets` di `release-archives.yml` + input `workflow_dispatch.ref`, tes `deterministic/tests/release-assets.test.js` 5/5 (deterministic 56 → 61/61, root tetap 211/211).
+- Belum ada paket baru — menunggu pilihan owner/reviewer (kandidat: siklus 6 kompetitor + spec gap P1/P2 docs-only; audit independen rilis v1.37.0; release body otomatis sebagai follow-up proses).
 
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 

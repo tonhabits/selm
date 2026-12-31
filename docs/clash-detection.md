@@ -1,6 +1,6 @@
 # Clash detection deterministik (AABB antar elemen) — Spesifikasi & Kriteria
 
-Status: **diimplementasikan di v1.34.0** (spec reviewer HOME-6 2026-12-31; diimplementasikan, diverifikasi, dan dirilis builder HOME-5 2026-12-31; gap #27 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P1** "Clash detection deterministik" di [`COMPETITORS.md`](COMPETITORS.md) §3 hasil Siklus 5 — Navisworks Clash Detective, Solibri, BIMcollab).
+Status: **diimplementasikan di v1.34.0** (spec reviewer HOME-6 2026-12-31; diimplementasikan builder HOME-5 2026-12-31; gap #27 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P1** "Clash detection deterministik" di [`COMPETITORS.md`](COMPETITORS.md) §3 hasil Siklus 5 — Navisworks Clash Detective, Solibri, BIMcollab).
 Disusun reviewer (SELM-2, HOME-6) 2026-12-31 dari kode aktual `main` `de49388`.
 Target: **v1.34.0**, root test **196 → 201/201** (5 tes baru `tests/clash-detection.test.js`); `deterministic` 56/56 dan cargo 17/17 tidak berubah. Spec ini **menyusul** [`feature-tree.md`](feature-tree.md) (v1.32.0, 186 → 191/191) dan [`steel-connections.md`](steel-connections.md) (v1.33.0, 191 → 196/196) — jangan diimplementasikan lebih dulu dari keduanya.
 

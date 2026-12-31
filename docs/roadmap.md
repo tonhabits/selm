@@ -1,3 +1,5 @@
+# Roadmap
+
 ## Selesai di 1.34.0 (Clash detection deterministik + rilis)
 
 - [x] `src/core/clash.js`: `CLASH_DEFAULTS` (`tolMm: 1`, `minOverlapMm3: 1000`, `ignoreTypes: ["label"]`, `ignoreLayers: ["A-ANNO"]`, `maxPairs: 20000`, `layer: "C-CLASH"`), `elementBox`, `findClashes` (urut `a|b`, id `clash_0001…`, overlap/volume/center), `clashSummary` (hash 12 hex sha256 kanonik), `clashToCSV` (header `clash,a,b,kind,dx_mm,dy_mm,dz_mm,volume_mm3,volume_m3`), `clashBoxes`, `validateClash`.
@@ -6,8 +8,6 @@
 - [x] `tests/clash-detection.test.js` 5/5 → root **201/201**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.34.0; live API health 1.34.0.
 - [x] **Version bump 1.34.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.34.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.34.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip.
 - [x] Jujur: AABB kotak batas per elemen — **bukan** uji mesh eksak/boolean solid, bukan hard/clearance/duplicate, bukan federasi NWD; sudut dinding ikut terhitung karena ketebalan dinding 150 mm — alat bantu deteksi dini, bukan putusan model salah.
-
-# Roadmap
 
 ## Selesai di 1.33.0 (Steel connections lite + rilis)
 

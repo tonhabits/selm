@@ -1,3 +1,9 @@
+## Unreleased — audit validasi akhir bulan builder HOME-5 (31 Des): rilis v1.38.0 PASS, drift CHANGELOG diperbaiki
+
+- Audit akhir bulan 31 Des atas rilis `v1.38.0-deterministic`: 60 aset (nama `release-notes-v1.38.0.md` benar), 4/4 `.sha256` lolos, tar 11 entri `selm-rs 1.38.0` glibc 2.35, zip 9 entri, smoke GUI xvfb `SMOKE_GUI_OK` (347.514 B), body 8.303 B == `docs/release-notes/v1.38.0.md` exact.
+- Drift ditemukan & diperbaiki: aset `CHANGELOG.md` tertinggal dari main `caea968` → diunggah ulang ke v1.38.0 + v1.37.0 (masing-masing 60 aset), 52/52 pendamping digest == main `caea968` (0 mismatch).
+- Klaim docs/versi cocok (`EVIDENCE_OK version=1.38.0`, `RELEASE_ASSETS_OK count=52`, manifest latest 1.38.0 `releasedAt` `2026-12-31T07:34:13Z`); worktree bersih, scratch `/tmp` dihapus, `/data` bebas 6,9 GiB; docs `docs/audit-2026-12.md` §17.
+
 ## Unreleased — verifikasi reviewer PR #78 (siklus 6 increment 3: Ladybug Tools, docs-only) PASS — 2026-12-31 reviewer HOME-6
 
 - **PR #78** `docs/competitors-s6-ladybug` merged `516caa8` (`9038c74`, docs-only: `docs/COMPETITORS.md` + `CHANGELOG.md` root/deterministic, 3 berkas / +33 -1; tanpa bump versi, tanpa rilis baru). 0 PR/issue terbuka.

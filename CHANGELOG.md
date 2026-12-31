@@ -1,3 +1,9 @@
+## Unreleased — verifikasi PR #72 roof framing increment 1 PASS (modul core + tes 5/5, hash d6be3d562241)
+
+- **PASS increment 1**: PR #72 `feat/roof-framing-core` merged `8b3f432` (`52d4a7a`, base `abb9ebf`); `main` = `8b3f432`; 0 PR/issue terbuka; belum bump versi/rilis (tetap `1.37.0`).
+- **Tes/probe reviewer**: `tests/roof-framing.test.js` **5/5**; probe dua proses Node segar identik — demo `parametric.update {w:11000}` → 20 truss / 80 anggota / totalLengthMm 420.260,616 / volumeM3 7,5647 / massKg 3782,35 / hash `d6be3d562241`; CSV 3.711 B sha256 `baa38dfb…`, baris ke-2 `truss_0001,0,tie,-300,8600,0.1548,77.40`; `spacingMm 1200` → 10/40/210.130,308/3,7823/1891,17 hash `c09487895d4c`; kosong → 0 hash `e3b0c44298fc`; `validateRoofFraming` ok; `makeRoofFraming` 20 elemen `truss` layer `S-TRUSS`.
+- **Catatan**: baru increment 1 (modul core); tool/API/schedule/takeoff/verify/UI increment 2 belum ada. Catatan verifikasi ditambahkan di `docs/roof-framing.md` §7 + CHANGELOG root & deterministic; docs-only, versi tidak di-bump.
+
 ## Unreleased — roof framing lite increment 1: modul core + tes (menuju v1.38.0)
 
 - **`src/core/roof-framing.js` (baru, tanpa `node:crypto`)**: `TRUSS_DEFAULTS` beku (`spacingMm 600`, `memberW 90`, `memberH 200`, `timberDensityKgM3 500`, `maxTrusses 200`, `minSpanMm 600`, `layer "S-TRUSS"`, `hashLen 12`), `TRUSS_HONESTY_NOTES` 3 poin, `roofSpecOf`, `trussPositions`, `trussMembers`, `roofFraming`, `roofFramingSummary` (hash 12 hex SHA-256 pure JS), `roofFramingToCSV`, `validateRoofFraming`, `makeRoofFraming` (4 solid/truss, 8 vertex/solid); SHA-256 internal pola `feature-tree.js`.

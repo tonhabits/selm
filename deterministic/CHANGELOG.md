@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #72 roof framing increment 1 PASS
+
+- Reviewer HOME-6: tests/roof-framing.test.js 5/5; probe identik 20 truss/80 anggota/hash d6be3d562241, CSV 3.711 B sha baa38dfb…, spacing 1200 → 10/40/hash c09487895d4c; baru increment 1 (core), belum bump versi. Docs-only.
+
 ## Unreleased — verifikasi klaim TestFit (COMPETITORS §2.31) cocok
 
 - Reviewer HOME-6: harga & fitur cocok dengan testfit.io/pricing ($75/$195 per user, add-on $150/$170/$100, Site Solver $15k/thn, Portfolio $20k/thn, tanpa free trial); nuansa data layers/support ditambahkan. Docs-only.

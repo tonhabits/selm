@@ -1545,6 +1545,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-pdf-build")) { loadPdfJsCard(true); return; }
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
+    if (e.target.closest?.("#btn-bcf-build")) { loadBcfCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2374,6 +2375,7 @@ function renderBasis() {
   loadPdfJsCard(false);
   loadSteelConnCard(false);
   loadClashCard(false);
+  loadBcfCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2725,6 +2727,26 @@ async function loadClashCard(report) {
     if (report) toast(`Clash: ${s.clashes ?? 0} clash · ${Number(s.totalVolumeM3 ?? 0).toFixed(4)} m³`, "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">Clash check: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadBcfCard(report) {
+  const host = $("bcf-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/bcf/summary");
+    if (!data || !data.ok) throw new Error((data && data.error) || "BCF summary gagal");
+    state.bcfData = data;
+    const s = data.summary || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.topics ?? 0)}</b> topik · ${esc(s.viewpoints ?? 0)} viewpoint · ${esc(s.entries ?? 0)} entri zip · ${esc(s.bytesLength ?? 0)} B · hash ${esc(s.hash || "—")}${s.truncated ? " · TRUNCATED (maxTopics)" : ""}</div>
+      <div class="b-item">GUID topik turunan sha256 dari kunci topik, bukan GUID IFC · id elemen SELM ditulis di atribut IfcGuid (pemetaan lite, bukan IFC GlobalId) · tanpa snapshot PNG, tanpa komentar bertingkat, tanpa import BCF.</div>
+    </div>`;
+    const meta = $("bcf-meta");
+    if (meta) meta.textContent = `${s.topics ?? 0} topik · ${s.hash || "—"}`;
+    if (report) toast(`BCF: ${s.topics ?? 0} topik · ${s.bytesLength ?? 0} B · hash ${s.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">BCF: ${esc(err.message)}</div>`;
   }
 }
 

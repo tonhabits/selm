@@ -172,7 +172,7 @@ function crc32(buf) {
 const DOS_TIME = 0;          // 00:00:00
 const DOS_DATE = 0x21;       // 1980-01-01 (year 0, month 1, day 1)
 
-function zipStore(entries) {
+export function zipStore(entries) {
   const chunks = [];
   const central = [];
   let offset = 0;

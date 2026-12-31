@@ -526,6 +526,17 @@
                       <div class="hint"><b>AABB, sudut dinding termasuk</b> — deteksi overlap kotak batas per elemen, bukan uji mesh eksak/boolean solid atau hard/clearance/duplicate; alat bantu deteksi dini, bukan putusan model salah. CSV clash, bukan laporan Navisworks.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-bcf">
+                    <div class="panel-title">BCF 2.1 lite <span id="bcf-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="bcf-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-bcf-build">Build BCF summary</button>
+                        <a class="btn ghost small" id="link-bcf-export" href="/api/export/bcf" download>selm-issues.bcf</a>
+                      </div>
+                      <div class="hint">GUID topik turunan sha256 dari kunci topik, bukan GUID IFC · id elemen SELM ditulis di atribut IfcGuid (pemetaan lite, bukan IFC GlobalId) · tanpa snapshot PNG, tanpa komentar bertingkat, tanpa import BCF. Zip store-only; topik dari clash AABB dan sheet review cleared.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

@@ -48,6 +48,7 @@ import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
 import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } from "../core/clash.js";
+import { BCF_DEFAULTS, BCF_HONESTY_NOTES, bcfFromDesign, bcfSummary, validateBcf } from "../core/bcf.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -665,6 +666,46 @@ export function buildTools(runtime) {
     const summary = clashSummary(runtime.project.design, opts);
     const validation = validateClash(clashes);
     return { ok: validation.ok, ...summary, summary, validation };
+  });
+
+  add("selm.bcf.export", "Export deterministic BCF 2.1 lite topics from clashes/review as a store-only zip, or return a summary; format=bcf returns base64 bytes.", {
+    type: "object",
+    properties: {
+      source: { type: "string", enum: ["clashes", "review", "both"] },
+      format: { type: "string", enum: ["bcf", "summary"] },
+      maxTopics: { type: "number" },
+    },
+  }, async (args = {}) => {
+    const source = args.source ? String(args.source).toLowerCase() : "both";
+    if (!["clashes", "review", "both"].includes(source)) {
+      return { ok: false, error: `Unknown source: ${source}`, errors: [`Unknown source: ${source}`], sources: ["clashes", "review", "both"] };
+    }
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["bcf", "summary"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["bcf", "summary"] };
+    }
+    const opts = { source, review: runtime.project.sheetReview || {} };
+    if (args.maxTopics !== undefined && args.maxTopics !== null && args.maxTopics !== "") opts.maxTopics = num(args.maxTopics, BCF_DEFAULTS.maxTopics);
+    const summary = bcfSummary(runtime.project.design, opts);
+    const validation = validateBcf(runtime.project.design, opts);
+    if (format === "summary") {
+      return { ok: validation.ok, format: "summary", ...summary, summary, validation, defaults: { ...BCF_DEFAULTS }, honestyNotes: BCF_HONESTY_NOTES.slice() };
+    }
+    const bytes = bcfFromDesign(runtime.project.design, opts);
+    return {
+      ok: validation.ok,
+      format: "bcf",
+      bytes: Buffer.from(bytes).toString("base64"),
+      topics: summary.topics,
+      viewpoints: summary.viewpoints,
+      entries: summary.entries,
+      bytesLength: bytes.length,
+      hash: summary.hash,
+      filename: "selm-issues.bcf",
+      defaults: { ...BCF_DEFAULTS },
+      honestyNotes: BCF_HONESTY_NOTES.slice(),
+      validation,
+    };
   });
 
   add("selm.blender.status", "Check whether Blender is installed for the headless bridge (script-only when absent).", { type: "object", properties: {} }, async () => blenderStatus());

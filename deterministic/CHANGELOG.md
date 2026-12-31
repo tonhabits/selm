@@ -1,3 +1,12 @@
+## 1.38.0 — Roof framing lite (kuda-kuda kayu gable) + bump versi
+
+- **Modul root JS**: `src/core/roof-framing.js` (`TRUSS_DEFAULTS`, `TRUSS_HONESTY_NOTES`, `roofSpecOf`, `trussPositions`, `trussMembers`, `roofFraming`, `roofFramingSummary`, `roofFramingToCSV`, `validateRoofFraming`, `makeRoofFraming`); SHA-256 pure JS tanpa `node:crypto`.
+- **Angka referensi**: demo `parametric.update {w:11000}` → 20 truss / 80 anggota / `totalLengthMm 420260.616` / `volumeM3 7.5647` / `massKg 3782.35` / hash `d6be3d562241`; CSV 81 baris 3.711 B sha256 `baa38dfb…`; `spacingMm 1200` → 10/40/3.7823 m³ hash `c09487895d4c`; tanpa atap → 0 hash `e3b0c44298fc`; `tests/roof-framing.test.js` 5/5 → root **221/221**.
+- **Tool/API/UI**: `selm.roof.framing`, `selm.roof.framing.add`, `GET /api/roof-framing`, `GET /api/export/roof-framing.csv` (`selm-roof-framing.csv`), `POST /api/roof-framing/add`, kartu Basis `#m5-roofframe`; takeoff `trussCount 20`/`trussMemberCount 80`/`trussLengthM 420.261`/`trussVolumeM3 7.5647`/`trussMassKg 3782.3453` + BOM `Rangka atap kayu`; `truss` → phase `structure` + package `roofing`; warning verify non-blocking; `/api/state` tidak berubah.
+- **Verifikasi**: root **221/221**; deterministic **61/61**; `tests/launcher.test.js` 8/8; `verify-evidence.py` `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`.
+- **Version bump 1.38.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.38.0 + entry baru, launcher-docs, tests/launcher, rust-validation); rilis `v1.38.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip menunggu increment 3b; detail `docs/release-notes/v1.38.0.md`.
+- **Jujur**: generator geometri + takeoff kasar atap gable saja — bukan desain struktur, tanpa sambungan/bracing/gording/lisplang/penutup atap, bukan kuda-kuda hip/mansard/flat; takeoff geometrik.
+
 ## Unreleased — run reviewer steady-state: 0 PR baru, reverifikasi `4c7a234` PASS (61/61, VERIFY_OK 1.37.0)
 
 - Reviewer HOME-6: 0 PR/issue terbuka, tanpa perubahan kode `deterministic/`; `origin/main` `4c7a234`; deterministic **61/61 pass**; `verify.sh` port 4991 **VERIFY_OK** (`web: SELM Deterministic 1.37.0`, `EVIDENCE_OK version=1.37.0 renders=10 gui=22 dwg=31/37`, native di-skip); versi tetap 1.37.0 (drift: tidak ada). Pra-review WIP bump 1.38.0 di worktree builder terlihat konsisten. Aset `CHANGELOG.md` rilis v1.37.0 tertinggal 2 commit docs dari main — sinkronisasi oleh builder. Docs-only.

@@ -1,6 +1,6 @@
 # Gap #31 — Roof framing lite (truss kayu/stick) deterministik
 
-Status: **in progress** — increment 1 (modul core + tes 5/5) dan increment 2 (plumbing tool/API/schedule/takeoff/verify + UI kartu `#m5-roofframe` + tes) selesai 2026-12-31; versi 1.38.0, docs rilis, dan rilis 60 aset belum. Spec disusun reviewer HOME-6, 2026-12-31.
+Status: **implemented v1.38.0** — increment 1 (modul core + tes 5/5), increment 2 (plumbing tool/API/schedule/takeoff/verify + UI kartu `#m5-roofframe` + tes), dan increment 3a (bump versi 1.38.0 seragam + `docs/release-notes/v1.38.0.md` + docs rilis) selesai 2026-12-31; rilis `v1.38.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip + bukti arsip menunggu increment 3b. Spec disusun reviewer HOME-6, 2026-12-31.
 Target: **v1.38.0**, root **216 → 221/221** (`tests/roof-framing.test.js` 5/5). Tanpa mengubah perilaku fitur yang sudah ada.
 
 ## 1. Masalah
@@ -130,3 +130,11 @@ Probe = implementasi algoritma §3.1 di atas, dijalankan sekali (bukan kode yang
 - **Verify**: warning `Roof framing outside roof bounds` **terbukti muncul** saat atap dikecilkan (probe 2D: roof di-skala 0,5) dan **non-blocking** (`ok:true`, 0 error). `ensureTrussLayer` wajib dipanggil sebelum add, jika tidak muncul 20 warning `Unknown material "timber"` — bukan defect (kedua jalur memanggilnya).
 - **UI**: `#m5-roofframe`, `#roofframe-meta`, `#roofframe-summary`, `#roofframe-table`, `#btn-roofframe-run`, `#btn-roofframe-add`, `#link-roofframe-csv` ada di `src/web/public/index.html` (baris 565–573) + handler `loadRoofFrameCard`/`addRoofFraming` di `app.js` (3 catatan jujur, tabel 5 truss pertama).
 - **Catatan jujur**: `GET /api/roof-framing` dkk. hanya ada di **root** web app (`src/web/server.js`); server `deterministic/` tidak punya rute roof-framing (pola sama dengan `steel-connections`). Fitur belum selesai sampai bump 1.38.0 + rilis 60 aset (increment 3).
+
+
+## 9. Bukti implementasi increment 3a — bump 1.38.0 + docs rilis (2026-12-31)
+
+- **Versi 1.38.0 seragam**: `deterministic/package.json` (`version` + `description`), `deterministic/rust/Cargo.toml` workspace, `deterministic/rust/Cargo.lock` 6 crate `selm-*`, `deterministic/rust/crates/selm-gui/src/main.rs` (About/toast/status `v1.38.0`), `deterministic/src/cli.js` (edition + `--version`), `deterministic/src/mcp/server.js` (`serverInfo`/`instructions`/health), `deterministic/src/recovery/index.js`, `deterministic/src/web/server.js` `EDITION`, `deterministic/scripts/export-all.mjs`, `deterministic/scripts/gen-rust-validation.py` `VERSION`, `deterministic/tests/deterministic.test.js` (assert 1.38.0), `launcher/manifest.json` (`latest` 1.38.0 + entry `v1.38.0-deterministic`), `docs/launcher-docs.json` (`version` 1.38.0), `tests/launcher.test.js`, `deterministic/benchmarks/rust/rust-validation.json`/`.md`.
+- **Docs rilis**: `docs/release-notes/v1.38.0.md` (fitur, angka terukur, verifikasi, jujur, seksi rilis placeholder — checksum/bukti arsip final ditambahkan setelah rilis selesai), `CHANGELOG.md` root + `deterministic/CHANGELOG.md` (`## 1.38.0`), `README.md`, `docs/roadmap.md`, `docs/replace-all-matrix.md` (gap #31 ✅ 1.38.0), `docs/reference-parity.md`, `docs/COMPETITORS.md`, `deterministic/README.md`, `deterministic/docs/{rust-app,portfolio,roadmap,loop-notes,replacement-matrix}.md`.
+- **Verifikasi**: `node --test tests/roof-framing.test.js` 5/5; `node --test tests/launcher.test.js` 8/8; `deterministic/npm test` 61/61; `python3 deterministic/scripts/verify-evidence.py` → `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`; `git diff --check` bersih.
+- **Belum (increment 3b)**: rilis `v1.38.0-deterministic` 60 aset (8 inti + 52 pendamping lewat job `companion-assets`) + 4/4 `.sha256` + smoke arsip GUI `SMOKE_GUI_OK` + sinkron `releasedAt` manifest + bukti arsip di release notes/docs.

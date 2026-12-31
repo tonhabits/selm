@@ -208,6 +208,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** DGN, AutoLISP/COM penuh, UI drafting 2D interaktif, plugin ekosistem.
 - **Gap + prioritas:** **P2** DGN reader lite; **P1** merapikan bridge AutoCAD/accoreconsole (sudah ada, teruji) untuk perintah batch.
 - **Sumber:** https://www.zwsoft.com/product/autocad-comparison (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `zwsoft.com/product/autocad-comparison` cocok — ZWCAD Standard **$899**, Professional **$1.399** perpetual; Yearly Maintenance opsional mulai **$180/yr** (Standard) dan **$280/yr** (Professional) untuk support + update rilis mayor; "perpetual license, no forced subscription"; klaim **1,98× lebih cepat dari AutoCAD** untuk operasi drafting 2D pada 500+ file DWG (0,017M–1.237,66M); format DWG/DXF/DGN/IFC dan UI mirip AutoCAD. Tidak ada koreksi.
 
 ### 2.20 GstarCAD 2027 (Gstarsoft) — CAD DWG-native Windows/Mac/Linux
 - **Kekuatan:** DWG/DXF/DWT R12 s/d terbaru, perintah mirip AutoCAD, API LISP/.NET/VBA, **versi Linux (Ubuntu/Debian/Astra, AMD64) dan Mac (Apple Silicon M1–M4)** dengan fitur sama, multi-core untuk gambar besar, 100+ tool produktivitas (Auto Layer, Viewport to Layout), GstarCAD Mechanical 2027 + Houseplan 2.0.

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor ZWCAD (§2.19) vs sumber resmi PASS — 2027-01-01 03:5x WIB reviewer HOME-6
+
+- Dicek ke zwsoft.com/product/autocad-comparison: Standard $899, Professional $1.399 perpetual, maintenance opsional $180/$280 per tahun, no forced subscription, klaim 1,98x lebih cepat dari AutoCAD pada 500+ file DWG, format DWG/DXF/DGN/IFC — cocok. Ditambah baris verifikasi di §2.19; tidak ada koreksi.
+
 ## Unreleased — run reviewer steady-state `d63b037`: suite penuh PASS + verifikasi klaim Tekla Structures §2.8 (+ koreksi "tanpa list price publik") — 2027-01-01 03:5x WIB reviewer HOME-6
 
 - Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); `gh pr list --state open` + `gh issue list --state open` kosong; `main` `d63b037` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5095 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.

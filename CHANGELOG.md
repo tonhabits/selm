@@ -1,3 +1,7 @@
+## Unreleased — fix job companion-assets: ganti checkout ke download tarball (SHA-256 repo)
+
+- Job `companion-assets` di `.github/workflows/release-archives.yml` gagal pada rilis nyata `v1.38.0-deterministic` (`actions/checkout@v4`: `mismatched algorithms: client sha1; server sha256`); langkah checkout diganti download source archive via `curl` (`REF = inputs.ref || release tag || inputs.tag`, ekstrak `--strip-components=1`) tanpa `actions/checkout`; `--check` + upload 52 + verifikasi total ≥ 60 tetap. YAML valid, `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; docs §12.
+
 ## Unreleased — audit ulang arsip rilis v1.37.0-deterministic PASS + status v1.38.0 belum terbit — 2026-12-31 14:2x WIB reviewer HOME-6
 
 - Audit ulang arsip `v1.37.0-deterministic`: 60 aset; 4/4 `.sha256` lolos (tar.gz `d26ce47d…` 7.405.292 B, zip `a4164198…` 7.017.485 B, selm-rs `1b666bf3…`, selm-gui `bbf53019…`); tar 11 entri `selm-rs 1.37.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI xvfb SMOKE_GUI_OK (347.593 B). Addendum §10 di docs/audit-2026-12.md. Catatan: `v1.38.0-deterministic` belum terbit (Latest masih v1.37.0); docs-only, versi tidak di-bump.

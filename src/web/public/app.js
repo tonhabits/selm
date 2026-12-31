@@ -1547,6 +1547,8 @@ function initInspector() {
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
     if (e.target.closest?.("#btn-bcf-build")) { loadBcfCard(true); return; }
     if (e.target.closest?.("#btn-rule-check")) { loadRuleCheckCard(true); return; }
+    if (e.target.closest?.("#btn-diff-baseline")) { setDiffBaseline(); return; }
+    if (e.target.closest?.("#btn-diff-run")) { loadDiffCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2378,6 +2380,7 @@ function renderBasis() {
   loadClashCard(false);
   loadBcfCard(false);
   loadRuleCheckCard(false);
+  loadDiffCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2776,6 +2779,51 @@ async function loadRuleCheckCard(report) {
     if (report) toast(`Rule check: ${s.passed ?? 0}/${s.total ?? 0} lolos · ${s.failed ?? 0} gagal · hash ${s.hash}`, s.failed ? "warn" : "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">Rule check: ${esc(err.message)}</div>`;
+  }
+}
+
+async function setDiffBaseline() {
+  try {
+    const res = await api("/api/diff-baseline", { method: "POST", body: "{}" });
+    if (!res?.ok) throw new Error(res?.error || "Baseline gagal");
+    toast(`Baseline disimpan: ${res.elements ?? 0} elemen`, "ok");
+    await loadDiffCard(true);
+  } catch (err) {
+    toast(`Diff baseline: ${err.message}`, "warn");
+  }
+}
+
+async function loadDiffCard(report) {
+  const host = $("diff-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/diff-designs");
+    state.diffData = data;
+    const meta = $("diff-meta");
+    if (!data || !data.hasBaseline) {
+      host.innerHTML = `<div class="m5-basis-list"><div class="b-item">Belum ada baseline — klik <b>Set baseline</b> untuk menyimpan salinan desain saat ini.</div><div class="b-item"><b>Diff data elemen per id — bukan riwayat versi/merge.</b></div></div>`;
+      const table = $("diff-table");
+      if (table) table.innerHTML = "";
+      if (meta) meta.textContent = "tanpa baseline";
+      if (report) toast("Diff designs: belum ada baseline", "warn");
+      return;
+    }
+    const s = data.summary || {};
+    const diff = data.diff || {};
+    const rows = [];
+    for (const id of (diff.added || []).slice(0, 5)) rows.push(`<div class="b-item">+ ${esc(id)} <span class="hint">added</span></div>`);
+    for (const id of (diff.removed || []).slice(0, 5)) rows.push(`<div class="b-item">− ${esc(id)} <span class="hint">removed</span></div>`);
+    for (const c of (diff.changed || []).slice(0, 5)) rows.push(`<div class="b-item">~ ${esc(c.id)} <span class="hint">${esc((c.fields || []).join(", "))}</span></div>`);
+    const table = $("diff-table");
+    if (table) table.innerHTML = rows.length ? rows.slice(0, 5).join("") : `<div class="b-item">Tidak ada perubahan elemen.</div>`;
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>+${esc(s.added ?? 0)}</b> ditambah · <b>−${esc(s.removed ?? 0)}</b> dihapus · <b>~${esc(s.changed ?? 0)}</b> diubah · ${esc(s.unchanged ?? 0)} tetap · ${esc(s.totalA ?? 0)} → ${esc(s.totalB ?? 0)} elemen · hash ${esc(s.hash || "—")}</div>
+      <div class="b-item"><b>Diff data elemen per id — bukan riwayat versi/merge.</b> Fields: type/name/layer/material/phase/params/solids; bukan diff geometris per-vertex, bukan sinkronisasi cloud, bukan auto-merge.</div>
+    </div>`;
+    if (meta) meta.textContent = `+${s.added ?? 0} / −${s.removed ?? 0} / ~${s.changed ?? 0}`;
+    if (report) toast(`Diff: +${s.added ?? 0} / −${s.removed ?? 0} / ~${s.changed ?? 0} · hash ${s.hash}`, (s.added || s.removed || s.changed) ? "warn" : "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Diff: ${esc(err.message)}</div>`;
   }
 }
 

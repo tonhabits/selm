@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.37.0 — diffDesigns lokal (diff dua desain per elementId) + rilis
+
+- `src/core/diff-designs.js` baru: `DIFF_DEFAULTS`, `diffFields`, `elementDigest`, `diffDesigns`, `designDiffSummary`, `diffDesignsCSV`, `validateDesignDiff`, `hasDesignDiff`; SHA-256 pure JS; baseline `project.artifacts["design-baseline"]` (salinan memori tanpa file disk/clock).
+- Demo house 27 elemen: `elementDigest("wall_0001")` `d34c1d64e4c0`; self-diff 0/0/0 unchanged 27 hash `e3b0c44298fc`; mutasi `wall_0001.params.height` 2800→3000 + hapus `wall_0017` + tambah `wall_0099` → added 1/removed 1/changed 1 (`fields:["params"]`, before `d34c1d64e4c0`, after `1a677e1b8929`), unchanged 25, hash `760f4dc7849d`, CSV 4 baris 75 B; `parametric.update {w:11000}` 27 → 38 → added 11/changed 25/unchanged 2 hash `eed7905572e6`; kosong vs house added 27 hash `87b24fc93ff2`; elemen dibalik identik.
+- Tool `selm.diff.baseline`/`selm.diff.designs`; API `POST /api/diff-baseline` 200 `{ok:true,elements}`, `GET /api/diff-designs` 200 `{ok:true,hasBaseline,summary,diff}` (tanpa baseline `hasBaseline:false`), `GET /api/export/design-diff.csv` 200 `text/csv` attachment `selm-design-diff.csv`; kartu Basis `#m5-diff` + `#diff-summary` + `#diff-table` + `#btn-diff-baseline` + `#btn-diff-run` + `#link-diff-csv` + catatan jujur; `/api/state` tidak berubah.
+- `tests/diff-designs.test.js` 5/5 → root 216/216; deterministic 56/56; cargo 17/17; verify.sh VERIFY_OK 1.37.0; bump 1.37.0 + manifest latest 1.37.0; CHANGELOG + release-notes v1.37.0; rilis `v1.37.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`.
+- Jujur: diff data elemen per id — bukan git/version control, bukan riwayat banyak versi/branch/merge, bukan sinkronisasi cloud Speckle/ACC, bukan diff geometris per-vertex/overlay 3D, bukan auto-merge; baseline hanya salinan memori.
+
 ## SELM Deterministic 1.36.0 — Rule check lite / IDS subset + rilis
 
 - `src/core/rule-check.js` baru: `RULE_DEFAULTS`, `RULE_HONESTY_NOTES`, `RULE_SET` 6 aturan R01–R06, `roomBoxes`, `ruleChecks`, `rulesSummary` (hash 12 hex sha256 `JSON.stringify(results)`), `ruleCheckToCSV` (header `rule,title,severity,element,detail,ok`), `validateRuleCheck` (3 cek); SHA-256 pure JS tanpa `node:crypto`.

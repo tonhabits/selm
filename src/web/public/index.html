@@ -549,6 +549,19 @@
                       <div class="hint"><b>IDS subset</b> — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS · bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA) · luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum. 6 aturan R01–R06; hasil bukan perizinan.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-diff">
+                    <div class="panel-title">Diff designs <span id="diff-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="diff-summary" class="hint">—</div>
+                      <div id="diff-table"></div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-diff-baseline">Set baseline</button>
+                        <button class="btn ghost small" id="btn-diff-run">Diff</button>
+                        <a class="btn ghost small" id="link-diff-csv" href="/api/export/design-diff.csv" download>selm-design-diff.csv</a>
+                      </div>
+                      <div class="hint">Diff data elemen per id — bukan riwayat versi/merge. Baseline = salinan desain di project.artifacts (tanpa file disk/clock); fields type/name/layer/material/phase/params/solids; bukan diff geometris per-vertex, bukan sinkronisasi cloud, bukan auto-merge.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

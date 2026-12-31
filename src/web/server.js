@@ -21,6 +21,7 @@ import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV
 import { findClashes, clashSummary, clashToCSV, clashBoxes } from "../core/clash.js";
 import { bcfFromDesign, bcfSummary } from "../core/bcf.js";
 import { ruleChecks, rulesSummary, ruleCheckToCSV } from "../core/rule-check.js";
+import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV } from "../core/diff-designs.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -674,6 +675,33 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
       if (req.method === "GET" && path === "/api/rule-check.csv") {
         const csv = ruleCheckToCSV(runtime.project.design);
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-rule-check.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "POST" && path === "/api/diff-baseline") {
+        let body = {};
+        try { body = JSON.parse((await readBody(req)) || "{}"); } catch { body = {}; }
+        if (body.clear === true) {
+          delete runtime.project.artifacts[DIFF_DEFAULTS.baselineKey];
+          return sendJson(res, 200, { ok: true, elements: 0, cleared: true });
+        }
+        const snapshot = JSON.parse(JSON.stringify(runtime.project.design));
+        runtime.setArtifact(DIFF_DEFAULTS.baselineKey, snapshot);
+        return sendJson(res, 200, { ok: true, elements: snapshot.elements.length });
+      }
+
+      if (req.method === "GET" && path === "/api/diff-designs") {
+        const baseline = runtime.project.artifacts[DIFF_DEFAULTS.baselineKey];
+        if (!baseline) return sendJson(res, 200, { ok: true, hasBaseline: false });
+        const diff = diffDesigns(baseline, runtime.project.design);
+        const summary = designDiffSummary(baseline, runtime.project.design);
+        return sendJson(res, 200, { ok: true, hasBaseline: true, summary, diff });
+      }
+
+      if (req.method === "GET" && path === "/api/export/design-diff.csv") {
+        const baseline = runtime.project.artifacts[DIFF_DEFAULTS.baselineKey];
+        const csv = baseline ? diffDesignsCSV(diffDesigns(baseline, runtime.project.design)) : "change,id,fields";
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-design-diff.csv"', "cache-control": "no-store" });
         return res.end(csv);
       }
 

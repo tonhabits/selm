@@ -1,7 +1,12 @@
+## Unreleased — roof framing lite increment 1: modul core + tes (menuju v1.38.0)
+
+- **`src/core/roof-framing.js` (baru, tanpa `node:crypto`)**: `TRUSS_DEFAULTS` beku (`spacingMm 600`, `memberW 90`, `memberH 200`, `timberDensityKgM3 500`, `maxTrusses 200`, `minSpanMm 600`, `layer "S-TRUSS"`, `hashLen 12`), `TRUSS_HONESTY_NOTES` 3 poin, `roofSpecOf`, `trussPositions`, `trussMembers`, `roofFraming`, `roofFramingSummary` (hash 12 hex SHA-256 pure JS), `roofFramingToCSV`, `validateRoofFraming`, `makeRoofFraming` (4 solid/truss, 8 vertex/solid); SHA-256 internal pola `feature-tree.js`.
+- **Angka terukur demo `selm.parametric.update {w:11000}`**: `roof_0001` params `{x:0,y:0,w:11000,d:8000,pitch:30,overhang:300,baseZ:2800}` → 20 truss / 80 anggota / totalLengthMm 420260.616 / volumeM3 7.5647 / massKg 3782.35 / hash `d6be3d562241`; CSV 81 baris 3.711 B sha256 `baa38dfbd05625fc57c0bc629d9bd576c151af725b4b74812f31b3a64fe64ee0` (baris ke-2 `truss_0001,0,tie,-300,8600,0.1548,77.40`); `spacingMm 1200` → 10 truss / 40 anggota / 210130.308 / 3.7823 / 1891.17; desain tanpa atap → semua 0, `validateRoofFraming` ok, `makeRoofFraming` 20 elemen `type:"truss"` layer `S-TRUSS` 4 solid × 8 vertex.
+- **Tes**: `tests/roof-framing.test.js` 5/5. Increment ini **belum** menambah tool/API/UI, belum bump versi 1.38.0, belum rilis (menyusul di increment berikutnya).
+
 ## Unreleased — verifikasi klaim TestFit (COMPETITORS §2.31, siklus 6 increment 2) vs sumber resmi — 2026-12-31 13:1x WIB reviewer HOME-6
 
 - Sumber resmi testfit.io/pricing dicek ulang: semua harga cocok (Urban Planner $75/bln, Parking Solver $195/bln, add-on Site Intelligence +$150, Pro Forma +$170, MCP Connection +$100; Site Solver mulai $15.000/thn/org unlimited users; Portfolio mulai $20.000/thn/org; tanpa free trial) dan fitur cocok (generative design hanya Site Solver, Revit/SketchUp semua plan, Report Builder, Quantity Takeoff). Nuansa ditambahkan: data layers tidak di semua negara, support bahasa Inggris jam US. Catatan di docs/COMPETITORS.md §2.31; docs-only, versi tidak di-bump.
-
 ## Unreleased — spec gap #31 roof framing lite (kuda-kuda kayu gable) — 2026-12-31 reviewer HOME-6
 
 - **0 PR/issue terbuka** setelah `c570506`; builder HOME-5 belum mulai paket berikutnya (antrean spec v1.34.0–v1.37.0 + paket otomatisasi rilis sudah selesai semua). Reviewer lanjut opsi rekomendasi kartu owner (tanpa balasan owner): **tulis spec gap baru (docs-only)**.

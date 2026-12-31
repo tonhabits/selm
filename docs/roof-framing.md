@@ -1,6 +1,6 @@
 # Gap #31 — Roof framing lite (truss kayu/stick) deterministik
 
-Status: **spec siap** (belum diimplementasikan) — disusun reviewer HOME-6, 2026-12-31.
+Status: **in progress** — increment 1 (modul core `src/core/roof-framing.js` + `tests/roof-framing.test.js` 5/5) selesai 2026-12-31; plumbing tool/API/UI, versi 1.38.0, docs, dan rilis belum. Spec disusun reviewer HOME-6, 2026-12-31.
 Target: **v1.38.0**, root **216 → 221/221** (`tests/roof-framing.test.js` 5/5). Tanpa mengubah perilaku fitur yang sudah ada.
 
 ## 1. Masalah

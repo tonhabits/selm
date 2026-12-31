@@ -1,3 +1,9 @@
+## Unreleased — koreksi audit rilis `v1.38.0-deterministic`: aset notes bernama `v1.38.0.md` (bukan `release-notes-v1.38.0.md`) + 8 pendamping basi vs main `7e93f7b` — 2026-12-31 15:2x WIB reviewer HOME-6
+
+- Release `v1.38.0-deterministic` masih 60 aset, tetapi aset notes bernama `v1.38.0.md` (basename path) alih-alih `release-notes-v1.38.0.md`; penyebab langkah upload `companion-assets` memakai `a.path` (fix staging `$STAGE/<a.name>` ada di `7e93f7b`, belum di-dispatch ulang).
+- 8 dari 52 pendamping mismatch digest vs main `7e93f7b`: `CHANGELOG.md`, `README.md`, `loop-notes.md`, `portfolio.md`, `replacement-matrix.md`, `roadmap.md`, `rust-app.md`, `release-notes-v1.38.0.md` (body rilis masih 5.820 B). Aset inti 4/4 `.sha256` tetap PASS; 44 pendamping lain cocok.
+- Tindak lanjut builder: dispatch ulang workflow rilis dari main pasca-`7e93f7b` (staging nama benar), hapus `v1.38.0.md`, sinkronkan body rilis, verifikasi 60 digest; reviewer verifikasi ulang setelahnya.
+
 ## Unreleased — bukti rilis v1.38.0-deterministic + fix staging nama aset companion
 
 - **Rilis `v1.38.0-deterministic`**: tag target merge `423f755`, published **2026-12-31T07:34:13Z**; workflow rilis `52924397961` build 8 inti sukses tetapi `companion-assets` gagal `actions/checkout@v4` (`client sha1; server sha256`) → PR #75 `39d365f` ganti checkout ke download tarball; dispatch `tag=v1.38.0-deterministic ref=main` run `52927179574` **success** Linux + Windows + `companion-assets` → **60 aset** (8 inti + 52 pendamping).

@@ -1,3 +1,8 @@
+## Unreleased — hardening retry upload workflow sync aset/body rilis
+
+- `.github/workflows/sync-release-assets.yml`: langkah upload `gh release upload` kini retry/backoff maks 3 percobaan (jeda 5 dtk, 10 dtk) — menangani `HTTP 500` transien yang sempat membuat 4 aset hilang sementara saat dispatch `52971256149`; rerun `52971376282` sukses memulihkan 60 aset.
+- `docs/release-assets-automation.md` §15 (bukti dispatch nyata + hardening); tes `release-assets.test.js` 6/6 (fragmen retry); CHANGELOG root+deterministic. Tanpa bump versi/rilis baru.
+
 ## Unreleased — run reviewer HOME-6: verifikasi PR #82 (ci sync-release-assets) + suite penuh di main `6ffbeaf` PASS + temuan docs P3 penomoran §2.13 — 2026-12-31 20:5x WIB
 
 - PR #82 `ci/sync-release-assets` merged `6ffbeaf` (`632567c`, 5 berkas / +130 -1: workflow baru + 1 tes + docs, tanpa bump versi). 0 PR/issue terbuka setelahnya; latest release tetap `v1.38.0-deterministic`.

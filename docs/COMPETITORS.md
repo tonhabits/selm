@@ -217,6 +217,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** UI drafting 2D interaktif, blok/dimensi otomatis, CAM.
 - **Gap + prioritas:** **P2** dimensi otomatis di PDF/SVG; **P3** CAM (di luar fokus).
 - **Sumber:** https://qcad.org/prestashop/en/qcad/20-qcad-professional.html · https://qcad.org/prestashop/en/2-home (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: harga cocok dengan toko resmi QCAD — QCAD Professional $48, QCAD/CAM $128, E-Book $39, Site License $430, Server License $524, Scalable Server License $1,708; lisensi single-user perpetual dengan 1 tahun update termasuk (perpanjangan update 70% harga penuh/tahun; FAQ: diskon 30% untuk perpanjangan), QCAD/CAM proprietary, Community Edition GPLv3 dengan exception untuk plugin proprietary; Site License untuk 10–20 pengguna. Tidak ada koreksi.
 
 ### 2.22 Chief Architect Premier — desain rumah residensial + construction documents
 - **Kekuatan:** smart architectural objects (dinding, pintu/jendela yang memotong dinding, atap otomatis, stairs, framing stick/truss), materials list untuk cut/buy/estimating, site plan, framing plan, section detail, elevation, katalog pabrikan (kabinet, appliance, pintu/jendela, countertop), import denah dari app Chief As-Built, dukungan Windows + Mac, training on-demand.

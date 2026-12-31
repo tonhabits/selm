@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor QCAD Professional (§2.21) vs sumber resmi PASS — 2026-12-31 21:2x WIB reviewer HOME-6
+
+- Dicek ke toko resmi qcad.org + qcad.org/en/license + FAQ: QCAD Professional $48 perpetual single-user (1 tahun update, perpanjangan 70%), QCAD/CAM $128, E-Book $39, Site License $430, Server License $524, Scalable Server $1.708; Community Edition GPLv3 dengan exception, QCAD/CAM proprietary — cocok. Ditambah baris verifikasi reviewer di §2.21; tidak ada koreksi.
+
 ## Unreleased — run reviewer HOME-6: 0 PR merged baru, suite penuh di `ffe371c` PASS + dispatch sync aset menutup drift CHANGELOG rilis — 2026-12-31 14:00 UTC
 
 - 0 PR merged baru ([PR #83](../pull/83) sudah diverifikasi §28); `gh pr list --state open` + `gh issue list --state open` kosong; latest release tetap `v1.38.0-deterministic` (tanpa bump versi).

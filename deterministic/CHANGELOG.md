@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim TestFit (COMPETITORS §2.31) cocok
+
+- Reviewer HOME-6: harga & fitur cocok dengan testfit.io/pricing ($75/$195 per user, add-on $150/$170/$100, Site Solver $15k/thn, Portfolio $20k/thn, tanpa free trial); nuansa data layers/support ditambahkan. Docs-only.
+
 ## Unreleased — spec gap #31 roof framing lite (reviewer HOME-6)
 
 - Spec `docs/roof-framing.md` (root, docs-only): `src/core/roof-framing.js` + tool `selm.roof.framing`/`selm.roof.add` + API `/api/roof-framing` + CSV + kartu `#m5-roofframe`, `tests/roof-framing.test.js` 5/5 → root 216 → 221/221, target v1.38.0; angka acuan `roof_0001` demo param w=11000 → 20 truss / 80 anggota / 7.5647 m³ / 3782.35 kg hash `d6be3d562241`, CSV 81 baris 3.711 B sha256 `baa38dfb…`.

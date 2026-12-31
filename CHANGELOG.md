@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim TestFit (COMPETITORS §2.31, siklus 6 increment 2) vs sumber resmi — 2026-12-31 13:1x WIB reviewer HOME-6
+
+- Sumber resmi testfit.io/pricing dicek ulang: semua harga cocok (Urban Planner $75/bln, Parking Solver $195/bln, add-on Site Intelligence +$150, Pro Forma +$170, MCP Connection +$100; Site Solver mulai $15.000/thn/org unlimited users; Portfolio mulai $20.000/thn/org; tanpa free trial) dan fitur cocok (generative design hanya Site Solver, Revit/SketchUp semua plan, Report Builder, Quantity Takeoff). Nuansa ditambahkan: data layers tidak di semua negara, support bahasa Inggris jam US. Catatan di docs/COMPETITORS.md §2.31; docs-only, versi tidak di-bump.
+
 ## Unreleased — spec gap #31 roof framing lite (kuda-kuda kayu gable) — 2026-12-31 reviewer HOME-6
 
 - **0 PR/issue terbuka** setelah `c570506`; builder HOME-5 belum mulai paket berikutnya (antrean spec v1.34.0–v1.37.0 + paket otomatisasi rilis sudah selesai semua). Reviewer lanjut opsi rekomendasi kartu owner (tanpa balasan owner): **tulis spec gap baru (docs-only)**.

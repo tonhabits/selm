@@ -293,6 +293,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum (jujur):** generative design multi-tipologi + aturan zoning/code, data parcel/zoning/flood/utilitas komersial, analisis terrain 3D cut/fill, pro forma Excel live-sync, SSO/cloud team, library tipologi bangunan detail.
 - **Gap + prioritas:** **P3** platform feasibility cloud/generative (di luar fokus local-first); **P2** kandidat generator tapak/parking lite + terrain cut/fill lokal bila diminta owner.
 - **Sumber:** https://www.testfit.io/pricing · https://www.testfit.io/product/site-solver (diakses 2026-12-31).
+- **Verifikasi reviewer HOME-6 (2026-12-31, halaman resmi dicek ulang)**: semua angka & fitur cocok dengan testfit.io/pricing — Urban Planner $75/bln per user, Parking Solver $195/bln per user, add-on Site Intelligence +$150/bln / Pro Forma +$170/bln / MCP Connection +$100/bln, Site Solver mulai $15.000/thn per org (unlimited users, annual; termasuk Site Intelligence + MCP, Pro Forma add-on), Site Solver Portfolio mulai $20.000/thn per org (termasuk Pro Forma), tanpa free trial; generative design hanya Site Solver; integrasi Revit/SketchUp semua plan. Nuansa: data layers (parcel/zoning/flood/wetlands) tidak tersedia di semua negara dan support/training hanya bahasa Inggris jam kerja US. Tidak ada koreksi.
 
 ## 3. Roadmap dari gap kompetitor (konversi)
 

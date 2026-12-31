@@ -5,7 +5,7 @@
 - [x] Tool `selm.rules.check` (`{format:"summary"|"csv"}`); API `GET /api/rule-check` 200 `{ok:true,summary}` (memuat `results`), `GET /api/rule-check.csv` 200 `text/csv; charset=utf-8` attachment `selm-rule-check.csv`, desain kosong 200 `ok:true`; `/api/state` tidak berubah; kartu Basis `#m5-rulecheck` + `#rulecheck-summary` + `#rulecheck-list` + `#btn-rule-check` + `#link-rule-check-csv` + 3 catatan jujur.
 - [x] `tests/rule-check.test.js` 5/5 → root **211/211**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.36.0; live API health 1.36.0.
 - [x] **Version bump 1.36.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.36.0.
-- [x] Rilis `v1.36.0-deterministic` — **60 aset** (8 inti + 52 pendamping) + **4/4 `.sha256` lolos** + smoke GUI arsip `SMOKE_GUI_OK`; detail `docs/release-notes/v1.36.0.md`.
+- [x] Rilis `v1.36.0-deterministic` — (target merge `55771dd3c707df478fa9a431de49c3e37ada3caa328e015c8a96554baa98ffc7`, published **2026-12-31T03:58:46Z**, workflow `52897752433` success Linux + Windows; **60 aset** (8 inti + 52 pendamping) + **4/4 `.sha256` lolos** (tar.gz **7.403.432 B** `3a14650dfbb0…`, zip **7.015.237 B** `3c1cb800a217…`, `selm-rs` **5.616.736 B** `70153d5e710b…`, `selm-gui` **10.685.736 B** `c2fed64cceb1…`) + smoke GUI arsip `SMOKE_GUI_OK` (screenshot 347.433 B); detail `docs/release-notes/v1.36.0.md`).
 - [x] Jujur: IDS subset — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS; bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA); luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum; 6 aturan tetap belum bisa dikonfigurasi pengguna lewat berkas.
 
 ## Selesai di 1.35.0 (BCF 2.1 lite + rilis)

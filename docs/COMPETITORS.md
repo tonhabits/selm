@@ -4,7 +4,7 @@ Track ini hidup (arahan owner 30 Des 2026 11:21 WIB): matriks rival CAD/BIM/3D d
 dan tiap siklus (3–5 turn) minimal satu rival/klaim diperbarui dengan **sumber nyata** (web riset) +
 satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 
-- **Terakhir diperbarui:** 2026-12-31 UTC (Siklus 5 — 6 rival baru: koordinasi/clash, model checking, markup PDF, BCF, data layer, PM — 27 rival + SELM)
+- **Terakhir diperbarui:** 2026-12-31 UTC (Siklus 6 berjalan — increment 1: Autodesk Forma Site Design; Siklus 5: 6 rival koordinasi/clash/model checking/markup PDF/BCF/data layer/PM — 28 rival + SELM)
 - **Sumber harga:** halaman resmi vendor, diakses 2026-12-30/31; USD/EUR list, tanpa pajak, bisa berubah.
 - **Prinsip:** tidak ada klaim "setara" tanpa bukti; kekuatan rival diakui jujur; fokus SELM =
   deterministik, local-first, tanpa langganan, CLI/MCP/agent, 5D cost/EVM/NRM1, ekspor/impor terbuka.
@@ -27,6 +27,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | **Fusion 360** | Cloud CAD/CAM/CAE/PDM | $85/bln; $680/yr; $680 per 3 thn | Cloud kolaborasi, CAM/CAE/PCB/PDM, parametrics | ⚠️ SELM: local-first, 5D cost, agent; **belum** cloud collaboration, **belum** CAM/CAE |
 | **Bentley MicroStation** | CAD/BIM infrastruktur | Starting $2,656/yr (12-month Virtuoso subscription, 1 license + 2 Keys); free trial | 2D/3D infrastruktur, geospatial/GIS, DWG/SHP/point cloud, Bentley MCP Server | ⚠️ SELM: MCP lokal + agent, DWG bridge; **belum** DGN native, **belum** geospatial/point cloud |
 | **DraftSight** (Dassault) | 2D CAD DWG murah | Professional $299/yr; Premium $599/yr; Enterprise from $399/yr; trial 30 hari; tanpa versi gratis | DWG/DXF/DGN, AutoLISP, Premium: BIM module + STEP import + 3D | ⚠️ SELM: DXF R12/R2000 + **DWG native root JS ✅ 1.29.0** (AC1032), BIM native IFC4/PSet ✅ 1.28.0, 5D cost; **belum** AutoLISP, **belum** DGN |
+| **Autodesk Forma Site Design** | Cloud site planning + environmental analysis | EU list €91/bln, €751/thn, €2.251/3 thn (AEC Collection €491/bln, €3.939/thn, €11.822/3 thn); trial gratis | Site context + massing AI, analisis lingkungan (sun hours, angin, carbon), Forma Board, kirim proposal ke Revit, ekstensi Rhino/SketchUp/Dynamo | ⚠️ SELM: 5D cost/EVM/NRM1 + flood/drainage + sunlight JS + DXF/DWG/IFC4 + deterministik lokal; **belum** cloud site context/geospasial, AI massing, Forma Board, kirim ke Revit native |
 | **Bonsai Studio** (Blender add-on) | BIM IFC native gratis/open source | Gratis ("Free forever — Bonsai is free software and always will be"; donasi OpenCollective); Bonsai Studio v0.9.1 alpha | Authoring IFC native di Blender, IfcOpenShell, Python API, drawings/schedules, 4D/5D, COBie/FM | ⚠️ SELM: BIM native IFC4 + PSet + round-trip subset SELM ✅ 1.28.0, 5D cost/EVM, deterministik; **belum** authoring IFC penuh/IfcSpace/Ifc4.3, **belum** Python API parity |
 | **Snaptrude** | Cloud BIM + AI design agent | Free $0/bln (200 credits one-time, 1 proyek, tanpa export/BIM mode); Pro $50/bln ($600/yr); Max $100/seat/bln billed yearly; Enterprise custom | AI design agent (prompt → site analysis/massing/LOD 400), cloud collaboration, BIM mode, PDF drawing sheets, daylight/illuminance, Rhino/Revit export | ⚠️ SELM: local-first, BIM native IFC4 + PSet ✅ 1.28.0, 5D cost/EVM/NRM1, deterministik; **belum** AI design agent, **belum** cloud collaboration, **belum** Revit/Rhino direct export |
 | **ZWCAD** (ZWSOFT) | CAD 2D DWG-native murah | Perpetual: Standard **$899**, Professional **$1,399**; maintenance opsional mulai **$180/$280 per tahun**; tanpa langganan wajib | DWG/DXF/IFC/DGN, UI mirip AutoCAD, klaim 1,98× lebih cepat dari AutoCAD untuk drafting 2D | ⚠️ SELM: DXF R12/R2000 + **DWG native AC1032 ✅ 1.29.0**; **belum** DGN, **belum** AutoLISP, **belum** UI drafting 2D |
@@ -275,6 +276,14 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Gap + prioritas:** **P3** — bukan jalur produk SELM; cukup dicatat sebagai rival di kategori PM, bukan CAD/BIM.
 - **Sumber:** https://www.procore.com/pricing · https://www.fieldwire.com/blog/procore-pricing/ (diakses 2026-12-30).
 
+### 2.30 Autodesk Forma Site Design — cloud site planning + environmental analysis (siklus 6, increment 1)
+- **Kekuatan:** software cloud AI untuk perencanaan tapak awal (pre-design/schematic): site context + 3D massing, analisis lingkungan (sun hours, angin, embodied carbon), Forma Board untuk review kolaboratif, integrasi Revit (proposal → model Revit tergeoreferensi), ekstensi Rhino/SketchUp/Dynamo Player, data management; bagian dari Autodesk AEC Collection.
+- **Harga resmi (2026-12-31, autodesk.com/eu/products/forma-site-design/overview):** standalone **€91/bulan**, **€751/tahun**, **€2.251/3 tahun**; AEC Collection **€491/bulan**, **€3.939/tahun**, **€11.822/3 tahun**; tersedia free trial. (Halaman US memakai placeholder harga dinamis; angka di atas dari halaman resmi EU.)
+- **SELM sudah setara (sebagian):** deterministik lokal, 5D cost/EVM/NRM1, flood/drainage, sunlight JS, DXF/DWG/IFC4 + PSet, diffDesigns, tanpa langganan; analisis tapak awal bisa direplikasi sebagian lewat tool lokal.
+- **SELM belum (jujur):** cloud site context/geospasial (GIS, terrain, konteks kota), AI massing/design automation, Forma Board kolaboratif, integrasi langsung ke Revit native, data management cloud, analisis embodied carbon penuh.
+- **Gap + prioritas:** **P3** untuk cloud/AI site planning (di luar fokus local-first SELM); **P2** kandidat "site context/terrain + analisis tapak lokal" bila diminta owner.
+- **Sumber:** https://www.autodesk.com/eu/products/forma-site-design/overview (diakses 2026-12-31).
+
 ## 3. Roadmap dari gap kompetitor (konversi)
 
 | Prioritas | Item | Rival acuan | Status |
@@ -366,6 +375,13 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Catatan jujur:** semua harga adalah list price resmi 2026-12-30/31 tanpa pajak dan bisa berubah; Solibri "starting price" adalah harga awal per named license per tahun (token/concurrent terpisah); harga Max Bluebeam adalah harga intro; Procore tidak dapat dibandingkan angka (ACV/quote). Klaim fitur diambil dari halaman vendor, bukan pengujian independen.
 - **Sumber dicek ulang:** 6 halaman resmi di atas + halaman harga/compare Navisworks; tidak ada angka yang diambil dari listing reseller pihak ketiga.
 - **Verifikasi ulang reviewer HOME-6 (2026-12-31, halaman resmi diakses ulang):** cocok — Navisworks Manage **$2,835**/tahun (bulanan **$355**, 3 thn **$8,500**) dan Simulate **$1,145**/tahun (bulanan **$145**, 3 thn **$3,440**), Freedom gratis (halaman buy Autodesk); Solibri Starter **€99** (halaman offerings), Essential **€1,428**, Advanced **€2,109**, Premium **€2,772** per Year/Named license (store.solibri.com, snippet resmi); Bluebeam Basics **$260**, Core **$330**, Complete **$440**, Max **$590** (bluebeam.com/pricing); BIMcollab Zoom Single **€60**/user/bln tahunan (**€105** bulanan), Floating **€96** tahunan (**€168** bulanan); Speckle Free: 5 proyek, ≤10 user, 100 versi, riwayat 30 hari; Procore: "We charge an upfront annual fee by product and based upon your Annual Construction Volume (ACV)" + unlimited users/data, tanpa price list publik. Tidak ada klaim harga yang perlu dikoreksi.
+
+### Siklus 6 — 2026-12-31 UTC (increment 1: Autodesk Forma Site Design)
+- **Rival baru (1 dari siklus 6):** Autodesk Forma Site Design — cloud AI site planning + environmental analysis; harga resmi EU €91/bln, €751/thn, €2.251/3 thn (AEC Collection €491/bln, €3.939/thn, €11.822/3 thn), free trial; fitur site context/massing AI, analisis lingkungan, Forma Board, kirim ke Revit, ekstensi Rhino/SketchUp/Dynamo. Sumber resmi: `https://www.autodesk.com/eu/products/forma-site-design/overview` (diakses 2026-12-31).
+- **Ringkasan tabel**: 28 rival + baris SELM setelah baris Autodesk Forma ditambahkan (§1) dan §2.30.
+- **Gap + prioritas:** P3 cloud/AI site planning (di luar fokus local-first); P2 kandidat site context/terrain + analisis tapak lokal.
+- **Peningkatan nyata yang menutup gap (siklus ini):** belum ada kode baru di increment ini (docs-only); kandidat spec P2 bila owner setuju.
+- **Catatan jujur:** harga list resmi EU tanpa pajak, bisa berubah; halaman US memakai placeholder harga dinamis; klaim fitur dari halaman resmi vendor, belum diuji independen.
 
 ## 5. Verifikasi reviewer HOME-6 (2026-12-30 UTC)
 

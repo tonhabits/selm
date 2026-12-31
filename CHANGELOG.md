@@ -2,6 +2,11 @@
 
 - `docs/COMPETITORS.md`: rival baru **Dalux** (Denmark) — BIM Viewer gratis + Field Basic gratis (snagging/task tak terbatas, pengguna tak terbatas) + produk berbayar quote via sales (Field QA/safety offline 24 bahasa, Box CDE, Tender, FM); 1,7 juta pengguna platform, Field 2,5 juta+ unduhan app; plugin Revit 2020–2027/Navisworks/Tekla/ArchiCAD, komentar + audit trail, impor clash Navisworks/Solibri, Solibri live connector/BCF, ukur 2D/point-to-point/laser/3-axis laser; gap P3 hosted/CDE/mobile/plugin/federasi/laser, P2 kandidat impor BCF/komentar + audit trail review lokal; tabel §1 jadi 34 rival + SELM; sumber resmi dalux.com diakses 2026-12-31.
 - Docs-only, tanpa kode/tes/versi baru; rilis `v1.39.0-deterministic` tetap 60 aset (sinkron CHANGELOG via workflow `sync-release-assets.yml`).
+## Unreleased — verifikasi klaim kompetitor Rhino 9 + Grasshopper (§2.1) vs sumber resmi PASS — 2027-01-01 08:0x WIB reviewer HOME-6
+
+- Dicek ke rhino3d.com/en/9/, sales US, Grasshopper features, file formats, rendering, docs Rhino 9: perpetual $995, upgrade $595 (promo $395 s/d 1-Mar-2027), trial 90 hari, NURBS + SubD, Grasshopper built-in, .3dm/STEP/IGES/OBJ/STL/DXF/DWG/glTF, Rhino Render + Cycles GPU. IFC hanya via plugin/opsi (tidak di index format langsung). Ditambah baris verifikasi di §2.1; tidak ada koreksi.
+
+>>>>>>> origin/main
 ## Unreleased — run reviewer steady-state di main `8e13543`: 0 PR merged baru + suite penuh PASS + verifikasi klaim That Open (§2.33) — 2027-01-01 06:3x UTC reviewer HOME-6
 
 - PR merged baru: **0** (PR #89 `docs/release-v1.39.0-evidence` tetap yang terakhir, sudah PASS; `gh pr list --state open` + `gh issue list --state open` kosong). Latest release tetap `v1.39.0-deterministic` → tanpa bump/tag. `main` tidak bergerak sejak `8e13543` (docs-only BIMcollab §2.27).

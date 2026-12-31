@@ -2,6 +2,13 @@
 
 - Root `npm test` **226/226 pass** (124,9 dtk; 221 lama + 5 viewpoint-measure); deterministic `npm test` **62/62 pass** (63,6 dtk; 61 lama + 1 release-assets workflow). Tidak ada regresi; tidak ada temuan.
 
+## Unreleased — verifikasi PR #87 (increment 2 viewer BCF viewpoints + pengukuran 3D lite: tool/API/UI `#m5-viewer`) PASS — 2026-12-31 15:5x UTC reviewer HOME-6
+
+- PR #87 `be76550` (`679ac70`, merged saat run §34 berjalan): tool `selm.viewpoint.save`/`list`/`apply`, route `/api/viewpoints` (+DELETE), `/api/measures` (+DELETE), `/api/export/measures.csv`, kartu `#m5-viewer` di tab Basis, tes ke-5 `bcf-viewer-measure` diperluas jadi tes wiring; 8 berkas / +405 -6.
+- Verifikasi di `be76550`: root `npm test` **226/226 pass** (86,6 dtk); `SELM_WEB_PORT=5032 bash deterministic/scripts/verify.sh` → deterministic **62/62 pass**, **VERIFY_OK** (`EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`).
+- Live API: `POST /api/viewpoints` → viewpoint (guid, camera, scale 19990.14, radius 9995.07), list/detail/delete konsisten (hash 035f70856511 ↔ 0a96d9ab1bc9); `POST /api/measures` distance → 5000 mm / 5 m / hash `1c393cb7e99c`, angle → 45° / `f21fbdb7b9d8` (apex titik tengah); CSV 2 baris; payload salah → 400; `DELETE /api/viewpoints/..%2fetc` → `removed:false` tanpa akses filesystem.
+- Nuansa (bukan defect): jumlah tes root tetap 226 — increment 2 memperluas tes ke-5 alih-alih menambah tes baru; tidak ada klaim angka tes baru di docs. Tidak ada temuan; `docs/audit-2026-12.md` §36.
+
 ## Unreleased — implementasi increment 2 spec viewer BCF viewpoints + pengukuran 3D lite (plumbing/UI)
 
 - Tool (`src/agent/tools.js`): `selm.viewpoint.save`, `selm.viewpoint.list`, `selm.viewpoint.apply`, `selm.measure.distance`, `selm.measure.angle`; `selm.bcf.export` memakai kamera viewpoint tersimpan (map `topic.key → camera`).

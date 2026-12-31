@@ -4,6 +4,14 @@
 - Tar 11 entri `selm-rs 1.38.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (screenshot 347.584 B).
 - Sisa: verifikasi kode penuh v1.38.0 (root 221/221, det 61/61, cargo 17/17, `verify.sh`, probe roof framing/API/UI) di turn berikutnya.
 
+## Unreleased — verifikasi penuh akhir rilis `v1.38.0-deterministic` (PR #76 + #77): 60/60 aset, 52/52 pendamping 0 mismatch, body exact, verify.sh VERIFY_OK — 2026-12-31 reviewer HOME-6
+
+- **PR merged baru**: #76 `docs/v1.38.0-evidence` (`741d4f8`), #77 `docs/v1.38.0-final-sync` (`9c751d9`); `main` = `9c751d9`; 0 PR/issue terbuka.
+- **Verifikasi `9c751d9`**: root `npm test` 221/221 pass; deterministic 61/61 pass; `scripts/verify.sh` VERIFY_OK (`SELM Deterministic 1.38.0`, `EVIDENCE_OK renders=10 gui=22 dwg=31/37`); cargo 17/17 pass (dijalankan terpisah).
+- **Audit rilis `v1.38.0-deterministic`** (target `423f755`, published `2026-12-31T07:34:13Z`): 60 aset; aset salah nama `v1.38.0.md` sudah dihapus, `release-notes-v1.38.0.md` ada; 4/4 `.sha256` lolos (tar.gz `f5e76e5d…`, zip `c97f3316…`, `selm-rs` `842c3f10…`, `selm-gui` `08d3700d…`); tar 11 entri `selm-rs 1.38.0` glibc 2.35; zip 9 entri tanpa `VCRUNTIME140`; 52/52 pendamping cocok digest dengan main `9c751d9` (0 mismatch, termasuk notes 8.303 B `32cf5b0d…`); body 8.304 B = notes + 1 baris.
+- **Probe API (root :4997)**: `GET /api/roof-framing` → 18 truss / 72 anggota / 378234.554 mm / 6.8082 m³ / 3404.11 kg / hash `e8c4a91c95f0`; CSV 73 baris attachment `selm-roof-framing.csv`; `POST /api/roof-framing/add` → added 18, 0 warning/error.
+- **Konsistensi versi 1.38.0 tidak ada drift** (package.json, Cargo.toml, EDITION, manifest latest + `releasedAt` `2026-12-31T07:34:13Z`). Tidak ada temuan; docs-only, versi tidak di-bump.
+
 ## Unreleased — rilis v1.38.0-deterministic FINAL: rerun 52930700329, 60 aset 0 mismatch, body exact
 
 - **Rerun final**: `workflow_dispatch` `tag=v1.38.0-deterministic ref=main` run **`52930700329`** (head `54dfc6a`, 08:2x UTC) **success** (build + `companion-assets` staging `$STAGE/<a.name>`); aset `v1.38.0.md` dihapus, `release-notes-v1.38.0.md` terunggah → tepat **60 aset** (8 inti + 52 pendamping).

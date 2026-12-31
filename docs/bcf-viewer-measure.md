@@ -63,3 +63,11 @@ Fungsi murni tanpa state/clock/`Math.random`, SHA-256 pure JS (pola `bcf.js`):
 ## 7. Kalau ditunda
 
 Tidak ada dependensi eksternal; seluruhnya pure JS lokal. Bila ditunda, gap P2 tetap terbuka dan BCF export tetap memakai kamera ortogonal tetap (tidak ada playback viewpoint/pengukuran di UI).
+
+
+## 8. Bukti implementasi increment 1+2 (2026-12-31, terukur)
+
+- **Modul**: `src/core/viewpoint-measure.js` (semua fungsi §3.1) + `src/core/bcf.js` export `sha256Hex`/`xmlEscape` + `opts.viewpoints` map `topic.key → camera`; tool `selm.viewpoint.save/list/apply` + `selm.measure.distance/angle`; API `GET/POST /api/viewpoints`, `DELETE /api/viewpoints/:key`, `GET/POST/DELETE /api/measures`, `GET /api/export/measures.csv`; UI kartu `#m5-viewer` (`#btn-vp-save`, `#btn-measure-distance`, `#btn-measure-angle`, `#btn-measure-clear`, `#link-measures-csv`, `#vp-list`, `#measure-list`).
+- **Angka acuan (probe Node, demo house 10000×8000 bedrooms 2 bathrooms 1)**: `selm.viewpoint.save {az:0.8, el:0.55, zoom:1, elements:["wall_0001"]}` → key `vp_0001`, guid `1EDC556D-C9A5-D13F-0B5F-299FB1465482`, camera position `[14909.614313, 14203.320982, 10045.507662]`, direction `[-0.59396, -0.611564, -0.522687]`, scale `13347.190716`, hash `c5288f15b992`; summary `{count:1, hash:"ed5e8a6f67bb"}`. `measureDistance([0,0,0],[3000,4000,0])` → `5000.0 mm (5.000 m)` hash `1c393cb7e99c`; `measureAngle([0,0,0],[1000,0,0],[1000,1000,0])` → `90.0°` hash `d3348bc05aa2`; summary 2 ukur `{count:2, hash:"0e22d2ab7851"}`.
+- **Tes**: `tests/bcf-viewer-measure.test.js` 5/5 (tes ke-5 diperluas wiring file UI/server/tools + runtime tool + HTTP probe endpoint: invalid 400, POST/GET/DELETE viewpoints, POST measures, CSV, DELETE measures, BCF export 200); root **226/226 pass** (147 dtk); `git diff --check` bersih.
+- **Jujur**: UI diverifikasi lewat wiring file + runtime/HTTP, bukan e2e browser headless; increment 3 (bump/rilis v1.39.0) menyusul.

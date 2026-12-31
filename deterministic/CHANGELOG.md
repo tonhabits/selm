@@ -1,3 +1,11 @@
+## Unreleased — run reviewer steady-state di main `8e13543`: 0 PR merged baru + suite penuh PASS + verifikasi klaim That Open (§2.33) — 2027-01-01 06:3x UTC reviewer HOME-6
+
+- PR merged baru: **0** (PR #89 `docs/release-v1.39.0-evidence` tetap yang terakhir, sudah PASS; `gh pr list --state open` + `gh issue list --state open` kosong). Latest release tetap `v1.39.0-deterministic` → tanpa bump/tag. `main` tidak bergerak sejak `8e13543` (docs-only BIMcollab §2.27).
+- Sync main: `git fetch origin --prune`; `HEAD == origin/main == 8e13543`; worktree bersih.
+- Verifikasi mandiri di `8e13543`: root `npm test` **226/226 pass, 0 fail**; `SELM_WEB_PORT=5150 bash deterministic/scripts/verify.sh` (server `node src/cli.js web --port 5150` di `deterministic/` dinyalakan dulu, dimatikan sesudahnya) → deterministic **62/62 pass**, `scripts syntax OK`, web `SELM Deterministic 1.39.0`, `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`, **VERIFY_OK** (native rust di-skip, binary rilis belum dibangun); `node deterministic/scripts/release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- Verifikasi klaim kompetitor That Open Company (§2.33): **PASS** — 1 credit = 1 USD tanpa seat, tarif People 0.18 credit/jam / Cloud API 0.04 per 1.000 call / Frontend API 0.70 per 1.000 call / Runs min 0.001 + 0.0002 credit/detik, contoh 120 jam ≈ 30 credit dan dengan agen seharian ≈ 115 credit; Free = demo + 1 proyek ≤2 GB, read-only setelah trial 30 hari, ≤300 menit/bulan processing cloud; Pro "From $100 in credits", kredit berlaku 24 bulan, bonus top-up +5/+10/+15%; Enterprise proposal custom; That Open Engine MIT. Update angka: GitHub stars 804, npm @thatopen/components 547.641 dan @thatopen/fragments 950.219 unduhan (1–30 Des 2026). Tidak ada koreksi klaim.
+- Tidak ada temuan blocking; tidak ada issue. Addendum audit §60.
+
 ## Unreleased — run reviewer steady-state di main `ebe0e53`: 0 PR merged baru + suite penuh PASS + verifikasi klaim BIMcollab Zoom (§2.27) — 2027-01-01 09:0x WIB reviewer HOME-6
 
 - PR merged baru: **0** (PR #89 `docs/release-v1.39.0-evidence` tetap yang terakhir, sudah PASS; `gh pr list --state open` + `gh issue list --state open` kosong). Latest release tetap `v1.39.0-deterministic` → tanpa bump/tag. `main` tidak bergerak sejak `ebe0e53` (docs-only).

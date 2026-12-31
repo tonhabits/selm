@@ -6,6 +6,9 @@
 - **Verifikasi**: root 216/216; deterministic **56/56**; cargo **17/17**; `deterministic/scripts/verify.sh` VERIFY_OK 1.37.0 (`web: SELM Deterministic 1.37.0`, `EVIDENCE_OK version=1.37.0 renders=10 gui=22 dwg=31/37`).
 - **Version bump 1.37.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.37.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.37.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.37.0.md`.
 - **Jujur**: diff data elemen per id — bukan git/riwayat versi/branch/merge, bukan sinkronisasi cloud, bukan diff geometris per-vertex/overlay 3D, bukan auto-merge; baseline hanya salinan di memori tanpa file disk/clock.
+## Unreleased — run reviewer HOME-6: baseline `a7b40cb` reverifikasi PASS (211/56/17, VERIFY_OK 1.36.0)
+
+- 0 PR baru setelah #64/#65; root 211/211, deterministic 56/56, cargo 17/17 (retry setelah `touch` tes parity selm-nano), `verify.sh` port 4950 VERIFY_OK 1.36.0 (`EVIDENCE_OK version=1.36.0 renders=10 gui=22 dwg=31/37`). API root 1.36.0: `/api/rule-check` 101/100/1, `/api/bcf/summary` 49 topik hash `df928a3825b0`, `/api/diff-designs` 404. Docs-only. Email owner `MAIL_SENT gmail-api id=1a2ca6aa3cf3a103` (kartu request 4 opsi).
 
 ## Unreleased — verifikasi rilis v1.36.0-deterministic (rule check lite) PASS
 

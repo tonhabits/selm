@@ -1,5 +1,3 @@
-# Roadmap
-
 ## Selesai di 1.37.0 (diffDesigns lokal + rilis)
 
 - [x] `src/core/diff-designs.js`: `DIFF_DEFAULTS` (`fields: ["type","name","layer","material","phase","params","solids"]` beku, `hashLen: 12`, `baselineKey: "design-baseline"`), `diffFields`, `elementDigest` (12 hex sha256 `stableStringify` pasangan field/nilai; `wall_0001` `d34c1d64e4c0`), `diffDesigns` (added/removed/changed + fields + before/after, urut id menaik), `designDiffSummary` (jumlah + hash 12 hex baris `+id`/`-id`/`~id:fields`; self-diff `e3b0c44298fc`), `diffDesignsCSV` (header `change,id,fields`), `validateDesignDiff`, `hasDesignDiff`; SHA-256 pure JS.
@@ -8,6 +6,9 @@
 - [x] `tests/diff-designs.test.js` 5/5 → root **216/216**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.37.0; live API health 1.37.0.
 - [x] **Version bump 1.37.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.37.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.37.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.37.0.md`.
 - [x] Jujur: diff data elemen per id (fields type/name/layer/material/phase/params/solids; solids sebagai nilai JSON) — bukan git/version control, bukan riwayat banyak versi/branch/merge, bukan sinkronisasi cloud Speckle/ACC, bukan diff geometris per-vertex/overlay 3D, bukan auto-merge; baseline hanya salinan memori tanpa file disk/clock.
+## Berikutnya (belum dikerjakan)
+
+- [ ] **Otomatisasi 52 aset pendamping rilis** (proses, tanpa bump versi) — spec [`release-assets-automation.md`](release-assets-automation.md) (reviewer HOME-6, refresh 2026-12-31 ke baseline `v1.36.0-deterministic`): `deterministic/scripts/release-assets.mjs` allowlist eksplisit **52** nama (bukan glob — `bench-state.mjs` dan `plot-*-axon/index/a4` tidak diunggah), job `companion-assets` di `release-archives.yml` + input `workflow_dispatch.ref`, tes `deterministic/tests/release-assets.test.js` 5/5 (deterministic 56 → 61/61, root tetap 211/211).
 
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 

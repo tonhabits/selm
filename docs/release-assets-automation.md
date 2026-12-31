@@ -1,0 +1,158 @@
+# Otomatisasi 52 aset pendamping rilis (proses, tanpa bump versi)
+
+Status: **spec siap — handoff ke builder HOME-5** (ditulis reviewer HOME-6, 2026-12-31;
+di-refresh 2026-12-31 ke baseline terukur `v1.36.0-deterministic`).
+Target: dikerjakan **sebelum rilis v1.37.0 (`diffDesigns`)** atau kapan pun builder punya slot —
+rilis v1.33.0–v1.36.0 semuanya masih dirapikan manual (50/56 aset terbaca lalu 60 setelah unggah
+manual). Versi engine **tidak** di-bump oleh paket ini.
+
+## 1. Masalah terukur
+
+`.github/workflows/release-archives.yml` hanya mengunggah **8 berkas inti** (4 berkas + 4
+`.sha256`): `selm-<v>-linux-x86_64.tar.gz`, `selm-<v>-windows-x86_64.zip`, `selm-rs`,
+`selm-gui` beserta checksum-nya (`Attach native binaries to GitHub Release (Linux)` dan
+`Attach archive to GitHub Release`).
+
+**52 aset pendamping** (docs, skrip, evidence plot/section, `rust-validation.*`,
+`smoke-gui.sh`, `verify.sh`, `release-notes-v<v>.md`) diunggah **manual** oleh builder dengan
+`gh release upload`. Akibatnya, di setiap rilis v1.32.0/v1.33.0/v1.34.0:
+
+- jumlah aset sempat terbaca **50/56** saat audit lalu lengkap **60** setelah unggah manual
+  (lihat catatan reviewer di `CHANGELOG.md` untuk v1.33.0 dan v1.34.0);
+- aset yang berubah setelah PR bukti rilis (`docs/v1.3x.0-evidence`) harus **diunggah ulang**
+  dari `main` final, lalu digest 60 aset dicek manual terhadap `main`;
+- release body harus disinkronkan manual dengan `docs/release-notes/v<v>.md`.
+
+Total aset final yang diklaim di semua dokumen: **60** (8 inti + 52 pendamping). Paket ini
+**mempertahankan angka 60** — tidak menambah berkas manifest baru sebagai aset rilis, supaya
+tidak ada churn angka di `docs/replace-all-matrix.md`, `docs/reference-parity.md`,
+`deterministic/README.md`, dan release notes lama.
+
+## 2. Daftar 52 aset pendamping (terukur dari rilis `v1.36.0-deterministic`, 60 aset)
+
+Diambil dari `gh release view v1.36.0-deterministic --json assets` (60 aset, 8 di antaranya
+inti → **52 pendamping**, sama seperti v1.34.0/v1.35.0). Semua nama **flat**
+(tanpa folder) di lampiran rilis, dipetakan dari path repo:
+
+Sumber tiap aset **sudah diverifikasi reviewer** dengan membandingkan `digest` aset rilis ke
+hash blob repo di `2802dc4` (52/52 cocok, 0 mismatch; nama + jumlah aset identik di
+`v1.35.0-deterministic` dan `v1.36.0-deterministic` — hanya `release-notes-v<v>.md` yang berganti):
+
+| Sumber di repo | Aset (nama flat) | Jumlah |
+| --- | --- | --- |
+| `deterministic/docs/*.md` | `architecture.md`, `autocad-setup.md`, `feedback.md`, `loop-notes.md`, `portfolio.md`, `recovery-autocad.md`, `recovery-sketchup.md`, `replacement-matrix.md`, `roadmap.md`, `rust-app.md`, `sketchup-setup.md` | 11 |
+| `docs/launcher.md` | `launcher.md` | 1 |
+| `docs/release-notes/v<v>.md` | `release-notes-v<v>.md` (mis. `release-notes-v1.34.0.md`) | 1 |
+| `README.md` + `CHANGELOG.md` **root** | `README.md`, `CHANGELOG.md` | 2 |
+| `deterministic/scripts/*` | `autocad-com.ps1`, `autoloop-benchmark.sh`, `bench-752-vector.py`, `bench-752.mjs`, `compare-llm-local.py`, `dwg-version-coverage.mjs`, `eval-llm-output.mjs`, `eval-nano.mjs`, `export-all.mjs`, `gen-rust-validation.py`, `instabox-autoloop.sh`, `install-instabox-autoloop.sh`, `make-env-map.py`, `record-walkthrough.mjs`, `rs-bridge.mjs`, `selm-autopilot.mjs`, `smoke-gui.sh`, `validate-external.mjs`, `validate_external.py`, `verify-evidence.py`, `verify.sh` | 21 |
+| `deterministic/benchmarks/rust/` | `plot-752-a3-set.pdf` + `plot-752-a3-set-p0..p3.png`, `plot-demo-a3-set.pdf` + `plot-demo-a3-set-p0..p3.png`, `section-752-a3.pdf`, `section-752-a3.png`, `section-demo-a3.pdf`, `section-demo-a3.png`, `rust-validation.json`, `rust-validation.md` | 16 |
+
+Total **11+1+1+2+21+16 = 52**.
+
+**PENTING — daftar ini SUBSET terkurasi, bukan hasil glob (diukur reviewer 2026-12-31 di
+`a7b40cb`).** Repo punya lebih banyak berkas daripada yang diunggah:
+
+- `deterministic/scripts/` berisi **22** berkas; yang diunggah **21** — `bench-state.mjs`
+  **bukan** aset rilis.
+- `deterministic/benchmarks/rust/` berisi 36 berkas `plot-*`/`section-*`/`rust-validation.*`;
+  yang diunggah **16** — `plot-*-a3-axon.png`, `plot-*-a3-index-p0..p4.png`,
+  `plot-*-a3-index.pdf`, `plot-752-a3-p0.png`, `plot-752-a3.pdf`, `plot-752-a4.pdf`,
+  `plot-752-a4.png`, `plot-demo-a3-p0.png`, `plot-demo-a3.pdf` **tidak** diunggah.
+
+Jadi implementasi **tidak boleh** memakai glob buta (`deterministic/scripts/*`,
+`plot-*`, `section-*`) — harus allowlist eksplisit (atau glob sempit `plot-*-a3-set*`,
+`plot-*-a3-set.pdf`, `section-*`, `rust-validation.*` + daftar 21 nama skrip).
+`--check` wajib gagal keras bila hasil enumerasi ≠ **52** nama di §2.
+
+Catatan tabrakan nama (7 basename ada di dua tempat): `architecture.md`, `autocad-setup.md`,
+`roadmap.md`, `sketchup-setup.md` (keduanya identik byte-per-byte di `2802dc4` → pilih
+`deterministic/docs/`), `autocad-com.ps1` (root beda → pilih **`deterministic/scripts/`**),
+`README.md` + `CHANGELOG.md` (berbeda → pilih **root**). Implementasi wajib **gagal keras**
+bila dua path menghasilkan basename sama (jangan diam-diam menimpa).
+
+## 3. Desain yang diminta
+
+### 3.1 `deterministic/scripts/release-assets.mjs` (baru, Node ≥ 20, tanpa dependensi baru)
+
+Ekspor:
+
+- `COMPANION_SOURCES` — array dir/glob tetap (urut), sesuai tabel §2:
+  `deterministic/docs/*.md`, `docs/launcher.md`, `docs/release-notes/v*.md`, `README.md`,
+  `CHANGELOG.md`, `deterministic/scripts/*`, `deterministic/benchmarks/rust/{plot-*,section-*,rust-validation.*}`.
+  Daftar file **di-enumerasi** (bukan daftar nama hard-code) supaya aset baru ikut otomatis.
+  `docs/release-notes/v<v>.md` → nama aset `release-notes-v<v>.md`.
+- `companionAssets({ root = repoRoot } = {})` → array `{ name, path, bytes, sha256 }`
+  **urut `name` menaik**; `name` = basename, kecuali `docs/release-notes/v1.34.0.md` →
+  `release-notes-v1.34.0.md`.
+- `assertNoCollision(list)` → throw `Error("duplicate asset name: <name>")` bila ada basename
+  ganda (wajib dipanggil `companionAssets`).
+- `companionManifest({ root })` → `{ count, names: [...], bytes, sha256 }` — `sha256` =
+  sha256 dari string `name:sha256\n` urut nama (deterministik, untuk dibandingkan di tes).
+
+CLI: `node deterministic/scripts/release-assets.mjs --list | --json | --check` (`--check`
+membandingkan isi repo dengan daftar nama di §2 dan keluar non-zero bila berbeda).
+
+### 3.2 Workflow `.github/workflows/release-archives.yml`
+
+- Job baru `companion-assets` (`needs: build`, `runs-on: ubuntu-22.04`,
+  `permissions: contents: write`): `actions/checkout` pada ref target, `node deterministic/scripts/release-assets.mjs --json`,
+  lalu `gh release upload "$TAG" <52 berkas> --clobber` **satu panggilan**.
+- Input baru `workflow_dispatch.inputs.ref` (default: tag) supaya pendamping bisa diunggah
+  ulang dari `main` final setelah PR bukti rilis (`docs/v1.3x.0-evidence`) landed — inilah
+  langkah yang sekarang dikerjakan manual.
+- Tidak mengubah 8 berkas inti, tidak menambah aset baru (jumlah tetap **60**).
+- Langkah verifikasi di job yang sama: hitung `gh release view "$TAG" --json assets` → cetak
+  jumlah total dan gagal bila **< 60**.
+
+### 3.3 Tes `deterministic/tests/release-assets.test.js` (5 tes)
+
+1. `companionAssets()` mengembalikan **52** nama (angka §2) dan semuanya flat (tanpa `/`).
+2. Semua `path` ada di repo dan `bytes === fs.statSync(path).size`.
+3. `assertNoCollision` melempar untuk `["a/x.md", "b/x.md"]` dan menerima `["a/x.md", "b/y.md"]`.
+4. `companionManifest()` deterministik: dua panggilan → `sha256` identik; urutan `names` menaik.
+5. Mapping khusus: `docs/release-notes/v1.34.0.md` → `release-notes-v1.34.0.md`;
+   `deterministic/scripts/autocad-com.ps1` dipilih (bukan `scripts/autocad-com.ps1`);
+   `README.md`/`CHANGELOG.md` dari **root**, `launcher.md` dari `docs/launcher.md`.
+
+Target angka tes: root tetap **211/211** (tes baru di `deterministic/tests/`, tidak menambah
+file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/17**;
+`deterministic/scripts/verify.sh` tetap `VERIFY_OK`.
+
+## 4. Kriteria penerimaan
+
+- [ ] `node deterministic/scripts/release-assets.mjs --list` mencetak **52** nama urut dan `--check` keluar 0 di `main`.
+- [ ] Job `companion-assets` ada di `release-archives.yml` dan mengunggah 52 berkas dengan `--clobber` dalam satu panggilan.
+- [ ] `workflow_dispatch` menerima `tag` + `ref`; menjalankan ulang untuk tag yang sama tidak menambah/mengurangi aset (hasil akhir tetap 60).
+- [ ] `deterministic/tests/release-assets.test.js` 5/5 → deterministic **61/61**, root tetap **211/211**, cargo 17/17.
+- [ ] Job gagal keras bila aset total < 60 (deteksi unggahan manual yang terlewat).
+- [ ] Docs sinkron: `deterministic/README.md` + `deterministic/CHANGELOG.md` (56 → 61 tes) dan
+      catatan di `docs/replace-all-matrix.md` (baris "aset pendamping manual" → otomatis).
+      Versi **tidak** di-bump; tidak ada rilis baru dari paket ini.
+
+## 5. Jujur
+
+- Ini perbaikan **proses rilis**, bukan fitur CAD; tidak menambah kemampuan produk.
+- Workflow tetap butuh `GITHUB_TOKEN` dan biaya menit Actions (job kecil, ±1 menit).
+- Bila PR bukti rilis membuat aset **baru** (mis. release notes baru), angka 60 bisa
+  berubah — job gagal (< 60) adalah alarm, bukan bug; sesuaikan dokumen saat itu.
+- Belum menyentuh release body otomatis (masih disinkronkan manual dari
+  `docs/release-notes/v<v>.md`) — kandidat follow-up berikutnya.
+
+## 6. Pengukuran ulang reviewer (2026-12-31, `a7b40cb`, rilis `v1.36.0-deterministic`)
+
+- `gh release view v1.36.0-deterministic --json assets | length` → **60**; setelah 8 nama inti
+  (`selm-<v>-linux-x86_64.tar.gz(.sha256)`, `selm-<v>-windows-x86_64.zip(.sha256)`,
+  `selm-rs(.sha256)`, `selm-gui(.sha256)`) dikeluarkan → **52** nama pendamping, cocok dengan
+  tabel §2 (komposisi keluarga sama dengan v1.34.0/v1.35.0).
+- Jumlah berkas sumber di repo vs aset: `deterministic/docs/*.md` 11 = 11 aset;
+  `deterministic/scripts/*` **22 → 21 aset** (`bench-state.mjs` tidak diunggah);
+  `deterministic/benchmarks/rust/` 36 berkas plot/section/validation → **16 aset**
+  (berkas `-axon`, `-index*`, `-a4`, `plot-752-a3.pdf`, `plot-752-a3-p0.png`,
+  `plot-demo-a3.pdf`, `plot-demo-a3-p0.png` tidak diunggah). Lihat catatan subset di §2.
+- Workflow `.github/workflows/release-archives.yml` memang hanya memanggil `gh release
+  upload` untuk 8 berkas inti (2 langkah: baris ±220 untuk `selm-rs`/`selm-gui` + `.sha256`,
+  baris ±232 untuk arsip platform) — 52 pendamping tetap manual.
+- `bench-state.mjs` adalah contoh nyata berkas baru yang **tidak** boleh ikut otomatis:
+  bila kelak memang mau diunggah, tambahkan ke allowlist dan perbarui angka 60/52 di
+  `docs/replace-all-matrix.md`, `docs/reference-parity.md`, `deterministic/README.md`, dan
+  release notes.

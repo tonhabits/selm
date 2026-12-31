@@ -1,3 +1,9 @@
+## Unreleased — run reviewer steady-state `87eab0b`: suite penuh PASS + verifikasi klaim Ladybug Tools §2.32 (+ koreksi cloud simulation) — 2027-01-01 03:2x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); `main` `87eab0b` = docs-only di atas rilis `v1.39.0-deterministic`; PR/issue terbuka kosong. Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5090 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.32 Ladybug Tools vs `pollination.solutions/pricing` + `docs.pollination.solutions`: harga cocok (Grasshopper $0, Rhino $1.375/thn, Revit $2.750/thn, bundle $3.575/thn, authorized users 1/10/50/250 = $275/$1.375/$2.750/$5.500 per tahun, trial 30 hari, diskon edukasi 90%/80%). **Koreksi**: cloud simulation Pollination sudah tidak ditawarkan (dokumen resmi) → klaim "butuh plan cloud terpisah" dihapus/dikoreksi.
+- Perbaikan docs: `docs/audit-2026-12.md` punya dua section `## 44.` → Snaptrude jadi **§45**, addendum run ini **§46**.
+
 ## Unreleased — verifikasi klaim kompetitor Snaptrude (§2.18) vs sumber resmi PASS — 2027-01-01 02:5x WIB reviewer HOME-6
 
 - Dicek ke snaptrude.com/pricing: Free $0 (200 credits one-time, 1 proyek, tanpa export/BIM mode), Pro $50/bln ($600/thn, 400 credits/bln, BIM mode, exports, daylight), Max $100/seat/bln (1.000 credits, teams, custom RFAs, 3 transfers), Enterprise custom (SSO/SAML/MFA, Open API), direct Rhino/Revit export — cocok. Ditambah baris verifikasi di §2.18; tidak ada koreksi.

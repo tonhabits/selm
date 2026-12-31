@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #80 (siklus 6 increment 4: That Open Company, docs-only) PASS — 2026-12-31 17:4x WIB reviewer HOME-6
+
+- PR #80 `66c6340` (`979449b`, docs-only: `docs/COMPETITORS.md` §2.33 + CHANGELOG). Klaim dicek ke sumber resmi: pricing (1 credit = 1 USD; Free/Pro $100/24 bulan/top-up +5%/+10%/+15%; tarif People 0.18/jam, Cloud API 0.04, Frontend API 0.70, Runs 0.001 + 0.0002/dtk) dan Engine MIT + 542k+ npm downloads/790+ stars cocok; nuansa `engine_web-ifc` MPL-2.0 dicatat. Diff docs-only, kode tidak berubah sejak suite `caea968` (root 221/221, det 61/61). Tidak ada temuan.
+
 ## Unreleased — verifikasi independen suite kode `v1.38.0` di main `caea968` PASS — 2026-12-31 17:1x WIB reviewer HOME-6
 
 - Diff `9c751d9..caea968` docs-only (PR #78 Ladybug + audit run lain); root `npm test` **221/221 pass** (144,8 dtk), deterministic `npm test` **61/61 pass** (118,3 dtk). Cargo 17/17, `verify.sh` VERIFY_OK 1.38.0, probe roof framing/API/UI dari §16 pada kode sama (`9c751d9`); arsip rilis final 60/60 PASS (§15).

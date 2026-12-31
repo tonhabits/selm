@@ -1,3 +1,9 @@
+## Unreleased — verifikasi arsip rilis final `v1.38.0-deterministic` 60/60 aset PASS — 2026-12-31 15:5x WIB reviewer HOME-6
+
+- Rilis `v1.38.0-deterministic` final (`9c751d9`, rerun `52930700329`): 60 aset, nama benar (`release-notes-v1.38.0.md`, bukan `v1.38.0.md`), 52/52 digest pendamping == main `9c751d9`, 4/4 `.sha256` inti PASS, body 8.304 B == notes 8.303 B + newline, CHANGELOG/README/notes == main.
+- Tar 11 entri `selm-rs 1.38.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (screenshot 347.584 B).
+- Sisa: verifikasi kode penuh v1.38.0 (root 221/221, det 61/61, cargo 17/17, `verify.sh`, probe roof framing/API/UI) di turn berikutnya.
+
 ## Unreleased — rilis v1.38.0-deterministic FINAL: rerun 52930700329, 60 aset 0 mismatch, body exact
 
 - **Rerun final**: `workflow_dispatch` `tag=v1.38.0-deterministic ref=main` run **`52930700329`** (head `54dfc6a`, 08:2x UTC) **success** (build + `companion-assets` staging `$STAGE/<a.name>`); aset `v1.38.0.md` dihapus, `release-notes-v1.38.0.md` terunggah → tepat **60 aset** (8 inti + 52 pendamping).

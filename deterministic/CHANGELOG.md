@@ -1,3 +1,8 @@
+## Unreleased — run reviewer HOME-6: baseline v1.33.0 reverifikasi penuh PASS (196/56/17, VERIFY_OK) + §7 spec clash-detection
+
+- Fresh `npm ci` (9 packages, 0 vuln) @ `4cca889`; root 196/196, deterministic 56/56, cargo 17/17, `verify.sh` port 4799 → VERIFY_OK 1.33.0 (`EVIDENCE_OK version=1.33.0 renders=10 gui=22 dwg=31/37`); tidak ada drift versi/rilis (v1.33.0 Latest, 60 aset); API root: feature-tree 200 / steel-connections 200, clash-check + bcf/summary + rule-check 404 (antrean).
+- Probe ulang angka `docs/clash-detection.md` §5 tanpa modul `clash.js`: 31 clash wall/wall, 3.8325 m³, terbesar 1377600000 mm³, histogram 24/3/4, baris CSV pertama sama, elemen dibalik identik, desain kosong 0 — semua cocok. Ditambahkan §7 (tabel ukur ulang + catatan hash bukan angka penerimaan). Docs-only.
+
 ## Unreleased — koreksi angka spec clash-detection (22 elemen / 231 pasangan) + pra-verifikasi angka acuan
 
 - docs/clash-detection.md §5: pasangan diperiksa 22 elemen ber-solids (17 wall + 5 floor; 5 label dilewati) → 231 pasangan (bukan 26/325). Probe baseline v1.33.0 mengonfirmasi angka lain: 31 clash wall/wall, total 3.8325 m³, largest wall_0002|wall_0011 [150,3280,2800] 1.377.600.000 mm³, 24× 15.750.000 mm³, first5 & first row cocok. Docs-only.

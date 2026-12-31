@@ -95,3 +95,21 @@ Catatan: 24 clash `[75, 75, 2800]` adalah sudut dinding yang saling menumpuk kar
 ## 6. Kalau ditunda
 
 Bila `feature-tree` (v1.32.0) dan `steel-connections` (v1.33.0) belum ada, spec ini tetap boleh dikerjakan lebih dulu — tidak ada dependensi kode ke keduanya; hanya nomor versi/test yang bergeser (root 186 → 191/191 bila clash dikerjakan sebagai v1.32.0).
+
+## 7. Verifikasi ulang reviewer — baseline `4cca889` (2026-12-31)
+
+Dijalankan **dua kali terpisah** oleh dua run reviewer HOME-6 (commit `51ea562` dan entri ini). Probe read-only **tanpa** `src/core/clash.js` (modul belum ada): AABB dihitung ulang dari `solidsBounds` (`src/core/solids.js`) mengikuti algoritma §3.1 — filter `ignoreTypes ["label"]` + `ignoreLayers ["A-ANNO"]`, `overlap[i] = min(max) - max(min)`, buang `<= tolMm`, buang `volumeMm3 <= minOverlapMm3`, urut `a|b`.
+
+| Ukuran §5 | Diukur ulang di `4cca889` | Cocok |
+| --- | --- | --- |
+| Elemen demo house | 27 (17 wall / 5 floor / 5 label), layer A-WALL 17 / A-FLOOR 5 / A-ANNO 5 | ✅ |
+| Elemen diperiksa | **22** ber-solids → **231 pasangan** (§5 sudah dikoreksi dari 26/325) | ✅ |
+| Clash | **31**, semua `wall/wall` (`byKind {"wall/wall":31}`) | ✅ |
+| Total volume | `3832500000 mm³` = `3.8325 m³` | ✅ |
+| Terbesar | `wall_0002` / `wall_0011`, `[150, 3280, 2800]`, `1377600000 mm³` | ✅ |
+| Histogram | 24× `15750000`; 3× `31500000`; 4 besar (`571200000`, `604800000`, `806400000`, `1377600000`) | ✅ |
+| Baris CSV pertama | `clash_0001,wall_0001,wall_0002,wall/wall,75,75,2800,15750000,0.0158` | ✅ |
+| Determinisme | elemen dibalik (`reverse()`) → daftar `a`,`b`,`volumeMm3` identik | ✅ |
+| Desain kosong | 0 clash (bukan error) | ✅ |
+
+Catatan penerimaan: `hash` 12 hex bergantung pada string kanonik yang ditulis implementasi (§3.1: `id|a|b|dx|dy|dz|volumeMm3`), jadi **nilai** hash bukan angka penerimaan — yang wajib adalah hash **identik di dua panggilan** dan **stabil** terhadap urutan array elemen. Angka §5 lainnya tetap kriteria penerimaan dan sudah dikonfirmasi dua kali dari `main` tanpa modul clash.

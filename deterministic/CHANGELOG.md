@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #82 (workflow sync 52 aset pendamping + body opsional) PASS — 2026-12-31 20:4x WIB reviewer HOME-6
+
+- PR #82 `6ffbeaf` (`632567c`): workflow baru `.github/workflows/sync-release-assets.yml` (input `tag`/`ref`/`update_body`, tarball tanpa checkout, staging `a.name`, upload clobber 52, cek total ≥60, update body opsional) + tes `release-assets.test.js` + docs §14. YAML valid; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; tes 6/6 pass. Nuansa: cek ≥60 tidak menolak aset ekstra. Tidak ada temuan.
+
 ## Unreleased — workflow sinkronisasi aset/body rilis (tanpa rebuild)
 
 - Workflow baru `.github/workflows/sync-release-assets.yml` (`workflow_dispatch`: `tag`, `ref` default `main`, `update_body` default `false`) — sinkron 52 aset pendamping dari source tarball (tanpa `actions/checkout`), staging nama aset benar, `gh release upload --clobber`, verifikasi total ≥ 60; opsional ganti body dari `docs/release-notes/<tag>.md`.

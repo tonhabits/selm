@@ -1,3 +1,7 @@
+## Unreleased — koreksi klaim basi COMPETITORS (GstarCAD STEP/3MF export ✅ 1.30.0)
+
+- docs/COMPETITORS.md §2.20 masih menyebut STEP/3MF export "spec siap" — basi sejak v1.30.0; dikoreksi (export ✅ 1.30.0, sisa STEP/IGES import). Docs-only.
+
 ## Unreleased — verifikasi reviewer HOME-6 PR #55 + rilis v1.32.0-deterministic PASS
 
 - Fresh npm ci OK; root 191/191 (feature-tree 5/5), det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.32.0; probe lintas proses hash 666b4fe3aa31 + CSV sha 0437832f24c4 identik; API feature-tree 200 (8 grup/38 elemen/hash a6419c6dadc4), CSV 3265 B sha 58f22e2ff688, toggle 200/400; rilis 60 aset 4/4 .sha256 (tar 772afa38d11b 7.393.282 B, zip 963aff0ef3bd 7.004.917 B), tar 1.32.0 glibc 2.35, smoke-gui SMOKE_GUI_OK, zip tanpa VCRUNTIME140, notes/CHANGELOG/smoke-gui identik repo. Drift matrix 186→191 dikoreksi. Tidak ada temuan.

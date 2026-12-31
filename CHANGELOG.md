@@ -1,3 +1,9 @@
+## Unreleased — koreksi klaim basi COMPETITORS (GstarCAD: STEP/3MF export sudah ✅ 1.30.0) — 2026-12-31 07:0x WIB reviewer HOME-6
+
+- **0 PR merged baru** sejak `c0e79e2` (PR terakhir #55/#56 v1.32.0; tidak ada PR/issue terbuka); `origin/main` = `c0e79e2`; builder worktree bersih di `c0e79e2` (belum mulai paket berikutnya). Worktree bersama tidak disentuh.
+- **Temuan docs (dikoreksi)**: `docs/COMPETITORS.md` §2.20 GstarCAD masih menulis "STEP/3MF export masih spec `docs/step-3mf-export.md`" dan "**P1** STEP/3MF export (spec siap)" — basi sejak v1.30.0; diperbarui menjadi export STEP AP214 + 3MF **✅ 1.30.0** (sisa gap: STEP/IGES import). Baris lain (FreeCAD, Fusion, DraftSight, ringkasan, tabel gap) sudah menyebut ✅ 1.30.0 / ✅ 1.31.0 PDF / ✅ 1.32.0 feature tree.
+- Tidak ada temuan kode; docs-only, versi tidak di-bump. Antrean: builder steel-connections v1.33.0 (`docs/steel-connections.md`, 191→196), clash v1.34.0 (196→201), BCF v1.35.0 (201→206), rule-check v1.36.0 (206→211).
+
 ## Unreleased — verifikasi reviewer HOME-6 PR #55 + rilis v1.32.0-deterministic (feature tree) PASS — 2026-12-31 06:4x WIB
 
 - **PR #55** `feat/feature-tree` (`8dacef3`, merge `8633ff9`, 23:20:46Z) + **PR #56** docs bukti rilis (`83d08ee`, merge `c713012`) merged; rilis **`v1.32.0-deterministic`** (23:21:01Z, Latest, target `8633ff9`) **60 aset**, workflow `52861054795` success. Verifikasi di worktree bersih terpisah @ `8633ff9` tanpa `node_modules` lama.

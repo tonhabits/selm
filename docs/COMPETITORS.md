@@ -198,8 +198,8 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Kekuatan:** DWG/DXF/DWT R12 s/d terbaru, perintah mirip AutoCAD, API LISP/.NET/VBA, **versi Linux (Ubuntu/Debian/Astra, AMD64) dan Mac (Apple Silicon M1–M4)** dengan fitur sama, multi-core untuk gambar besar, 100+ tool produktivitas (Auto Layer, Viewport to Layout), GstarCAD Mechanical 2027 + Houseplan 2.0.
 - **Harga resmi (2026-12-30, toko resmi FastSpring):** subscription 1 tahun — **Standard $209**, **Professional $279**, **Premium $314**; perpetual — **Standard $524**, **Professional $664**, **Premium $784** (list $749 / $949 / $1,120); promo Natal "up to 30% off" berakhir 31 Des 2026. Premium menambah geometric/dimensional constraints + Parameters Manager; Professional menambah 3D modeling, dynamic block, IFC/STEP/IGES.
 - **SELM sudah setara:** DWG native AC1032 ✅ 1.29.0, jalan di Linux (CLI/MCP/web) tanpa langganan, 5D cost/EVM/NRM1, PDF/sheet set.
-- **SELM belum:** LISP/.NET/VBA, GUI CAD penuh, IFC/STEP/IGES **import** (STEP/3MF export masih spec `docs/step-3mf-export.md`).
-- **Gap + prioritas:** **P1** STEP/3MF export (spec siap); **P3** LISP subset.
+- **SELM belum:** LISP/.NET/VBA, GUI CAD penuh, IFC/STEP/IGES **import** (export STEP AP214 + 3MF ✅ 1.30.0, `docs/step-3mf-export.md`).
+- **Gap + prioritas:** **P1** STEP/3MF export ✅ 1.30.0 (lanjutan: STEP/IGES import); **P3** LISP subset.
 - **Sumber:** https://www.gstarcad.net/Eshop · https://www.gstarcad.net/Eshop_sem (diakses 2026-12-30).
 
 ### 2.21 QCAD Professional (RibbonSoft) — 2D CAD $48, dual license

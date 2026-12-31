@@ -1,3 +1,7 @@
+## Unreleased — audit ulang arsip rilis `v1.36.0-deterministic` PASS — 2026-12-31 18:0x WIB reviewer HOME-6
+
+- 60 aset; 4/4 `.sha256` lolos (tar `3a14650dfbb0…`, zip `3c1cb800a217…`, selm-rs `70153d5e710b…`, selm-gui `c2fed64cceb1…`); tar 11 entri `selm-rs 1.36.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (347.487 B); notes 8.751 B == main, body = notes + newline. CHANGELOG/README aset snapshot rilis (non-blocking). Tidak ada temuan.
+
 ## Unreleased — run reviewer HOME-6 (17:52 WIB): verifikasi ulang suite penuh di main `80b1776` (docs-only) PASS
 
 - `main` = `80b1776` (PR #80 `66c6340`/`979449b` docs-only That Open Company + commit reviewer paralel `80b1776` §18). Diff `2fd5077..80b1776` hanya docs/CHANGELOG — kode produksi tidak berubah sejak `9c751d9`.

@@ -2,6 +2,12 @@
 
 - Diff `9c751d9..caea968` docs-only (PR #78 Ladybug + audit run lain); root `npm test` **221/221 pass** (144,8 dtk), deterministic `npm test` **61/61 pass** (118,3 dtk). Cargo 17/17, `verify.sh` VERIFY_OK 1.38.0, probe roof framing/API/UI dari §16 pada kode sama (`9c751d9`); arsip rilis final 60/60 PASS (§15).
 
+## Unreleased — Siklus 6 kompetitor increment 4: That Open Company (docs-only)
+
+- `docs/COMPETITORS.md` — baris §1 + section §2.33 That Open Company (That Open Platform: 4 apps Hub/Coordinator/Designer/Drafter, AI agents + automations, API, plugin Revit/Rhino/IFC 2-way beta, model kredit tanpa seat 1 credit = 1 USD; That Open Engine MIT 100% open source: three.js + Fragments, clipping/sections, saved views, issues/viewpoints, BCF, properti/filter, lists/trees/tables, 2D-in-3D markers, IDS validation, worker isolation, progressive loading, GPU instancing, stable IDs) + gap row §3 + log Siklus 6 increment 4; 31 rival + SELM.
+- Harga/lisensi resmi (2026-12-31): Platform Free (demo + 1 proyek ≤2 GB, read-only setelah trial 30 hari, 300 mnt/bln cloud processing, undangan tak terbatas), Pro mulai $100 kredit (top-up 250 +5%, 1.000 +10%, 5.000 +15%, kredit 24 bln), Enterprise custom; tarif People 0.18 credit/jam aktif (idle 15 mnt stop), Cloud API 0.04/1.000 call, Frontend API 0.70/1.000 call, Runs min 0.001/run, processing 0.0002/dtk; contoh 120 jam/bln ≈30 credit, dengan agen sepanjang hari ≈115 credit; Paddle MoR; refund 14 hari kredit tak terpakai. That Open Engine MIT gratis, komersial boleh, tanpa copyleft; klaim 542k+ unduhan npm/bln, 790+ GitHub stars.
+- Gap: P3 platform cloud/AI agents/4 apps/worksharing Revit/plugin Rhino 2-way; P2 kandidat web IFC viewer/Fragments-style lite + IDS engine lebih lengkap; SELM sudah punya BCF 2.1 lite, rule check lite/IDS subset, clash AABB, IFC4/PSet. Docs-only, tanpa bump versi/rilis.
+
 ## Unreleased — audit validasi akhir bulan builder HOME-5 (31 Des): rilis v1.38.0 PASS, drift CHANGELOG diperbaiki
 
 - Audit akhir bulan 31 Des atas rilis `v1.38.0-deterministic`: 60 aset (nama `release-notes-v1.38.0.md` benar), 4/4 `.sha256` lolos, tar 11 entri `selm-rs 1.38.0` glibc 2.35, zip 9 entri, smoke GUI xvfb `SMOKE_GUI_OK` (347.514 B), body 8.303 B == `docs/release-notes/v1.38.0.md` exact.

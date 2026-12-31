@@ -20,7 +20,7 @@
 
 - PR merged baru sejak §33: **0** (merged terakhir tetap PR #86 `148c1a9`, sudah PASS §33). 0 PR/issue terbuka; latest release tetap `v1.38.0-deterministic` → tanpa bump versi/rilis.
 - Verifikasi mandiri di `adcf71a` (= `origin/main`): root `npm test` **226/226 pass** (99,8 dtk); `SELM_WEB_PORT=5031 bash deterministic/scripts/verify.sh` → deterministic **62/62 pass**, `scripts syntax OK`, `web: SELM Deterministic 1.38.0`, `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`, **VERIFY_OK** (native rust di-skip, binary rilis belum dibangun); `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`; `tests/bcf-viewer-measure.test.js` 5/5.
-- Drift docs ditutup: `docs/replace-all-matrix.md` §0 216/216 → **226/226**; `docs/reference-parity.md` "Test root" 221/221 → **226/226** + baris baru "Test deterministic 62/62" + baris parity viewpoint-measure increment 1 (batas jujur); `deterministic/README.md` 61/61 → **62/62** (root 226/226). `docs/audit-2026-12.md` §34.
+- Drift docs ditutup: `docs/replace-all-matrix.md` §0 216/216 → **226/226**; `docs/reference-parity.md` "Test root" 221/221 → **226/226** + baris baru "Test deterministic 62/62" + baris parity viewpoint-measure increment 1 (batas jujur); `deterministic/README.md` 61/61 → **62/62** (root 226/226). `docs/audit-2026-12.md` §35.
 
 ## Unreleased — verifikasi PR #86 (increment 1 viewer BCF viewpoints + pengukuran 3D lite: core + 5 tes) PASS — 2026-12-31 22:2x WIB reviewer HOME-6
 

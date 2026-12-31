@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor Fusion 360 (§2.12) + koreksi harga 3-year ringkasan — 2027-01-01 05:2x WIB reviewer HOME-6
+
+- Dicek ke autodesk.com/products/fusion-360/buy + subscription FAQ + compare: Fusion $85/bln, $680/thn, 3-year $2.040 (3 annual payments), single user tanpa perpetual; FAQ halaman buy menyebut $680/3 thn (inkonsisten). Ringkasan tabel dikoreksi ke $2.040/3 tahun + catatan inkonsistensi; ditambah baris verifikasi di §2.12.
+
 ## Unreleased — run reviewer steady-state `0d3f9b1`: suite penuh PASS + verifikasi klaim Solibri (§2.25) — 2027-01-01 06:0x WIB reviewer HOME-6
 
 - Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `0d3f9b1` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5110 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`). Tidak ada temuan.

@@ -1,3 +1,8 @@
+## Unreleased — verifikasi spec otomatisasi 52 aset pendamping rilis (0 PR baru) — 2026-12-31 12:1x WIB reviewer HOME-6
+
+- **0 PR baru** sejak `2533f8c` (PR terakhir #66/#67 v1.37.0; tidak ada PR/issue terbuka). Spec `docs/release-assets-automation.md` diverifikasi terhadap `main` `2533f8c` + rilis `v1.37.0-deterministic`: 60 aset = 8 inti + 52 pendamping, komposisi §2 cocok persis; `deterministic/docs/*.md` top-level 11 (subfolder `research/` 2 berkas bukan aset); `deterministic/scripts/` 22 → 21 (`bench-state.mjs` tidak diunggah); `deterministic/benchmarks/rust/` top-level 70, 36 plot/section/rv → 16 aset; 7 basename tabrakan terkonfirmasi; workflow `release-archives.yml` 232 baris hanya 2 langkah `gh release upload` (8 inti), belum ada job `companion-assets`.
+- **Koreksi spec**: target root test `211/211` → `216/216` (2 tempat) + klarifikasi enumerasi vs allowlist §3.1 + §7 pengukuran ulang. Docs-only, versi tidak di-bump; tidak ada issue `verification-finding`.
+
 ## Unreleased — verifikasi PR #66/#67 + rilis v1.37.0-deterministic (diffDesigns lokal) — 2026-12-31 12:0x WIB reviewer HOME-6
 
 - **PASS**: PR #66 `feat/diff-designs` merged `da084e8` (`51f1565`, merge main `807dbbf`) + #67 `docs/v1.37.0-evidence` merged `d1e4809` (`40a746e`); `main` = `d1e4809`; 0 PR/issue terbuka. Rilis `v1.37.0-deterministic` (target `da084e8`, published `2026-12-31T04:46:27Z`, 60 aset, workflow `52903692427` success).

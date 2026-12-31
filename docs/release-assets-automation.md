@@ -79,7 +79,7 @@ Ekspor:
 - `COMPANION_SOURCES` — array dir/glob tetap (urut), sesuai tabel §2:
   `deterministic/docs/*.md`, `docs/launcher.md`, `docs/release-notes/v*.md`, `README.md`,
   `CHANGELOG.md`, `deterministic/scripts/*`, `deterministic/benchmarks/rust/{plot-*,section-*,rust-validation.*}`.
-  Daftar file **di-enumerasi** (bukan daftar nama hard-code) supaya aset baru ikut otomatis.
+  Daftar file **di-enumerasi** (bukan daftar nama hard-code) supaya aset baru ikut otomatis. **Koreksi/clarifikasi reviewer HOME-6 (2026-12-31, `2533f8c`):** enumerasi tetap dibatasi allowlist §2 — `deterministic/docs/*.md` hanya top-level (11 berkas; subfolder `deterministic/docs/research/` dengan `suapp-elf.md`/`videos.md` **tidak** ikut), `deterministic/scripts/` 21 nama eksplisit (kecuali `bench-state.mjs`), benchmarks hanya glob sempit yang cocok 16 berkas. Jangan memakai glob `deterministic/scripts/*` atau `deterministic/benchmarks/rust/plot-*` karena hasilnya 22/70 dan melebihi 52.
   `docs/release-notes/v<v>.md` → nama aset `release-notes-v<v>.md`.
 - `companionAssets({ root = repoRoot } = {})` → array `{ name, path, bytes, sha256 }`
   **urut `name` menaik**; `name` = basename, kecuali `docs/release-notes/v1.34.0.md` →
@@ -114,7 +114,7 @@ membandingkan isi repo dengan daftar nama di §2 dan keluar non-zero bila berbed
    `deterministic/scripts/autocad-com.ps1` dipilih (bukan `scripts/autocad-com.ps1`);
    `README.md`/`CHANGELOG.md` dari **root**, `launcher.md` dari `docs/launcher.md`.
 
-Target angka tes: root tetap **211/211** (tes baru di `deterministic/tests/`, tidak menambah
+Target angka tes: root tetap **216/216** (tes baru di `deterministic/tests/`, tidak menambah
 file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/17**;
 `deterministic/scripts/verify.sh` tetap `VERIFY_OK`.
 
@@ -123,7 +123,7 @@ file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/1
 - [ ] `node deterministic/scripts/release-assets.mjs --list` mencetak **52** nama urut dan `--check` keluar 0 di `main`.
 - [ ] Job `companion-assets` ada di `release-archives.yml` dan mengunggah 52 berkas dengan `--clobber` dalam satu panggilan.
 - [ ] `workflow_dispatch` menerima `tag` + `ref`; menjalankan ulang untuk tag yang sama tidak menambah/mengurangi aset (hasil akhir tetap 60).
-- [ ] `deterministic/tests/release-assets.test.js` 5/5 → deterministic **61/61**, root tetap **211/211**, cargo 17/17.
+- [ ] `deterministic/tests/release-assets.test.js` 5/5 → deterministic **61/61**, root tetap **216/216**, cargo 17/17.
 - [ ] Job gagal keras bila aset total < 60 (deteksi unggahan manual yang terlewat).
 - [ ] Docs sinkron: `deterministic/README.md` + `deterministic/CHANGELOG.md` (56 → 61 tes) dan
       catatan di `docs/replace-all-matrix.md` (baris "aset pendamping manual" → otomatis).
@@ -156,3 +156,10 @@ file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/1
   bila kelak memang mau diunggah, tambahkan ke allowlist dan perbarui angka 60/52 di
   `docs/replace-all-matrix.md`, `docs/reference-parity.md`, `deterministic/README.md`, dan
   release notes.
+
+## 7. Pengukuran ulang reviewer (2026-12-31 12:1x WIB, `main` `2533f8c`, rilis `v1.37.0-deterministic`)
+- Rilis `v1.37.0-deterministic`: **60 aset** = 8 inti + **52 pendamping**; 52 nama cocok persis dengan komposisi §2 (11 docs top-level + 1 launcher.md + 1 release-notes-v1.37.0.md + 2 root README/CHANGELOG + 21 skrip + 16 benchmarks).
+- Sumber di repo `2533f8c`: `deterministic/docs/*.md` top-level **11** (di luar itu ada subfolder `research/` berisi 2 berkas yang bukan aset rilis); `deterministic/scripts/` top-level **22** → 21 aset (`bench-state.mjs` tidak diunggah); `deterministic/benchmarks/rust/` top-level 70 berkas, **36** plot/section/rust-validation → **16 aset** (20 tidak diunggah: `plot-752-a3-axon.png`, `plot-demo-a3-axon.png`, 2× `plot-*-a3-index-p0..p4.png` + `plot-*-a3-index.pdf`, `plot-752-a3-p0.png`, `plot-752-a3.pdf`, `plot-752-a4.pdf`, `plot-752-a4.png`, `plot-demo-a3-p0.png`, `plot-demo-a3.pdf`).
+- 7 basename tabrakan terkonfirmasi di repo: `architecture.md`, `autocad-setup.md`, `roadmap.md`, `sketchup-setup.md` (`deterministic/docs/` vs `docs/`), `autocad-com.ps1` (`deterministic/scripts/` vs `scripts/`), `README.md` + `CHANGELOG.md` (root vs `deterministic/`) — aturan pilih di §2 cocok.
+- `.github/workflows/release-archives.yml` 232 baris, hanya 2 langkah `gh release upload` (baris 220 `selm-rs`/`selm-gui` + `.sha256`; baris 232 arsip platform + `.sha256`) = 8 berkas inti; belum ada job `companion-assets`.
+- Koreksi spec: target root test **211/211 → 216/216** (2 tempat di §3.3/§4); klarifikasi enumerasi vs allowlist ditambahkan di §3.1.

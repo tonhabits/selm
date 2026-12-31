@@ -1,3 +1,7 @@
+## Unreleased — verifikasi spec otomatisasi 52 aset pendamping rilis (0 PR baru)
+
+- Reviewer HOME-6: spec release-assets cocok (60 = 8 inti + 52 pendamping; docs top-level 11, scripts 22→21, bench 36→16, 7 tabrakan basename, workflow 8 inti); koreksi root 211→216 + klarifikasi allowlist. Docs-only.
+
 ## Unreleased — verifikasi rilis v1.37.0-deterministic (diffDesigns lokal) PASS
 
 - Reviewer HOME-6: PR #66/#67 merged (`da084e8`/`d1e4809`); root 216/216, det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.37.0; probe self hash e3b0c44298fc, mutasi 1/1/1 hash 760f4dc7849d CSV 75 B, param 11/0/25/2 hash eed7905572e6; rilis 60 aset 4/4 checksum, smoke GUI SMOKE_GUI_OK, zip tanpa VCRUNTIME140. Docs-only.

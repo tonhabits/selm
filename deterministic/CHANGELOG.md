@@ -2,6 +2,10 @@
 
 - Reviewer HOME-6: tests 5/5; probe identik — tool selm.roof.framing hash d6be3d562241, add +20 truss, takeoff 20/80/420.261/7.5647/3782.3453, verify ok, API+UI ada; selm.roof.add lama tetap. Belum bump versi. Docs-only.
 
+## Unreleased — verifikasi PR #73 roof framing increment 2 (±plumbing + UI) PASS (root-only, engine tetap 1.37.0)
+
+- Reviewer HOME-6: PR #73 `3fc5e87`; root 221/221, deterministic **61/61**, `verify.sh` **VERIFY_OK** (1.37.0, evidence renders=10 gui=22 dwg=31/37; native di-skip, cargo tidak dijalankan — perubahan root-only); API nyata 18 truss / hash `e8c4a91c95f0`, takeoff `trussMassKg 3404.1108`, angka acuan w=11000 `3782.3453` cocok. Tidak ada perubahan kode `deterministic/`. Docs-only.
+
 ## Unreleased — verifikasi klaim lisensi FreeCAD (§2.6) cocok + pra-review WIP roof framing increment 2
 
 - Reviewer HOME-6: wiki FreeCAD LGPL-2.1-or-later + docs CC-BY-3.0 cocok; WIP increment 2 (tools/API/takeoff/verify/schedule/nrm1, 9 berkas) terlihat konsisten, belum ada PR/UI. Docs-only.

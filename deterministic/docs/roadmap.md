@@ -1,3 +1,12 @@
+## Selesai di 1.38.0 (roof framing lite + bump versi; rilis 60 aset menyusul)
+
+- [x] `src/core/roof-framing.js`: `TRUSS_DEFAULTS` beku (`spacingMm 600`, `memberW 90`, `memberH 200`, `timberDensityKgM3 500`, `maxTrusses 200`, `minSpanMm 600`, `layer "S-TRUSS"`, `hashLen 12`), `TRUSS_HONESTY_NOTES`, `roofSpecOf`, `trussPositions`, `trussMembers`, `roofFraming`, `roofFramingSummary`, `roofFramingToCSV`, `validateRoofFraming`, `makeRoofFraming`; SHA-256 pure JS tanpa `node:crypto`.
+- [x] Demo `selm.parametric.update {w:11000}`: 20 truss / 80 anggota / `totalLengthMm 420260.616` / `volumeM3 7.5647` / `massKg 3782.35` / hash `d6be3d562241`; CSV 81 baris 3.711 B sha256 `baa38dfb…`; `spacingMm 1200` → 10/40/3.7823 m³ hash `c09487895d4c`; tanpa atap → 0 hash `e3b0c44298fc`.
+- [x] Tool `selm.roof.framing`/`selm.roof.framing.add` (`selm.roof.add` lama tetap); API `GET /api/roof-framing` + `GET /api/export/roof-framing.csv` + `POST /api/roof-framing/add`; takeoff `trussCount 20`/`trussMemberCount 80`/`trussLengthM 420.261`/`trussVolumeM3 7.5647`/`trussMassKg 3782.3453` + BOM `Rangka atap kayu`; `truss` → phase `structure` + package `roofing`; warning verify non-blocking; kartu Basis `#m5-roofframe` + 3 catatan jujur; `/api/state` tidak berubah.
+- [x] `tests/roof-framing.test.js` 5/5 → root **221/221**; deterministic **61/61**; `tests/launcher.test.js` 8/8; `verify-evidence.py` `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`.
+- [x] **Version bump 1.38.0** seragam + `docs/release-notes/v1.38.0.md` + docs sinkron; rilis `v1.38.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip **menunggu increment 3b**.
+- [x] Jujur: generator geometri + takeoff kasar atap gable saja — bukan desain struktur, tanpa sambungan/bracing/gording/lisplang/penutup atap, bukan kuda-kuda hip/mansard/flat.
+
 ## Selesai di 1.37.0 (diffDesigns lokal + rilis)
 
 - [x] `src/core/diff-designs.js`: `DIFF_DEFAULTS`, `diffFields`, `elementDigest`, `diffDesigns`, `designDiffSummary`, `diffDesignsCSV`, `validateDesignDiff`, `hasDesignDiff`; SHA-256 pure JS; baseline `project.artifacts["design-baseline"]`.

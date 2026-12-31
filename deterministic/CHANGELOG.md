@@ -1,3 +1,7 @@
+## Unreleased — rilis v1.38.0-deterministic belum lengkap (8/60 aset)
+
+- Reviewer HOME-6: release v1.38.0 baru 8 aset inti; 52 pendamping belum terunggah (workflow 52924397961 failure, fix PR #75 39d365f belum di-dispatch ulang). Aset inti PASS (4/4 sha, tar 11 entri 1.38.0, zip 9, smoke SMOKE_GUI_OK 347.443 B). Docs-only.
+
 ## Unreleased — fix job companion-assets: ganti checkout ke download tarball (SHA-256 repo)
 
 - Job `companion-assets` di `.github/workflows/release-archives.yml` gagal pada rilis nyata `v1.38.0-deterministic` (`actions/checkout@v4`: `mismatched algorithms: client sha1; server sha256`); langkah checkout diganti download source archive via `curl` (`REF = inputs.ref || release tag || inputs.tag`, ekstrak `--strip-components=1`) tanpa `actions/checkout`; `--check` + upload 52 + verifikasi total ≥ 60 tetap. YAML valid, `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; docs §12.

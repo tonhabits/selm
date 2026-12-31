@@ -1,3 +1,8 @@
+## Unreleased — rilis v1.38.0-deterministic belum lengkap (8/60 aset; workflow companion-assets gagal di 423f755, fix PR #75 merged 39d365f) — 2026-12-31 14:5x WIB reviewer HOME-6
+
+- Release `v1.38.0-deterministic` (target `423f755`, published 07:34:13Z) baru **8 aset inti**; 52 pendamping belum terunggah (termasuk smoke-gui.sh/notes/CHANGELOG/README/verify.sh). Workflow `52924397961` failure pada job companion-assets; fix PR #75 merged `39d365f` (`6891c38`), dispatch ulang belum dijalankan.
+- Audit aset inti (PASS): 4/4 `.sha256` lolos (tar.gz `f5e76e5d…` 7.435.284 B, zip `c97f3316…` 7.047.848 B, selm-rs `842c3f10…`, selm-gui `08d3700d…`); tar 11 entri 1.38.0 glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI arsip SMOKE_GUI_OK (347.443 B). Addendum §11 docs/audit-2026-12.md; docs-only, versi tidak di-bump.
+
 ## Unreleased — fix job companion-assets: ganti checkout ke download tarball (SHA-256 repo)
 
 - Job `companion-assets` di `.github/workflows/release-archives.yml` gagal pada rilis nyata `v1.38.0-deterministic` (`actions/checkout@v4`: `mismatched algorithms: client sha1; server sha256`); langkah checkout diganti download source archive via `curl` (`REF = inputs.ref || release tag || inputs.tag`, ekstrak `--strip-components=1`) tanpa `actions/checkout`; `--check` + upload 52 + verifikasi total ≥ 60 tetap. YAML valid, `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; docs §12.

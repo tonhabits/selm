@@ -7,6 +7,10 @@
 - **Version bump 1.33.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.33.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.33.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.33.0.md`.
 - **Jujur**: takeoff geometrik, bukan cek kekuatan sambungan, CSV potongan bukan DSTV `.nc1` biner; `makeSteelConnections` hanya blockout pelat (baut tidak dibuat solid).
 
+## Unreleased — pra-review read-only WIP steel-connections v1.33.0 (defaults cocok spec)
+
+- WIP builder: src/core/steel-connections.js (8.396 B) + tests/steel-connections.test.js (14.069 B, 5 judul tes sesuai spec); STEEL_CONN_DEFAULTS cocok (plate 200x200x10, M16x40, 2x2, jointTolMm 300, 7850, layer S-CONN); ekspor lengkap. Belum dijalankan tes di worktree builder; menunggu PR/rilis. Docs-only.
+
 ## Unreleased — audit paritas COMPETITORS pasca v1.32 (path & versi valid)
 
 - 21 path dirujuk: 18 ada, 3 modul spec belum diimplementasikan (clash/bcf/rule-check — memang target v1.34–v1.36); versi 1.20–1.32 bertag, 1.33 target spec, 0.9.1 versi Bonsai Studio. Klaim fitur 'SELM sudah' cocok dengan modul aktual. Docs-only.

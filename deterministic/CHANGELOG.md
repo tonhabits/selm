@@ -1,3 +1,7 @@
+## Unreleased — audit ulang arsip rilis `v1.33.0-deterministic` PASS — 2026-12-31 19:0x WIB reviewer HOME-6
+
+- 60 aset; 4/4 `.sha256` lolos (tar `e3b4a35c4f68…` 7.395.823 B, zip `e905e395ce5f…` 7.007.911 B, selm-rs `d8fbb1b963a7…` 5.616.752 B, selm-gui `607f215d12c3…` 10.685.736 B); tar 11 entri `selm-rs 1.33.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (347.450 B); notes 10.219 B == main, body == notes + newline. CHANGELOG/README aset snapshot rilis (non-blocking). Tidak ada temuan.
+
 ## Unreleased — run reviewer HOME-6 (19:0x WIB): tidak ada PR merged baru; verifikasi ulang suite penuh di main `dfbb78a` (docs-only) PASS
 
 - **0 PR merged baru** sejak verifikasi terakhir `24b9759` (merged terakhir tetap PR #80 `66c6340`, sudah diverifikasi); 0 PR/issue terbuka; latest release tetap `v1.38.0-deterministic`, versi tidak di-bump.

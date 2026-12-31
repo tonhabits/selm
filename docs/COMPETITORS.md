@@ -369,7 +369,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P3 | Platform cloud/AI agents/4 apps (Hub/Coordinator/Designer/Drafter)/worksharing Revit + plugin Rhino 2-way | That Open Company | di luar fokus local-first (butuh layanan hosted) |
 | P2 | Kandidat web IFC viewer/Fragments-style lite + IDS engine lebih lengkap | That Open Company | belum ada spec; SELM sudah punya BCF 2.1 lite, rule check lite/IDS subset, clash AABB, IFC4/PSet |
 | P3 | Engine WebGL/XKT, double-precision GIS, point cloud LAS/LAZ, CityJSON, konversi xeoRVT/xeoSTEP | xeokit SDK | di luar fokus local-first (butuh engine render/konversi khusus) |
-| P2 | Kandidat viewer BCF viewpoints/pengukuran 3D lite di UI lokal | xeokit SDK | belum ada spec; SELM sudah punya BCF 2.1 lite + clash AABB |
+| P2 | Viewer BCF viewpoints/pengukuran 3D lite di UI lokal | xeokit SDK | spec ✅ [`bcf-viewer-measure.md`](bcf-viewer-measure.md) (2026-12-31, target v1.39.0); belum ada kode; SELM sudah punya BCF 2.1 lite + clash AABB |
 | P3 | BIM authoring browser/AI agents/parallel model versions/plugin Revit-Rhino/4D simulation | Qonic | di luar fokus local-first (butuh platform hosted + AI) |
 | P2 | Kandidat IDS validation lebih lengkap + 4D schedule linking lite di UI lokal | Qonic | belum ada spec; SELM sudah punya rule check lite/IDS subset + 5D cost/EVM |
 | P3 | CAM/CAE/PCB/PDM | Fusion | di luar fokus |

@@ -1,3 +1,7 @@
+## Unreleased — audit arsip rilis `v1.39.0-deterministic` (increment 3b) PASS 60/60 aset — 2027-01-01 00:2x WIB reviewer HOME-6
+
+- Release `v1.39.0-deterministic` (published 2026-12-31T17:04:31Z, workflow 53004969870 head a8546a1): 60 aset; 52/52 pendamping digest == main a8546a1; 4/4 `.sha256` lolos (tar `1c873d50b03f…` 7.448.545 B, zip `f93df99281e7…` 7.061.260 B, selm-rs `222913c6c66b…` 5.616.736 B, selm-gui `15d7cadad2f9…` 10.685.736 B); tar 11 entri `selm-rs 1.39.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (347.557 B); body 4.553 B == notes 4.552 B + newline, notes == main. Sisa: verify.sh 1.39.0 + probe API/UI viewer.
+
 ## Unreleased — verifikasi klaim kompetitor AutoCAD (§2.3) vs sumber resmi PASS — 2026-12-31 23:5x WIB reviewer HOME-6
 
 - Dicek ke autodesk.com/products/autocad/buy + FAQ + overview: AutoCAD 2027 terbaru, annual $2,095/yr (1 user, pay annually), monthly $260/bln, 3-year $6,285/3 tahun (3 annual payments); fitur/format cocok. Ditambah baris verifikasi di §2.3; tidak ada koreksi. Catatan: PR #88 bump 1.39.0 sudah diverifikasi run lain; rilis v1.39.0 belum terbit.

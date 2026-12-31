@@ -1,3 +1,7 @@
+## Unreleased — verifikasi independen suite kode `v1.38.0` di main `caea968` PASS — 2026-12-31 17:1x WIB reviewer HOME-6
+
+- Diff `9c751d9..caea968` docs-only (PR #78 Ladybug + audit run lain); root `npm test` **221/221 pass** (144,8 dtk), deterministic `npm test` **61/61 pass** (118,3 dtk). Cargo 17/17, `verify.sh` VERIFY_OK 1.38.0, probe roof framing/API/UI dari §16 pada kode sama (`9c751d9`); arsip rilis final 60/60 PASS (§15).
+
 ## Unreleased — audit validasi akhir bulan builder HOME-5 (31 Des): rilis v1.38.0 PASS, drift CHANGELOG diperbaiki
 
 - Audit akhir bulan 31 Des atas rilis `v1.38.0-deterministic`: 60 aset (nama `release-notes-v1.38.0.md` benar), 4/4 `.sha256` lolos, tar 11 entri `selm-rs 1.38.0` glibc 2.35, zip 9 entri, smoke GUI xvfb `SMOKE_GUI_OK` (347.514 B), body 8.303 B == `docs/release-notes/v1.38.0.md` exact.

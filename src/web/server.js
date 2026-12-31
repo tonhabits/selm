@@ -20,6 +20,7 @@ import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeTo
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
 import { findClashes, clashSummary, clashToCSV, clashBoxes } from "../core/clash.js";
 import { bcfFromDesign, bcfSummary } from "../core/bcf.js";
+import { VIEWPOINT_DEFAULTS, viewpointFromDesign, viewpointsSummary, validateViewpoints, measureDistance, measureAngle, measuresSummary, measuresToCSV, validateMeasures } from "../core/viewpoint-measure.js";
 import { ruleChecks, rulesSummary, ruleCheckToCSV } from "../core/rule-check.js";
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV } from "../core/diff-designs.js";
 import { TRUSS_DEFAULTS, roofFramingSummary, roofFramingToCSV, makeRoofFraming, roofSpecOf, trussPositions } from "../core/roof-framing.js";
@@ -657,15 +658,22 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         return res.end(csv);
       }
 
+      const savedViewpointMap = () => {
+        const list = Array.isArray(runtime.project.artifacts?.viewpoints) ? runtime.project.artifacts.viewpoints : [];
+        const map = {};
+        for (const vp of list) if (vp && vp.key && vp.camera) map[String(vp.key)] = vp.camera;
+        return map;
+      };
+
       if (req.method === "GET" && path === "/api/bcf/summary") {
         const source = url.searchParams.get("source") || "both";
-        const opts = { source, review: runtime.project.sheetReview || {} };
+        const opts = { source, review: runtime.project.sheetReview || {}, viewpoints: savedViewpointMap() };
         return sendJson(res, 200, { ok: true, summary: bcfSummary(runtime.project.design, opts) });
       }
 
       if (req.method === "GET" && path === "/api/export/bcf") {
         const source = url.searchParams.get("source") || "both";
-        const opts = { source, review: runtime.project.sheetReview || {} };
+        const opts = { source, review: runtime.project.sheetReview || {}, viewpoints: savedViewpointMap() };
         const bytes = bcfFromDesign(runtime.project.design, opts);
         res.writeHead(200, {
           "content-type": "application/octet-stream",
@@ -674,6 +682,86 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           "content-length": bytes.length,
         });
         return res.end(bytes);
+      }
+
+      if (req.method === "GET" && path === "/api/viewpoints") {
+        const viewpoints = Array.isArray(runtime.project.artifacts?.viewpoints) ? runtime.project.artifacts.viewpoints : [];
+        return sendJson(res, 200, { ok: true, viewpoints, summary: viewpointsSummary(viewpoints) });
+      }
+
+      if (req.method === "POST" && path === "/api/viewpoints") {
+        let body = {};
+        try { body = JSON.parse((await readBody(req)) || "{}"); } catch { body = {}; }
+        const az = Number(body.az), el = Number(body.el), zoom = Number(body.zoom);
+        if (![az, el, zoom].every(Number.isFinite) || zoom <= 0) {
+          return sendJson(res, 400, { ok: false, error: "az, el, zoom harus angka finite dan zoom > 0" });
+        }
+        const list = Array.isArray(runtime.project.artifacts?.viewpoints) ? runtime.project.artifacts.viewpoints.slice() : [];
+        let key = body.key ? String(body.key) : "";
+        if (!key) {
+          let n = 1;
+          while (list.some((v) => v.key === `vp_${String(n).padStart(4, "0")}`)) n++;
+          key = `vp_${String(n).padStart(4, "0")}`;
+        }
+        const vp = viewpointFromDesign(runtime.project.design, {
+          key, az, el, zoom,
+          target: Array.isArray(body.target) ? body.target : undefined,
+          elements: Array.isArray(body.elements) ? body.elements : [],
+          title: body.title,
+        });
+        const check = validateViewpoints([vp], runtime.project.design);
+        if (!check.ok) return sendJson(res, 400, { ok: false, error: check.issues.join("; "), issues: check.issues });
+        const next = list.filter((v) => v.key !== key);
+        next.push(vp);
+        next.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+        runtime.setArtifact("viewpoints", next);
+        return sendJson(res, 200, { ok: true, viewpoint: vp, viewpoints: next, summary: viewpointsSummary(next) });
+      }
+
+      if (req.method === "DELETE" && path.startsWith("/api/viewpoints/")) {
+        const key = decodeURIComponent(path.slice("/api/viewpoints/".length));
+        const list = Array.isArray(runtime.project.artifacts?.viewpoints) ? runtime.project.artifacts.viewpoints : [];
+        const next = list.filter((v) => v.key !== key);
+        const removed = next.length !== list.length;
+        if (removed) runtime.setArtifact("viewpoints", next);
+        return sendJson(res, 200, { ok: true, removed, key, viewpoints: next, summary: viewpointsSummary(next) });
+      }
+
+      if (req.method === "GET" && path === "/api/measures") {
+        const measures = Array.isArray(runtime.project.artifacts?.measures) ? runtime.project.artifacts.measures : [];
+        return sendJson(res, 200, { ok: true, measures, summary: measuresSummary(measures) });
+      }
+
+      if (req.method === "POST" && path === "/api/measures") {
+        let body = {};
+        try { body = JSON.parse((await readBody(req)) || "{}"); } catch { body = {}; }
+        const kind = String(body.kind || "");
+        const points = Array.isArray(body.points) ? body.points : [];
+        const measures = Array.isArray(runtime.project.artifacts?.measures) ? runtime.project.artifacts.measures.slice() : [];
+        if (measures.length >= VIEWPOINT_DEFAULTS.maxMeasures) {
+          return sendJson(res, 400, { ok: false, error: `melebihi maxMeasures ${VIEWPOINT_DEFAULTS.maxMeasures}` });
+        }
+        let measure;
+        if (kind === "distance" && points.length === 2) measure = measureDistance(points[0], points[1], { label: body.label });
+        else if (kind === "angle" && points.length === 3) measure = measureAngle(points[0], points[1], points[2], { label: body.label });
+        else return sendJson(res, 400, { ok: false, error: "kind distance butuh 2 titik, angle butuh 3 titik" });
+        const next = [...measures, measure];
+        const check = validateMeasures(next);
+        if (!check.ok) return sendJson(res, 400, { ok: false, error: check.issues.join("; "), issues: check.issues });
+        runtime.setArtifact("measures", next);
+        return sendJson(res, 200, { ok: true, measure, measures: next, summary: measuresSummary(next) });
+      }
+
+      if (req.method === "DELETE" && path === "/api/measures") {
+        runtime.setArtifact("measures", []);
+        return sendJson(res, 200, { ok: true, cleared: true, measures: [], summary: measuresSummary([]) });
+      }
+
+      if (req.method === "GET" && path === "/api/export/measures.csv") {
+        const measures = Array.isArray(runtime.project.artifacts?.measures) ? runtime.project.artifacts.measures : [];
+        const csv = measuresToCSV(measures);
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-measures.csv"', "cache-control": "no-store" });
+        return res.end(csv);
       }
 
       if (req.method === "GET" && path === "/api/rule-check") {

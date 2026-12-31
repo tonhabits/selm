@@ -49,6 +49,7 @@ import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGr
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
 import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } from "../core/clash.js";
 import { BCF_DEFAULTS, BCF_HONESTY_NOTES, bcfFromDesign, bcfSummary, validateBcf } from "../core/bcf.js";
+import { VIEWPOINT_DEFAULTS, VIEWPOINT_HONESTY_NOTES, viewpointFromDesign, viewpointsSummary, validateViewpoints, measureDistance, measureAngle, measuresSummary, validateMeasures } from "../core/viewpoint-measure.js";
 import { RULE_DEFAULTS, RULE_HONESTY_NOTES, ruleChecks, rulesSummary, ruleCheckToCSV, validateRuleCheck } from "../core/rule-check.js";
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV, validateDesignDiff } from "../core/diff-designs.js";
 import { TRUSS_DEFAULTS, TRUSS_HONESTY_NOTES, roofFramingSummary, roofFramingToCSV, validateRoofFraming, makeRoofFraming } from "../core/roof-framing.js";
@@ -702,7 +703,10 @@ export function buildTools(runtime) {
     if (!["bcf", "summary"].includes(format)) {
       return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["bcf", "summary"] };
     }
-    const opts = { source, review: runtime.project.sheetReview || {} };
+    const savedVp = Array.isArray(runtime.project.artifacts?.viewpoints) ? runtime.project.artifacts.viewpoints : [];
+    const vpMap = {};
+    for (const vp of savedVp) if (vp && vp.key && vp.camera) vpMap[String(vp.key)] = vp.camera;
+    const opts = { source, review: runtime.project.sheetReview || {}, viewpoints: vpMap };
     if (args.maxTopics !== undefined && args.maxTopics !== null && args.maxTopics !== "") opts.maxTopics = num(args.maxTopics, BCF_DEFAULTS.maxTopics);
     const summary = bcfSummary(runtime.project.design, opts);
     const validation = validateBcf(runtime.project.design, opts);
@@ -724,6 +728,72 @@ export function buildTools(runtime) {
       honestyNotes: BCF_HONESTY_NOTES.slice(),
       validation,
     };
+  });
+
+  add("selm.viewpoint.save", "Save a deterministic orthogonal viewpoint (az/el/zoom) for the current design into project artifacts; optional elements/title/key.", {
+    type: "object",
+    properties: {
+      key: { type: "string" },
+      az: { type: "number" }, el: { type: "number" }, zoom: { type: "number" },
+      target: { type: "array", items: { type: "number" } },
+      elements: { type: "array", items: { type: "string" } },
+      title: { type: "string" },
+    },
+  }, async (args = {}) => {
+    const az = Number(args.az ?? VIEWPOINT_DEFAULTS.az), el = Number(args.el ?? VIEWPOINT_DEFAULTS.el), zoom = Number(args.zoom ?? VIEWPOINT_DEFAULTS.zoom);
+    if (![az, el, zoom].every(Number.isFinite) || zoom <= 0) return { ok: false, error: "az, el, zoom harus angka finite dan zoom > 0", errors: ["invalid camera"] };
+    const list = Array.isArray(runtime.project.artifacts?.viewpoints) ? runtime.project.artifacts.viewpoints.slice() : [];
+    let key = args.key ? String(args.key) : "";
+    if (!key) { let n = 1; while (list.some((v) => v.key === `vp_${String(n).padStart(4, "0")}`)) n++; key = `vp_${String(n).padStart(4, "0")}`; }
+    const vp = viewpointFromDesign(runtime.project.design, { key, az, el, zoom, target: Array.isArray(args.target) ? args.target : undefined, elements: Array.isArray(args.elements) ? args.elements : [], title: args.title });
+    const check = validateViewpoints([vp], runtime.project.design);
+    if (!check.ok) return { ok: false, error: check.issues.join("; "), errors: check.issues };
+    const next = list.filter((v) => v.key !== key).concat([vp]).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+    runtime.setArtifact("viewpoints", next);
+    return { ok: true, viewpoint: vp, viewpoints: next, summary: viewpointsSummary(next), honestyNotes: VIEWPOINT_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.viewpoint.list", "List saved deterministic viewpoints and their summary hash.", { type: "object", properties: {} }, async () => {
+    const viewpoints = Array.isArray(runtime.project.artifacts?.viewpoints) ? runtime.project.artifacts.viewpoints : [];
+    return { ok: true, viewpoints, summary: viewpointsSummary(viewpoints), honestyNotes: VIEWPOINT_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.viewpoint.apply", "Return a saved viewpoint by key so a viewer can apply its az/el/zoom camera.", {
+    type: "object", properties: { key: { type: "string" } }, required: ["key"],
+  }, async (args = {}) => {
+    const key = String(args.key ?? "");
+    const viewpoints = Array.isArray(runtime.project.artifacts?.viewpoints) ? runtime.project.artifacts.viewpoints : [];
+    const viewpoint = viewpoints.find((v) => v.key === key);
+    if (!viewpoint) return { ok: false, error: `Viewpoint tidak ditemukan: ${key}`, errors: [`unknown viewpoint ${key}`] };
+    return { ok: true, viewpoint, camera: viewpoint.camera };
+  });
+
+  add("selm.measure.distance", "Add a deterministic 3D point-to-point distance measurement (mm) to project artifacts.", {
+    type: "object", properties: { a: { type: "array", items: { type: "number" } }, b: { type: "array", items: { type: "number" } }, label: { type: "string" } }, required: ["a", "b"],
+  }, async (args = {}) => {
+    const measures = Array.isArray(runtime.project.artifacts?.measures) ? runtime.project.artifacts.measures.slice() : [];
+    if (measures.length >= VIEWPOINT_DEFAULTS.maxMeasures) return { ok: false, error: `melebihi maxMeasures ${VIEWPOINT_DEFAULTS.maxMeasures}`, errors: ["maxMeasures"] };
+    if (!Array.isArray(args.a) || !Array.isArray(args.b) || args.a.length < 3 || args.b.length < 3) return { ok: false, error: "a dan b butuh 3 koordinat", errors: ["invalid points"] };
+    const measure = measureDistance(args.a, args.b, { label: args.label });
+    const next = [...measures, measure];
+    const check = validateMeasures(next);
+    if (!check.ok) return { ok: false, error: check.issues.join("; "), errors: check.issues };
+    runtime.setArtifact("measures", next);
+    return { ok: true, measure, measures: next, summary: measuresSummary(next) };
+  });
+
+  add("selm.measure.angle", "Add a deterministic 3D angle measurement (degrees at b) to project artifacts.", {
+    type: "object", properties: { a: { type: "array", items: { type: "number" } }, b: { type: "array", items: { type: "number" } }, c: { type: "array", items: { type: "number" } }, label: { type: "string" } }, required: ["a", "b", "c"],
+  }, async (args = {}) => {
+    const measures = Array.isArray(runtime.project.artifacts?.measures) ? runtime.project.artifacts.measures.slice() : [];
+    if (measures.length >= VIEWPOINT_DEFAULTS.maxMeasures) return { ok: false, error: `melebihi maxMeasures ${VIEWPOINT_DEFAULTS.maxMeasures}`, errors: ["maxMeasures"] };
+    if (!Array.isArray(args.a) || !Array.isArray(args.b) || !Array.isArray(args.c) || args.a.length < 3 || args.b.length < 3 || args.c.length < 3) return { ok: false, error: "a, b, c butuh 3 koordinat", errors: ["invalid points"] };
+    const measure = measureAngle(args.a, args.b, args.c, { label: args.label });
+    const next = [...measures, measure];
+    const check = validateMeasures(next);
+    if (!check.ok) return { ok: false, error: check.issues.join("; "), errors: check.issues };
+    runtime.setArtifact("measures", next);
+    return { ok: true, measure, measures: next, summary: measuresSummary(next) };
   });
 
   add("selm.rules.check", "Run deterministic rule check lite (6 fixed rules R01-R06 over element properties); returns summary JSON, or format=csv returns CSV.", {

@@ -86,6 +86,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** IFC import umum/OPEN BIM penuh (IfcSpace/IfcOpening/gaya), MEP Designer setara, cloud.
 - **Gap + prioritas:** **P1** IFC import umum + OPEN BIM; **P2** MEP layout sudah ada (blockout volumetrik) → belum engineering MEP.
 - **Sumber:** https://www.graphisoft.com/en-us/pricing/ · https://helpcenter.graphisoft.com/user-guide-chapter/85657/ (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `graphisoft.com/archicad/` & `graphisoft.com/en-us/pricing/` cocok — BIM arsitektur dengan OPEN BIM/IFC/BCF/IDS (buildingSMART), kolaborasi real-time via BIMcloud, MEP Designer tersedia (ikon produk di halaman harga/plan), format `.pln` native + IFC/OPEN BIM/DWG/DXF/PDF/gbXML (standar Archicad; tidak ada koreksi klaim). Halaman harga AS saat ini: Archicad Studio mulai $201/bln (bayar di muka $2.414/thn), Collaborate mulai $237/bln — referensi, bukan koreksi §2.4. Tidak ada koreksi.
 
 ### 2.5 SketchUp (Trimble)
 - **Kekuatan:** modeling 3D cepat, Ruby API, 3D Warehouse, ekosistem arsitektur.

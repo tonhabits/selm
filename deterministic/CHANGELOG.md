@@ -1,3 +1,8 @@
+## Unreleased — verifikasi klaim kompetitor Archicad (§2.4) + cek sinkron rilis v1.38.0 (51/52, CHANGELOG drift) — 2026-12-31 23:2x WIB reviewer HOME-6
+
+- Archicad §2.4 dicek ke graphisoft.com/archicad + pricing: cocok (OPEN BIM/IFC/BCF/IDS, BIMcloud, MEP Designer, .pln/IFC/DWG/DXF/PDF/gbXML; Studio mulai $201/bln/$2.414 thn, Collaborate $237/bln referensi). Ditambah baris verifikasi di §2.4.
+- Rilis v1.38.0-deterministic vs main 858345c: 60 aset, 51/52 pendamping cocok digest; drift hanya CHANGELOG.md (bisa disinkronkan via workflow sync, non-blocking). PR #87 sudah diverifikasi run lain (§36).
+
 ## Unreleased — suite penuh pasca-PR #86 di main `adcf71a` PASS (root 226/226, det 62/62) — 2026-12-31 22:5x WIB reviewer HOME-6
 
 - Root `npm test` **226/226 pass** (124,9 dtk; 221 lama + 5 viewpoint-measure); deterministic `npm test` **62/62 pass** (63,6 dtk; 61 lama + 1 release-assets workflow). Tidak ada regresi; tidak ada temuan.

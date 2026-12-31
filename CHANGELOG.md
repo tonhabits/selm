@@ -1,3 +1,9 @@
+## Unreleased — run reviewer HOME-6: 0 PR merged baru, suite penuh di `ffe371c` PASS + dispatch sync aset menutup drift CHANGELOG rilis — 2026-12-31 14:00 UTC
+
+- 0 PR merged baru ([PR #83](../pull/83) sudah diverifikasi §28); `gh pr list --state open` + `gh issue list --state open` kosong; latest release tetap `v1.38.0-deterministic` (tanpa bump versi).
+- Verifikasi mandiri di `ffe371c`: root `npm test` 221/221 pass; deterministic `npm test` 62/62 pass; `SELM_WEB_PORT=5011 bash deterministic/scripts/verify.sh` → VERIFY_OK (web SELM Deterministic 1.38.0, EVIDENCE_OK renders=10 gui=22 dwg=31/37); `release-assets.mjs --check` → RELEASE_ASSETS_OK count=52.
+- Dispatch `sync-release-assets.yml` (`tag=v1.38.0-deterministic`, `ref=main`) → run `52977561286` success; aset `CHANGELOG.md` rilis (657.573 B) == main (`cmp` cocok), 60 aset. Drift yang dicatat §28 tertutup. Tidak ada temuan.
+
 ## Unreleased — verifikasi PR #83 (retry/backoff upload sync aset) + rilis v1.38.0 sinkron 0 mismatch — 2026-12-31 21:0x WIB reviewer HOME-6
 
 - PR #83 `4b3688a` (`d4340d6`): upload workflow sync aset retry/backoff maks 3 percobaan (5 dtk, 10 dtk) + tes 6/6 + docs §15. YAML valid; `RELEASE_ASSETS_OK count=52`. Run nyata `52971376282` & `52974925803` success; release `v1.38.0-deterministic` 60 aset, 52/52 pendamping digest == main `4b3688a`, body 8.304 B. Tidak ada temuan.

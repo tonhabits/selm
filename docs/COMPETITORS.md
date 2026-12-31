@@ -302,6 +302,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum (dan di luar fokus):** RFI/submittal/punch list, kolaborasi cloud multi-pihak, manajemen dokumen kontrak.
 - **Gap + prioritas:** **P3** — bukan jalur produk SELM; cukup dicatat sebagai rival di kategori PM, bukan CAD/BIM.
 - **Sumber:** https://www.procore.com/pricing · https://www.fieldwire.com/blog/procore-pricing/ (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `procore.com/pricing` cocok — tidak ada price list; "We charge an upfront annual fee by product and based upon your Annual Construction Volume (ACV)"; Field Productivity dikecualikan dan dihitung per FTE; unlimited users/data + 24/7 support. Benchmark pihak ketiga (Fieldwire/JobTread/Houzz Pro) tidak diuji ulang di sini. Tidak ada koreksi klaim Procore.
 
 ### 2.30 Autodesk Forma Site Design — cloud site planning + environmental analysis (siklus 6, increment 1)
 - **Kekuatan:** software cloud AI untuk perencanaan tapak awal (pre-design/schematic): site context + 3D massing, analisis lingkungan (sun hours, angin, embodied carbon), Forma Board untuk review kolaboratif, integrasi Revit (proposal → model Revit tergeoreferensi), ekstensi Rhino/SketchUp/Dynamo Player, data management; bagian dari Autodesk AEC Collection.

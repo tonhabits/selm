@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor Procore (§2.29) vs sumber resmi PASS — 2027-01-01 07:2x WIB reviewer HOME-6
+
+- Dicek ke procore.com/pricing: tidak ada price list, upfront annual fee per produk berbasis ACV, Field Productivity per FTE, unlimited users/data + 24/7 support — cocok. Ditambah baris verifikasi di §2.29; tidak ada koreksi.
+
 ## Unreleased — verifikasi klaim kompetitor Navisworks Manage (§2.24) vs sumber resmi PASS — 2027-01-01 06:5x WIB reviewer HOME-6
 
 - Dicek ke autodesk.com/products/navisworks/buy + compare: Manage $2,835/yr ($355/bln, 3 thn $8.500), Simulate $1,145/yr ($145/bln, 3 thn $3.440), Freedom gratis NWD/DWF, Clash Detective/Quantification/TimeLiner di Manage, Simulate tanpa Clash Detective — cocok. Ditambah baris verifikasi di §2.24; tidak ada koreksi.

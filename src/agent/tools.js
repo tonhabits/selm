@@ -51,6 +51,7 @@ import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } 
 import { BCF_DEFAULTS, BCF_HONESTY_NOTES, bcfFromDesign, bcfSummary, validateBcf } from "../core/bcf.js";
 import { RULE_DEFAULTS, RULE_HONESTY_NOTES, ruleChecks, rulesSummary, ruleCheckToCSV, validateRuleCheck } from "../core/rule-check.js";
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV, validateDesignDiff } from "../core/diff-designs.js";
+import { TRUSS_DEFAULTS, TRUSS_HONESTY_NOTES, roofFramingSummary, roofFramingToCSV, validateRoofFraming, makeRoofFraming } from "../core/roof-framing.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -75,6 +76,21 @@ function clashOpts(args = {}) {
   if (Array.isArray(args.ignoreLayers)) opts.ignoreLayers = args.ignoreLayers;
   if (args.layer) opts.layer = String(args.layer);
   return opts;
+}
+
+function trussOpts(args = {}) {
+  const opts = {};
+  if (args.spacingMm !== undefined && args.spacingMm !== null && args.spacingMm !== "") opts.spacingMm = num(args.spacingMm, TRUSS_DEFAULTS.spacingMm);
+  if (args.layer) opts.layer = String(args.layer);
+  return opts;
+}
+
+function ensureTrussLayer(design, layer = TRUSS_DEFAULTS.layer) {
+  if (!design.layers) design.layers = {};
+  if (!design.layers[layer]) design.layers[layer] = { color: "#8b5a2b", visible: true };
+  if (!design.materials) design.materials = {};
+  if (!design.materials.timber) design.materials.timber = { color: "#8b5a2b", roughness: 0.7, category: "timber" };
+  return design.layers;
 }
 
 function ensureSteelLayer(design, layer = STEEL_CONN_DEFAULTS.layer) {
@@ -736,6 +752,39 @@ export function buildTools(runtime) {
       defaults: { ...RULE_DEFAULTS },
       honestyNotes: RULE_HONESTY_NOTES.slice(),
     };
+  });
+
+  add("selm.roof.framing", "Summarize deterministic roof framing lite (gable trusses: positions, 4 timber members each, length/volume/mass, hash) for the current design; { csv: true } returns a member CSV.", {
+    type: "object",
+    properties: { spacingMm: { type: "number" }, csv: { type: "boolean" } },
+  }, async (args = {}) => {
+    const opts = trussOpts(args);
+    if (args.csv === true) {
+      return { ok: true, format: "csv", csv: roofFramingToCSV(runtime.project.design, opts), validation: validateRoofFraming(runtime.project.design, opts) };
+    }
+    const summary = roofFramingSummary(runtime.project.design, opts);
+    const validation = validateRoofFraming(runtime.project.design, opts);
+    return { ...summary, ok: validation.ok, format: "summary", summary, validation, defaults: { ...TRUSS_DEFAULTS }, honestyNotes: TRUSS_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.roof.framing.add", "Add deterministic gable roof truss elements (type truss, layer S-TRUSS, 4 timber solids per truss) via addElements, then rebuild schedule and verify.", {
+    type: "object",
+    properties: { spacingMm: { type: "number" }, addToDesign: { type: "boolean" }, layer: { type: "string" } },
+  }, async (args = {}) => {
+    const opts = trussOpts(args);
+    const elements = makeRoofFraming(runtime.project.design, opts);
+    const summary = roofFramingSummary(runtime.project.design, opts);
+    if (args.addToDesign === false) {
+      return { ok: true, added: 0, elements: [], preview: elements, summary, report: verifyDesign(runtime.project.design) };
+    }
+    if (!elements.length) {
+      return { ok: true, added: 0, elements: [], summary, report: verifyDesign(runtime.project.design) };
+    }
+    ensureTrussLayer(runtime.project.design, opts.layer || TRUSS_DEFAULTS.layer);
+    const added = addElements(runtime.project.design, elements);
+    runtime.rebuildSchedule();
+    const report = verifyDesign(runtime.project.design);
+    return { ok: report.ok, added: added.length, summary, elements: added, report };
   });
 
   add("selm.diff.baseline", "Capture or clear the design baseline snapshot (project.artifacts[design-baseline]) for local elementId diff.", {

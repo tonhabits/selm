@@ -2,6 +2,7 @@ import { polygonArea, round } from "./math.js";
 import { solidsBounds, solidVolume } from "./solids.js";
 import { DEFAULT_MATERIALS } from "./materials.js";
 import { findJoints } from "./steel-connections.js";
+import { TRUSS_DEFAULTS } from "./roof-framing.js";
 
 function finiteAll(obj, path = "", errors = []) {
   if (typeof obj === "number") {
@@ -220,6 +221,28 @@ export function verifyDesign(design) {
       h: Math.round(bounds.h),
     },
   };
+  const trussElements = elements.filter((el) => el.type === "truss");
+  if (trussElements.length) {
+    const roofs = elements.filter((el) => el.type === "roof");
+    const roofById = new Map(roofs.map((el) => [el.id, el]));
+    for (const el of trussElements) {
+      const roof = roofById.get(el.params?.roofId) || roofs[0];
+      if (!roof || !roof.solids?.length) continue;
+      const bb = solidsBounds(roof.solids);
+      const margin = Number.isFinite(Number(el.params?.spacingMm)) ? Number(el.params.spacingMm) : TRUSS_DEFAULTS.spacingMm;
+      let outside = false;
+      for (const s of el.solids || []) {
+        for (const v of s.vertices || []) {
+          if (v[0] < bb.min[0] - margin || v[0] > bb.max[0] + margin || v[1] < bb.min[1] - margin || v[1] > bb.max[1] + margin || v[2] < bb.min[2] - margin || v[2] > bb.max[2] + margin) {
+            outside = true;
+            break;
+          }
+        }
+        if (outside) break;
+      }
+      if (outside) { warnings.push("Roof framing outside roof bounds"); break; }
+    }
+  }
   return { ok: errors.length === 0, errors, warnings, metrics };
 }
 

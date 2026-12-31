@@ -22,6 +22,7 @@ import { findClashes, clashSummary, clashToCSV, clashBoxes } from "../core/clash
 import { bcfFromDesign, bcfSummary } from "../core/bcf.js";
 import { ruleChecks, rulesSummary, ruleCheckToCSV } from "../core/rule-check.js";
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV } from "../core/diff-designs.js";
+import { TRUSS_DEFAULTS, roofFramingSummary, roofFramingToCSV, makeRoofFraming, roofSpecOf, trussPositions } from "../core/roof-framing.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -100,6 +101,14 @@ function steelOptsFromBody(body = {}) {
   }
   if (body.layer) opts.layer = String(body.layer);
   return opts;
+}
+
+function ensureTrussLayer(design, layer = TRUSS_DEFAULTS.layer) {
+  if (!design.layers) design.layers = {};
+  if (!design.layers[layer]) design.layers[layer] = { color: "#8b5a2b", visible: true };
+  if (!design.materials) design.materials = {};
+  if (!design.materials.timber) design.materials.timber = { color: "#8b5a2b", roughness: 0.7, category: "timber" };
+  return design.layers;
 }
 
 function ensureSteelLayer(design, layer = STEEL_CONN_DEFAULTS.layer) {
@@ -703,6 +712,43 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const csv = baseline ? diffDesignsCSV(diffDesigns(baseline, runtime.project.design)) : "change,id,fields";
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-design-diff.csv"', "cache-control": "no-store" });
         return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/roof-framing") {
+        const summary = roofFramingSummary(runtime.project.design);
+        const trusses = [];
+        for (const el of runtime.project.design.elements || []) {
+          const spec = roofSpecOf(el);
+          if (!spec) continue;
+          trussPositions(spec).forEach((px, i) => {
+            trusses.push({ trussId: `truss_${String(i + 1).padStart(4, "0")}`, x: px, members: 4 });
+          });
+        }
+        return sendJson(res, 200, { ok: true, summary, trusses });
+      }
+
+      if (req.method === "GET" && path === "/api/export/roof-framing.csv") {
+        const csv = roofFramingToCSV(runtime.project.design);
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-roof-framing.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "POST" && path === "/api/roof-framing/add") {
+        let body = {};
+        try { body = JSON.parse((await readBody(req)) || "{}"); } catch { body = {}; }
+        const opts = {};
+        if (body.spacingMm !== undefined && body.spacingMm !== null && body.spacingMm !== "") opts.spacingMm = Number(body.spacingMm);
+        if (body.layer) opts.layer = String(body.layer);
+        const elements = makeRoofFraming(runtime.project.design, opts);
+        if (!elements.length) {
+          return sendJson(res, 200, { ok: true, added: 0, summary: roofFramingSummary(runtime.project.design, opts), report: verifyDesign(runtime.project.design) });
+        }
+        ensureTrussLayer(runtime.project.design, opts.layer || TRUSS_DEFAULTS.layer);
+        const added = addElements(runtime.project.design, elements);
+        runtime.rebuildSchedule();
+        const report = verifyDesign(runtime.project.design);
+        const summary = roofFramingSummary(runtime.project.design, opts);
+        return sendJson(res, 200, { ok: report.ok, added: added.length, summary, report });
       }
 
       if (req.method === "GET" && path === "/api/steel-connections") {

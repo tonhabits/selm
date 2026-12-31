@@ -1549,6 +1549,8 @@ function initInspector() {
     if (e.target.closest?.("#btn-rule-check")) { loadRuleCheckCard(true); return; }
     if (e.target.closest?.("#btn-diff-baseline")) { setDiffBaseline(); return; }
     if (e.target.closest?.("#btn-diff-run")) { loadDiffCard(true); return; }
+    if (e.target.closest?.("#btn-roofframe-run")) { loadRoofFrameCard(true); return; }
+    if (e.target.closest?.("#btn-roofframe-add")) { addRoofFraming(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2381,6 +2383,7 @@ function renderBasis() {
   loadBcfCard(false);
   loadRuleCheckCard(false);
   loadDiffCard(false);
+  loadRoofFrameCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2824,6 +2827,41 @@ async function loadDiffCard(report) {
     if (report) toast(`Diff: +${s.added ?? 0} / −${s.removed ?? 0} / ~${s.changed ?? 0} · hash ${s.hash}`, (s.added || s.removed || s.changed) ? "warn" : "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">Diff: ${esc(err.message)}</div>`;
+  }
+}
+
+async function addRoofFraming() {
+  try {
+    const res = await api("/api/roof-framing/add", { method: "POST", body: "{}" });
+    if (!res?.ok) throw new Error(res?.error || "Add trusses gagal");
+    toast(`Roof framing: ${res.added ?? 0} truss ditambahkan`, "ok");
+    await loadRoofFrameCard(true);
+  } catch (err) {
+    toast(`Roof framing add: ${err.message}`, "warn");
+  }
+}
+
+async function loadRoofFrameCard(report) {
+  const host = $("roofframe-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/roof-framing");
+    const s = data.summary || {};
+    const trusses = Array.isArray(data.trusses) ? data.trusses : [];
+    const rows = trusses.slice(0, 5).map((tr) => `<div class="b-item">${esc(tr.trussId)} · x ${esc(tr.x)} mm · ${esc(tr.members)} anggota</div>`).join("");
+    const table = $("roofframe-table");
+    if (table) table.innerHTML = rows || `<div class="b-item">Belum ada atap — tambahkan elemen roof untuk rangka.</div>`;
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.trusses ?? 0)}</b> truss · ${esc(s.members ?? 0)} anggota · ${esc(s.totalLengthMm ?? 0)} mm · ${esc(s.volumeM3 ?? 0)} m³ · ${esc(s.massKg ?? 0)} kg · hash ${esc(s.hash || "—")}</div>
+      <div class="b-item"><b>Generator geometri + takeoff kasar</b> — bukan desain struktur (tanpa cek lendutan/momen/kapasitas).</div>
+      <div class="b-item">Tanpa sambungan/baut, bracing/ikatan angin, gording/purlin, lisplang, atau penutup atap.</div>
+      <div class="b-item">Hanya kuda-kuda gable 2D dari params atap yang ada; bukan kuda-kuda hip/mansard/flat atau optimasi material.</div>
+    </div>`;
+    const meta = $("roofframe-meta");
+    if (meta) meta.textContent = `${s.trusses ?? 0} truss · ${s.massKg ?? 0} kg`;
+    if (report) toast(`Roof framing: ${s.trusses ?? 0} truss · ${s.members ?? 0} anggota · hash ${s.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Roof framing: ${esc(err.message)}</div>`;
   }
 }
 

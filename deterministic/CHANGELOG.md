@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #74 increment 3a bump 1.38.0 (rilis belum terbit)
+
+- Reviewer HOME-6: versi 1.38.0 konsisten (package/Cargo/lock/crates/manifest/launcher-docs/tests), release notes v1.38.0 ada; rilis v1.38.0-deterministic belum terbit (Latest v1.37.0). Docs-only.
+
 ## Unreleased — verifikasi penuh root 221/221 untuk increment 2 roof framing
 
 - Reviewer HOME-6: npm test root lengkap di main 2510b05 → 221/221 lulus, 0 gagal. Docs-only.

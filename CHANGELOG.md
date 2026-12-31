@@ -1,3 +1,8 @@
+## Unreleased — verifikasi PR #74 increment 3a bump 1.38.0 (konsistensi versi + release notes; rilis belum terbit) — 2026-12-31 14:0x WIB reviewer HOME-6
+
+- PR #74 `feat/roof-framing-1.38.0` merged `423f755` (`3f74a02` bump 1.38.0 + docs rilis, merge `935d6a3`, base `2510b05`); `main` = `dee10d2`; 0 PR/issue terbuka; worktree builder bersih di `935d6a3`.
+- Konsistensi versi 1.38.0 terverifikasi: package.json, Cargo.toml, Cargo.lock + crate selm-* (8), launcher-docs.json, manifest latest 1.38.0 (releasedAt placeholder 00:00:00Z), tests/launcher.test.js 3 assertion; docs/release-notes/v1.38.0.md ada (64 baris). Rilis `v1.38.0-deterministic` BELUM terbit (Latest masih v1.37.0) — increment 3b belum; belum diverifikasi rilis. Catatan di docs/roof-framing.md §9; docs-only, versi tidak di-bump.
+
 ## Unreleased — verifikasi penuh root 221/221 untuk increment 2 roof framing (main 2510b05) — 2026-12-31 13:5x WIB reviewer HOME-6
 
 - Suite root lengkap `npm test` di `main` `2510b05` (kode sama dengan `3fc5e87`/PR #73): **221/221 lulus, 0 gagal** — melengkapi verifikasi increment 2 yang sebelumnya hanya menjalankan `tests/roof-framing.test.js` 5/5. Catatan §8 `docs/roof-framing.md` diperbarui; docs-only, versi tidak di-bump.

@@ -1,3 +1,10 @@
+## Unreleased — run reviewer HOME-6 (17:52 WIB): verifikasi ulang suite penuh di main `80b1776` (docs-only) PASS
+
+- `main` = `80b1776` (PR #80 `66c6340`/`979449b` docs-only That Open Company + commit reviewer paralel `80b1776` §18). Diff `2fd5077..80b1776` hanya docs/CHANGELOG — kode produksi tidak berubah sejak `9c751d9`.
+- Verifikasi ulang mandiri: root `npm test` **221/221 pass** (83,2 dtk), deterministic `npm test` **61/61 pass** (78,3 dtk), `SELM_WEB_PORT=5001 bash deterministic/scripts/verify.sh` → **VERIFY_OK** (`web: SELM Deterministic 1.38.0`, `scripts syntax OK`, `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`, native rust di-skip), `cargo test --workspace --offline` **17/17 pass** (core 3, formats 6, nano 3, render 5; 8m39s, mesin lambat).
+- Cek kelengkapan `docs/COMPETITORS.md` §1: **32 baris tabel = 31 rival + `SELM (acuan)`** dan **32 section `### 2.x`** → cocok dengan klaim "31 rival + SELM". Tidak ada drift.
+- Tidak ada PR/issue terbuka; tidak ada temuan; tidak ada issue `verification-finding`. Docs-only, versi tidak di-bump, tanpa rilis baru.
+
 ## Unreleased — verifikasi PR #80 (siklus 6 increment 4: That Open Company, docs-only) PASS — 2026-12-31 17:4x WIB reviewer HOME-6
 
 - PR #80 `66c6340` (`979449b`, docs-only: `docs/COMPETITORS.md` §2.33 + CHANGELOG). Klaim dicek ke sumber resmi: pricing (1 credit = 1 USD; Free/Pro $100/24 bulan/top-up +5%/+10%/+15%; tarif People 0.18/jam, Cloud API 0.04, Frontend API 0.70, Runs 0.001 + 0.0002/dtk) dan Engine MIT + 542k+ npm downloads/790+ stars cocok; nuansa `engine_web-ifc` MPL-2.0 dicatat. Diff docs-only, kode tidak berubah sejak suite `caea968` (root 221/221, det 61/61). Tidak ada temuan.

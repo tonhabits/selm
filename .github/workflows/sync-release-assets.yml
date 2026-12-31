@@ -62,7 +62,15 @@ jobs:
           mapfile -t FILES < <(find "$STAGE" -maxdepth 1 -type f | sort)
           echo "companion files: ${#FILES[@]}"
           test "${#FILES[@]}" -eq 52
-          gh release upload "$TAG" "${FILES[@]}" --clobber --repo "${{ github.repository }}"
+          attempt=1
+          until gh release upload "$TAG" "${FILES[@]}" --clobber --repo "${{ github.repository }}"; do
+            if [ "$attempt" -ge 3 ]; then
+              echo "gh release upload failed after 3 attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+            attempt=$((attempt + 1))
+          done
 
       - name: Verify release asset total (>= 60)
         shell: bash

@@ -217,6 +217,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** LISP/.NET/VBA, GUI CAD penuh, IFC/STEP/IGES **import** (export STEP AP214 + 3MF ✅ 1.30.0, `docs/step-3mf-export.md`).
 - **Gap + prioritas:** **P1** STEP/3MF export ✅ 1.30.0 (lanjutan: STEP/IGES import); **P3** LISP subset.
 - **Sumber:** https://www.gstarcad.net/Eshop · https://www.gstarcad.net/Eshop_sem (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `gstarcad.net/Eshop` & `/Eshop_sem` cocok — subscription 1 tahun Standard **$209** (list $299), Professional **$279** ($399), Premium **$314** ($449); perpetual Standard **$524** (list $749), Professional **$664** ($949), Premium **$784** ($1.120); promo Natal "up to 30% off" berakhir 31 Des; versi Mac dioptimalkan Apple M1–M4, Linux tersedia, GstarCAD Mechanical 2027 + Houseplan 2.0; Premium menambah geometric/dimensional constraints + Parameters Manager, Professional menambah 3D modeling + dynamic block + IFC/STEP/IGES. Tidak ada koreksi.
 
 ### 2.21 QCAD Professional (RibbonSoft) — 2D CAD $48, dual license
 - **Kekuatan:** 2D CAD presisi (DXF native), blok/dimensi/layer, scripting ECMAScript/QtScript, Windows/macOS/Linux, **versi komunitas gratis (GPL v3)** dan **Pro proprietary**; ekosistem QCAD/CAM.

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor GstarCAD 2027 (§2.20) vs sumber resmi PASS — 2027-01-01 04:2x WIB reviewer HOME-6
+
+- Dicek ke gstarcad.net/Eshop + Eshop_sem: subscription $209/$279/$314, perpetual $524/$664/$784 (list $749/$949/$1.120), promo Natal up to 30% off s/d 31 Des, Mac M1–M4, Linux, Mechanical 2027, Houseplan 2.0, fitur constraints/3D/IFC/STEP/IGES — cocok. Ditambah baris verifikasi di §2.20; tidak ada koreksi.
+
 ## Unreleased — verifikasi klaim kompetitor ZWCAD (§2.19) vs sumber resmi PASS — 2027-01-01 03:5x WIB reviewer HOME-6
 
 - Dicek ke zwsoft.com/product/autocad-comparison: Standard $899, Professional $1.399 perpetual, maintenance opsional $180/$280 per tahun, no forced subscription, klaim 1,98x lebih cepat dari AutoCAD pada 500+ file DWG, format DWG/DXF/DGN/IFC — cocok. Ditambah baris verifikasi di §2.19; tidak ada koreksi.

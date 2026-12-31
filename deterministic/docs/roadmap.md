@@ -5,7 +5,7 @@
 - [x] Tool `selm.clash.check` (+ `{csv:true}`); API `GET /api/clash-check` 200 `{ok,summary,clashes,boxes}`, `GET /api/export/clashes.csv` 200 `text/csv; charset=utf-8` attachment `selm-clashes.csv`; `/api/state` tidak berubah; UI kartu Basis `#m5-clash` + `#btn-clash-run` + tabel 5 teratas + link CSV + catatan jujur "AABB, sudut dinding termasuk".
 - [x] `tests/clash-detection.test.js` 5/5 → root **201/201**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.34.0; live API root health 1.34.0.
 - [x] **Version bump 1.34.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.34.0.
-- [x] Rilis `v1.34.0-deterministic` — 60 aset (8 inti + 52 pendamping) + 4/4 `.sha256` + smoke GUI arsip (detail `docs/release-notes/v1.34.0.md`).
+- [x] Rilis `v1.34.0-deterministic` (target merge `721943d`, published **2026-12-31T02:01:15Z**, workflow `52883034843` success Linux + Windows) — 60 aset (8 inti + 52 pendamping) + 4/4 `.sha256` lolos (tar.gz 7.398.964 B `3136e6c8…`, zip 7.010.732 B `af0c0f67…`, selm-rs 5.616.736 B `f178d550…`, selm-gui 10.685.728 B `cca9e114…`), tar 11 entri glibc maks `GLIBC_2.35`, zip 9 entri tanpa `VCRUNTIME140`, smoke GUI arsip `SMOKE_GUI_OK` (screenshot 347.531 B; detail `docs/release-notes/v1.34.0.md`).
 - [x] Jujur: AABB kotak batas per elemen — **bukan** uji mesh eksak/boolean solid, bukan hard/clearance/duplicate, bukan federasi NWD; sudut dinding ikut terhitung karena ketebalan dinding 150 mm — alat bantu deteksi dini, bukan putusan model salah.
 
 ## Selesai di 1.33.0 (Steel connections lite + rilis)

@@ -171,6 +171,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Gap + prioritas:** **P2** DGN reader/export lite; **P2** geospatial context opsional (tetap local-first).
 - **Harga:** mulai **$2,656.00 USD** per 12-month Virtuoso subscription (1 license + 2 Keys untuk training/services); free trial; akses edukasi gratis.
 - **Sumber:** https://www.bentley.com/en/products/microstation/ (diakses 2026-12-30; diverifikasi via web fetch 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `bentley.com/en/products/microstation/` cocok — mulai **$2,656.00 USD** per **12-month Virtuoso subscription** (1 lisensi + 2 Keys untuk training/services); dukungan DGN native + import DWG/DXF/IFC, SHP, point cloud/reality mesh, geospatial context, konversi DGN ke iModel/iTwin, Bentley MCP Server. Tidak ada koreksi.
 
 ### 2.15 DraftSight (Dassault Systèmes) — 2D CAD DWG murah
 - **Kekuatan:** 2D CAD DWG/DXF/DGN, AutoLISP, harga rendah, Premium punya BIM module + STEP import + 3D; integrasi SOLIDWORKS PDM/CATIA.

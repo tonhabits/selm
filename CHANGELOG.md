@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor Bentley MicroStation (§2.14) vs sumber resmi PASS — 2027-01-01 05:5x WIB reviewer HOME-6
+
+- Dicek ke bentley.com/en/products/microstation: mulai $2,656.00 USD/12-month Virtuoso subscription (1 lisensi + 2 Keys), DGN/DWG/DXF/IFC/SHP/point cloud/iModel/iTwin, Bentley MCP Server — cocok. Ditambah baris verifikasi di §2.14; tidak ada koreksi.
+
 ## Unreleased — run reviewer steady-state `832f143`: suite penuh PASS + verifikasi klaim Allplan (§2.9) + harga resmi ditambahkan — 2027-01-01 06:3x WIB reviewer HOME-6
 
 - Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `832f143` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5120 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.

@@ -1,3 +1,7 @@
+## Unreleased — audit ulang arsip rilis v1.37.0 PASS
+
+- Reviewer HOME-6: 60 aset, 4/4 sha OK, tar 11 entri 1.37.0 glibc 2.35, zip 9 entri tanpa VCRUNTIME140, smoke GUI SMOKE_GUI_OK (347.593 B). v1.38.0 belum terbit. Docs-only.
+
 ## Unreleased — run reviewer steady-state: reverifikasi penuh 0d871cc PASS (61/61, VERIFY_OK 1.38.0), rilis 1.38.0 belum terbit
 
 - Reviewer HOME-6: root 221/221, deterministic 61/61, `verify.sh` VERIFY_OK dengan `web: SELM Deterministic 1.38.0` + `EVIDENCE_OK version=1.38.0`; versi 1.38.0 konsisten, aset CHANGELOG.md rilis v1.37.0 = 627.882 B = main (tanpa drift); increment 3b (rilis v1.38.0-deterministic 60 aset + 4/4 .sha256 + smoke) belum dimulai — builder worktree bersih. Docs-only.

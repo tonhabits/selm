@@ -1,3 +1,10 @@
+## Unreleased — verifikasi PR #69 gate workflow_dispatch PASS (catatan §9 selesai; rilis v1.37.0 60 aset 0 mismatch)
+
+- **PASS**: PR #69 `fix/release-assets-dispatch-gate` merged `61826fd` (`7b465af`); `main` = `61826fd`; 0 PR/issue terbuka; diff hanya workflow (2 baris kondisi) + CHANGELOG root/deterministic + spec; tanpa bump versi (tetap 1.37.0) dan tanpa rilis baru.
+- **Gate**: kedua langkah upload 8 aset inti di job `build` kini `inputs.ref == ''` (baris 210 & 227); YAML valid (`build` + `companion-assets`); dispatch dengan `ref` hanya mengunggah 52 pendamping; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- **Rilis `v1.37.0-deterministic` pasca unggah ulang `CHANGELOG.md`**: 60 aset; 8 inti tidak berubah (tar.gz `d26ce47d…`, zip `a4164198…`, selm-rs `1b666bf3…`, selm-gui `bbf53019…`); 52/52 pendamping digest+ukuran cocok blob `main` `61826fd` (0 mismatch); body 8.625 B = notes 8.624 B + 1 newline.
+- **Docs**: catatan verifikasi ditambahkan di `docs/release-assets-automation.md` §11 + CHANGELOG root & deterministic; docs-only, versi tidak di-bump.
+
 ## Unreleased — gate unggah 8 aset inti saat `workflow_dispatch` dengan `ref` (tindak lanjut catatan reviewer PR #68)
 
 - **Workflow `.github/workflows/release-archives.yml`**: langkah upload 8 aset inti di job `build` (`Attach native binaries to GitHub Release (Linux)` dan `Attach archive to GitHub Release`) kini ber-kondisi `inputs.ref == ''`; `workflow_dispatch` dengan `ref` (mis. `main`) hanya mengunggah 52 aset pendamping lewat job `companion-assets` dan tidak membangun ulang/menimpa 8 aset inti (checksum arsip rilis terverifikasi aman). Release event dan dispatch tanpa `ref` tidak berubah (8 inti + 52 pendamping = 60 aset).

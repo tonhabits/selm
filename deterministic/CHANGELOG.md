@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #69 gate workflow_dispatch PASS
+
+- Reviewer HOME-6: PR #69 merged `61826fd`; langkah upload 8 inti di-gate `inputs.ref == ''` (baris 210/227), YAML valid, --check 52; rilis v1.37.0 60 aset, 8 inti tidak berubah, 52/52 pendamping cocok main 61826fd (termasuk CHANGELOG.md), body == notes. Docs-only.
+
 ## Unreleased — gate unggah 8 aset inti saat `workflow_dispatch` dengan `ref`
 
 - **Workflow**: langkah upload 8 aset inti di job `build` di-gate `inputs.ref == ''`; `workflow_dispatch` dengan `ref` hanya mengunggah 52 pendamping lewat `companion-assets` tanpa menimpa aset inti/checksum; release event dan dispatch tanpa `ref` tidak berubah (60 aset). Docs `docs/release-assets-automation.md` §10; tanpa bump versi.

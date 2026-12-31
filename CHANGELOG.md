@@ -1,3 +1,9 @@
+## Unreleased — Siklus 6 kompetitor increment 5: xeokit SDK (docs-only)
+
+- `docs/COMPETITORS.md` — baris §1 + section §2.34 xeokit SDK (WebGL viewer BIM/AEC open source + xeokit Data Engine: engine WebGL sendiri, XKT compact, double-precision geometry koordinat global/GIS, frustum/LoD culling, format IFC 2x3/4.3, glTF, OBJ, STL, 3DXML, LAS/LAZ, CityJSON, XKT; PBR/X-ray/highlight, plan views/section planes/tree view/NavCube, measure distance/angle, 3D annotations, BCF viewpoints, clash detection + 3D zoning; Data Engine xeoIFC/xeoRVT/xeoSTEP, xeoVision) + gap row §3 + log Siklus 6 increment 5; 32 rival + SELM.
+- Harga/lisensi resmi (2026-12-31): SDK AGPL-3.0 gratis untuk proyek open source/riset/evaluasi (wajib open source); Commercial license proprietary untuk closed-source/SaaS (cloud/on-prem/air-gapped, direct support) harga quote via kontak (tidak dipublikasikan); Enterprise Suite + Data Engine penuh di infrastruktur sendiri + priority support + vulnerability management. Vendor Creoox AG (Liechtenstein); klaim resmi IFC Schependomlaan 49 MB → XKT 1,5 MB muat ~2–3 dtk.
+- Gap: P3 engine WebGL/XKT, double-precision GIS, point cloud LAS/LAZ, CityJSON, konversi xeoRVT/xeoSTEP; P2 kandidat viewer BCF viewpoints/pengukuran 3D lite di UI lokal; SELM sudah punya BCF 2.1 lite + clash AABB. Docs-only, tanpa bump versi/rilis.
+
 ## Unreleased — audit ulang arsip rilis `v1.30.0-deterministic` PASS — 2026-12-31 20:0x WIB reviewer HOME-6
 
 - 60 aset; 4/4 `.sha256` lolos (tar `9e103db8626d…` 7.385.194 B, zip `f950963eaa97…` 6.997.323 B, selm-rs `5a3ac767a2cc…` 5.616.752 B, selm-gui `5782c21e3e8a…` 10.685.736 B); tar 11 entri `selm-rs 1.30.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (347.447 B); notes 4.799 B == main, body = notes + bagian verifikasi builder. CHANGELOG/README aset snapshot rilis (non-blocking). Tidak ada temuan.

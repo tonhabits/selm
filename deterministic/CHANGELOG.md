@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #73 roof framing increment 2 PASS
+
+- Reviewer HOME-6: tests 5/5; probe identik — tool selm.roof.framing hash d6be3d562241, add +20 truss, takeoff 20/80/420.261/7.5647/3782.3453, verify ok, API+UI ada; selm.roof.add lama tetap. Belum bump versi. Docs-only.
+
 ## Unreleased — verifikasi klaim lisensi FreeCAD (§2.6) cocok + pra-review WIP roof framing increment 2
 
 - Reviewer HOME-6: wiki FreeCAD LGPL-2.1-or-later + docs CC-BY-3.0 cocok; WIP increment 2 (tools/API/takeoff/verify/schedule/nrm1, 9 berkas) terlihat konsisten, belum ada PR/UI. Docs-only.

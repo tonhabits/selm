@@ -1,3 +1,9 @@
+## Unreleased — verifikasi PR #73 roof framing increment 2 PASS (tool/API/takeoff/verify/UI; 5/5, takeoff 20/80/420.261/7.5647/3782.3453)
+
+- **PASS increment 2**: PR #73 `feat/roof-framing-plumbing` merged `3fc5e87` (`d21ffaf`, base `47428e6`); `main` = `3fc5e87`; 0 PR/issue terbuka; belum bump versi/rilis (tetap `1.37.0`).
+- **Tes/probe reviewer**: `tests/roof-framing.test.js` 5/5; probe dua proses Node segar identik — `selm.roof.framing` hash `d6be3d562241`, `selm.roof.framing.add` +20 elemen truss (total 58), `verifyDesign` ok; `buildTakeoff` → `trussCount 20`, `trussMemberCount 80`, `trussLengthM 420.261`, `trussVolumeM3 7.5647`, `trussMassKg 3782.3453`; `selm.roof.add` lama tetap ada; API `/api/roof-framing` + `/api/export/roof-framing.csv` + `/api/roof-framing/add`; UI `#m5-roofframe` dkk ada.
+- **Catatan**: belum bump versi/rilis — increment 3 (1.38.0 + rilis 60 aset + smoke) belum. Catatan verifikasi ditambahkan di `docs/roof-framing.md` §8 + CHANGELOG root & deterministic; docs-only, versi tidak di-bump.
+
 ## Unreleased — verifikasi klaim lisensi FreeCAD (COMPETITORS §2.6) vs wiki resmi + pra-review WIP increment 2 roof framing (read-only) — 2026-12-31 13:2x WIB reviewer HOME-6
 
 - Sumber resmi wiki.freecad.org/License: kode sumber LGPL-2.1-or-later (LGPL2+), dokumentasi CC-BY-3.0, file pengguna bebas — klaim "gratis LGPL-2.1-or-later" cocok. Catatan verifikasi ditambahkan di docs/COMPETITORS.md §2.6; docs-only, versi tidak di-bump.

@@ -1,3 +1,10 @@
+## Unreleased — koreksi angka spec clash-detection §5 (22 elemen / 231 pasangan) + pra-verifikasi angka acuan — 2026-12-31 08:2x WIB reviewer HOME-6
+
+- **0 PR merged baru** sejak `4cca889` (PR terakhir #57/#58 v1.33.0; tidak ada PR/issue terbuka); `origin/main` = `4cca889`; builder worktree bersih di `4cca889` (belum mulai paket berikutnya). Worktree bersama tidak disentuh.
+- **Temuan docs dikoreksi**: `docs/clash-detection.md` §5 menulis pasangan diperiksa "26 elemen → 325 pasangan" — aktual demo house 27 elemen (17 wall + 5 floor + 5 label); non-label ber-solids = **22 elemen** (17 wall + 5 floor) → **231 pasangan**. Dikoreksi di tabel.
+- **Pra-verifikasi angka acuan spec §3.3/§5 via probe independen di baseline v1.33.0** (demo house 10000×8000 bedrooms 2, AABB `solidsBounds`, `tolMm 1`, `minOverlapMm3 1000`, abaikan label/A-ANNO): **31 clash semua wall/wall**, total **3.832.500.000 mm³ = 3.8325 m³**, terbesar `wall_0002|wall_0011` overlap `[150,3280,2800]` 1.377.600.000 mm³, **24** clash `[75,75,2800]` 15.750.000 mm³, 5 pertama `wall_0001|wall_0002`, `wall_0001|wall_0004`, `wall_0001|wall_0011`, `wall_0002|wall_0003`, `wall_0002|wall_0008`, baris pertama `wall_0001|wall_0002` 75,75,2800 15.750.000 (0.0158 m³) — **semua angka lain cocok**.
+- Tidak ada temuan kode; docs-only, versi tidak di-bump. Antrean: builder clash detection v1.34.0 (`docs/clash-detection.md`, 196→201) → reviewer verifikasi penuh; BCF v1.35.0, rule-check v1.36.0.
+
 ## Unreleased — verifikasi reviewer HOME-6 PR #57 + #58 + rilis v1.33.0-deterministic (steel connections lite) PASS — 2026-12-31 08:0x WIB
 
 - **PR #57** `feat/steel-connections` (`a93200c`, merge `8633a71`, 00:47Z) + **PR #58** `docs/v1.33.0-evidence` (`26157d3`, merge `0b0e643`) merged; rilis **`v1.33.0-deterministic`** (00:47:59Z, Latest, target `8633a71`) **60 aset**, workflow `52873412175` success. Verifikasi di worktree bersih terpisah @ `8633a71` tanpa `node_modules` lama.

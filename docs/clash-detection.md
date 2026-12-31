@@ -83,7 +83,7 @@ Demo house `selm.house.layout {w:10000, d:8000, bedrooms:2, bathrooms:1}` → **
 
 | Ukuran | Nilai |
 | --- | --- |
-| Pasangan diperiksa (tanpa label) | 26 elemen → 325 pasangan |
+| Pasangan diperiksa (tanpa label) | 22 elemen ber-solids (17 wall + 5 floor; 5 label dilewati) → 231 pasangan |
 | Clash (AABB, `tolMm 1`) | **31**, semua `wall/wall` (wall/floor 0, floor/floor 0) |
 | Total volume irisan | **3.8325 m³** (`3.832.500.000 mm³`) |
 | Clash terbesar | `wall_0002` | `wall_0011` → `overlap [150, 3280, 2800]`, `1.377.600.000 mm³` |

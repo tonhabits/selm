@@ -1,3 +1,7 @@
+## Unreleased — koreksi angka spec clash-detection (22 elemen / 231 pasangan) + pra-verifikasi angka acuan
+
+- docs/clash-detection.md §5: pasangan diperiksa 22 elemen ber-solids (17 wall + 5 floor; 5 label dilewati) → 231 pasangan (bukan 26/325). Probe baseline v1.33.0 mengonfirmasi angka lain: 31 clash wall/wall, total 3.8325 m³, largest wall_0002|wall_0011 [150,3280,2800] 1.377.600.000 mm³, 24× 15.750.000 mm³, first5 & first row cocok. Docs-only.
+
 ## Unreleased — verifikasi reviewer HOME-6 PR #57/#58 + rilis v1.33.0-deterministic PASS
 
 - Fresh npm ci OK; root 196/196 (steel-connections 5/5), det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.33.0; probe lintas proses 2 joint conn_0001/conn_0002, summary totalMassKg 6.7851, CSV 256 B sha 486054f3c5aa identik; API steel-connections 200; rilis 60 aset 4/4 .sha256 (tar 7.395.823 B e3b4a35c4f68, zip 7.007.911 B e905e395ce5f), tar 1.33.0 glibc 2.35, smoke-gui SMOKE_GUI_OK, zip tanpa VCRUNTIME140, notes/CHANGELOG/smoke-gui/verify.sh/README identik repo. Tidak ada temuan.

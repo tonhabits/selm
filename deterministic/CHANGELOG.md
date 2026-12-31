@@ -1,3 +1,9 @@
+## Unreleased — verifikasi PR #88 (increment 3a: bump 1.39.0 + docs rilis) + suite penuh di main `6442818` PASS — 2026-12-31 16:4x UTC reviewer HOME-6
+
+- PR #88 `capy/bump-versi-1390-docs` merged `6442818` (30 berkas / +132 -39, docs+bump string versi): versi 1.39.0 seragam (package, Cargo.toml/Cargo.lock, CLI/MCP/web/recovery/GUI, launcher manifest + entry, release notes v1.39.0), tanpa perubahan kode produksi aplikasi.
+- Verifikasi mandiri di `6442818`: root `npm test` **226/226 pass**, `deterministic/scripts/verify.sh` → deterministic **62/62 pass**, `web: SELM Deterministic 1.39.0`, `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`, **VERIFY_OK**; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- Temuan P3 (docs) ditutup: `docs/bcf-viewer-measure.md` §8 ditambah baris bukti increment 3a. 0 PR/issue terbuka; latest release tetap `v1.38.0-deterministic` (tag/rilis 1.39.0 menyusul 3b). Tidak ada temuan blocking.
+
 ## Unreleased — SELM 1.39.0: viewer BCF viewpoints + pengukuran 3D lite (bump versi + docs rilis, increment 3a)
 
 - Fitur: `src/core/viewpoint-measure.js` + `bcf.js` `opts.viewpoints`, tool `selm.viewpoint.save/list/apply` + `selm.measure.distance/angle`, API `/api/viewpoints` + `/api/measures` + `/api/export/measures.csv`, UI kartu Basis `#m5-viewer`; `tests/bcf-viewer-measure.test.js` 5/5 → root **226/226**; demo house `vp_0001` hash `c5288f15b992`, distance `5000.0 mm (5.000 m)` hash `1c393cb7e99c`, angle `90.0°` hash `d3348bc05aa2`.

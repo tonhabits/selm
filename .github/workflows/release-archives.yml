@@ -207,7 +207,7 @@ jobs:
           path: dist/selm-${{ steps.ver.outputs.version }}-${{ matrix.platform }}.${{ matrix.archive }}
 
       - name: Attach native binaries to GitHub Release (Linux)
-        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && runner.os == 'Linux'
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && runner.os == 'Linux' && inputs.ref == ''
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -224,7 +224,7 @@ jobs:
           gh release upload "$TAG" "${FILES[@]}" dist/selm-rs.sha256 dist/selm-gui.sha256 --clobber --repo "${{ github.repository }}"
 
       - name: Attach archive to GitHub Release
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+        if: (github.event_name == 'release' || github.event_name == 'workflow_dispatch') && inputs.ref == ''
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

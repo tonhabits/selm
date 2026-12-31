@@ -1,3 +1,7 @@
+## Unreleased — run reviewer steady-state: 0 PR baru, reverifikasi `4c7a234` PASS (61/61, VERIFY_OK 1.37.0)
+
+- Reviewer HOME-6: 0 PR/issue terbuka, tanpa perubahan kode `deterministic/`; `origin/main` `4c7a234`; deterministic **61/61 pass**; `verify.sh` port 4991 **VERIFY_OK** (`web: SELM Deterministic 1.37.0`, `EVIDENCE_OK version=1.37.0 renders=10 gui=22 dwg=31/37`, native di-skip); versi tetap 1.37.0 (drift: tidak ada). Pra-review WIP bump 1.38.0 di worktree builder terlihat konsisten. Aset `CHANGELOG.md` rilis v1.37.0 tertinggal 2 commit docs dari main — sinkronisasi oleh builder. Docs-only.
+
 ## Unreleased — verifikasi PR #73 roof framing increment 2 PASS
 
 - Reviewer HOME-6: tests 5/5; probe identik — tool selm.roof.framing hash d6be3d562241, add +20 truss, takeoff 20/80/420.261/7.5647/3782.3453, verify ok, API+UI ada; selm.roof.add lama tetap. Belum bump versi. Docs-only.

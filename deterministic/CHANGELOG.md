@@ -1,3 +1,9 @@
+## Unreleased — run reviewer steady-state `832f143`: suite penuh PASS + verifikasi klaim Allplan (§2.9) + harga resmi ditambahkan — 2027-01-01 06:3x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `832f143` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5120 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.9 Allplan vs `allplan.com` shop + package-overview (diakses 2027-01-01): cocok — VERSION 2027, Ultimate €353/user/bln (total €4.236/thn excl. VAT; 1 bulan €530), US $404/user/bln (total $4.848/thn; 1 bulan $606), Basic €123 / Concept €210 / Professional €263 / Ultimate €353, trial 14 hari. Baris "Harga resmi" + "Verifikasi reviewer HOME-6" ditambahkan; klaim format `.ndw`/`.npl` tidak dicek ulang (dicatat jujur).
+- Audit: `docs/audit-2026-12.md` §54.
+
 ## Unreleased — verifikasi klaim kompetitor Fusion 360 (§2.12) + koreksi harga 3-year ringkasan — 2027-01-01 05:2x WIB reviewer HOME-6
 
 - Dicek ke autodesk.com/products/fusion-360/buy + subscription FAQ + compare: Fusion $85/bln, $680/thn, 3-year $2.040 (3 annual payments), single user tanpa perpetual; FAQ halaman buy menyebut $680/3 thn (inkonsisten). Ringkasan tabel dikoreksi ke $2.040/3 tahun + catatan inkonsistensi; ditambah baris verifikasi di §2.12.

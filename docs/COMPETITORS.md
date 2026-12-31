@@ -134,6 +134,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** IFC import umum, MEP engineering, sertifikasi buildingSMART.
 - **Gap + prioritas:** **P1** IFC import umum/OPEN BIM; **P2** MEP engineering (setelah blockout volumetrik).
 - **Sumber:** https://www.allplan.com/en-US/shop/products/allplan/allplan-ultimate · https://help.allplan.com/Allplan/2026-0/1034/Allplan/54320.htm (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2027-01-01, sumber resmi dicek ulang)**: **cocok** + **harga resmi ditambahkan** — halaman shop resmi kini menampilkan **VERSION 2027** dan harga per user excl. VAT: **Ultimate** 12 bulan **€353/bln** (total **€4.236/thn**; US **$404/bln**, total **$4.848/thn**), 1 bulan **€530/bln** (US **$606/bln**), 36 bulan sama dengan 12 bulan; tangga edisi resmi (`allplan.com/package-overview`): Basic **€123**, Concept **€210**, Professional **€263**, Ultimate **€353** per user per bulan. Trial 14 hari tersedia. Klaim kualitatif §2.9 (BIM AEC + IFC interface + dokumentasi + MEP) tetap konsisten; klaim format `.ndw`/`.npl`/IFC/DWG/DXF/PDF **tidak dicek ulang** di pass ini (halaman bantuan format tidak dibuka).
 
 ### 2.10 Vectorworks (Nemetschek)
 - **Kekuatan:** BIM + entertainment/landscape, IFC 2x3/4/4x3 buildingSMART certified.

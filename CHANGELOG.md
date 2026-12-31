@@ -1,3 +1,10 @@
+## Unreleased — implementasi increment 2 spec viewer BCF viewpoints + pengukuran 3D lite (plumbing/UI)
+
+- Tool (`src/agent/tools.js`): `selm.viewpoint.save`, `selm.viewpoint.list`, `selm.viewpoint.apply`, `selm.measure.distance`, `selm.measure.angle`; `selm.bcf.export` memakai kamera viewpoint tersimpan (map `topic.key → camera`).
+- API (`src/web/server.js`): `GET/POST /api/viewpoints`, `DELETE /api/viewpoints/:key`, `GET/POST/DELETE /api/measures`, `GET /api/export/measures.csv`; `GET /api/bcf/summary` + `/api/export/bcf` memakai `savedViewpointMap()` kamera viewpoint tersimpan.
+- UI (`src/web/public/index.html` + `app.js`): kartu `#m5-viewer` di tab Basis — tombol Simpan viewpoint, daftar viewpoint dengan Terapkan/Hapus (playback `view3d.az/el/zoom` + `draw3D()`), mode Ukur jarak/sudut via klik face (center AABB elemen), Clear ukur, tautan CSV, catatan jujur.
+- Tes `tests/bcf-viewer-measure.test.js` tetap 5 tes (tes ke-5 diperluas: wiring file UI/server/tools + runtime tool + HTTP probe endpoint); root **226/226 pass** (147 dtk). Belum bump versi/rilis (increment 3). Jujur: UI diverifikasi lewat wiring file + runtime/HTTP, bukan e2e browser headless.
+
 ## Unreleased — verifikasi PR #86 (increment 1 viewer BCF viewpoints + pengukuran 3D lite: core + 5 tes) PASS — 2026-12-31 22:2x WIB reviewer HOME-6
 
 - PR #86 `148c1a9` (`fbcf8ad`): `src/core/viewpoint-measure.js` baru (264 baris, 16 export), `src/core/bcf.js` integrasi `opts.viewpoints` + export `sha256Hex`/`xmlEscape`, `tests/bcf-viewer-measure.test.js` 5 tes, spec status increment 1. Tes fokus 5/5 pass; probe measureDistance 5000 mm / hash `1c393cb7e99c`, measureAngle 90° / hash `d3348bc05aa2`. Nuansa: circular import bcf.js ↔ viewpoint-measure.js (berfungsi di ESM, tes lulus). Sisa root 226 & det 62 turn berikut.

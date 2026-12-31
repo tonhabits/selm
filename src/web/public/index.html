@@ -537,6 +537,22 @@
                       <div class="hint">GUID topik turunan sha256 dari kunci topik, bukan GUID IFC · id elemen SELM ditulis di atribut IfcGuid (pemetaan lite, bukan IFC GlobalId) · tanpa snapshot PNG, tanpa komentar bertingkat, tanpa import BCF. Zip store-only; topik dari clash AABB dan sheet review cleared.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-viewer">
+                    <div class="panel-title">Viewer BCF &amp; ukur 3D <span id="viewer-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="viewer-summary" class="hint">—</div>
+                      <div id="vp-list"></div>
+                      <div id="measure-list"></div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-vp-save">Simpan viewpoint</button>
+                        <button class="btn ghost small" id="btn-measure-distance">Ukur jarak</button>
+                        <button class="btn ghost small" id="btn-measure-angle">Ukur sudut</button>
+                        <button class="btn ghost small" id="btn-measure-clear">Clear ukur</button>
+                        <a class="btn ghost small" id="link-measures-csv" href="/api/export/measures.csv" download>selm-measures.csv</a>
+                      </div>
+                      <div class="hint">Kamera ortogonal az/el/zoom lokal (proyeksi 2D canvas, bukan WebGL/perspektif) · titik ukur = center AABB elemen yang dipilih, tanpa snap vertex/edge · tanpa snapshot PNG/import BCF, bukan survey-grade.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-rulecheck">
                     <div class="panel-title">Rule check (lite) <span id="rulecheck-meta"></span></div>
                     <div class="m5-basis-list">

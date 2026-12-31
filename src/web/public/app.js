@@ -29,6 +29,10 @@ const state = {
   explode: 0,
   selectedId: null,
   isolatedId: null,
+  measureMode: null,
+  measurePoints: [],
+  viewpointsData: null,
+  measuresData: null,
   stressResults: {},
   layersVisible: {},
   view: "plan",
@@ -1217,7 +1221,7 @@ function init3D() {
     if (!view3d.drag) return;
     const d = view3d.drag;
     view3d.drag = null;
-    if (!d.moved) pickElementAt(e, d.key);
+    if (!d.moved) { if (state.measureMode) handleMeasureClick(e, d.key); else pickElementAt(e, d.key); }
     setTimeout(() => { view3d.paused = false; }, 900);
   });
   $("auto-rotate").addEventListener("change", (e) => { view3d.auto = e.target.checked; $("auto-rotate-deck").checked = e.target.checked; });
@@ -1546,6 +1550,12 @@ function initInspector() {
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
     if (e.target.closest?.("#btn-bcf-build")) { loadBcfCard(true); return; }
+    if (e.target.closest?.("#btn-vp-save")) { saveViewpoint(); return; }
+    if (e.target.closest?.("#btn-measure-distance")) { setMeasureMode("distance"); return; }
+    if (e.target.closest?.("#btn-measure-angle")) { setMeasureMode("angle"); return; }
+    if (e.target.closest?.("#btn-measure-clear")) { clearMeasures(); return; }
+    if (e.target.closest?.("[data-vp-apply]")) { applyViewpoint(e.target.closest("[data-vp-apply]").dataset.vpApply); return; }
+    if (e.target.closest?.("[data-vp-delete]")) { deleteViewpoint(e.target.closest("[data-vp-delete]").dataset.vpDelete); return; }
     if (e.target.closest?.("#btn-rule-check")) { loadRuleCheckCard(true); return; }
     if (e.target.closest?.("#btn-diff-baseline")) { setDiffBaseline(); return; }
     if (e.target.closest?.("#btn-diff-run")) { loadDiffCard(true); return; }
@@ -2381,6 +2391,7 @@ function renderBasis() {
   loadSteelConnCard(false);
   loadClashCard(false);
   loadBcfCard(false);
+  loadViewerCard(false);
   loadRuleCheckCard(false);
   loadDiffCard(false);
   loadRoofFrameCard(false);
@@ -2756,6 +2767,127 @@ async function loadBcfCard(report) {
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">BCF: ${esc(err.message)}</div>`;
   }
+}
+
+async function loadViewerCard(report) {
+  const host = $("viewer-summary");
+  if (!host) return;
+  try {
+    const [vdata, mdata] = await Promise.all([api("/api/viewpoints"), api("/api/measures")]);
+    if (!vdata || !vdata.ok) throw new Error((vdata && vdata.error) || "Viewpoints gagal");
+    if (!mdata || !mdata.ok) throw new Error((mdata && mdata.error) || "Measures gagal");
+    state.viewpointsData = vdata;
+    state.measuresData = mdata;
+    const vps = Array.isArray(vdata.viewpoints) ? vdata.viewpoints : [];
+    const ms = Array.isArray(mdata.measures) ? mdata.measures : [];
+    const vs = vdata.summary || {}, msSum = mdata.summary || {};
+    host.innerHTML = `<div class="b-item"><b>${esc(vps.length)}</b> viewpoint · hash ${esc(vs.hash || "—")} · <b>${esc(ms.length)}</b> ukur · hash ${esc(msSum.hash || "—")}${state.measureMode ? ` · mode ukur: ${esc(state.measureMode)} (${state.measurePoints.length} titik)` : ""}</div>`;
+    const vpList = $("vp-list");
+    if (vpList) {
+      vpList.innerHTML = vps.length
+        ? vps.map((v) => `<div class="b-item"><b>${esc(v.key)}</b> az ${esc((Number(v.az) * 180 / Math.PI).toFixed(0))}° · el ${esc((Number(v.el) * 180 / Math.PI).toFixed(0))}° · zoom ${esc(Number(v.zoom).toFixed(2))}× · ${esc(v.title || "")} <button class="btn ghost small" data-vp-apply="${esc(v.key)}">Terapkan</button> <button class="btn ghost small" data-vp-delete="${esc(v.key)}">Hapus</button></div>`).join("")
+        : '<div class="hint">Belum ada viewpoint tersimpan.</div>';
+    }
+    const mList = $("measure-list");
+    if (mList) {
+      mList.innerHTML = ms.length
+        ? ms.map((m) => `<div class="b-item"><b>${esc(m.kind)}</b> ${esc(m.formatted || "")} · hash ${esc(m.hash || "—")}</div>`).join("")
+        : '<div class="hint">Belum ada pengukuran 3D.</div>';
+    }
+    const meta = $("viewer-meta");
+    if (meta) meta.textContent = `${vps.length} viewpoint · ${ms.length} ukur`;
+    if (report) toast(`Viewer: ${vps.length} viewpoint · ${ms.length} ukur`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Viewer: ${esc(err.message)}</div>`;
+  }
+}
+
+async function saveViewpoint() {
+  try {
+    const body = { az: view3d.az, el: view3d.el, zoom: view3d.zoom, elements: state.selectedId ? [state.selectedId] : [] };
+    const data = await api("/api/viewpoints", { method: "POST", body: JSON.stringify(body) });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Simpan viewpoint gagal");
+    await loadViewerCard(false);
+    toast(`Viewpoint ${data.viewpoint.key} tersimpan`, "ok");
+  } catch (err) { toast(`Viewpoint: ${err.message}`, "err"); }
+}
+
+async function applyViewpoint(key) {
+  const vps = state.viewpointsData?.viewpoints || [];
+  const vp = vps.find((v) => v.key === key);
+  if (!vp) { toast("Viewpoint tidak ditemukan", "err"); return; }
+  view3d.az = Number(vp.az); view3d.el = Number(vp.el); view3d.zoom = Number(vp.zoom);
+  view3d.auto = false; syncAutoRotate(); syncCameraUI(); draw3D();
+  toast(`Viewpoint ${key} diterapkan`, "ok");
+}
+
+async function deleteViewpoint(key) {
+  try {
+    const data = await api(`/api/viewpoints/${encodeURIComponent(key)}`, { method: "DELETE" });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Hapus viewpoint gagal");
+    await loadViewerCard(false);
+    toast(`Viewpoint ${key} dihapus`, "ok");
+  } catch (err) { toast(`Viewpoint: ${err.message}`, "err"); }
+}
+
+function setMeasureMode(kind) {
+  state.measureMode = state.measureMode === kind ? null : kind;
+  state.measurePoints = [];
+  $("btn-measure-distance")?.classList.toggle("active", state.measureMode === "distance");
+  $("btn-measure-angle")?.classList.toggle("active", state.measureMode === "angle");
+  loadViewerCard(false);
+  toast(state.measureMode ? `Mode ukur ${kind}: klik ${kind === "distance" ? 2 : 3} elemen di viewport 3D` : "Mode ukur dibatalkan", "ok");
+}
+
+async function clearMeasures() {
+  try {
+    const data = await api("/api/measures", { method: "DELETE" });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Clear ukur gagal");
+    await loadViewerCard(false);
+    toast("Pengukuran dibersihkan", "ok");
+  } catch (err) { toast(`Ukur: ${err.message}`, "err"); }
+}
+
+function elementCenterById(id) {
+  const el = state.design?.elements?.find((e) => e.id === id);
+  if (!el) return null;
+  let min = null, max = null;
+  for (const solid of el.solids || []) {
+    for (const v of solid.vertices || []) {
+      const p = Array.isArray(v) ? v.slice(0, 3).map(Number) : [Number(v?.x), Number(v?.y), Number(v?.z)];
+      if (p.some((n) => !Number.isFinite(n))) continue;
+      if (!min) { min = p.slice(); max = p.slice(); }
+      else for (let i = 0; i < 3; i++) { if (p[i] < min[i]) min[i] = p[i]; if (p[i] > max[i]) max[i] = p[i]; }
+    }
+  }
+  if (!min) return null;
+  return [0, 1, 2].map((i) => Math.round((min[i] + max[i]) / 2 * 1e6) / 1e6);
+}
+
+async function handleMeasureClick(e, key = "main") {
+  const c = key === "5d" ? view3d.canvas5d : view3d.canvas;
+  if (!c) return;
+  const rect = c.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const faces = (key === "5d" ? view3d.pickFaces5d : view3d.pickFaces) || [];
+  let hit = null;
+  for (let i = faces.length - 1; i >= 0; i--) if (pointInPolygon(x, y, faces[i].pts)) { hit = faces[i]; break; }
+  if (!hit) { toast("Klik face elemen di viewport 3D", "err"); return; }
+  const pt = elementCenterById(hit.id);
+  if (!pt) { toast("Elemen tidak punya geometri", "err"); return; }
+  state.measurePoints = [...state.measurePoints, pt];
+  const need = state.measureMode === "angle" ? 3 : 2;
+  if (state.measurePoints.length < need) { loadViewerCard(false); return; }
+  try {
+    const body = { kind: state.measureMode, points: state.measurePoints };
+    const data = await api("/api/measures", { method: "POST", body: JSON.stringify(body) });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Ukur gagal");
+    state.measureMode = null; state.measurePoints = [];
+    $("btn-measure-distance")?.classList.remove("active");
+    $("btn-measure-angle")?.classList.remove("active");
+    await loadViewerCard(false);
+    toast(`Ukur ${data.measure.kind}: ${data.measure.formatted}`, "ok");
+  } catch (err) { state.measurePoints = []; toast(`Ukur: ${err.message}`, "err"); }
 }
 
 async function loadRuleCheckCard(report) {

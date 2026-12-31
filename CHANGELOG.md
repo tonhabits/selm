@@ -1,3 +1,8 @@
+## Unreleased — Siklus 6 increment 7 (docs-only): rival baru Dalux (§2.36) + gap §3 + log
+
+- `docs/COMPETITORS.md`: rival baru **Dalux** (Denmark) — BIM Viewer gratis + Field Basic gratis (snagging/task tak terbatas, pengguna tak terbatas) + produk berbayar quote via sales (Field QA/safety offline 24 bahasa, Box CDE, Tender, FM); 1,7 juta pengguna platform, Field 2,5 juta+ unduhan app; plugin Revit 2020–2027/Navisworks/Tekla/ArchiCAD, komentar + audit trail, impor clash Navisworks/Solibri, Solibri live connector/BCF, ukur 2D/point-to-point/laser/3-axis laser; gap P3 hosted/CDE/mobile/plugin/federasi/laser, P2 kandidat impor BCF/komentar + audit trail review lokal; tabel §1 jadi 34 rival + SELM; sumber resmi dalux.com diakses 2026-12-31.
+- Docs-only, tanpa kode/tes/versi baru; rilis `v1.39.0-deterministic` tetap 60 aset (sinkron CHANGELOG via workflow `sync-release-assets.yml`).
+
 ## Unreleased — rilis `v1.39.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip (increment 3b)
 
 - Rilis https://github.com/tonhabits/selm/releases/tag/v1.39.0-deterministic (tag/commit `a8546a1`, published **2026-12-31T17:04:31Z**, workflow `53004969870` success Linux + Windows): **60 aset** (8 inti + 52 pendamping), 4/4 `.sha256` lolos (tar.gz 7.448.545 B `1c873d50b03f…`, zip 7.061.260 B `f93df99281e7…`, `selm-rs` 5.616.736 B `222913c6c66b…`, `selm-gui` 10.685.736 B `15d7cadad2f9…`), tar 11 entri `selm-rs 1.39.0` glibc 2.35, zip 9 entri tanpa VCRUNTIME140, smoke GUI xvfb `SMOKE_GUI_OK` (347.534 B).

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor Sweet Home 3D (§2.23) vs sumber resmi PASS — 2026-12-31 22:0x WIB reviewer HOME-6
+
+- Dicek ke sweethome3d.com (license/download/features/translations) + SourceForge news: GPL v2+, versi penuh 10.000+ model/400 tekstur, berbayar Mac App Store & Microsoft Store (10.836 furnitur/423 tekstur), gratis SourceForge 100 furnitur/26 tekstur, Windows/macOS/Linux/iOS/Android + WebGL online, 29 bahasa, halaman unduh 7.5.17 — cocok. Nuansa: SourceForge news Okt 2026 mengumumkan 7.6.1 sementara halaman unduh masih 7.5.17. Ditambah baris verifikasi di §2.23; tidak ada koreksi.
+
 ## Unreleased — run reviewer HOME-6: verifikasi PR #85 (spec viewer BCF viewpoints + pengukuran 3D lite, docs-only) + suite penuh di main `d12c0ec` PASS — 2026-12-31 21:4x WIB
 
 - PR #85 `d12c0ec` (`dbeb346`, docs-only 4 berkas / +76 -1: `docs/bcf-viewer-measure.md` baru, gap row P2 xeokit → spec ✅, CHANGELOG). 0 PR/issue terbuka, tanpa bump versi/rilis (`v1.38.0-deterministic` tetap latest).

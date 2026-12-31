@@ -1,3 +1,7 @@
+## Unreleased — verifikasi penuh root 221/221 untuk increment 2 roof framing (main 2510b05) — 2026-12-31 13:5x WIB reviewer HOME-6
+
+- Suite root lengkap `npm test` di `main` `2510b05` (kode sama dengan `3fc5e87`/PR #73): **221/221 lulus, 0 gagal** — melengkapi verifikasi increment 2 yang sebelumnya hanya menjalankan `tests/roof-framing.test.js` 5/5. Catatan §8 `docs/roof-framing.md` diperbarui; docs-only, versi tidak di-bump.
+
 ## 1.38.0 — Roof framing lite (kuda-kuda kayu gable) + bump versi
 
 - **`src/core/roof-framing.js` (baru, tanpa dependensi/`node:crypto`)**: `TRUSS_DEFAULTS` beku (`spacingMm 600`, `memberW 90`, `memberH 200`, `timberDensityKgM3 500`, `maxTrusses 200`, `minSpanMm 600`, `layer "S-TRUSS"`, `hashLen 12`), `TRUSS_HONESTY_NOTES` 3 poin, `roofSpecOf`, `trussPositions`, `trussMembers` (tie + 2 rafter + king post), `roofFraming`, `roofFramingSummary` (hash 12 hex SHA-256 pure JS), `roofFramingToCSV` (header `truss,member,kind,x_mm,length_mm,volume_m3,mass_kg`), `validateRoofFraming`, `makeRoofFraming` (4 solid/truss, 8 vertex/solid).

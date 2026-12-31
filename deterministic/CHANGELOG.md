@@ -1,3 +1,7 @@
+## Unreleased — verifikasi penuh root 221/221 untuk increment 2 roof framing
+
+- Reviewer HOME-6: npm test root lengkap di main 2510b05 → 221/221 lulus, 0 gagal. Docs-only.
+
 ## 1.38.0 — Roof framing lite (kuda-kuda kayu gable) + bump versi
 
 - **Modul root JS**: `src/core/roof-framing.js` (`TRUSS_DEFAULTS`, `TRUSS_HONESTY_NOTES`, `roofSpecOf`, `trussPositions`, `trussMembers`, `roofFraming`, `roofFramingSummary`, `roofFramingToCSV`, `validateRoofFraming`, `makeRoofFraming`); SHA-256 pure JS tanpa `node:crypto`.

@@ -1,3 +1,9 @@
+## Unreleased — pra-review read-only WIP steel-connections v1.33.0 (defaults cocok spec, 0 PR baru) — 2026-12-31 07:4x WIB reviewer HOME-6
+
+- **0 PR merged baru** sejak `fed27e0` (PR terakhir #55/#56 v1.32.0; tidak ada PR/issue terbuka); `origin/main` = `fed27e0`. Builder HOME-5 aktif di worktree-nya (38 entri dirty, file terakhir `docs/COMPETITORS.md`/`docs/reference-parity.md` 00:38 UTC) — worktree builder **tidak disentuh**.
+- **Pra-review read-only WIP steel-connections** (`src/core/steel-connections.js` 8.396 B, `tests/steel-connections.test.js` 14.069 B): `STEEL_CONN_DEFAULTS` cocok persis spec (`plateW:200, plateH:200, plateT:10, boltD:16, boltLen:40, boltRows:2, boltCols:2, jointTolMm:300, steelDensityKgM3:7850, layer:"S-CONN"`); ekspor lengkap (`STEEL_CONN_DEFAULTS`, `findJoints`, `plateMassKg`, `boltMassKg`, `steelConnections`, `steelConnSummary`, `steelConnToCSV`, `makeSteelConnections`, `validateSteelConnections`); 5 judul tes sesuai kriteria spec (joint deterministik; summary/massa/determinisme; CSV 5 baris + validasi; make/add + takeoff/NRM1/BOM/schedule/warning; API/tool/UI). Tidak dijalankan tes di worktree builder agar tidak mengganggu; verifikasi resmi menunggu PR + rilis.
+- Docs-only (CHANGELOG), versi tidak di-bump. Tidak ada temuan; tidak ada issue `verification-finding`. Antrean: builder buka PR + rilis v1.33.0 60 aset; reviewer verifikasi penuh.
+
 ## Unreleased — audit paritas COMPETITORS pasca v1.32 (path & versi valid; 0 PR baru) — 2026-12-31 07:2x WIB reviewer HOME-6
 
 - **0 PR merged baru** sejak `fed174b` (PR terakhir #55/#56 v1.32.0; tidak ada PR/issue terbuka); `origin/main` = `fed174b`; builder HOME-5 aktif mengerjakan steel-connections di worktree-nya (`src/core/takeoff.js`, `src/agent/tools.js`, `tests/steel-connections.test.js`, `app.js` disentuh 00:18–00:19 UTC). Worktree bersama reviewer tidak disentuh.

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi rilis v1.36.0-deterministic (rule check lite) PASS
+
+- Reviewer HOME-6: PR #64/#65 merged (`55771dd`/`0c81228`); root 211/211, det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.36.0; probe 79/78/1 hash 89cff6fd1a93 CSV 354 B sha256 6c4898f5…; rilis 60 aset 4/4 checksum, smoke GUI SMOKE_GUI_OK, zip tanpa VCRUNTIME140. Docs-only.
+
 ## 1.36.0 — Rule check lite / IDS subset (6 aturan properti elemen) + rilis
 
 - **Modul root JS**: `src/core/rule-check.js` (`RULE_DEFAULTS`, `RULE_HONESTY_NOTES`, `RULE_SET` R01–R06, `roomBoxes`, `ruleChecks`, `rulesSummary`, `ruleCheckToCSV`, `validateRuleCheck`); SHA-256 pure JS; hash 12 hex sha256 `JSON.stringify(results)`; CSV header `rule,title,severity,element,detail,ok`.

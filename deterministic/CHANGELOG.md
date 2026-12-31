@@ -1,3 +1,7 @@
+## Unreleased — spec P2 `diffDesigns(a,b)` lokal (gap #30, target v1.37.0 root 211 → 216)
+
+- `docs/diff-designs.md`: `src/core/diff-designs.js` (elementDigest 12 hex, diffDesigns added/removed/changed, designDiffSummary hash 12 hex, diffDesignsCSV `change,id,fields`, validateDesignDiff), baseline di `project.artifacts["design-baseline"]`, tool `selm.diff.baseline`/`selm.diff.designs`, API `POST /api/diff-baseline` + `GET /api/diff-designs` + `/api/export/design-diff.csv`, kartu `#m5-diff`. Angka acuan diukur di `833dbd9`: self-diff hash `e3b0c44298fc`, mutasi 1/1/1 hash `760f4dc7849d` CSV 75 B, parametric w 11000 → 27→38 elemen added 11/changed 25 hash `eed7905572e6`. Docs-only; root 196/196.
+
 ## Unreleased — run reviewer HOME-6: baseline v1.33.0 reverifikasi penuh PASS (196/56/17, VERIFY_OK) + §7 spec clash-detection
 
 - Fresh `npm ci` (9 packages, 0 vuln) @ `4cca889`; root 196/196, deterministic 56/56, cargo 17/17, `verify.sh` port 4799 → VERIFY_OK 1.33.0 (`EVIDENCE_OK version=1.33.0 renders=10 gui=22 dwg=31/37`); tidak ada drift versi/rilis (v1.33.0 Latest, 60 aset); API root: feature-tree 200 / steel-connections 200, clash-check + bcf/summary + rule-check 404 (antrean).

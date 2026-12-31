@@ -202,4 +202,4 @@ file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/1
 
 - **Temuan:** dispatch run `52927179574` sukses mengunggah 52 pendamping, tetapi langkah upload memakai `a.path` sehingga `gh release upload` memakai basename `docs/release-notes/v1.38.0.md` → terunggah sebagai `v1.38.0.md` (bukan `release-notes-v1.38.0.md` sesuai allowlist).
 - **Perbaikan:** langkah upload men-staging tiap berkas ke `$STAGE/<a.name>` (nama dari `release-assets.mjs --json`, mis. `release-notes-v1.38.0.md`) lalu mengunggah `$STAGE/*`; jumlah tetap 52, verifikasi total ≥ 60 tetap. Aset `v1.38.0.md` dihapus dan `release-notes-v1.38.0.md` diunggah dari main final saat sinkron bukti rilis.
-- **Verifikasi:** YAML valid, `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`, seluruh 60 aset dicek digest vs main final 0 mismatch.
+- **Verifikasi:** YAML valid, `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; rerun final `52930700329` (head `54dfc6a`) **success** dengan staging baru → `release-notes-v1.38.0.md` terunggah, `v1.38.0.md` dihapus, total **60 aset**, 52/52 pendamping digest == main `54dfc6a` (0 mismatch), body 7.869 B == notes exact.

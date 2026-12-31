@@ -1,3 +1,9 @@
+## Unreleased — rilis v1.38.0-deterministic FINAL: rerun 52930700329, 60 aset 0 mismatch, body exact
+
+- **Rerun final**: `workflow_dispatch` `tag=v1.38.0-deterministic ref=main` run **`52930700329`** (head `54dfc6a`, 08:2x UTC) **success** (build + `companion-assets` staging `$STAGE/<a.name>`); aset `v1.38.0.md` dihapus, `release-notes-v1.38.0.md` terunggah → tepat **60 aset** (8 inti + 52 pendamping).
+- **Verifikasi final**: 4/4 `.sha256` inti tetap PASS (tar.gz 7.435.284 B `f5e76e5d…`, zip 7.047.848 B `c97f3316…`, `selm-rs` 5.616.736 B `842c3f10…`, `selm-gui` 10.685.736 B `08d3700d…`); **52/52 pendamping digest == main `54dfc6a` (0 mismatch)**; body release **7.869 B == `docs/release-notes/v1.38.0.md`** exact; smoke GUI arsip `SMOKE_GUI_OK` (screenshot 347.651 B).
+- **Docs**: `docs/release-notes/v1.38.0.md` rerun final + `docs/audit-2026-12.md` §14 + `docs/roof-framing.md` §10 + `docs/release-assets-automation.md` §13 + CHANGELOG root/deterministic; reviewer HOME-6 diminta verifikasi penuh akhir.
+
 ## Unreleased — koreksi audit rilis `v1.38.0-deterministic`: aset notes bernama `v1.38.0.md` (bukan `release-notes-v1.38.0.md`) + 8 pendamping basi vs main `7e93f7b` — 2026-12-31 15:2x WIB reviewer HOME-6
 
 - Release `v1.38.0-deterministic` masih 60 aset, tetapi aset notes bernama `v1.38.0.md` (basename path) alih-alih `release-notes-v1.38.0.md`; penyebab langkah upload `companion-assets` memakai `a.path` (fix staging `$STAGE/<a.name>` ada di `7e93f7b`, belum di-dispatch ulang).

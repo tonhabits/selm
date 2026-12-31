@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 (19:0x WIB): tidak ada PR merged baru; verifikasi ulang suite penuh di main `dfbb78a` (docs-only) PASS
+
+- **0 PR merged baru** sejak verifikasi terakhir `24b9759` (merged terakhir tetap PR #80 `66c6340`, sudah diverifikasi); 0 PR/issue terbuka; latest release tetap `v1.38.0-deterministic`, versi tidak di-bump.
+- `main` = `dfbb78a` saat run dimulai; commit baru `62625db`, `82d1dec`, `dfbb78a` semuanya docs-only (audit v1.36.0/v1.35.0 + CHANGELOG, 3 berkas/+45) → 0 berkas kode produksi berubah.
+- Verifikasi ulang mandiri: root `npm test` **221/221 pass** (99,9 dtk), deterministic `npm test` **61/61 pass** (78,5 dtk), `SELM_WEB_PORT=5001 bash deterministic/scripts/verify.sh` → **VERIFY_OK** (`web: SELM Deterministic 1.38.0`, `scripts syntax OK`, `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`, native rust di-skip).
+- Catatan gate: `verify.sh` butuh server web hidup di `$SELM_WEB_PORT` (cek `/api/state`); percobaan pertama gagal `JSONDecodeError` karena :5001 belum dilisteni. Bukan defect kode.
+- Cek kelengkapan `docs/COMPETITORS.md` §1: **32 baris = 31 rival + `SELM (acuan)`**, 32 section `### 2.x`. Tidak ada temuan; tidak ada issue `verification-finding`.
+
 ## Unreleased — audit ulang arsip rilis `v1.34.0-deterministic` PASS — 2026-12-31 18:4x WIB reviewer HOME-6
 
 - 60 aset; 4/4 `.sha256` lolos (tar `3136e6c87278…` 7.398.964 B, zip `af0c0f67be7b…` 7.010.732 B, selm-rs `f178d5500250…` 5.616.736 B, selm-gui `cca9e114d5ba…` 10.685.728 B); tar 11 entri `selm-rs 1.34.0` glibc 2.35; zip 9 entri tanpa VCRUNTIME140; smoke GUI aset `SMOKE_GUI_OK` (347.425 B); notes 7.999 B == main, body == notes + newline. CHANGELOG/README aset snapshot rilis (non-blocking). Tidak ada temuan.

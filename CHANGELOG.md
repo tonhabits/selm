@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #84 (siklus 6 increment 6: Qonic, docs-only) + klaim harga/lisensi PASS — 2026-12-31 21:4x WIB reviewer HOME-6
+
+- PR #84 `795457a` (`9977b25`, docs-only: COMPETITORS §2.35 Qonic + CHANGELOG). Klaim dicek ke qonic.com/pricing + help.qonic.com: cocok (Unlimited Users 10k m² Core €258/bln, tahunan €2.787; Coordination €103/Drawings €65/Planning €77/semua add-on €208; 645 token; 20k €419/168/105/126/1.047; 50k €796; 100k €1.293; 500k €3.989; Per User Core €123/bln/€1.323 thn, Coordination €49/Drawings €31/Planning €37/add-on €99; Free 1 full user, unlimited viewers, tanpa export/library customization/token). Ditambah baris verifikasi di §2.35; tidak ada koreksi.
+
 ## Unreleased — Siklus 6 kompetitor increment 6: Qonic (docs-only)
 
 - `docs/COMPETITORS.md` — baris §1 + section §2.35 Qonic (agentic IFC-native BIM platform browser: direct/object modelling, reusable components, parallel model versions, Qonic AI agents klasifikasi/properti/update data/clash/data-quality/rule/quantities/drawings/4D/issues, import IFC/Revit plugin atau dashboard/Rhino, export IFC + BCF, open API; add-on Coordination/Drawings/Planning) + gap row §3 + log Siklus 6 increment 6; 33 rival + SELM.

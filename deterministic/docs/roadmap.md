@@ -5,7 +5,7 @@
 - [x] Tool `selm.bcf.export` (+ `{format:"bcf"}` base64); API `GET /api/bcf/summary` 200 `{ok:true,summary}`, `GET /api/export/bcf` 200 `application/octet-stream` attachment `selm-issues.bcf` mulai `PK\u0003\u0004`; desain kosong 200 topik 0; `/api/state` tidak berubah; UI kartu Basis `#m5-bcf` + `#bcf-summary` + `#btn-bcf-build` + `#link-bcf-export` + 3 catatan jujur.
 - [x] `tests/bcf-lite.test.js` 5/5 → root **206/206**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.35.0; live API health 1.35.0.
 - [x] **Version bump 1.35.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.35.0.
-- [x] Rilis `v1.35.0-deterministic` — 60 aset (8 inti + 52 pendamping) + 4/4 `.sha256` + smoke GUI arsip (detail `docs/release-notes/v1.35.0.md`).
+- [x] Rilis `v1.35.0-deterministic` — (target `f9da0f47a544f79d9a9b053a6d32727325e587624d2d240fbd5b07e43fab5010`, published **2026-12-31T03:13:29Z**, workflow `52892198980` success Linux + Windows) **60 aset** (8 inti + 52 pendamping) + **4/4 `.sha256` lolos** (tar.gz **7.402.717 B** `a8427ba5d4a4…`, zip **7.012.952 B** `d8c0295104ab…`, `selm-rs` **5.616.736 B** `0c810f720eb7…`, `selm-gui` **10.685.728 B** `f87b5f395df9…`) + smoke GUI arsip `SMOKE_GUI_OK` (screenshot 347.534 B); detail `docs/release-notes/v1.35.0.md`.
 - [x] Jujur: BCF 2.1 lite — tanpa header `bcf.version` lengkap, tanpa komentar bertingkat/`<Comment>`, tanpa `<DocumentReference>`, tanpa snapshot PNG, tanpa federasi IFC, tanpa BCF API/import; GUID topik turunan sha256 bukan GUID IFC; id elemen SELM di `IfcGuid` (pemetaan lite); sudut dinding AABB ikut menjadi topik.
 
 ## Selesai di 1.34.0 (Clash detection deterministik + rilis)

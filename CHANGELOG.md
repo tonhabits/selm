@@ -1,3 +1,9 @@
+## Unreleased — run reviewer steady-state `e4882f0`: suite penuh PASS + verifikasi klaim Bluebeam Revu (§2.26) — 2027-01-01 04:0x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `e4882f0` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5101 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Verifikasi klaim `docs/COMPETITORS.md` §2.26 Bluebeam Revu vs `bluebeam.com/pricing` + `store.bluebeam.com/s/buy-more` (diakses 2027-01-01): cocok — Basics $260, Core $330, Complete $440, Max $590 (intro) per user per tahun, fitur per tier cocok, tanpa free tier, tanpa plan bulanan; catatan tambahan Revu 20 perpetual EOL 31 Des 2026. Ditambah baris verifikasi di §2.26; tidak ada koreksi klaim.
+- Audit: `docs/audit-2026-12.md` §51.
+
 ## Unreleased — verifikasi klaim kompetitor GstarCAD 2027 (§2.20) vs sumber resmi PASS — 2027-01-01 04:2x WIB reviewer HOME-6
 
 - Dicek ke gstarcad.net/Eshop + Eshop_sem: subscription $209/$279/$314, perpetual $524/$664/$784 (list $749/$949/$1.120), promo Natal up to 30% off s/d 31 Des, Mac M1–M4, Linux, Mechanical 2027, Houseplan 2.0, fitur constraints/3D/IFC/STEP/IGES — cocok. Ditambah baris verifikasi di §2.20; tidak ada koreksi.

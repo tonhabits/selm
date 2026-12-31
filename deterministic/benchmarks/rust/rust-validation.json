@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-29T14:48:17.152815+00:00",
-  "version": "1.35.0",
+  "version": "1.36.0",
   "cargoTest": {
     "ok": true,
     "passed": 17,
@@ -1065,7 +1065,7 @@
     "verifyRc": 1,
     "benchmarkRc": null,
     "web": {
-      "edition": "SELM Deterministic 1.35.0"
+      "edition": "SELM Deterministic 1.36.0"
     },
     "npmTest": {
       "pass": 57,

@@ -1546,6 +1546,7 @@ function initInspector() {
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
     if (e.target.closest?.("#btn-bcf-build")) { loadBcfCard(true); return; }
+    if (e.target.closest?.("#btn-rule-check")) { loadRuleCheckCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2376,6 +2377,7 @@ function renderBasis() {
   loadSteelConnCard(false);
   loadClashCard(false);
   loadBcfCard(false);
+  loadRuleCheckCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2747,6 +2749,33 @@ async function loadBcfCard(report) {
     if (report) toast(`BCF: ${s.topics ?? 0} topik · ${s.bytesLength ?? 0} B · hash ${s.hash}`, "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">BCF: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadRuleCheckCard(report) {
+  const host = $("rulecheck-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/rule-check");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Rule check gagal");
+    state.ruleCheckData = data;
+    const s = data.summary || {};
+    const results = Array.isArray(s.results) ? s.results : [];
+    const rows = results.map((r) => {
+      const ok = (r.failures || []).length === 0;
+      const fail = (r.failures || []).slice(0, 2).map((f) => `${esc(f.element)}: ${esc(f.detail)}`).join(" · ");
+      return `<div class="b-item"><b>${ok ? "✔" : "✘"} ${esc(r.id)}</b> ${esc(r.title)} · ${esc(r.checked ?? 0)} checked${ok ? "" : ` · ${esc(fail || "gagal")}`}</div>`;
+    }).join("");
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.rules ?? 0)}</b> aturan · <b>${esc(s.total ?? 0)}</b> cek · ${esc(s.passed ?? 0)} lolos · <b>${esc(s.failed ?? 0)}</b> gagal · hash ${esc(s.hash || "—")}</div>
+      <div class="b-item"><b>IDS subset</b> — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS · bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA) · luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum.</div>
+      ${rows}
+    </div>`;
+    const meta = $("rulecheck-meta");
+    if (meta) meta.textContent = `${s.passed ?? 0}/${s.total ?? 0} lolos · ${s.failed ?? 0} gagal`;
+    if (report) toast(`Rule check: ${s.passed ?? 0}/${s.total ?? 0} lolos · ${s.failed ?? 0} gagal · hash ${s.hash}`, s.failed ? "warn" : "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Rule check: ${esc(err.message)}</div>`;
   }
 }
 

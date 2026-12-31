@@ -1,3 +1,12 @@
+## 1.36.0 — Rule check lite / IDS subset (6 aturan properti elemen) + rilis
+
+- **Modul root JS**: `src/core/rule-check.js` (`RULE_DEFAULTS`, `RULE_HONESTY_NOTES`, `RULE_SET` R01–R06, `roomBoxes`, `ruleChecks`, `rulesSummary`, `ruleCheckToCSV`, `validateRuleCheck`); SHA-256 pure JS; hash 12 hex sha256 `JSON.stringify(results)`; CSV header `rule,title,severity,element,detail,ok`.
+- **Angka referensi**: demo house 10000×8000 bedrooms 2 bathrooms 1 (27 elemen) → **79 cek, 78 lolos, 1 gagal** (`wall_0005` pintu 700 mm < 800; koreksi spec: 17+4+4+5+27+22 = 79, bukan 80), hash `89cff6fd1a93`; CSV 7 baris 354 B sha256 `6c4898f563fb…`; kosong 6 aturan / 0 cek / `ok:true` hash `41e0a866e31e`, CSV 333 B sha256 `fb82f52aa245…`; `tests/rule-check.test.js` 5/5 → root **211/211**.
+- **Tool/API/UI**: `selm.rules.check` (`{format:"summary"|"csv"}`), `GET /api/rule-check` 200 `{ok:true,summary}`, `GET /api/rule-check.csv` 200 `text/csv` attachment `selm-rule-check.csv`, desain kosong 200 `ok:true`; kartu Basis `#m5-rulecheck` + `#rulecheck-summary` + `#rulecheck-list` + `#btn-rule-check` + `#link-rule-check-csv` + 3 catatan jujur; `/api/state` tidak berubah.
+- **Verifikasi**: root 211/211; deterministic **56/56**; cargo **17/17**; `deterministic/scripts/verify.sh` VERIFY_OK 1.36.0 (`web: SELM Deterministic 1.36.0`, `EVIDENCE_OK version=1.36.0 renders=10 gui=22 dwg=31/37`).
+- **Version bump 1.36.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.36.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.36.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.36.0.md`.
+- **Jujur**: IDS subset — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS; bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA); luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum.
+
 ## Unreleased — verifikasi rilis v1.35.0-deterministic (BCF 2.1 lite) PASS
 
 - Reviewer HOME-6: PR #61/#62/#63 merged (`f9da0f4`/`3616569`/`8928030`); root 206/206, det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.35.0; probe 31 topik/63 entri/53.654 B hash b10cfe475efb, review 343fa1c4eaaf; rilis 60 aset 4/4 checksum, smoke GUI SMOKE_GUI_OK, zip tanpa VCRUNTIME140. Docs-only.

@@ -537,6 +537,18 @@
                       <div class="hint">GUID topik turunan sha256 dari kunci topik, bukan GUID IFC · id elemen SELM ditulis di atribut IfcGuid (pemetaan lite, bukan IFC GlobalId) · tanpa snapshot PNG, tanpa komentar bertingkat, tanpa import BCF. Zip store-only; topik dari clash AABB dan sheet review cleared.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-rulecheck">
+                    <div class="panel-title">Rule check (lite) <span id="rulecheck-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="rulecheck-summary" class="hint">—</div>
+                      <div id="rulecheck-list"></div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-rule-check">Run rule check</button>
+                        <a class="btn ghost small" id="link-rule-check-csv" href="/api/rule-check.csv" download>selm-rule-check.csv</a>
+                      </div>
+                      <div class="hint"><b>IDS subset</b> — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS · bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA) · luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum. 6 aturan R01–R06; hasil bukan perizinan.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

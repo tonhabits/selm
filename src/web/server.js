@@ -20,6 +20,7 @@ import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeTo
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
 import { findClashes, clashSummary, clashToCSV, clashBoxes } from "../core/clash.js";
 import { bcfFromDesign, bcfSummary } from "../core/bcf.js";
+import { ruleChecks, rulesSummary, ruleCheckToCSV } from "../core/rule-check.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -663,6 +664,17 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           "content-length": bytes.length,
         });
         return res.end(bytes);
+      }
+
+      if (req.method === "GET" && path === "/api/rule-check") {
+        const summary = rulesSummary(runtime.project.design);
+        return sendJson(res, 200, { ok: true, summary: { ...summary, results: ruleChecks(runtime.project.design).results } });
+      }
+
+      if (req.method === "GET" && path === "/api/rule-check.csv") {
+        const csv = ruleCheckToCSV(runtime.project.design);
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-rule-check.csv"', "cache-control": "no-store" });
+        return res.end(csv);
       }
 
       if (req.method === "GET" && path === "/api/steel-connections") {

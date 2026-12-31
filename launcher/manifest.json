@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.35.0",
+  "latest": "1.36.0",
   "versions": [
+    {
+      "version": "1.36.0",
+      "tag": "v1.36.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2026-12-31T00:00:00Z",
+      "notes": "## SELM 1.36.0\n\n- **Rule check lite / IDS subset**: `src/core/rule-check.js` — `RULE_DEFAULTS` (`minWallHeightMm:2400`, `minDoorWidthMm:800`, `minWindowWidthMm:600`, `minRoomAreaM2:3.0`, `minBedroomAreaM2:6.0`), `RULE_HONESTY_NOTES` (3 poin), `RULE_SET` 6 aturan R01–R06, `roomBoxes` (bbox polygon lantai 4 titik), `ruleChecks` (R01 tinggi dinding, R02 lebar pintu, R03 lebar jendela, R04 luas ruang, R05 awalan layer, R06 material dikenal), `rulesSummary` (hash 12 hex sha256 JSON results), `ruleCheckToCSV` (header `rule,title,severity,element,detail,ok`), `validateRuleCheck` (3 cek). Tool `selm.rules.check` (`format:\"summary\"|\"csv\"`), API `GET /api/rule-check` + `GET /api/rule-check.csv` (attachment `selm-rule-check.csv`), kartu Basis `#m5-rulecheck` + `#btn-rule-check`, `tests/rule-check.test.js` 5/5 (root 211/211). Demo house 10000×8000 bedrooms 2 bathrooms 1 (27 elemen): **79 cek, 78 lolos, 1 gagal** — `wall_0005` pintu 700 mm < 800; R01 17/17, R02 4 (3 lolos/1 gagal), R03 4/4, R04 5/5, R05 27/27, R06 22/22; hash `89cff6fd1a93`; CSV 7 baris (header + 1 gagal + 5 ringkasan lolos). Desain kosong: 6 aturan, 0 cek, ok true.\n- Jujur: **IDS subset** — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS, bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA); luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum; 6 aturan tetap belum bisa dikonfigurasi pengguna lewat berkas.",
+      "assets": {
+        "linux-x86_64": "selm-1.36.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.36.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.35.0",
       "tag": "v1.35.0-deterministic",

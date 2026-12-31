@@ -8,6 +8,14 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.36.0 — Rule check lite / IDS subset + rilis
+
+- `src/core/rule-check.js` baru: `RULE_DEFAULTS`, `RULE_HONESTY_NOTES`, `RULE_SET` 6 aturan R01–R06, `roomBoxes`, `ruleChecks`, `rulesSummary` (hash 12 hex sha256 `JSON.stringify(results)`), `ruleCheckToCSV` (header `rule,title,severity,element,detail,ok`), `validateRuleCheck` (3 cek); SHA-256 pure JS tanpa `node:crypto`.
+- Demo house 10000×8000 bedrooms 2 bathrooms 1 (27 elemen): R01 17/17; R02 4 pintu → 1 gagal `wall_0005` `width=700 < 800`; R03 4/4; R04 5/5; R05 27/27; R06 22/22 → **79 cek, 78 lolos, 1 gagal** (`ok:false`), hash `89cff6fd1a93`; koreksi spec: 17+4+4+5+27+22 = 79 (bukan 80), dengan 1 gagal → passed 78. CSV 7 baris 354 B sha256 `6c4898f563fb…`; kosong 6 aturan / 0 cek / `ok:true` hash `41e0a866e31e`, CSV 333 B sha256 `fb82f52aa245…`.
+- Tool `selm.rules.check` (`{format:"summary"|"csv"}`); API `GET /api/rule-check` 200 `{ok:true,summary}` (memuat `results`), `GET /api/rule-check.csv` 200 `text/csv; charset=utf-8` attachment `selm-rule-check.csv`; kartu Basis `#m5-rulecheck` + `#rulecheck-summary` + `#rulecheck-list` + `#btn-rule-check` + `#link-rule-check-csv` + 3 catatan jujur; `/api/state` tidak berubah.
+- `tests/rule-check.test.js` 5/5 → root 211/211; deterministic 56/56; cargo 17/17; verify.sh VERIFY_OK 1.36.0; bump 1.36.0 + manifest latest 1.36.0; CHANGELOG + release-notes v1.36.0; rilis `v1.36.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`.
+- Jujur: IDS subset tanpa parser XML IDS, bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA), luas ruang bbox polygon lantai 4 titik, 6 aturan tetap belum bisa dikonfigurasi lewat berkas.
+
 ## SELM Deterministic 1.35.0 — BCF 2.1 lite export + rilis
 
 - `src/core/bcf.js` baru: `BCF_DEFAULTS`, `BCF_HONESTY_NOTES`, `bcfGuid`, `bcfTopicsFromClashes`, `bcfTopicsFromReview`, `bcfViewpoint`, `bcfMarkupXML`, `bcfFromDesign`, `bcfSummary`, `validateBcf`; SHA-256 pure JS; zip store-only via `zipStore` yang diekspor dari `step-3mf.js`; escape XML `& < > " '`.

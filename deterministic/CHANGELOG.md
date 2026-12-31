@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor Navisworks Manage (§2.24) vs sumber resmi PASS — 2027-01-01 06:5x WIB reviewer HOME-6
+
+- Dicek ke autodesk.com/products/navisworks/buy + compare: Manage $2,835/yr ($355/bln, 3 thn $8.500), Simulate $1,145/yr ($145/bln, 3 thn $3.440), Freedom gratis NWD/DWF, Clash Detective/Quantification/TimeLiner di Manage, Simulate tanpa Clash Detective — cocok. Ditambah baris verifikasi di §2.24; tidak ada koreksi.
+
 ## Unreleased — verifikasi klaim kompetitor DraftSight (§2.15) vs sumber resmi PASS — 2027-01-01 06:2x WIB reviewer HOME-6
 
 - Dicek ke draftsight.com/how-to-buy: Professional $299/yr, Premium $599/yr, Enterprise from $399/yr, trial 30 hari, promo 15% off, DWG/DXF/DGN, AutoLISP, STEP import/BIM module Premium — cocok. Ditambah baris verifikasi di §2.15; tidak ada koreksi.

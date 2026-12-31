@@ -258,6 +258,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** 4D TimeLiner (penjadwalan simulasi), NWD writer, agregasi multi-format, aplikasi mobile lapangan; clash detection baru AABB (bukan mesh eksak/hard-clearance-duplicate).
 - **Gap + prioritas:** **P1** clash detection deterministik AABB antar elemen ✅ 1.34.0 (`docs/clash-detection.md`; sisa: mesh eksak/hard-clearance-duplicate/federasi NWD); **P2** NWD (di luar fokus, format proprietary).
 - **Sumber:** https://www.autodesk.com/products/navisworks/buy · https://www.autodesk.com/products/navisworks/compare (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `autodesk.com/products/navisworks/buy` & `/compare` cocok — Manage **$2,835/yr** (bulanan $355, 3 tahun $8.500); Simulate **$1,145/yr** (bulanan $145, 3 tahun $3.440); Freedom gratis (NWD/DWF); Manage mencakup Clash Detective/interference checking, Quantification, 5D scheduling/TimeLiner, NWD/DWF publishing, BIM 360/AutoCAD coordination; Simulate tanpa Clash Detective. Tidak ada koreksi.
 
 ### 2.25 Solibri (Nemetschek) — BIM QA / rule-based model checking
 - **Kekuatan:** rule-based model checking (predefined → rule custom + clash detection matrix), IDS property/data validation, BCF issue management + CDE integrations, WebChecker + Autorun/Superrun (automation-ready), quantity/information takeoff (QTO/ITO), point cloud checking, company extensions, AI assistant (Premium), **Security+** air-gapped.

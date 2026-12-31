@@ -11,6 +11,7 @@ export const DEFAULT_RATES = {
   brick: 1_200_000,
   concrete: 1_500_000,
   wood: 6_000_000,
+  timber: 6_000_000,
   glass: 3_000_000,
   steel: 30_000_000,
   tile: 2_500_000,
@@ -31,6 +32,7 @@ export function phaseForElement(el) {
     case "column":
     case "beam":
     case "conn":
+    case "truss":
     case "wall":
     case "stair":
       return "structure";

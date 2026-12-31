@@ -1,6 +1,6 @@
 # Gap #31 — Roof framing lite (truss kayu/stick) deterministik
 
-Status: **in progress** — increment 1 (modul core `src/core/roof-framing.js` + `tests/roof-framing.test.js` 5/5) selesai 2026-12-31; plumbing tool/API/UI, versi 1.38.0, docs, dan rilis belum. Spec disusun reviewer HOME-6, 2026-12-31.
+Status: **in progress** — increment 1 (modul core + tes 5/5) dan increment 2 (plumbing tool/API/schedule/takeoff/verify + UI kartu `#m5-roofframe` + tes) selesai 2026-12-31; versi 1.38.0, docs rilis, dan rilis 60 aset belum. Spec disusun reviewer HOME-6, 2026-12-31.
 Target: **v1.38.0**, root **216 → 221/221** (`tests/roof-framing.test.js` 5/5). Tanpa mengubah perilaku fitur yang sudah ada.
 
 ## 1. Masalah
@@ -64,7 +64,7 @@ Geometri (dipakai apa adanya, **jangan** menyimpang):
 
 ### 3.2 Plumbing
 
-- **Tool**: `selm.roof.framing` (`{spacingMm?, csv?: boolean}`) → summary JSON atau `{ok:true, format:"csv", csv}`; `selm.roof.add` (`{spacingMm?, addToDesign?: boolean}`) → `{ok, added, summary}`; desain tanpa `roof` → `ok:true, added:0`.
+- **Tool**: `selm.roof.framing` (`{spacingMm?, csv?: boolean}`) → summary JSON atau `{ok:true, format:"csv", csv}`; **koreksi builder 2026-12-31:** nama `selm.roof.add` sudah dipakai tool lama untuk menambah elemen atap (planner agent bergantung padanya) → tool rangka diberi nama **`selm.roof.framing.add`** (`{spacingMm?, addToDesign?: boolean}`) → `{ok, added, summary}`; desain tanpa `roof` → `ok:true, added:0`.
 - **Schedule/takeoff**: `truss` → `phase: "structure"` (`phaseForElement`), `packageIdForElement` → **`roofing`**, takeoff `trussCount`, `trussMemberCount`, `trussLengthM`, `trussVolumeM3`, `trussMassKg` (4 desimal) + baris BOM **`Rangka atap kayu`**.
 - **Verify**: warning **non-blocking** `Roof framing outside roof bounds` bila solid kuda-kuda keluar bbox atap (toleransi `spacingMm`).
 - **API**: `GET /api/roof-framing` → 200 `{ok:true, summary, trusses:[{trussId, x, members:4}]}` (desain tanpa atap → `{ok:true, summary:{trusses:0,...}, trusses:[]}`); `GET /api/export/roof-framing.csv` → 200 `text/csv; charset=utf-8`, attachment **`selm-roof-framing.csv`**; `POST /api/roof-framing/add` → 200 `{ok, added, summary}`. **`/api/state` tidak ditambah payload baru.**

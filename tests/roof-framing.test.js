@@ -2,6 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
+import { buildTakeoff, buildBOM } from "../src/core/takeoff.js";
+import { phaseForElement } from "../src/core/schedule.js";
+import { packageIdForElement } from "../src/core/nrm1.js";
 import { buildParametricDesign } from "../src/core/parametric.js";
 import {
   TRUSS_DEFAULTS, TRUSS_HONESTY_NOTES, roofSpecOf, trussPositions, trussMembers,
@@ -106,7 +114,7 @@ test("roofFramingToCSV header, row count, bytes and sha256", () => {
   assert.equal(roofFramingToCSV({ elements: [] }), "truss,member,kind,x_mm,length_mm,volume_m3,mass_kg\n");
 });
 
-test("determinism across calls and reversed elements, empty design, and makeRoofFraming elements", () => {
+test("determinism across calls and reversed elements, empty design, and makeRoofFraming elements", async () => {
   const design = demoDesign();
   const a = roofFramingSummary(design);
   const b = roofFramingSummary(design);
@@ -131,4 +139,84 @@ test("determinism across calls and reversed elements, empty design, and makeRoof
   assert.equal(elements[0].solids.length, 4);
   assert.ok(elements[0].solids.every((s) => s.vertices.length === 8));
   assert.ok(elements.every((e) => e.solids.length === 4));
+
+  const rt = new SelmRuntime({ name: "Roof Framing Web", dataDir: await mkdtemp(join(tmpdir(), "selm-roof-framing-")), sketchupUrl: "http://127.0.0.1:1" });
+  const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+  try {
+    await rt.runTool("selm.parametric.update", { w: 11000 });
+    const tool = await rt.runTool("selm.roof.framing");
+    assert.equal(tool.ok, true);
+    assert.equal(tool.trusses, 20);
+    assert.equal(tool.members, 80);
+    assert.equal(tool.hash, "d6be3d562241");
+    assert.equal(tool.summary.hash, "d6be3d562241");
+    assert.equal(tool.validation.ok, true);
+    const csvTool = await rt.runTool("selm.roof.framing", { csv: true });
+    assert.equal(csvTool.ok, true);
+    assert.equal(csvTool.format, "csv");
+    assert.equal(csvTool.csv, roofFramingToCSV(design));
+    const preview = await rt.runTool("selm.roof.framing.add", { addToDesign: false });
+    assert.equal(preview.ok, true);
+    assert.equal(preview.added, 0);
+    assert.equal(preview.preview.length, 20);
+    const added = await rt.runTool("selm.roof.framing.add");
+    assert.equal(added.ok, true);
+    assert.equal(added.added, 20);
+    assert.equal(added.summary.trusses, 20);
+    assert.equal(added.report.ok, true);
+    assert.ok(!added.report.warnings.includes("Roof framing outside roof bounds"));
+    const truss = rt.project.design.elements.find((e) => e.type === "truss");
+    assert.equal(truss.layer, "S-TRUSS");
+    assert.equal(truss.solids.length, 4);
+    assert.equal(phaseForElement(truss), "structure");
+    assert.equal(packageIdForElement(truss), "roofing");
+    const takeoff = buildTakeoff(rt.project.design, rt.project.schedule);
+    assert.equal(takeoff.trussCount, 20);
+    assert.equal(takeoff.trussMemberCount, 80);
+    assert.ok(Math.abs(takeoff.trussLengthM - 420.261) < 0.002);
+    assert.ok(Math.abs(takeoff.trussVolumeM3 - 7.5647) < 0.002);
+    assert.ok(takeoff.trussMassKg > 3782 && takeoff.trussMassKg < 3783);
+    assert.equal(takeoff.quantities.trussCount, 20);
+    const bom = buildBOM(rt.project.design, rt.project.schedule).find((r) => r.part === "Rangka atap kayu");
+    assert.ok(bom);
+    assert.equal(bom.qty, 20);
+    assert.equal(bom.type, "truss");
+
+    const base = `http://127.0.0.1:${port}`;
+    const api = await (await fetch(`${base}/api/roof-framing`)).json();
+    assert.equal(api.ok, true);
+    assert.equal(api.summary.trusses, 20);
+    assert.equal(api.trusses.length, 20);
+    assert.deepEqual(api.trusses[0], { trussId: "truss_0001", x: -300, members: 4 });
+    const csvRes = await fetch(`${base}/api/export/roof-framing.csv`);
+    assert.equal(csvRes.status, 200);
+    assert.match(csvRes.headers.get("content-type") || "", /text\/csv/);
+    assert.equal(csvRes.headers.get("content-disposition"), 'attachment; filename="selm-roof-framing.csv"');
+    assert.equal(Buffer.byteLength(await csvRes.text()), 3711);
+    const post = await (await fetch(`${base}/api/roof-framing/add`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ spacingMm: 1200 }) })).json();
+    assert.equal(post.ok, true);
+    assert.equal(post.added, 10);
+    assert.equal(post.summary.trusses, 10);
+    const ui = await (await fetch(`${base}/`)).text();
+    for (const marker of ["m5-roofframe", "roofframe-summary", "roofframe-table", "btn-roofframe-run", "btn-roofframe-add", "link-roofframe-csv"]) {
+      assert.ok(ui.includes(marker), `UI missing ${marker}`);
+    }
+    const appjs = await (await fetch(`${base}/app.js`)).text();
+    assert.ok(appjs.includes("loadRoofFrameCard"));
+
+    const emptyRt = new SelmRuntime({ name: "Roof Empty", dataDir: await mkdtemp(join(tmpdir(), "selm-roof-empty-")), sketchupUrl: "http://127.0.0.1:1" });
+    try {
+      const emptyTool = await emptyRt.runTool("selm.roof.framing");
+      assert.equal(emptyTool.ok, true);
+      assert.equal(emptyTool.trusses, 0);
+      const emptyAdd = await emptyRt.runTool("selm.roof.framing.add");
+      assert.equal(emptyAdd.ok, true);
+      assert.equal(emptyAdd.added, 0);
+    } finally {
+      await rm(emptyRt.dataDir, { recursive: true, force: true });
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await rm(rt.dataDir, { recursive: true, force: true });
+  }
 });

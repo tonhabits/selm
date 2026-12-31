@@ -562,6 +562,21 @@
                       <div class="hint">Diff data elemen per id — bukan riwayat versi/merge. Baseline = salinan desain di project.artifacts (tanpa file disk/clock); fields type/name/layer/material/phase/params/solids; bukan diff geometris per-vertex, bukan sinkronisasi cloud, bukan auto-merge.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-roofframe">
+                    <div class="panel-title">Roof framing <span id="roofframe-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="roofframe-summary" class="hint">—</div>
+                      <div id="roofframe-table"></div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-roofframe-run">Run roof framing</button>
+                        <button class="btn ghost small" id="btn-roofframe-add">Add trusses</button>
+                        <a class="btn ghost small" id="link-roofframe-csv" href="/api/export/roof-framing.csv" download>selm-roof-framing.csv</a>
+                      </div>
+                      <div class="hint"><b>Generator geometri + takeoff kasar</b> — bukan desain struktur (tanpa cek lendutan/momen/kapasitas).</div>
+                      <div class="hint">Tanpa sambungan/baut, bracing/ikatan angin, gording/purlin, lisplang, atau penutup atap.</div>
+                      <div class="hint">Hanya kuda-kuda gable 2D dari params atap yang ada; bukan kuda-kuda hip/mansard/flat atau optimasi material.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

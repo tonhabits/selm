@@ -31,7 +31,7 @@ export function packageIdForElement(el) {
   if (t === "stair") return "stairs";
   if (t === "wall") return (m === "brick" || m === "glass") ? "facade" : "partitions";
   if (t === "window" || t === "door") return "windows";
-  if (t === "roof") return "roofing";
+  if (t === "roof" || t === "truss") return "roofing";
   if (t === "asset") {
     if (n.includes("car")) return "carstacker";
     if (n.includes("tree")) return "external";

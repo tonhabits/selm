@@ -1,3 +1,8 @@
+## Unreleased — run reviewer steady-state `9eb2140`: suite penuh PASS + spec gap P2 climate/sunpath/solar/comfort lite — 2027-01-01 02:5x WIB reviewer HOME-6
+
+- Tidak ada PR merged baru (PR #89 sudah PASS §40); `main` `9eb2140` = docs-only di atas rilis `v1.39.0-deterministic`. Verifikasi ulang: root 226/226, deterministic 62/62, `deterministic/scripts/verify.sh` (server :5073 dinyalakan dulu) → `VERIFY_OK` (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.
+- Spec baru `docs/epw-climate.md` (gap P2, Ladybug Tools §2.32): `src/core/climate.js` (sunPosition, sunPath, solarByOrientation, comfortMonths, climateSummary, climateToCSV, validateClimate), tool `selm.climate.summary`/`selm.climate.sun`, API `/api/climate` + `/api/climate/sunpath` + `/api/export/climate.csv`, kartu `#m5-climate`, `tests/climate.test.js` 5 tes (root 226 → 231/231, target v1.40.0).
+
 ## Unreleased — verifikasi klaim Chief Architect Premier (§2.22) + koreksi durasi trial — 2027-01-01 02:2x WIB reviewer HOME-6
 
 - Dicek ke chiefarchitect.com (subscription/offers/trial/premier): harga $1,995/yr ($166.25/bln, hemat 27%) atau $229/bln, promo $995 tahun pertama, rebate $100–$1.000, single-user, fitur cocok. Koreksi: trial gratis tanpa print/save/export/virtual tour dan FAQ menyatakan trial tidak kedaluwarsa; "2 minggu" adalah garansi uang kembali langganan tahunan (bukan durasi trial). Dikoreksi di COMPETITORS §2.22 + tabel + log siklus.

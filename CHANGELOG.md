@@ -1,3 +1,10 @@
+## Unreleased — run reviewer HOME-6: verifikasi PR #82 (ci sync-release-assets) + suite penuh di main `6ffbeaf` PASS + temuan docs P3 penomoran §2.13 — 2026-12-31 20:5x WIB
+
+- PR #82 `ci/sync-release-assets` merged `6ffbeaf` (`632567c`, 5 berkas / +130 -1: workflow baru + 1 tes + docs, tanpa bump versi). 0 PR/issue terbuka setelahnya; latest release tetap `v1.38.0-deterministic`.
+- Verifikasi mandiri di `6ffbeaf`: root `npm test` 221/221 pass, deterministic `npm test` **62/62** pass (+1 tes PR #82), `SELM_WEB_PORT=5002 bash deterministic/scripts/verify.sh` → `VERIFY_OK` (EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37; native rust di-skip).
+- Review workflow `.github/workflows/sync-release-assets.yml`: `workflow_dispatch` saja (repo SHA-256 aman), `contents: write` scoped, input lewat `env` (tidak ada interpolasi `${{ inputs }}` di shell), tarball bukan checkout, staging 52 nama aset + `test = 52`, `--clobber`, cek total ≥ 60, body opsional hanya bila `update_body=true`. Belum pernah di-dispatch nyata — dispatch pertama tetap perlu diverifikasi manual (dicatat jujur).
+- Temuan P3 docs: `docs/COMPETITORS.md` melewatkan §2.13 (dulu "SELM — posisi jujur", bergeser ke §2.16 pada siklus 2); isi utuh (33 section = 32 rival + SELM), tidak di-renumber agar rujukan §2.x lama tetap sah — ditambah baris penjelasan di header.
+
 ## Unreleased — verifikasi PR #82 (workflow sync 52 aset pendamping + body opsional) PASS — 2026-12-31 20:4x WIB reviewer HOME-6
 
 - PR #82 `6ffbeaf` (`632567c`): workflow baru `.github/workflows/sync-release-assets.yml` (input `tag`/`ref`/`update_body`, tarball tanpa checkout, staging `a.name`, upload clobber 52, cek total ≥60, update body opsional) + tes `release-assets.test.js` + docs §14. YAML valid; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; tes 6/6 pass. Nuansa: cek ≥60 tidak menolak aset ekstra. Tidak ada temuan.

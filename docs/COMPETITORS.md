@@ -6,6 +6,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 
 - **Terakhir diperbarui:** 2026-12-31 UTC (Siklus 6 berjalan — increment 1: Autodesk Forma Site Design, increment 2: TestFit, increment 3: Ladybug Tools, increment 4: That Open Company, increment 5: xeokit SDK; Siklus 5: 6 rival koordinasi/clash/model checking/markup PDF/BCF/data layer/PM — 32 rival + SELM)
 - **Sumber harga:** halaman resmi vendor, diakses 2026-12-30/31; USD/EUR list, tanpa pajak, bisa berubah.
+- **Penomoran section:** `### 2.13` sengaja dilewati (dulu "SELM — posisi jujur", digeser ke §2.16 saat rival siklus 2 masuk); nomor section tidak di-renumber agar rujukan §2.x di CHANGELOG/audit lama tetap sah. 33 section = 32 rival + SELM.
 - **Prinsip:** tidak ada klaim "setara" tanpa bukti; kekuatan rival diakui jujur; fokus SELM =
   deterministik, local-first, tanpa langganan, CLI/MCP/agent, 5D cost/EVM/NRM1, ekspor/impor terbuka.
 

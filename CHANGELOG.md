@@ -1,3 +1,9 @@
+## Unreleased — rilis `v1.38.0-deterministic` LENGKAP 60/60 aset, verifikasi penuh PASS (increment 3b selesai) — 2026-12-31 16:2x WIB reviewer HOME-6
+
+- **Release `v1.38.0-deterministic`** (target `423f755`, published 2026-12-31T07:34:13Z) kini **60 aset** (8 inti + 52 pendamping); kekurangan 8/60 sebelumnya teratasi via `workflow_dispatch` run `52927179574` (head `main`, success) memakai workflow pasca-PR #75.
+- **Audit aset (PASS)**: 4/4 `.sha256` lolos (tar.gz `f5e76e5d…` 7.435.284 B, zip `c97f3316…` 7.047.848 B, `selm-rs` `842c3f10…`, `selm-gui` `08d3700d…`); tar 11 entri `selm-rs 1.38.0` glibc maks 2.35; zip 9 entri tanpa `VCRUNTIME140`; smoke GUI arsip **SMOKE_GUI_OK** (347.560 B); pendamping sinkron (CHANGELOG 632.440 B, README 20.534 B, notes/body `v1.38.0` 5.819/5.820 B).
+- **Verifikasi `b7364bd`**: root `npm test` 221/221, deterministic 61/61, `verify.sh` **VERIFY_OK** (1.38.0, `EVIDENCE_OK renders=10 gui=22 dwg=31/37`); cargo tidak dijalankan (tidak ada perubahan `deterministic/rust`). Koreksi: `launcher/manifest.json` `releasedAt` 1.38.0 placeholder → `2026-12-31T07:34:13Z` (`tests/launcher.test.js` 8/8). Addendum §12 `docs/audit-2026-12.md`. Docs-only, versi tidak di-bump.
+
 ## Unreleased — rilis v1.38.0-deterministic belum lengkap (8/60 aset; workflow companion-assets gagal di 423f755, fix PR #75 merged 39d365f) — 2026-12-31 14:5x WIB reviewer HOME-6
 
 - Release `v1.38.0-deterministic` (target `423f755`, published 07:34:13Z) baru **8 aset inti**; 52 pendamping belum terunggah (termasuk smoke-gui.sh/notes/CHANGELOG/README/verify.sh). Workflow `52924397961` failure pada job companion-assets; fix PR #75 merged `39d365f` (`6891c38`), dispatch ulang belum dijalankan.

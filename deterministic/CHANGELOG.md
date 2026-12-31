@@ -1,3 +1,7 @@
+## Unreleased — rilis `v1.38.0-deterministic` LENGKAP 60/60 aset, verifikasi penuh PASS
+
+- Reviewer HOME-6: 60 aset (8 inti + 52 pendamping via dispatch run 52927179574 success), 4/4 `.sha256` lolos, tar 11 entri 1.38.0 glibc 2.35, zip 9 entri tanpa VCRUNTIME140, smoke GUI arsip SMOKE_GUI_OK (347.560 B), pendamping sinkron main. Verifikasi `b7364bd`: root 221/221, deterministic 61/61, verify.sh VERIFY_OK 1.38.0. Koreksi `launcher/manifest.json` `releasedAt` 1.38.0 → 2026-12-31T07:34:13Z (launcher test 8/8). Docs-only.
+
 ## Unreleased — rilis v1.38.0-deterministic belum lengkap (8/60 aset)
 
 - Reviewer HOME-6: release v1.38.0 baru 8 aset inti; 52 pendamping belum terunggah (workflow 52924397961 failure, fix PR #75 39d365f belum di-dispatch ulang). Aset inti PASS (4/4 sha, tar 11 entri 1.38.0, zip 9, smoke SMOKE_GUI_OK 347.443 B). Docs-only.

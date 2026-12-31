@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor SketchUp (§2.5) vs sumber resmi PASS — 2027-01-01 01:2x WIB reviewer HOME-6
+
+- Dicek ke sketchup.trimble.com/en/plans-and-pricing + sketchup.com: Pro Annual $33.25/bln/user (billed annually ≈ $399/thn), Studio Annual $71.58/bln/user (Windows only), Go $10.75/bln; fitur/format cocok. Ditambah baris verifikasi di §2.5; tidak ada koreksi.
+
 ## Unreleased — verifikasi kode rilis `v1.39.0-deterministic` di main `d6e67d4`: verify.sh VERIFY_OK + probe API/UI viewer PASS — 2027-01-01 00:5x WIB reviewer HOME-6
 
 - PR #89 `d6e67d4` docs-only (bukti rilis). `SELM_WEB_PORT=5050 bash deterministic/scripts/verify.sh` → VERIFY_OK (web 1.39.0, scripts syntax OK, EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37; det 62/62). Probe root: GET/POST /api/viewpoints (hash db2b0825cfd2, summary 0a96d9ab1bc9), POST/GET /api/measures distance 5000 mm hash 1c393cb7e99c + angle 90° hash d3348bc05aa2, 400 payload salah; UI #m5-viewer/vp-list/btn-vp-save/btn-measure-distance ada. Tidak ada temuan; rilis v1.39.0 final terverifikasi.

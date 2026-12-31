@@ -96,6 +96,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** Ruby API penuh, tekstur/gambar, dynamic components/scenes/LayOut, edit `.skp` in-place, 3D Warehouse.
 - **Gap + prioritas:** **P1** SKP importer root JS selesai 1.29.0 (`docs/skp-import.md`); **P2** Ruby API parity subset.
 - **Sumber:** https://sketchup.trimble.com/en/plans-and-pricing · https://ruby.sketchup.com/ (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `sketchup.trimble.com/en/plans-and-pricing` & `sketchup.com/en/plans-and-pricing` cocok — Pro Annual **$33.25/bln/user** (billed annually ≈ $399/thn), Studio Annual **$71.58/bln/user** (billed annually; Windows only), Go Annual $10.75/bln; fitur Ruby API/3D Warehouse/ekosistem ekstensi dan format `.skp`/DAE/OBJ/STL/GLB/DXF + IFC via plugin sesuai dokumentasi produk. Tidak ada koreksi.
 
 ### 2.6 FreeCAD (open source)
 - **Kekuatan:** parametric history, BIM Workbench IFC, TechDraw, Python API, gratis LGPL-2.1-or-later.

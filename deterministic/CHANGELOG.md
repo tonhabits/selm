@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #83 (retry/backoff upload sync aset) + rilis v1.38.0 sinkron 0 mismatch — 2026-12-31 21:0x WIB reviewer HOME-6
+
+- PR #83 `4b3688a` (`d4340d6`): upload workflow sync aset retry/backoff maks 3 percobaan (5 dtk, 10 dtk) + tes 6/6 + docs §15. YAML valid; `RELEASE_ASSETS_OK count=52`. Run nyata `52971376282` & `52974925803` success; release `v1.38.0-deterministic` 60 aset, 52/52 pendamping digest == main `4b3688a`, body 8.304 B. Tidak ada temuan.
+
 ## Unreleased — hardening retry upload workflow sync aset/body rilis
 
 - `.github/workflows/sync-release-assets.yml`: langkah upload `gh release upload` kini retry/backoff maks 3 percobaan (jeda 5 dtk, 10 dtk) — menangani `HTTP 500` transien yang sempat membuat 4 aset hilang sementara saat dispatch `52971256149`; rerun `52971376282` sukses memulihkan 60 aset.

@@ -6,7 +6,7 @@
       "version": "1.33.0",
       "tag": "v1.33.0-deterministic",
       "channel": "stable",
-      "releasedAt": "2026-12-31T00:00:00Z",
+      "releasedAt": "2026-12-31T00:47:59Z",
       "notes": "## SELM 1.33.0\n\n- **Steel connections lite (end plate + baut)**: `src/core/steel-connections.js` — `STEEL_CONN_DEFAULTS` (pelat 200×200×10 mm, 4× M16×40 per joint), `findJoints` (ujung balok → kolom terdekat dalam toleransi 300 mm, id `conn_0001…` urut beamId lalu start/end), `plateMassKg` 3,14 kg, `boltMassKg` 0,0631 kg, `steelConnections`/`steelConnSummary` (2 joint = 6,7851 kg, 8 baut = 0,5051 kg), `steelConnToCSV` (`piece,kind,profile,length_mm,qty,mass_kg`), `makeSteelConnections` (elemen `conn` layer `S-CONN` + blockout pelat 200×200×10), `validateSteelConnections`. Plumbing: `conn` → package NRM1 `frame`, takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg`, warning verify non-blocking, tool `selm.steel.connections`/`selm.steel.add`, API `GET /api/steel-connections` + `/api/export/steel-connections.csv` + `POST /api/steel-connections/add`, kartu Basis `#m5-steelconn` + badge `Joints: N` di inspector, `tests/steel-connections.test.js` 5/5 (root 196/196).\n- Jujur: takeoff geometrik (jumlah, volume, massa) dari dimensi yang diberikan — **bukan** design sambungan struktural (tanpa cek geser baut/tarik pelat/las/momen), bukan Tekla Connection Designer, dan CSV potongan **bukan** file `.nc1` DSTV biner.",
       "assets": {
         "linux-x86_64": "selm-1.33.0-linux-x86_64.tar.gz",

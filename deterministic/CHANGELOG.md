@@ -1,3 +1,7 @@
+## Unreleased — verifikasi rilis v1.35.0-deterministic (BCF 2.1 lite) PASS
+
+- Reviewer HOME-6: PR #61/#62/#63 merged (`f9da0f4`/`3616569`/`8928030`); root 206/206, det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.35.0; probe 31 topik/63 entri/53.654 B hash b10cfe475efb, review 343fa1c4eaaf; rilis 60 aset 4/4 checksum, smoke GUI SMOKE_GUI_OK, zip tanpa VCRUNTIME140. Docs-only.
+
 ## 1.35.0 — BCF 2.1 lite export (topic + viewpoint dari clash/review) + rilis
 
 - **Modul root JS**: `src/core/bcf.js` (`BCF_DEFAULTS`, `BCF_HONESTY_NOTES`, `bcfGuid`, `bcfTopicsFromClashes`, `bcfTopicsFromReview`, `bcfViewpoint`, `bcfMarkupXML`, `bcfFromDesign`, `bcfSummary`, `validateBcf`); SHA-256 pure JS; zip store-only via `zipStore` yang diekspor dari `step-3mf.js`; escape XML `& < > " '`; `MODEL_FORMATS` tetap 7 format.

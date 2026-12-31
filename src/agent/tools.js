@@ -50,6 +50,7 @@ import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV
 import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } from "../core/clash.js";
 import { BCF_DEFAULTS, BCF_HONESTY_NOTES, bcfFromDesign, bcfSummary, validateBcf } from "../core/bcf.js";
 import { RULE_DEFAULTS, RULE_HONESTY_NOTES, ruleChecks, rulesSummary, ruleCheckToCSV, validateRuleCheck } from "../core/rule-check.js";
+import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV, validateDesignDiff } from "../core/diff-designs.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -734,6 +735,41 @@ export function buildTools(runtime) {
       validation,
       defaults: { ...RULE_DEFAULTS },
       honestyNotes: RULE_HONESTY_NOTES.slice(),
+    };
+  });
+
+  add("selm.diff.baseline", "Capture or clear the design baseline snapshot (project.artifacts[design-baseline]) for local elementId diff.", {
+    type: "object",
+    properties: { clear: { type: "boolean" } },
+  }, async (args = {}) => {
+    if (args.clear === true) {
+      delete runtime.project.artifacts[DIFF_DEFAULTS.baselineKey];
+      return { ok: true, elements: 0, cleared: true };
+    }
+    const snapshot = JSON.parse(JSON.stringify(runtime.project.design));
+    runtime.setArtifact(DIFF_DEFAULTS.baselineKey, snapshot);
+    return { ok: true, elements: snapshot.elements.length, cleared: false };
+  });
+
+  add("selm.diff.designs", "Diff current design against stored baseline per elementId (added/removed/changed fields); returns summary JSON + diff, or { csv: true } returns CSV.", {
+    type: "object",
+    properties: { csv: { type: "boolean" } },
+  }, async (args = {}) => {
+    const baseline = runtime.project.artifacts[DIFF_DEFAULTS.baselineKey];
+    if (!baseline) return { ok: false, error: "no baseline" };
+    const diff = diffDesigns(baseline, runtime.project.design);
+    if (args.csv === true) {
+      return { ok: true, format: "csv", csv: diffDesignsCSV(diff) };
+    }
+    const summary = designDiffSummary(baseline, runtime.project.design);
+    return {
+      ...summary,
+      ok: true,
+      format: "summary",
+      summary,
+      diff,
+      validation: validateDesignDiff(diff),
+      defaults: { ...DIFF_DEFAULTS, fields: [...DIFF_DEFAULTS.fields] },
     };
   });
 

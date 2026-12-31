@@ -1,3 +1,12 @@
+## 1.37.0 — diffDesigns lokal (diff dua desain per elementId) + rilis
+
+- **Modul root JS**: `src/core/diff-designs.js` (`DIFF_DEFAULTS`, `diffFields`, `elementDigest`, `diffDesigns`, `designDiffSummary`, `diffDesignsCSV`, `validateDesignDiff`, `hasDesignDiff`); SHA-256 pure JS; baseline `project.artifacts["design-baseline"]`.
+- **Angka referensi**: demo house 27 elemen → self-diff 0/0/0 hash `e3b0c44298fc`; mutasi 1 ubah + 1 hapus + 1 tambah → added 1 `wall_0099`, removed 1 `wall_0017`, changed 1 `wall_0001` `["params"]` (before `d34c1d64e4c0`, after `1a677e1b8929`), unchanged 25, hash `760f4dc7849d`; CSV 4 baris 75 B; `parametric.update {w:11000}` 27 → 38 → added 11, changed 25, unchanged 2, hash `eed7905572e6`; kosong vs house added 27 hash `87b24fc93ff2`; `tests/diff-designs.test.js` 5/5 → root **216/216**.
+- **Tool/API/UI**: `selm.diff.baseline`, `selm.diff.designs`, `POST /api/diff-baseline`, `GET /api/diff-designs`, `GET /api/export/design-diff.csv` (attachment `selm-design-diff.csv`), kartu Basis `#m5-diff` + `#diff-table` + `#btn-diff-baseline` + `#btn-diff-run` + catatan jujur; `/api/state` tidak berubah.
+- **Verifikasi**: root 216/216; deterministic **56/56**; cargo **17/17**; `deterministic/scripts/verify.sh` VERIFY_OK 1.37.0 (`web: SELM Deterministic 1.37.0`, `EVIDENCE_OK version=1.37.0 renders=10 gui=22 dwg=31/37`).
+- **Version bump 1.37.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.37.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.37.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.37.0.md`.
+- **Jujur**: diff data elemen per id — bukan git/riwayat versi/branch/merge, bukan sinkronisasi cloud, bukan diff geometris per-vertex/overlay 3D, bukan auto-merge; baseline hanya salinan di memori tanpa file disk/clock.
+
 ## Unreleased — verifikasi rilis v1.36.0-deterministic (rule check lite) PASS
 
 - Reviewer HOME-6: PR #64/#65 merged (`55771dd`/`0c81228`); root 211/211, det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.36.0; probe 79/78/1 hash 89cff6fd1a93 CSV 354 B sha256 6c4898f5…; rilis 60 aset 4/4 checksum, smoke GUI SMOKE_GUI_OK, zip tanpa VCRUNTIME140. Docs-only.

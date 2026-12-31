@@ -1,3 +1,12 @@
+## Selesai di 1.37.0 (diffDesigns lokal + rilis)
+
+- [x] `src/core/diff-designs.js`: `DIFF_DEFAULTS`, `diffFields`, `elementDigest`, `diffDesigns`, `designDiffSummary`, `diffDesignsCSV`, `validateDesignDiff`, `hasDesignDiff`; SHA-256 pure JS; baseline `project.artifacts["design-baseline"]`.
+- [x] Demo house 27 elemen: self-diff 0/0/0 hash `e3b0c44298fc`; mutasi 1 ubah `wall_0001.params.height` 2800→3000 + hapus `wall_0017` + tambah `wall_0099` → added 1/removed 1/changed 1 hash `760f4dc7849d` CSV 4 baris 75 B; `parametric.update {w:11000}` 27 → 38 → added 11/changed 25/unchanged 2 hash `eed7905572e6`; kosong vs house added 27 hash `87b24fc93ff2`; elemen dibalik identik.
+- [x] Tool `selm.diff.baseline`/`selm.diff.designs`; API `POST /api/diff-baseline` + `GET /api/diff-designs` + `GET /api/export/design-diff.csv`; kartu Basis `#m5-diff` + `#diff-summary` + `#diff-table` + `#btn-diff-baseline` + `#btn-diff-run` + `#link-diff-csv` + catatan jujur; `/api/state` tidak berubah.
+- [x] `tests/diff-designs.test.js` 5/5 → root **216/216**; deterministic 56/56; cargo 17/17; `verify.sh` VERIFY_OK 1.37.0; live API health 1.37.0.
+- [x] **Version bump 1.37.0** + rilis `v1.37.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.37.0.md`.
+- [x] Jujur: diff data elemen per id — bukan git/riwayat versi/branch/merge, bukan sinkronisasi cloud, bukan diff geometris per-vertex/overlay 3D, bukan auto-merge; baseline salinan memori tanpa file disk/clock.
+
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 
 - [x] `src/core/rule-check.js`: `RULE_DEFAULTS` (`minWallHeightMm: 2400`, `minDoorWidthMm: 800`, `minWindowWidthMm: 600`, `minRoomAreaM2: 3.0`, `minBedroomAreaM2: 6.0`), `RULE_HONESTY_NOTES`, `RULE_SET` 6 aturan R01–R06, `roomBoxes` (bbox polygon lantai 4 titik), `ruleChecks`, `rulesSummary` (hash 12 hex sha256 `JSON.stringify(results)`), `ruleCheckToCSV` (header `rule,title,severity,element,detail,ok`), `validateRuleCheck` (3 cek).

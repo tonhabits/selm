@@ -242,11 +242,16 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout companion asset source
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref || github.event.release.tag_name || inputs.tag }}
-          fetch-depth: 1
+      - name: Download companion asset source (SHA-256 repo safe, no actions/checkout)
+        shell: bash
+        env:
+          REF: ${{ inputs.ref || github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/${{ github.repository }}/archive/${REF}.tar.gz" -o src.tar.gz
+          tar -xzf src.tar.gz --strip-components=1
+          rm -f src.tar.gz
+          ls deterministic/package.json
 
       - name: Verify companion allowlist (52 files)
         shell: bash

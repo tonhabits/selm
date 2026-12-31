@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #86 (increment 1 viewer BCF viewpoints + pengukuran 3D lite: core + 5 tes) PASS — 2026-12-31 22:2x WIB reviewer HOME-6
+
+- PR #86 `148c1a9` (`fbcf8ad`): `src/core/viewpoint-measure.js` baru (264 baris, 16 export), `src/core/bcf.js` integrasi `opts.viewpoints` + export `sha256Hex`/`xmlEscape`, `tests/bcf-viewer-measure.test.js` 5 tes, spec status increment 1. Tes fokus 5/5 pass; probe measureDistance 5000 mm / hash `1c393cb7e99c`, measureAngle 90° / hash `d3348bc05aa2`. Nuansa: circular import bcf.js ↔ viewpoint-measure.js (berfungsi di ESM, tes lulus). Sisa root 226 & det 62 turn berikut.
+
 ## Unreleased — implementasi increment 1 spec viewer BCF viewpoints + pengukuran 3D lite (core + 5 tes)
 
 - `src/core/viewpoint-measure.js` — modul core pure JS deterministik: `VIEWPOINT_DEFAULTS`, `VIEWPOINT_HONESTY_NOTES`, `boundsCenter`, `orbitCamera`/`cameraToOrbit` (kamera ortogonal dari az/el/zoom/target), `viewpointFromDesign`, `viewpointsSummary`, `validateViewpoints`, `bcfViewpointWithCamera`, `parseBcfViewpoint`, `facePoint`, `measureDistance`, `measureAngle`, `measuresSummary`, `measuresToCSV`, `validateMeasures`.

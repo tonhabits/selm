@@ -115,6 +115,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum:** render Cycles/EEVEE, `.blend` native, full DCC modeling.
 - **Gap + prioritas:** **P1** ekspor `.blend`/glTF material texture embedding; **P2** render Cycles (di luar fokus; path tracer PBR Rust sudah ada).
 - **Sumber:** https://www.blender.org/about/license/ (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `blender.org/about/license/` & `blender.org/features/` cocok — Blender gratis/open source **GPL v2 atau lebih baru** (Cycles Apache 2.0), DCC 3D lengkap dengan Cycles path tracer, Python API/bpy, format `.blend`/glTF/GLB/OBJ/STL/FBX + IFC via addon sesuai dokumentasi produk. Tidak ada koreksi.
 
 ### 2.8 Tekla Structures (Trimble)
 - **Kekuatan:** BIM struktur baja/beton, detailing, fabrication, IFC2x3/4/4.3 export ke Trimble Connect.

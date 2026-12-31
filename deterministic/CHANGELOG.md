@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor Blender (§2.7) vs sumber resmi PASS — 2027-01-01 01:5x WIB reviewer HOME-6
+
+- Dicek ke blender.org/about/license + features: GPL v2 atau lebih baru (Cycles Apache 2.0), Cycles path tracer, Python API/bpy, format .blend/glTF/GLB/OBJ/STL/FBX + IFC via addon — cocok. Ditambah baris verifikasi di §2.7; tidak ada koreksi.
+
 ## Unreleased — verifikasi klaim kompetitor SketchUp (§2.5) vs sumber resmi PASS — 2027-01-01 01:2x WIB reviewer HOME-6
 
 - Dicek ke sketchup.trimble.com/en/plans-and-pricing + sketchup.com: Pro Annual $33.25/bln/user (billed annually ≈ $399/thn), Studio Annual $71.58/bln/user (Windows only), Go $10.75/bln; fitur/format cocok. Ditambah baris verifikasi di §2.5; tidak ada koreksi.

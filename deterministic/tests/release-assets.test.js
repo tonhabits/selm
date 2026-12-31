@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   COMPANION_SOURCES,
@@ -45,6 +45,23 @@ test("release-assets: companionManifest is deterministic and sorted", () => {
   assert.equal(first.sha256, second.sha256);
   assert.equal(first.bytes, second.bytes);
   assert.match(first.sha256, /^[0-9a-f]{64}$/);
+});
+
+test("release-assets: sync workflow uploads 52 companions and verifies 60 total", () => {
+  const wf = readFileSync(join(repoRoot, ".github/workflows/sync-release-assets.yml"), "utf8");
+  for (const needle of [
+    "workflow_dispatch:",
+    "sync-release-assets-${{ inputs.tag }}",
+    "release-assets.mjs --check",
+    'test "${#FILES[@]}" -eq 52',
+    'gh release upload "$TAG" "${FILES[@]}" --clobber',
+    '[ "$COUNT" -lt 60 ]',
+    "update_body",
+    'gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file "$NOTES"',
+  ]) {
+    assert.ok(wf.includes(needle), `missing workflow fragment: ${needle}`);
+  }
+  assert.ok(!wf.includes("actions/checkout"));
 });
 
 test("release-assets: mapping rules for release notes, scripts, root docs and launcher", () => {

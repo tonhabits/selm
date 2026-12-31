@@ -503,6 +503,17 @@
                       <div class="hint">PDF 1.4 lembar garis deterministik (index, plan, elevasi, section; Helvetica base-14 F1/F2; tanpa timestamp) — 2 halaman default A3. <b>Bukan</b> paritas visual pdf.rs: tanpa axon/raster/bayangan/hatch/dimensi otomatis, tanpa PDF/A; footprint = bbox mesh, label di centroid.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-steelconn">
+                    <div class="panel-title">Steel connections <span id="steelconn-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="steelconn-summary" class="hint">—</div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" data-steelconn-add>Add connections</button>
+                        <a class="btn ghost small" id="link-steelconn-csv" href="/api/export/steel-connections.csv" download>selm-steel-connections.csv</a>
+                      </div>
+                      <div class="hint">Takeoff geometrik — bukan cek kekuatan sambungan. End plate 200×200×10 + 4× M16×40 per joint; CSV potongan, bukan DSTV .nc1 biner.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

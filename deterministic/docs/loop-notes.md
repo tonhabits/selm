@@ -8,6 +8,13 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.33.0 — Steel connections lite (end plate + baut) + rilis
+
+- `src/core/steel-connections.js` baru: `STEEL_CONN_DEFAULTS`, `findJoints`, `plateMassKg`, `boltMassKg`, `steelConnections`, `steelConnSummary`, `steelConnToCSV`, `makeSteelConnections`, `validateSteelConnections`; elemen `conn` layer `S-CONN` + blockout pelat 200×200×10.
+- Referensi 2 kolom baja 300×300×2800 di (0,0)/(5800,0) + balok baja 200×300 start [0,0] end [5800,0] z 2500: 2 joint (`conn_0001` start / `conn_0002` end); plate 3,14 kg; bolt 0,0631 kg; 2 pelat / 8 baut; plateMassKg 6,28; boltMassKg 0,5051; totalMassKg 6,7851; CSV 5 baris (header + 4 data) 256 B sha256 `486054f3c5aa…`.
+- Plumbing: `conn` → NRM1 `frame`, phase structure, takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg`, BOM `Sambungan baja`, warning verify non-blocking `Steel connection outside beam/column bounds`; tool `selm.steel.connections`/`selm.steel.add`, API `GET /api/steel-connections` + `GET /api/export/steel-connections.csv` + `POST /api/steel-connections/add`, kartu `#m5-steelconn` + badge `Joints: N`.
+- `tests/steel-connections.test.js` 5/5 → root 196/196; deterministic 56/56; cargo 17/17; verify.sh VERIFY_OK 1.33.0; bump 1.33.0 + manifest latest 1.33.0; CHANGELOG + release-notes v1.33.0; rilis `v1.33.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip; jujur: takeoff geometrik, bukan cek kekuatan sambungan, CSV bukan DSTV `.nc1` biner.
+
 ## SELM Deterministic 1.32.0 — Feature tree deterministik (project browser) + rilis
 
 - `src/core/feature-tree.js` baru: `FEATURE_TREE_KINDS`, `buildFeatureTree`, `flattenFeatureTree`, `searchFeatureTree`, `featureTreeSummary`, `featureTreeToCSV`, `toggleFeatureGroup`; SHA-256 pure JS (tanpa `node:crypto`) supaya `/core/feature-tree.js` bisa diimpor browser; grup layer urut `Object.keys(design.layers)` lalu unknown alfabetis, daun urut id, `(no layer)`.

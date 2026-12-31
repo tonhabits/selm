@@ -46,11 +46,27 @@ import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.j
 import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
+import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
 
 const num = (v, d) => (v === undefined || v === null || v === "" ? d : Number(v));
+
+function steelOpts(args = {}) {
+  const opts = {};
+  for (const key of ["plateW", "plateH", "plateT", "boltD", "boltLen", "boltRows", "boltCols", "jointTolMm", "steelDensityKgM3"]) {
+    if (args[key] !== undefined && args[key] !== null && args[key] !== "") opts[key] = num(args[key], STEEL_CONN_DEFAULTS[key]);
+  }
+  if (args.layer) opts.layer = String(args.layer);
+  return opts;
+}
+
+function ensureSteelLayer(design, layer = STEEL_CONN_DEFAULTS.layer) {
+  if (!design.layers) design.layers = {};
+  if (!design.layers[layer]) design.layers[layer] = { color: "#6c7a89", visible: true };
+  return design.layers;
+}
 
 async function writeArtifact(runtime, key, content, ext) {
   const slug = (runtime.project.name || "selm").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "selm";
@@ -562,6 +578,61 @@ export function buildTools(runtime) {
     const report = verifyDesign(runtime.project.design);
     if (!report.ok) return { ok: false, error: "verifyDesign failed after layer toggle", errors: report.errors || [], report };
     return { ok: true, layer, visible: updated.visible, layers: runtime.project.design.layers, report };
+  });
+
+  add("selm.steel.connections", "Summarize deterministic steel end-plate connections (joints, plates, bolts, mass) for the current design; { csv: true } returns a piece CSV.", {
+    type: "object",
+    properties: {
+      csv: { type: "boolean" },
+      plateW: { type: "number" }, plateH: { type: "number" }, plateT: { type: "number" },
+      boltD: { type: "number" }, boltLen: { type: "number" },
+      boltRows: { type: "number" }, boltCols: { type: "number" },
+      jointTolMm: { type: "number" }, steelDensityKgM3: { type: "number" },
+      layer: { type: "string" },
+    },
+  }, async (args = {}) => {
+    const opts = steelOpts(args);
+    if (args.csv === true) {
+      const result = steelConnections(runtime.project.design, opts);
+      return { ok: true, format: "csv", csv: steelConnToCSV(result) };
+    }
+    const result = steelConnections(runtime.project.design, opts);
+    const validation = validateSteelConnections(result);
+    return { ok: validation.ok, ...result.summary, summary: result.summary, pieces: result.pieces, validation };
+  });
+
+  add("selm.steel.add", "Add deterministic end-plate + bolt connection elements (type conn, layer S-CONN) at beam/column joints via addElements, then rebuild schedule and verify.", {
+    type: "object",
+    properties: {
+      addToDesign: { type: "boolean" },
+      plateW: { type: "number" }, plateH: { type: "number" }, plateT: { type: "number" },
+      boltD: { type: "number" }, boltLen: { type: "number" },
+      boltRows: { type: "number" }, boltCols: { type: "number" },
+      jointTolMm: { type: "number" }, steelDensityKgM3: { type: "number" },
+      layer: { type: "string" },
+    },
+  }, async (args = {}) => {
+    const opts = steelOpts(args);
+    const elements = makeSteelConnections(runtime.project.design, opts);
+    const summary = steelConnSummary(runtime.project.design, opts);
+    if (args.addToDesign === false) {
+      return { ok: true, added: 0, count: 0, elements: [], preview: elements, summary, report: verifyDesign(runtime.project.design) };
+    }
+    if (elements.length) ensureSteelLayer(runtime.project.design, opts.layer);
+    const added = addElements(runtime.project.design, elements);
+    const schedule = runtime.rebuildSchedule();
+    const report = verifyDesign(runtime.project.design);
+    const ids = added.map((e) => e.id);
+    return {
+      ok: report.ok,
+      added: added.length,
+      count: added.length,
+      elements: added,
+      elementIds: ids,
+      cost: schedule.elements.filter((e) => ids.includes(e.id)).reduce((s, e) => s + e.cost, 0),
+      summary,
+      report,
+    };
   });
 
   add("selm.blender.status", "Check whether Blender is installed for the headless bridge (script-only when absent).", { type: "object", properties: {} }, async () => blenderStatus());

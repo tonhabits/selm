@@ -65,6 +65,7 @@ const state = {
   sheetLoaded: null,
   sheetReview: null,
   featureTreeData: null,
+  steelConnData: null,
   resetArmed: false,
   resetTimer: null,
   lastM5Paint: 0,
@@ -734,6 +735,9 @@ function renderInspector() {
   const progress = sched ? Math.max(0, Math.min(1, (state.day - sched.startDay) / Math.max(1, sched.endDay - sched.startDay))) : 0;
   const phaseEnd = sched ? Math.max(...(state.schedule?.elements || []).filter((x) => x.phase === sched.phase).map((x) => x.endDay), sched.endDay) : 0;
   const floatDays = sched ? Math.max(0, phaseEnd - sched.endDay) : 0;
+  const jointCount = (el.type === "beam" || el.type === "column")
+    ? (state.steelConnData?.joints || []).filter((j) => j.beamId === el.id || j.columnId === el.id).length
+    : null;
   const fields = [];
   const numField = (key, label, val, step = 10) => fields.push(`<div class="field"><label>${esc(label)}</label><input type="number" data-insp-param="${key}" value="${Number(val) || 0}" step="${step}"></div>`);
   const selField = (key, label, val, options) => fields.push(`<div class="field"><label>${esc(label)}</label><select data-insp-param="${key}">${options.map((o) => `<option value="${esc(o)}" ${o === val ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></div>`);
@@ -757,6 +761,7 @@ function renderInspector() {
         ${sched ? `<span class="meta-chip">Hari ${sched.startDay}–${sched.endDay}</span><span class="meta-chip">${fmtIDR(sched.cost)}</span>` : ""}
         <span class="meta-chip">${esc(pkg.name)}</span>
         <span class="meta-chip">${(el.solids || []).length} solids</span>
+        ${jointCount !== null && state.steelConnData ? `<span class="meta-chip">Joints: ${jointCount}</span>` : ""}
       </div>
       ${sched ? `<div class="insp-5d">
         <div class="kv"><span>Package</span><b>${esc(pkg.name)}</b></div>
@@ -1538,6 +1543,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-step-build")) { loadStep3mfCard(true); return; }
     if (e.target.closest?.("#btn-tf3-build")) { loadStep3mfCard(true); return; }
     if (e.target.closest?.("#btn-pdf-build")) { loadPdfJsCard(true); return; }
+    if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2365,6 +2371,7 @@ function renderBasis() {
   loadSkpCard(false);
   loadStep3mfCard(false);
   loadPdfJsCard(false);
+  loadSteelConnCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2646,6 +2653,44 @@ async function loadPdfJsCard(report) {
     if (report) toast(`PDF JS: ${s.pages} halaman · ${s.bytesLength} B · hash ${s.hash}`, "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">PDF JS: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadSteelConnCard(report) {
+  const host = $("steelconn-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/steel-connections");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Steel connections gagal");
+    state.steelConnData = data;
+    const s = data.summary || {};
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.joints ?? 0)}</b> joints · ${esc(s.plates ?? 0)} plates · ${esc(s.bolts ?? 0)} bolts · <b>${Number(s.totalMassKg ?? 0).toFixed(4)}</b> kg</div>
+      <div class="b-item">Plate ${Number(s.plateMassKg ?? 0).toFixed(4)} kg · bolts ${Number(s.boltMassKg ?? 0).toFixed(4)} kg · ${esc((data.joints || []).length)} joint rows</div>
+      <div class="b-item">Takeoff geometrik — bukan cek kekuatan sambungan. CSV potongan, bukan DSTV .nc1 biner.</div>
+    </div>`;
+    const meta = $("steelconn-meta");
+    if (meta) meta.textContent = `${s.joints ?? 0} joints · ${Number(s.totalMassKg ?? 0).toFixed(4)} kg`;
+    if (report) toast(`Steel connections: ${s.joints ?? 0} joint · ${s.bolts ?? 0} baut · ${Number(s.totalMassKg ?? 0).toFixed(4)} kg`, "ok");
+    renderInspector();
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Steel connections: ${esc(err.message)}</div>`;
+  }
+}
+
+async function addSteelConnections() {
+  const btn = document.querySelector("[data-steelconn-add]");
+  if (btn) btn.disabled = true;
+  try {
+    const res = await api("/api/steel-connections/add", { method: "POST", body: JSON.stringify({}) });
+    if (!res || !res.ok) throw new Error((res && (res.error || (res.errors || []).join("; "))) || "Add connections gagal");
+    await refreshState();
+    await loadSteelConnCard(true);
+    toast(`Steel connections: ${res.added} elemen ditambahkan`, "ok");
+  } catch (e) {
+    toast(`Steel connections: ${e.message}`, "err");
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 

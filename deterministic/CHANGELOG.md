@@ -1,3 +1,9 @@
+## Unreleased — Siklus 6 kompetitor increment 6: Qonic (docs-only)
+
+- `docs/COMPETITORS.md` — baris §1 + section §2.35 Qonic (agentic IFC-native BIM platform browser: direct/object modelling, reusable components, parallel model versions, Qonic AI agents klasifikasi/properti/update data/clash/data-quality/rule/quantities/drawings/4D/issues, import IFC/Revit plugin atau dashboard/Rhino, export IFC + BCF, open API; add-on Coordination/Drawings/Planning) + gap row §3 + log Siklus 6 increment 6; 33 rival + SELM.
+- Harga resmi (2026-12-31): Free plan (1 full user, unlimited viewers, proyek/model terbatas, tanpa export/kustomisasi library, add-on hanya sample + proyek pertama, tanpa token); Unlimited Users 10.000 m² Core €258/bln (tahunan €2.787/thn), Coordination €103, Drawings €65, Planning €77, semua add-on €208/bln, 645 token/bln; 20.000 m² €419/bln, 50.000 m² €796/bln, 100.000 m² €1.293/bln, 500.000 m² €3.989/bln; Per User (≤10.000 m²) Core €123/bln (€1.323/thn), Coordination €49, Drawings €31, Planning €37, semua add-on €99/bln; harga EUR tanpa VAT; token top-up mulai €50.
+- Gap: P3 BIM authoring browser/AI agents/parallel model versions/plugin Revit-Rhino/4D simulation; P2 kandidat IDS validation lebih lengkap + 4D schedule linking lite; SELM sudah punya rule check lite/IDS subset + 5D cost/EVM. Docs-only, tanpa bump versi/rilis.
+
 ## Unreleased — verifikasi klaim kompetitor QCAD Professional (§2.21) vs sumber resmi PASS — 2026-12-31 21:2x WIB reviewer HOME-6
 
 - Dicek ke toko resmi qcad.org + qcad.org/en/license + FAQ: QCAD Professional $48 perpetual single-user (1 tahun update, perpanjangan 70%), QCAD/CAM $128, E-Book $39, Site License $430, Server License $524, Scalable Server $1.708; Community Edition GPLv3 dengan exception, QCAD/CAM proprietary — cocok. Ditambah baris verifikasi reviewer di §2.21; tidak ada koreksi.

@@ -1,6 +1,6 @@
 # Viewer BCF viewpoints + pengukuran 3D lite di UI lokal — Spesifikasi & Kriteria
 
-Status: **increment 1+2 implemented** (core + plumbing/UI + 5 tes, root 226/226; builder HOME-5, 2026-12-31; sisa increment 3 bump/rilis v1.39.0); sebelumnya increment 1 implemented (core + 5 tes; sisa increment 2 plumbing/UI + increment 3 rilis); sebelumnya spec siap implementasi ( gap P2 dari [`COMPETITORS.md`](COMPETITORS.md) §3 — xeokit SDK / That Open Company / Qonic; di atas [`bcf-lite.md`](bcf-lite.md) dan [`clash-detection.md`](clash-detection.md)). Target: **v1.39.0**, root test **221 → 226/226** (5 tes baru `tests/bcf-viewer-measure.test.js`); `deterministic` 62/62 dan cargo 17/17 tidak berubah. Belum ada kode implementasi di spec ini (docs-only).
+Status: **increment 1+2 implemented** (core + plumbing/UI + 5 tes, root 226/226; builder HOME-5, 2026-12-31; rilis `v1.39.0-deterministic` selesai (60 aset + 4/4 `.sha256` + smoke GUI `SMOKE_GUI_OK`)); sebelumnya increment 1 implemented (core + 5 tes; sisa increment 2 plumbing/UI + increment 3 rilis); sebelumnya spec siap implementasi ( gap P2 dari [`COMPETITORS.md`](COMPETITORS.md) §3 — xeokit SDK / That Open Company / Qonic; di atas [`bcf-lite.md`](bcf-lite.md) dan [`clash-detection.md`](clash-detection.md)). Target: **v1.39.0**, root test **221 → 226/226** (5 tes baru `tests/bcf-viewer-measure.test.js`); `deterministic` 62/62 dan cargo 17/17 tidak berubah. Belum ada kode implementasi di spec ini (docs-only).
 
 ## 1. Kondisi saat ini (terukur di `9dda016`)
 

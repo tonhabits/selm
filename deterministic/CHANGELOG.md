@@ -1,3 +1,7 @@
+## Unreleased — gate unggah 8 aset inti saat `workflow_dispatch` dengan `ref`
+
+- **Workflow**: langkah upload 8 aset inti di job `build` di-gate `inputs.ref == ''`; `workflow_dispatch` dengan `ref` hanya mengunggah 52 pendamping lewat `companion-assets` tanpa menimpa aset inti/checksum; release event dan dispatch tanpa `ref` tidak berubah (60 aset). Docs `docs/release-assets-automation.md` §10; tanpa bump versi.
+
 ## Unreleased — verifikasi PR #68 otomatisasi 52 aset PASS (1 catatan)
 
 - Reviewer HOME-6: PR #68 merged `308be23`; root 216/216, det 61/61 (release-assets 5/5), cargo 17/17, verify.sh VERIFY_OK 1.37.0; --list/--check/--json 52 nama cocok rilis v1.37.0, 52/52 bytes+sha256 cocok repo. Catatan: build job tetap upload ulang 8 inti saat workflow_dispatch. Docs-only.

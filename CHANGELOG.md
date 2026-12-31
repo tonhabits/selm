@@ -1,3 +1,8 @@
+## Unreleased — gate unggah 8 aset inti saat `workflow_dispatch` dengan `ref` (tindak lanjut catatan reviewer PR #68)
+
+- **Workflow `.github/workflows/release-archives.yml`**: langkah upload 8 aset inti di job `build` (`Attach native binaries to GitHub Release (Linux)` dan `Attach archive to GitHub Release`) kini ber-kondisi `inputs.ref == ''`; `workflow_dispatch` dengan `ref` (mis. `main`) hanya mengunggah 52 aset pendamping lewat job `companion-assets` dan tidak membangun ulang/menimpa 8 aset inti (checksum arsip rilis terverifikasi aman). Release event dan dispatch tanpa `ref` tidak berubah (8 inti + 52 pendamping = 60 aset).
+- **Docs**: `docs/release-assets-automation.md` §10 + §8; tanpa bump versi/tanpa rilis baru; verifikasi YAML valid + `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52` + `git diff --check` bersih.
+
 ## Unreleased — verifikasi PR #68 otomatisasi 52 aset pendamping rilis PASS (1 catatan workflow_dispatch)
 
 - **PASS**: PR #68 `feat/release-assets-automation` merged `308be23` (`d163c12`, base `a98aa52`); `main` = `308be23`; 0 PR/issue terbuka; tanpa bump versi (tetap 1.37.0) dan tanpa rilis baru.

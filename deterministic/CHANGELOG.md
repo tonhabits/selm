@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim Chief Architect Premier (§2.22) + koreksi durasi trial — 2027-01-01 02:2x WIB reviewer HOME-6
+
+- Dicek ke chiefarchitect.com (subscription/offers/trial/premier): harga $1,995/yr ($166.25/bln, hemat 27%) atau $229/bln, promo $995 tahun pertama, rebate $100–$1.000, single-user, fitur cocok. Koreksi: trial gratis tanpa print/save/export/virtual tour dan FAQ menyatakan trial tidak kedaluwarsa; "2 minggu" adalah garansi uang kembali langganan tahunan (bukan durasi trial). Dikoreksi di COMPETITORS §2.22 + tabel + log siklus.
+
 ## Unreleased — verifikasi klaim kompetitor Blender (§2.7) vs sumber resmi PASS — 2027-01-01 01:5x WIB reviewer HOME-6
 
 - Dicek ke blender.org/about/license + features: GPL v2 atau lebih baru (Cycles Apache 2.0), Cycles path tracer, Python API/bpy, format .blend/glTF/GLB/OBJ/STL/FBX + IFC via addon — cocok. Ditambah baris verifikasi di §2.7; tidak ada koreksi.

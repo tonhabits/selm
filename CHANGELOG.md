@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor BricsCAD (§2.11) vs sumber resmi PASS — 2027-01-01 04:5x WIB reviewer HOME-6
+
+- Dicek ke bricscad.octave.com + bricsys configurator: €1,176/tahun (EUR) dan $1.298/tahun (USD ex-tax), opsi 1-year/3-year (-10%)/lifetime perpetual, LISP, DWG/DXF/IFC/STEP — cocok. Ditambah baris verifikasi di §2.11; tidak ada koreksi.
+
 ## Unreleased — run reviewer steady-state `5b44b2a`: suite penuh PASS + verifikasi klaim Speckle (§2.28) — 2027-01-01 05:0x WIB reviewer HOME-6
 
 - Tidak ada PR merged baru (PR #89 `d6e67d4` sudah PASS §40); PR/issue terbuka kosong; `main` `5b44b2a` = docs-only di atas rilis `v1.39.0-deterministic` (latest release tetap sama → tanpa bump/tag). Verifikasi ulang: root **226/226**, deterministic **62/62** via `SELM_WEB_PORT=5110 bash deterministic/scripts/verify.sh` (server web dinyalakan dulu) → **`VERIFY_OK`** (`EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`), `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`. Tidak ada temuan.

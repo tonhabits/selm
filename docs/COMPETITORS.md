@@ -151,6 +151,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **Gap + prioritas:** **P1** DWG native selesai 1.29.0 (`docs/dwg-native.md`); **P2** IFC import umum (subset SELM sudah 1.28.0).
 - **Harga (terverifikasi ulang siklus 2):** halaman resmi Bricsys store (`bricsys.com/store/bricscad/configurator?p=BricsCAD+Ultimate`, redirect ke toko resmi `bricscad.octave.com`) menampilkan **€1,176/yr** (International EUR, ex-tax) untuk 1-year subscription; storefront USD menampilkan **$1,298/yr**; opsi 3-year subscription dan perpetual/lifetime tersedia (harga 3-year/perpetual tidak dikutip di sini karena tampil per region).
 - **Sumber:** https://www.bricsys.com/store/bricscad/configurator?ld=12&lv=1&p=BricsCAD+Ultimate · https://bricscad.octave.com/bricscad/ultimate · https://help.bricsys.com/en-us/document/bricscad-bim/project-collaboration/ifc-import-and-export-in-bricscad (diakses 2026-12-30).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: `bricscad.octave.com/bricscad/ultimate` & `bricsys.com/store/bricscad/configurator?p=BricsCAD+Ultimate` cocok — **€1,176/tahun** (International EUR, mulai dari) dan **$1.298/tahun** (storefront USD, ex-tax); opsi 1-year subscription, 3-year subscription (hemat 10%), dan lifetime perpetual tersedia; kustomisasi via LISP; format DWG/DXF, IFC, STEP. Tidak ada koreksi.
 
 ### 2.12 Fusion 360 (Autodesk)
 - **Kekuatan:** cloud kolaborasi, CAM/CAE/PCB/PDM, parametric, ekosistem Autodesk.

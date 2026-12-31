@@ -1,3 +1,12 @@
+## 1.34.0 — Clash detection deterministik (AABB antar elemen) + CSV + rilis
+
+- **Modul root JS**: `src/core/clash.js` (`CLASH_DEFAULTS`, `elementBox`, `findClashes`, `clashSummary`, `clashToCSV`, `clashBoxes`, `validateClash`); SHA-256 pure JS (tanpa `node:crypto`); urutan deterministik `pairKey = a|b`, id `clash_0001…`; label/anotasi dilewati; `maxPairs` → `truncated`.
+- **Angka referensi**: demo house 10000×8000 bedrooms 2 bathrooms 1 → 27 elemen (17 wall + 5 floor + 5 label) → 22 elemen ber-solids / 231 pasangan → **31 clash wall/wall**, total **3.8325 m³** (3.832.500.000 mm³), terbesar `wall_0002|wall_0011` overlap [150,3280,2800] 1.377.600.000 mm³, 24 clash [75,75,2800] 15.750.000 mm³; hash `906be0a81f85`; CSV 32 baris 2.181 B sha256 `212584beb1f1…`; `tests/clash-detection.test.js` 5/5 → root **201/201**.
+- **Tool/API/UI**: `selm.clash.check` (+ `{csv:true}`), `GET /api/clash-check` 200 `{ok,summary,clashes,boxes}`, `GET /api/export/clashes.csv` 200 `text/csv` attachment `selm-clashes.csv`, desain kosong 200; kartu Basis `#m5-clash` + `#btn-clash-run` + tabel 5 teratas + link CSV + catatan jujur "AABB, sudut dinding termasuk"; `/api/state` tidak berubah.
+- **Verifikasi**: root 201/201; deterministic **56/56**; cargo **17/17**; `deterministic/scripts/verify.sh` VERIFY_OK 1.34.0 (`web: SELM Deterministic 1.34.0`, `EVIDENCE_OK version=1.34.0 renders=10 gui=22 dwg=31/37`).
+- **Version bump 1.34.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.34.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.34.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.34.0.md`.
+- **Jujur**: AABB kotak batas per elemen — bukan uji mesh eksak/boolean solid, bukan hard/clearance/duplicate, bukan federasi NWD; sudut dinding termasuk.
+
 ## Unreleased — koreksi angka spec clash-detection (22 elemen / 231 pasangan) + pra-verifikasi angka acuan
 
 - docs/clash-detection.md §5: pasangan diperiksa 22 elemen ber-solids (17 wall + 5 floor; 5 label dilewati) → 231 pasangan (bukan 26/325). Probe baseline v1.33.0 mengonfirmasi angka lain: 31 clash wall/wall, total 3.8325 m³, largest wall_0002|wall_0011 [150,3280,2800] 1.377.600.000 mm³, 24× 15.750.000 mm³, first5 & first row cocok. Docs-only.

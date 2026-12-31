@@ -1,3 +1,13 @@
+## Selesai di 1.34.0 (Clash detection deterministik + rilis)
+
+- [x] `src/core/clash.js`: `CLASH_DEFAULTS` (`tolMm: 1`, `minOverlapMm3: 1000`, `ignoreTypes: ["label"]`, `ignoreLayers: ["A-ANNO"]`, `maxPairs: 20000`, `layer: "C-CLASH"`), `elementBox` (`solidsBounds`; tanpa solids → `null`), `findClashes` (urut `a|b`, id `clash_0001…`, overlap/volume/center), `clashSummary` (`elements`, `pairsChecked`, `clashes`, `totalVolumeMm3`, `totalVolumeM3`, `byKind`, `truncated`, `hash` 12 hex sha256 kanonik), `clashToCSV` (header `clash,a,b,kind,dx_mm,dy_mm,dz_mm,volume_mm3,volume_m3`), `clashBoxes`, `validateClash`.
+- [x] Referensi demo house 10000×8000 bedrooms 2 bathrooms 1: 27 elemen (17 wall + 5 floor + 5 label) → 22 elemen ber-solids / 231 pasangan → **31 clash wall/wall**, total **3.8325 m³** (3.832.500.000 mm³); terbesar `wall_0002|wall_0011` overlap [150,3280,2800] 1.377.600.000 mm³; 24 clash [75,75,2800] 15.750.000 mm³; 3 clash 31.500.000 mm³; CSV 32 baris (header + 31) 2.181 B sha256 `212584beb1f1…`; `validateClash` ok.
+- [x] Tool `selm.clash.check` (+ `{csv:true}`); API `GET /api/clash-check` 200 `{ok,summary,clashes,boxes}`, `GET /api/export/clashes.csv` 200 `text/csv; charset=utf-8` attachment `selm-clashes.csv`; `/api/state` tidak berubah; UI kartu Basis `#m5-clash` + `#btn-clash-run` + tabel 5 teratas + link CSV + catatan jujur "AABB, sudut dinding termasuk".
+- [x] `tests/clash-detection.test.js` 5/5 → root **201/201**; deterministic 56/56; cargo 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.34.0; live API root health 1.34.0.
+- [x] **Version bump 1.34.0** di JS/MCP/CLI/web/recovery/GUI/Cargo + `Cargo.lock` (hanya crate selm-*) + manifest latest 1.34.0.
+- [x] Rilis `v1.34.0-deterministic` — 60 aset (8 inti + 52 pendamping) + 4/4 `.sha256` + smoke GUI arsip (detail `docs/release-notes/v1.34.0.md`).
+- [x] Jujur: AABB kotak batas per elemen — **bukan** uji mesh eksak/boolean solid, bukan hard/clearance/duplicate, bukan federasi NWD; sudut dinding ikut terhitung karena ketebalan dinding 150 mm — alat bantu deteksi dini, bukan putusan model salah.
+
 ## Selesai di 1.33.0 (Steel connections lite + rilis)
 
 - [x] `src/core/steel-connections.js`: `STEEL_CONN_DEFAULTS` (plateW 200, plateH 200, plateT 10, boltD 16, boltLen 40, boltRows 2, boltCols 2, jointTolMm 300, steelDensityKgM3 7850, layer `S-CONN`), `findJoints`, `plateMassKg`, `boltMassKg`, `steelConnections`, `steelConnSummary`, `steelConnToCSV`, `makeSteelConnections`, `validateSteelConnections`.

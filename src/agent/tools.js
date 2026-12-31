@@ -47,6 +47,7 @@ import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF
 import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
+import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } from "../core/clash.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
@@ -58,6 +59,17 @@ function steelOpts(args = {}) {
   for (const key of ["plateW", "plateH", "plateT", "boltD", "boltLen", "boltRows", "boltCols", "jointTolMm", "steelDensityKgM3"]) {
     if (args[key] !== undefined && args[key] !== null && args[key] !== "") opts[key] = num(args[key], STEEL_CONN_DEFAULTS[key]);
   }
+  if (args.layer) opts.layer = String(args.layer);
+  return opts;
+}
+
+function clashOpts(args = {}) {
+  const opts = {};
+  for (const key of ["tolMm", "minOverlapMm3", "maxPairs"]) {
+    if (args[key] !== undefined && args[key] !== null && args[key] !== "") opts[key] = num(args[key], CLASH_DEFAULTS[key]);
+  }
+  if (Array.isArray(args.ignoreTypes)) opts.ignoreTypes = args.ignoreTypes;
+  if (Array.isArray(args.ignoreLayers)) opts.ignoreLayers = args.ignoreLayers;
   if (args.layer) opts.layer = String(args.layer);
   return opts;
 }
@@ -633,6 +645,26 @@ export function buildTools(runtime) {
       summary,
       report,
     };
+  });
+
+  add("selm.clash.check", "Check deterministic AABB clashes between design elements; returns summary, or { csv: true } returns a clash CSV.", {
+    type: "object",
+    properties: {
+      csv: { type: "boolean" },
+      tolMm: { type: "number" }, minOverlapMm3: { type: "number" },
+      ignoreTypes: { type: "array", items: { type: "string" } },
+      ignoreLayers: { type: "array", items: { type: "string" } },
+      maxPairs: { type: "number" }, layer: { type: "string" },
+    },
+  }, async (args = {}) => {
+    const opts = clashOpts(args);
+    const clashes = findClashes(runtime.project.design, opts);
+    if (args.csv === true) {
+      return { ok: true, format: "csv", csv: clashToCSV(clashes) };
+    }
+    const summary = clashSummary(runtime.project.design, opts);
+    const validation = validateClash(clashes);
+    return { ok: validation.ok, ...summary, summary, validation };
   });
 
   add("selm.blender.status", "Check whether Blender is installed for the headless bridge (script-only when absent).", { type: "object", properties: {} }, async () => blenderStatus());

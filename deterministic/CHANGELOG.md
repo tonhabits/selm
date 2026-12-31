@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #68 otomatisasi 52 aset PASS (1 catatan)
+
+- Reviewer HOME-6: PR #68 merged `308be23`; root 216/216, det 61/61 (release-assets 5/5), cargo 17/17, verify.sh VERIFY_OK 1.37.0; --list/--check/--json 52 nama cocok rilis v1.37.0, 52/52 bytes+sha256 cocok repo. Catatan: build job tetap upload ulang 8 inti saat workflow_dispatch. Docs-only.
+
 ## Unreleased — otomatisasi 52 aset pendamping rilis (proses, tanpa bump versi)
 
 - **Skrip baru**: `deterministic/scripts/release-assets.mjs` — `COMPANION_SOURCES`, allowlist eksplisit 52 nama (docs top-level 11, `launcher.md`, release notes versi berjalan, root `README.md`/`CHANGELOG.md`, 21 skrip tanpa `bench-state.mjs`, 16 benchmark `plot-*-a3-set*`/`section-*`/`rust-validation.*`), `companionAssets`, `assertNoCollision`, `companionManifest`, CLI `--list`/`--json`/`--check` (`RELEASE_ASSETS_OK count=52`).

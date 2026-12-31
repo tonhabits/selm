@@ -1,3 +1,11 @@
+## Unreleased — verifikasi PR #68 otomatisasi 52 aset pendamping rilis PASS (1 catatan workflow_dispatch)
+
+- **PASS**: PR #68 `feat/release-assets-automation` merged `308be23` (`d163c12`, base `a98aa52`); `main` = `308be23`; 0 PR/issue terbuka; tanpa bump versi (tetap 1.37.0) dan tanpa rilis baru.
+- **Tes reviewer**: root **216/216**, deterministic **61/61** (release-assets 5/5), cargo **17/17**; `verify.sh` port 4948 **VERIFY_OK** (`EVIDENCE_OK version=1.37.0 renders=10 gui=22 dwg=31/37`).
+- **CLI**: `--list` 52 nama urut flat; `--check` `RELEASE_ASSETS_OK count=52`; `--json` 52 aset 2.125.061 B, semua bytes+sha256 cocok repo (52/52); 52 nama == 52 pendamping rilis `v1.37.0-deterministic`; digest hanya `CHANGELOG.md` berbeda (main pasca-rilis). Workflow valid: job `companion-assets` (needs build, checkout ref, --check, satu panggilan upload 52 `--clobber`, verifikasi total ≥ 60 gagal keras), input `workflow_dispatch.ref`.
+- **Catatan non-blocking**: job `build` tetap jalan pada `workflow_dispatch` dan mengunggah ulang 8 aset inti (`--clobber`) — dispatch `ref=main` berisiko mengubah checksum arsip inti; rekomendasi gate upload inti saat `inputs.ref` diisi atau input `companions_only`. Belum diuji pada rilis nyata.
+- **Docs**: catatan verifikasi ditambahkan di `docs/release-assets-automation.md` §9 + CHANGELOG root & deterministic; docs-only, versi tidak di-bump.
+
 ## Unreleased — otomatisasi 52 aset pendamping rilis (proses, tanpa bump versi)
 
 - **`deterministic/scripts/release-assets.mjs` (baru)**: `COMPANION_SOURCES` 7 sumber tetap, allowlist eksplisit (11 docs top-level `deterministic/docs/*.md`, `docs/launcher.md`, `docs/release-notes/v<versi>.md` → `release-notes-v<versi>.md`, root `README.md`/`CHANGELOG.md`, 21 skrip `deterministic/scripts/*` kecuali `bench-state.mjs`, 16 benchmark `plot-*-a3-set*`/`section-*`/`rust-validation.*`); `companionAssets({root, version})` → `{name, path, bytes, sha256}` urut `name` menaik (52 nama flat), `assertNoCollision` gagal keras pada basename ganda, `companionManifest` deterministik (`count`, `names`, `bytes`, `sha256` dari baris `name:sha256\n`); CLI `--list` (52 nama), `--json` (array aset), `--check` (`RELEASE_ASSETS_OK count=52` atau non-zero).

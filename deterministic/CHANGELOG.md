@@ -1,3 +1,7 @@
+## Unreleased — verifikasi kode rilis `v1.39.0-deterministic` di main `d6e67d4`: verify.sh VERIFY_OK + probe API/UI viewer PASS — 2027-01-01 00:5x WIB reviewer HOME-6
+
+- PR #89 `d6e67d4` docs-only (bukti rilis). `SELM_WEB_PORT=5050 bash deterministic/scripts/verify.sh` → VERIFY_OK (web 1.39.0, scripts syntax OK, EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37; det 62/62). Probe root: GET/POST /api/viewpoints (hash db2b0825cfd2, summary 0a96d9ab1bc9), POST/GET /api/measures distance 5000 mm hash 1c393cb7e99c + angle 90° hash d3348bc05aa2, 400 payload salah; UI #m5-viewer/vp-list/btn-vp-save/btn-measure-distance ada. Tidak ada temuan; rilis v1.39.0 final terverifikasi.
+
 ## Unreleased — rilis `v1.39.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip (increment 3b)
 
 - Rilis https://github.com/tonhabits/selm/releases/tag/v1.39.0-deterministic (tag/commit `a8546a1`, published **2026-12-31T17:04:31Z**, workflow `53004969870` success Linux + Windows): **60 aset** (8 inti + 52 pendamping), 4/4 `.sha256` lolos (tar.gz 7.448.545 B `1c873d50b03f…`, zip 7.061.260 B `f93df99281e7…`, `selm-rs` 5.616.736 B `222913c6c66b…`, `selm-gui` 10.685.736 B `15d7cadad2f9…`), tar 11 entri `selm-rs 1.39.0` glibc 2.35, zip 9 entri tanpa VCRUNTIME140, smoke GUI xvfb `SMOKE_GUI_OK` (347.534 B).

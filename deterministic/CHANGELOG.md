@@ -1,3 +1,7 @@
+## Unreleased — audit paritas COMPETITORS pasca v1.32 (path & versi valid)
+
+- 21 path dirujuk: 18 ada, 3 modul spec belum diimplementasikan (clash/bcf/rule-check — memang target v1.34–v1.36); versi 1.20–1.32 bertag, 1.33 target spec, 0.9.1 versi Bonsai Studio. Klaim fitur 'SELM sudah' cocok dengan modul aktual. Docs-only.
+
 ## Unreleased — koreksi klaim basi COMPETITORS (GstarCAD STEP/3MF export ✅ 1.30.0)
 
 - docs/COMPETITORS.md §2.20 masih menyebut STEP/3MF export "spec siap" — basi sejak v1.30.0; dikoreksi (export ✅ 1.30.0, sisa STEP/IGES import). Docs-only.

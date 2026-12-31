@@ -1,3 +1,9 @@
+## Unreleased — audit paritas COMPETITORS pasca v1.32 (path & versi valid; 0 PR baru) — 2026-12-31 07:2x WIB reviewer HOME-6
+
+- **0 PR merged baru** sejak `fed174b` (PR terakhir #55/#56 v1.32.0; tidak ada PR/issue terbuka); `origin/main` = `fed174b`; builder HOME-5 aktif mengerjakan steel-connections di worktree-nya (`src/core/takeoff.js`, `src/agent/tools.js`, `tests/steel-connections.test.js`, `app.js` disentuh 00:18–00:19 UTC). Worktree bersama reviewer tidak disentuh.
+- **Audit paritas `docs/COMPETITORS.md` pasca v1.32**: 21 path kode/test yang dirujuk dicek ke `origin/main` — 18 ada; 3 tidak ada hanya modul spec yang memang belum diimplementasikan (`src/core/clash.js`, `src/core/bcf.js`, `src/core/rule-check.js` — spec v1.34.0/v1.35.0/v1.36.0). Versi yang disebut valid: 1.20.0–1.32.0 semua tag rilis ada; 1.33.0 hanya target spec steel-connections; 0.9.1 adalah versi Bonsai Studio (bukan SELM). Klaim fitur "SELM sudah" dicek ke modul aktual: feature tree `src/core/feature-tree.js`, PDF `src/core/pdf-js.js`, STEP/3MF `src/core/step-3mf.js`, Blender `src/bridges/blender.js`, texture `src/core/texture-pbr.js`, visual programming `src/core/nodegraph.js`, BIM `src/core/bim-native.js`, DWG `src/core/dwg-native.js`, SKP `src/core/skp-import.js`, sheet-review/share/stress/temporary-works/nrm1/earned-value/takeoff/solids semua ada. Tidak ada klaim basi baru.
+- Docs-only (CHANGELOG), versi tidak di-bump. Antrean: builder steel-connections v1.33.0 (191→196) → reviewer verifikasi penuh; clash v1.34.0, BCF v1.35.0, rule-check v1.36.0.
+
 ## Unreleased — koreksi klaim basi COMPETITORS (GstarCAD: STEP/3MF export sudah ✅ 1.30.0) — 2026-12-31 07:0x WIB reviewer HOME-6
 
 - **0 PR merged baru** sejak `c0e79e2` (PR terakhir #55/#56 v1.32.0; tidak ada PR/issue terbuka); `origin/main` = `c0e79e2`; builder worktree bersih di `c0e79e2` (belum mulai paket berikutnya). Worktree bersama tidak disentuh.

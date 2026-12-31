@@ -1,3 +1,7 @@
+## Unreleased — verifikasi spec diffDesigns (gap #30) + WIP clash builder aktif
+
+- Spec diff-designs cocok (designFingerprint runtime.js:92, project.artifacts runtime.js:18/72/87, stableStringify share.js:14, designHashOf share.js:25, sha256Hex feature-tree.js:18; belum ada src/core/diff-designs.js). Builder WIP clash aktif (37 entri dirty). Docs-only.
+
 ## Unreleased — spec P2 `diffDesigns(a,b)` lokal (gap #30, target v1.37.0 root 211 → 216)
 
 - `docs/diff-designs.md`: `src/core/diff-designs.js` (elementDigest 12 hex, diffDesigns added/removed/changed, designDiffSummary hash 12 hex, diffDesignsCSV `change,id,fields`, validateDesignDiff), baseline di `project.artifacts["design-baseline"]`, tool `selm.diff.baseline`/`selm.diff.designs`, API `POST /api/diff-baseline` + `GET /api/diff-designs` + `/api/export/design-diff.csv`, kartu `#m5-diff`. Angka acuan diukur di `833dbd9`: self-diff hash `e3b0c44298fc`, mutasi 1/1/1 hash `760f4dc7849d` CSV 75 B, parametric w 11000 → 27→38 elemen added 11/changed 25 hash `eed7905572e6`. Docs-only; root 196/196.

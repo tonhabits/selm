@@ -87,3 +87,7 @@ Boleh memakai `stableStringify` yang sudah ada (`src/core/share.js`, salin — j
 ## 6. Kalau ditunda
 
 Tidak ada dependensi kode ke clash/BCF/rule-check; bila dikerjakan lebih dulu, hanya nomor versi/test yang bergeser (root 211 → 216 mengasumsikan rule-check v1.36.0 sudah mendarat).
+
+## Verifikasi ulang reviewer HOME-6 (2026-12-31 08:3x WIB)
+
+- Klaim kondisi saat ini dicek ulang di `main` `833dbd9`/`a928236`: `designFingerprint()` ada di `src/agent/runtime.js:92` (bukan diff); `project.artifacts` ada (`runtime.js:18/72/87`); `stableStringify` `src/core/share.js:14` dan `designHashOf` `share.js:25`; `sha256Hex` pure JS `src/core/feature-tree.js:18`; belum ada modul `src/core/diff-designs.js`/API/tool/kartu diff. Target 211→216 konsisten menyusul clash (196→201), BCF (201→206), rule-check (206→211). Tidak ada koreksi.

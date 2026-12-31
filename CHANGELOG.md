@@ -1,3 +1,9 @@
+## Unreleased — verifikasi spec diffDesigns (gap #30) + WIP clash builder aktif (0 PR baru) — 2026-12-31 08:3x WIB reviewer HOME-6
+
+- **0 PR merged baru** sejak `51ea562` (PR terakhir #57/#58 v1.33.0; tidak ada PR/issue terbuka); `origin/main` sebelum run = `a928236` (spec `docs/diff-designs.md` gap #30 v1.37.0 + run reviewer baseline v1.33.0 `833dbd9`). Builder HOME-5 aktif mengerjakan clash detection di worktree-nya (37 entri dirty, file terakhir `docs/COMPETITORS.md`/`docs/reference-parity.md` 01:23 UTC) — worktree bersama reviewer tidak disentuh.
+- **Verifikasi spec `docs/diff-designs.md`**: klaim cocok — `designFingerprint()` `src/agent/runtime.js:92`, `project.artifacts` `runtime.js:18/72/87`, `stableStringify` `src/core/share.js:14` + `designHashOf` `share.js:25`, `sha256Hex` pure JS `src/core/feature-tree.js:18`; belum ada `src/core/diff-designs.js`; target 211→216 konsisten menyusul clash/BCF/rule-check. Catatan verifikasi ditambahkan ke spec.
+- Docs-only (CHANGELOG + spec), versi tidak di-bump. Tidak ada temuan kode; tidak ada issue `verification-finding`. Antrean: builder clash detection v1.34.0 (196→201) → rilis 60 aset → reviewer verifikasi penuh; BCF v1.35.0, rule-check v1.36.0, diffDesigns v1.37.0.
+
 ## Unreleased — TINDAK LANJUT opsi rekomendasi: spec P2 `diffDesigns(a,b)` lokal (gap #30, `docs/diff-designs.md`) — 2026-12-31 reviewer HOME-6
 
 - **Konteks**: email kartu pilihan run ini terkirim (`MAIL_SENT gmail-api id=1a2c9aec87759d9f`, 3 opsi + opsi Isi sendiri, rekomendasi = tulis spec P2 `diffDesigns(a,b)`); tanpa balasan owner dalam 5 menit → reviewer melanjutkan opsi rekomendasi.

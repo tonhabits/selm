@@ -1,10 +1,10 @@
-## Selesai di 1.38.0 (roof framing lite + bump versi; rilis 60 aset menyusul)
+## Selesai di 1.38.0 (roof framing lite + bump versi + rilis)
 
 - [x] `src/core/roof-framing.js`: `TRUSS_DEFAULTS` beku (`spacingMm 600`, `memberW 90`, `memberH 200`, `timberDensityKgM3 500`, `maxTrusses 200`, `minSpanMm 600`, `layer "S-TRUSS"`, `hashLen 12`), `TRUSS_HONESTY_NOTES` 3 poin, `roofSpecOf`, `trussPositions`, `trussMembers` (tie + 2 rafter + king post), `roofFraming`, `roofFramingSummary` (hash 12 hex SHA-256 pure JS), `roofFramingToCSV` (header `truss,member,kind,x_mm,length_mm,volume_m3,mass_kg`), `validateRoofFraming`, `makeRoofFraming` (4 solid/truss, 8 vertex/solid).
 - [x] Demo `selm.parametric.update {w:11000}` (`roof_0001`): 20 truss / 80 anggota / `totalLengthMm 420260.616` / `volumeM3 7.5647` / `massKg 3782.35` / hash `d6be3d562241`; CSV 81 baris 3.711 B sha256 `baa38dfbd05625fc57c0bc629d9bd576c151af725b4b74812f31b3a64fe64ee0` (baris ke-2 `truss_0001,0,tie,-300,8600,0.1548,77.40`); `spacingMm 1200` → 10/40/210130.308/3.7823/1891.17 hash `c09487895d4c`; tanpa atap → 0 hash `e3b0c44298fc`.
 - [x] Tool `selm.roof.framing` + `selm.roof.framing.add` (`selm.roof.add` lama tetap), API `GET /api/roof-framing` + `GET /api/export/roof-framing.csv` (attachment `selm-roof-framing.csv`) + `POST /api/roof-framing/add`; `/api/state` tidak berubah; `truss` → phase `structure` + package `roofing`; takeoff `trussCount 20`/`trussMemberCount 80`/`trussLengthM 420.261`/`trussVolumeM3 7.5647`/`trussMassKg 3782.3453` + BOM `Rangka atap kayu`; warning verify non-blocking; kartu Basis `#m5-roofframe` + `#roofframe-summary` + `#roofframe-table` + `#btn-roofframe-run` + `#btn-roofframe-add` + `#link-roofframe-csv` + 3 catatan jujur.
 - [x] `tests/roof-framing.test.js` 5/5 → root **221/221**; deterministic **61/61**; `tests/launcher.test.js` 8/8; `verify-evidence.py` `EVIDENCE_OK version=1.38.0 renders=10 gui=22 dwg=31/37`.
-- [x] **Version bump 1.38.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.38.0 + entry baru, launcher-docs, tests/launcher, rust-validation) + `docs/release-notes/v1.38.0.md` + CHANGELOG/matrix/parity/COMPETITORS/docs sinkron; rilis `v1.38.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip **menunggu increment 3b**.
+- [x] **Version bump 1.38.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.38.0 + entry baru, launcher-docs, tests/launcher, rust-validation) + `docs/release-notes/v1.38.0.md` + CHANGELOG/matrix/parity/COMPETITORS/docs sinkron; rilis `v1.38.0-deterministic` (target merge `423f755`, published **2026-12-31T07:34:13Z**, workflow `52927179574` success Linux + Windows; **60 aset** (8 inti + 52 pendamping via `companion-assets`) + **4/4 `.sha256` lolos** (tar.gz **7.435.284 B** `f5e76e5d8f1a…`, zip **7.047.848 B** `c97f3316e358…`, `selm-rs` **5.616.736 B** `842c3f1001ae…`, `selm-gui` **10.685.736 B** `08d3700dbd4f…`) + smoke GUI arsip `SMOKE_GUI_OK` (screenshot 347.651 B); detail `docs/release-notes/v1.38.0.md`).
 - [x] Jujur: generator geometri + takeoff kasar atap gable saja — bukan desain struktur, tanpa sambungan/baut, bracing/ikatan angin, gording/purlin, lisplang, penutup atap, atau kuda-kuda hip/mansard/flat; takeoff geometrik.
 
 ## Selesai di 1.37.0 (diffDesigns lokal + rilis)
@@ -24,7 +24,7 @@
 
 ## Berikutnya (belum dikerjakan)
 
-- Increment 3b rilis `v1.38.0-deterministic` 60 aset (8 inti + 52 pendamping lewat job `companion-assets`) + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` + bukti arsip; setelah itu kandidat: siklus 6 kompetitor + spec gap P1/P2 docs-only, audit independen rilis, release body otomatis.
+- Siklus 6 kompetitor increment 3 (1 rival baru docs-only), audit independen rilis, atau release body otomatis sebagai follow-up proses.
 
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim Autodesk Forma Site Design (COMPETITORS §2.30) vs sumber resmi — 2026-12-31 13:0x WIB reviewer HOME-6
+
+- Sumber resmi dicek ulang (autodesk.com/eu/products/forma-site-design/overview + /buy, autodesk.com/products/forma-site-design/overview): fitur cocok (site context, massing AI, sun hours/angin/noise, Forma Board, Revit, Rhino, Dynamo). Klarifikasi: "Starting at €63/month" = ekuivalen tahunan €751/thn; harga bulanan €91 konsisten dengan US $85/bln ($700/thn, $2.100/3 thn); AEC Collection EU belum terverifikasi independen (placeholder JS); Total carbon resmi hanya US hubs. Catatan ditambahkan di docs/COMPETITORS.md §2.30; docs-only, versi tidak di-bump.
+
 ## Unreleased — verifikasi klaim Bonsai Studio (COMPETITORS §2.17) vs sumber resmi — 2026-12-31 12:5x WIB reviewer HOME-6
 
 - Sumber resmi dicek ulang (bonsaibim.org, bonsaibim.org/studio.html, extensions.blender.org/add-ons/bonsai/ + /versions/, releases IfcOpenShell/bonsai_unstable_repo, builds.ifcopenshell.org): klaim "Free forever", native IFC, Blender add-on, IfcOpenShell/Python, drawings/schedules/reports, structural analysis, MEP, 4D/5D costing, COBie/FM, Windows/macOS/Linux, alpha cocok. Klarifikasi: kanal stabil Blender Extensions terbaru 0.9.0-post1 (15 Okt 2026, GPL-3.0-or-later); v0.9.1-alpha adalah build harian unstable (29–30 Des 2026) / builds.ifcopenshell.org v0.9.1 (9 Des 2026). Catatan verifikasi ditambahkan di docs/COMPETITORS.md §2.17; docs-only, versi tidak di-bump.

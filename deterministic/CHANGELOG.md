@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim Autodesk Forma Site Design (COMPETITORS §2.30) cocok + klarifikasi harga EU/US
+
+- Reviewer HOME-6: fitur cocok; EU €63/bln ekuivalen tahunan (€751/thn), bulanan €91 konsisten US $85; AEC Collection EU belum terverifikasi independen; total carbon US hubs. Docs-only.
+
 ## Unreleased — verifikasi klaim Bonsai Studio (COMPETITORS §2.17) cocok + klarifikasi versi stabil vs unstable
 
 - Reviewer HOME-6: sumber resmi cocok (Free forever, native IFC, GPL-3.0-or-later); stabil 0.9.0-post1 vs unstable v0.9.1-alpha. Docs-only.

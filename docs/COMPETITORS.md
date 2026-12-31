@@ -283,6 +283,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 - **SELM belum (jujur):** cloud site context/geospasial (GIS, terrain, konteks kota), AI massing/design automation, Forma Board kolaboratif, integrasi langsung ke Revit native, data management cloud, analisis embodied carbon penuh.
 - **Gap + prioritas:** **P3** untuk cloud/AI site planning (di luar fokus local-first SELM); **P2** kandidat "site context/terrain + analisis tapak lokal" bila diminta owner.
 - **Sumber:** https://www.autodesk.com/eu/products/forma-site-design/overview (diakses 2026-12-31).
+- **Verifikasi reviewer HOME-6 (2026-12-31, sumber resmi dicek ulang)**: fitur cocok dengan halaman resmi (site context/terrain/geolokasi, massing AI/Site Automation, analisis lingkungan sun hours + angin + noise, Forma Board, kirim proposal ke Revit geolocated, ekstensi Rhino; Dynamo/SketchUp disebut di FAQ/kutipan). Klarifikasi: halaman EU menampilkan "Starting at €63/month" (= ekuivalen tahunan; €751/thn ≈ €62,6/bln), halaman US FAQ dinamis menampilkan $85/bln, $700/thn, $2.100/3 thn — rasio ≈ €91/bln, €751/thn, €2.251/3 thn (angka bulanan €91 cocok dengan €63 ekuivalen tahunan + sumber pihak ketiga Gridded); harga AEC Collection EU €491/€3.939/€11.822 tidak dapat dirender dari fetch statis (placeholder JS) sehingga belum terverifikasi independen di sini. Catatan fitur: Total carbon analysis resmi ditandai "Available for US hubs" (bukan semua region) — selebihnya cocok, tidak ada koreksi harga.
 
 ## 3. Roadmap dari gap kompetitor (konversi)
 

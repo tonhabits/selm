@@ -1,6 +1,6 @@
 # Clash detection deterministik (AABB antar elemen) — Spesifikasi & Kriteria
 
-Status: **spec siap, belum diimplementasikan** (gap #27 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P1** "Clash detection deterministik" di [`COMPETITORS.md`](COMPETITORS.md) §3 hasil Siklus 5 — Navisworks Clash Detective, Solibri, BIMcollab).
+Status: **diimplementasikan di v1.34.0** (spec reviewer HOME-6 2026-12-31; diimplementasikan builder HOME-5 2026-12-31; gap #27 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P1** "Clash detection deterministik" di [`COMPETITORS.md`](COMPETITORS.md) §3 hasil Siklus 5 — Navisworks Clash Detective, Solibri, BIMcollab).
 Disusun reviewer (SELM-2, HOME-6) 2026-12-31 dari kode aktual `main` `de49388`.
 Target: **v1.34.0**, root test **196 → 201/201** (5 tes baru `tests/clash-detection.test.js`); `deterministic` 56/56 dan cargo 17/17 tidak berubah. Spec ini **menyusul** [`feature-tree.md`](feature-tree.md) (v1.32.0, 186 → 191/191) dan [`steel-connections.md`](steel-connections.md) (v1.33.0, 191 → 196/196) — jangan diimplementasikan lebih dulu dari keduanya.
 
@@ -63,11 +63,11 @@ Tidak ada tipe elemen baru, tidak ada layer baru di `createDesign` (`layer` di `
 
 ### 3.4 Kriteria penerimaan
 
-- Root **196 → 201/201**; `deterministic` tetap **56/56**; `cargo test --workspace --offline` tetap **17/17**.
-- `deterministic/scripts/verify.sh` → `VERIFY_OK`, `web: SELM Deterministic 1.34.0`, `EVIDENCE_OK version=1.34.0 renders=10 gui=22 dwg=31/37`.
-- Versi 1.34.0 di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + `launcher/manifest.json` latest 1.34.0; CHANGELOG root + deterministic; `docs/release-notes/v1.34.0.md`.
-- Rilis `v1.34.0-deterministic`: **60 aset**, 4/4 `.sha256` lolos, tar.gz 11 entri glibc maks 2.35, zip 9 entri tanpa `VCRUNTIME140`, smoke GUI arsip `SMOKE_GUI_OK`.
-- `GET /api/clash-check` di server root → 200 dengan `clashes: 31` untuk demo house; `GET /api/export/clashes.csv` 200 `text/csv`.
+- [x] Root **196 → 201/201**; `deterministic` tetap **56/56**; `cargo test --workspace --offline` tetap **17/17**.
+- [x] `deterministic/scripts/verify.sh` → `VERIFY_OK`, `web: SELM Deterministic 1.34.0`, `EVIDENCE_OK version=1.34.0 renders=10 gui=22 dwg=31/37`.
+- [x] Versi 1.34.0 di JS/MCP/CLI/web/recovery/GUI/Cargo/Cargo.lock + `launcher/manifest.json` latest 1.34.0; CHANGELOG root + deterministic; `docs/release-notes/v1.34.0.md`.
+- [x] Rilis `v1.34.0-deterministic`: **60 aset**, 4/4 `.sha256` lolos, tar.gz 11 entri glibc maks 2.35, zip 9 entri tanpa `VCRUNTIME140`, smoke GUI arsip `SMOKE_GUI_OK`.
+- [x] `GET /api/clash-check` di server root → 200 dengan `clashes: 31` untuk demo house; `GET /api/export/clashes.csv` 200 `text/csv`.
 
 ## 4. Referensi kode yang dipakai
 
@@ -113,3 +113,13 @@ Dijalankan **dua kali terpisah** oleh dua run reviewer HOME-6 (commit `51ea562` 
 | Desain kosong | 0 clash (bukan error) | ✅ |
 
 Catatan penerimaan: `hash` 12 hex bergantung pada string kanonik yang ditulis implementasi (§3.1: `id|a|b|dx|dy|dz|volumeMm3`), jadi **nilai** hash bukan angka penerimaan — yang wajib adalah hash **identik di dua panggilan** dan **stabil** terhadap urutan array elemen. Angka §5 lainnya tetap kriteria penerimaan dan sudah dikonfirmasi dua kali dari `main` tanpa modul clash.
+
+## 8. Bukti implementasi (v1.34.0, terukur 2026-12-31)
+
+- **Modul**: `src/core/clash.js` — `CLASH_DEFAULTS` (`tolMm: 1`, `minOverlapMm3: 1000`, `ignoreTypes: ["label"]`, `ignoreLayers: ["A-ANNO"]`, `maxPairs: 20000`, `layer: "C-CLASH"`), `elementBox`, `findClashes`, `clashSummary`, `clashToCSV`, `clashBoxes`, `validateClash`; SHA-256 pure JS (tanpa `node:crypto`).
+- **Tes**: `tests/clash-detection.test.js` **5/5** (demo house 31 clash + total; label/empty/maxPairs; determinisme dua panggilan + elemen dibalik; CSV 32 baris + baris pertama; `validateClash` + tool/API/UI/empty 200) → root **201/201**; `deterministic/npm test` 56/56; `cargo test --workspace --offline` 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.34.0 (`EVIDENCE_OK version=1.34.0 renders=10 gui=22 dwg=31/37`).
+- **Angka acuan** (demo house `selm.house.layout {w:10000,d:8000,bedrooms:2,bathrooms:1}`): 27 elemen (17 wall + 5 floor + 5 label) → 22 elemen ber-solids / 231 pasangan → **31 clash** semua `wall/wall`; `totalVolumeMm3 3832500000`, `totalVolumeM3 3.8325`; terbesar `wall_0002|wall_0011` overlap `[150,3280,2800]` volume `1377600000`; terkecil `[75,75,2800]` `15750000` (24 dari 31), 3 clash `31500000`, 4 clash > 100.000.000; hash `906be0a81f85`; CSV 32 baris (header + 31 data), 2.181 B, sha256 `212584beb1f18083d2acd1a9f58f3aa334fbe7ccdbedbac8927b7e3b4b6159`; baris pertama `clash_0001,wall_0001,wall_0002,wall/wall,75,75,2800,15750000,0.0158`.
+- **Tool/API/UI**: `selm.clash.check` (+ `{csv:true}`); `GET /api/clash-check` 200 `{ok:true,summary,clashes,boxes}`; `GET /api/export/clashes.csv` 200 `text/csv; charset=utf-8`, attachment `selm-clashes.csv`; desain kosong → 200 `clashes:[]`; `/api/state` tidak berubah; kartu Basis `#m5-clash` + `#btn-clash-run` + tabel 5 teratas + tautan CSV + catatan jujur "AABB, sudut dinding termasuk".
+- **Live API root `:4902`**: `/api/health` 1.34.0; `POST /api/reset` → 0 elemen; `POST /api/tool` `selm.house.layout {w:10000,d:8000,bedrooms:2,bathrooms:1}` → 27 elemen; `GET /api/clash-check` 200 `{ok:true, summary:{ok:true,elements:22,pairsChecked:231,clashes:31,totalVolumeMm3:3832500000,totalVolumeM3:3.8325,byKind:{"wall/wall":31},truncated:false,hash:"906be0a81f85"}, clashes:[31], boxes:[22]}`; `GET /api/export/clashes.csv` 200 `text/csv; charset=utf-8` attachment `selm-clashes.csv` 2.181 B 32 baris; `/api/state` tanpa payload clash; `index.html` memuat `#m5-clash`/`#btn-clash-run`/`/api/export/clashes.csv`/catatan jujur; `app.js` memuat `loadClashCard`/`/api/clash-check`; `/core/clash.js` 200.
+- **Version bump 1.34.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.34.0 + entry baru, `docs/launcher-docs.json`, `tests/launcher.test.js`); rilis `v1.34.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` (detail `docs/release-notes/v1.34.0.md`).
+- **Jujur**: AABB kotak batas per elemen — **bukan** uji mesh eksak/boolean solid, bukan hard/clearance/duplicate, bukan federasi NWD; sudut dinding ikut terhitung karena ketebalan dinding 150 mm — alat bantu deteksi dini, bukan putusan model salah.

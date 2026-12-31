@@ -1544,6 +1544,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-tf3-build")) { loadStep3mfCard(true); return; }
     if (e.target.closest?.("#btn-pdf-build")) { loadPdfJsCard(true); return; }
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
+    if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
     const btn = e.target.closest?.(".btn-stress-test");
     if (!btn) return;
     const inM5 = Boolean(btn.closest("#m5-selected"));
@@ -2372,6 +2373,7 @@ function renderBasis() {
   loadStep3mfCard(false);
   loadPdfJsCard(false);
   loadSteelConnCard(false);
+  loadClashCard(false);
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2691,6 +2693,38 @@ async function addSteelConnections() {
     toast(`Steel connections: ${e.message}`, "err");
   } finally {
     if (btn) btn.disabled = false;
+  }
+}
+
+async function loadClashCard(report) {
+  const host = $("clash-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/clash-check");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Clash check gagal");
+    state.clashData = data;
+    const s = data.summary || {};
+    const kinds = Object.entries(s.byKind || {}).map(([k, n]) => `${esc(k)} ${esc(n)}`).join(" · ") || "—";
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.clashes ?? 0)}</b> clash · ${esc(s.elements ?? 0)} elemen · ${esc(s.pairsChecked ?? 0)} pasangan · <b>${Number(s.totalVolumeM3 ?? 0).toFixed(4)}</b> m³</div>
+      <div class="b-item">byKind: ${kinds} · hash ${esc(s.hash || "—")}${s.truncated ? " · TRUNCATED (maxPairs)" : ""}</div>
+      <div class="b-item">AABB, sudut dinding termasuk — 5 clash teratas ditampilkan; CSV lengkap tersedia.</div>
+    </div>`;
+    const table = $("clash-table");
+    if (table) {
+      const rows = (data.clashes || []).slice(0, 5).map((c) => {
+        const ov = Array.isArray(c.overlap) ? c.overlap : [0, 0, 0];
+        return `<tr><td>${esc(c.id)}</td><td>${esc(c.a)} | ${esc(c.b)}</td><td>${esc(c.kind)}</td><td class="num">${ov.map((v) => Math.round(Number(v) || 0)).join("×")}</td><td class="num">${(Number(c.volumeMm3 || 0) / 1e9).toFixed(4)}</td></tr>`;
+      }).join("");
+      table.innerHTML = rows
+        ? `<table style="width:100%;font-size:11px"><thead><tr><th>ID</th><th>Pasangan</th><th>Jenis</th><th>Overlap mm</th><th>m³</th></tr></thead><tbody>${rows}</tbody></table>`
+        : `<div class="hint">Tidak ada clash pada desain ini.</div>`;
+    }
+    const meta = $("clash-meta");
+    if (meta) meta.textContent = `${s.clashes ?? 0} clash · ${Number(s.totalVolumeM3 ?? 0).toFixed(4)} m³`;
+    if (report) toast(`Clash: ${s.clashes ?? 0} clash · ${Number(s.totalVolumeM3 ?? 0).toFixed(4)} m³`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Clash check: ${esc(err.message)}</div>`;
   }
 }
 

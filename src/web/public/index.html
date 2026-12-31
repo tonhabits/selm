@@ -514,6 +514,18 @@
                       <div class="hint">Takeoff geometrik — bukan cek kekuatan sambungan. End plate 200×200×10 + 4× M16×40 per joint; CSV potongan, bukan DSTV .nc1 biner.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-clash">
+                    <div class="panel-title">Clash detection <span id="clash-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="clash-summary" class="hint">—</div>
+                      <div id="clash-table"></div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-clash-run">Run clash check</button>
+                        <a class="btn ghost small" id="link-clash-csv" href="/api/export/clashes.csv" download>selm-clashes.csv</a>
+                      </div>
+                      <div class="hint"><b>AABB, sudut dinding termasuk</b> — deteksi overlap kotak batas per elemen, bukan uji mesh eksak/boolean solid atau hard/clearance/duplicate; alat bantu deteksi dini, bukan putusan model salah. CSV clash, bukan laporan Navisworks.</div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

@@ -18,6 +18,7 @@ import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, mes
 import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
+import { findClashes, clashSummary, clashToCSV, clashBoxes } from "../core/clash.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -630,6 +631,17 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
       if (req.method === "GET" && path === "/api/feature-tree.csv") {
         const csv = featureTreeToCSV(buildFeatureTree(runtime.project.design));
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-feature-tree.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/clash-check") {
+        const design = runtime.project.design;
+        return sendJson(res, 200, { ok: true, summary: clashSummary(design), clashes: findClashes(design), boxes: clashBoxes(design) });
+      }
+
+      if (req.method === "GET" && path === "/api/export/clashes.csv") {
+        const csv = clashToCSV(findClashes(runtime.project.design));
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-clashes.csv"', "cache-control": "no-store" });
         return res.end(csv);
       }
 

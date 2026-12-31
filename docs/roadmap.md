@@ -1,5 +1,10 @@
 # Roadmap
 
+## Berikutnya (belum dikerjakan)
+
+- [ ] **Otomatisasi 52 aset pendamping rilis** (proses, tanpa bump versi) — spec [`release-assets-automation.md`](release-assets-automation.md) (reviewer HOME-6, refresh 2026-12-31 ke baseline `v1.36.0-deterministic`): `deterministic/scripts/release-assets.mjs` allowlist eksplisit **52** nama (bukan glob — `bench-state.mjs` dan `plot-*-axon/index/a4` tidak diunggah), job `companion-assets` di `release-archives.yml` + input `workflow_dispatch.ref`, tes `deterministic/tests/release-assets.test.js` 5/5 (deterministic 56 → 61/61, root tetap 211/211).
+- [ ] diffDesigns lokal v1.37.0 — spec [`diff-designs.md`](diff-designs.md) (root 211 → 216/216).
+
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 
 - [x] `src/core/rule-check.js`: `RULE_DEFAULTS` (`minWallHeightMm: 2400`, `minDoorWidthMm: 800`, `minWindowWidthMm: 600`, `minRoomAreaM2: 3.0`, `minBedroomAreaM2: 6.0`), `RULE_HONESTY_NOTES`, `RULE_SET` 6 aturan R01–R06, `roomBoxes`, `ruleChecks`, `rulesSummary` (hash 12 hex sha256 `JSON.stringify(results)`), `ruleCheckToCSV` (header `rule,title,severity,element,detail,ok`), `validateRuleCheck` (3 cek).

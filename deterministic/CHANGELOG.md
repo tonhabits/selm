@@ -7,6 +7,11 @@
 - **Version bump 1.35.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.35.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.35.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.35.0.md`.
 - **Jujur**: BCF 2.1 lite, bukan GUID IFC asli, tanpa snapshot PNG/komentar bertingkat/DocumentReference/BCF API/import; id elemen SELM di `IfcGuid` (pemetaan lite); sudut dinding AABB ikut menjadi topik.
 
+## Unreleased — run reviewer HOME-6: baseline `1a443fb` reverifikasi PASS (56/56 det, 17/17 cargo, VERIFY_OK 1.34.0) + catatan cache cargo
+
+- Reviewer HOME-6: 0 PR merged baru (PR terakhir #59/#60 v1.34.0 sudah PASS); root 201/201, det 56/56, cargo 17/17, `verify.sh` (:4941) VERIFY_OK `web: SELM Deterministic 1.34.0`, `EVIDENCE_OK version=1.34.0 renders=10 gui=22 dwg=31/37`; live API root `/api/clash-check` 200 (49 clash / 4.8101 m³ / hash `0d76e98299bc`), `/api/bcf/summary` 404. Docs-only.
+- Catatan lingkungan: `CARGO_TARGET_DIR` bersama → binary tes `selm-nano` dengan `CARGO_MANIFEST_DIR` basi (worktree lama terhapus) bikin 3 tes parity panik `model json NotFound`; obat `touch crates/selm-nano/tests/parity.rs` + ulang. `/tmp` tmpfs 2 GB (633 MB bebas) tidak cukup untuk build workspace GUI — pakai target dir di `/data`.
+
 ## Unreleased — verifikasi rilis v1.34.0-deterministic (clash detection) PASS
 
 - Reviewer HOME-6: PR #59/#60 merged (`721943d`/`2802dc4`); root 201/201, det 56/56, cargo 17/17, verify.sh VERIFY_OK 1.34.0; probe 31 clash hash 906be0a81f85 CSV 2.181 B sha256 212584be…; rilis 60 aset 4/4 checksum, smoke GUI SMOKE_GUI_OK, zip tanpa VCRUNTIME140. Docs-only.

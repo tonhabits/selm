@@ -1,9 +1,13 @@
 import { polygonArea } from "./math.js";
 import { elementVolumeM3, elementCostBasisM3, DEFAULT_RATES } from "./schedule.js";
 import { verifyDesign } from "./verify.js";
+import { STEEL_CONN_DEFAULTS } from "./steel-connections.js";
 
 function round3(v) {
   return Math.round((Number(v) || 0) * 1000) / 1000;
+}
+function round4(v) {
+  return Math.round((Number(v) || 0) * 10000) / 10000;
 }
 function roundObj(obj) {
   const out = {};
@@ -25,6 +29,7 @@ export function buildTakeoff(design, schedule = null) {
     mepByKind: { duct: { count: 0, volumeM3: 0 }, pipe: { count: 0, volumeM3: 0 }, conduit: { count: 0, volumeM3: 0 } },
     tempCount: 0, tempM3: 0,
     tempByKind: { scaffold: { count: 0, volumeM3: 0 }, crane: { count: 0, volumeM3: 0 }, cabin: { count: 0, volumeM3: 0 }, hoarding: { count: 0, volumeM3: 0 } },
+    steelConnCount: 0, steelConnBoltCount: 0, steelConnMassKg: 0,
   };
   const byType = {};
   const byMaterial = {};
@@ -112,6 +117,22 @@ export function buildTakeoff(design, schedule = null) {
         }
         break;
       }
+      case "conn": {
+        const p = el.params || {};
+        const density = STEEL_CONN_DEFAULTS.steelDensityKgM3;
+        const plateW = Number(p.plateW ?? STEEL_CONN_DEFAULTS.plateW);
+        const plateH = Number(p.plateH ?? STEEL_CONN_DEFAULTS.plateH);
+        const plateT = Number(p.plateT ?? STEEL_CONN_DEFAULTS.plateT);
+        const boltD = Number(p.boltD ?? STEEL_CONN_DEFAULTS.boltD);
+        const boltLen = Number(p.boltLen ?? STEEL_CONN_DEFAULTS.boltLen);
+        const bolts = Number.isFinite(Number(p.bolts)) ? Number(p.bolts) : STEEL_CONN_DEFAULTS.boltRows * STEEL_CONN_DEFAULTS.boltCols;
+        const plateMass = (plateW * plateH * plateT * density) / 1e9;
+        const boltMass = (Math.PI * (boltD / 2) ** 2 * boltLen * density) / 1e9;
+        q.steelConnCount++;
+        q.steelConnBoltCount += bolts;
+        q.steelConnMassKg += plateMass + boltMass * bolts;
+        break;
+      }
       case "door": q.doors++; break;
       case "window": q.windows++; break;
       default: break;
@@ -131,6 +152,8 @@ export function buildTakeoff(design, schedule = null) {
   const warnCount = flags.filter((f) => f.severity === "warn").length;
   const confidence = Math.max(0, Math.min(1, 1 - errorCount * 0.15 - warnCount * 0.02));
   const quantities = roundObj(q);
+  const steelConnMassKg = round4(q.steelConnMassKg);
+  quantities.steelConnMassKg = steelConnMassKg;
   return {
     quantities,
     mepCount: quantities.mepCount,
@@ -139,6 +162,9 @@ export function buildTakeoff(design, schedule = null) {
     tempCount: quantities.tempCount,
     tempM3: quantities.tempM3,
     tempByKind: quantities.tempByKind,
+    steelConnCount: quantities.steelConnCount,
+    steelConnBoltCount: quantities.steelConnBoltCount,
+    steelConnMassKg,
     byType,
     byMaterial,
     totalCost,
@@ -150,6 +176,7 @@ export function buildTakeoff(design, schedule = null) {
       "Volume beton/baja/kayu dihitung dari solid geometri eksak (m³).",
       "Harga memakai rate 5D aktif (IDR/m³); atap memakai lapisan genteng 50 mm.",
       "MEP (duct/pipe/conduit) dihitung dari volume solid prismatik 12 sisi untuk pipa/konduit.",
+      "Sambungan baja dihitung dari end plate + baut (takeoff geometrik, bukan cek kekuatan sambungan).",
     ],
   };
 }
@@ -209,6 +236,11 @@ export function buildBOM(design, schedule = null) {
       case "asset":
         addRow("Furnitur", "asset", p.assetType || p.type || "asset", "pcs", el.material, cost);
         break;
+      case "conn": {
+        const bolts = Number.isFinite(Number(p.bolts)) ? Number(p.bolts) : STEEL_CONN_DEFAULTS.boltRows * STEEL_CONN_DEFAULTS.boltCols;
+        addRow("Sambungan baja", "conn", `PL ${Math.round(p.plateW ?? STEEL_CONN_DEFAULTS.plateW)}×${Math.round(p.plateH ?? STEEL_CONN_DEFAULTS.plateH)}×${Math.round(p.plateT ?? STEEL_CONN_DEFAULTS.plateT)} mm + ${bolts}× M${Math.round(p.boltD ?? STEEL_CONN_DEFAULTS.boltD)}×${Math.round(p.boltLen ?? STEEL_CONN_DEFAULTS.boltLen)}`, "joint", el.material, cost);
+        break;
+      }
       default:
         addRow(el.type, el.type, el.name || el.type, "pcs", el.material, cost);
     }
@@ -222,6 +254,7 @@ export function takeoffToCSV(takeoff) {
     floorAreaM2: "m²", wallLengthM: "m", wallAreaGrossM2: "m²", wallAreaNetM2: "m²", openingsAreaM2: "m²",
     roofAreaM2: "m²", roadAreaM2: "m²", doorAreaM2: "m²", glassAreaM2: "m²", brickPieces: "pcs", doors: "pcs", windows: "pcs", stairSteps: "pcs",
     columns: "pcs", beams: "pcs", assets: "pcs",
+    steelConnCount: "pcs", steelConnBoltCount: "pcs", steelConnMassKg: "kg",
   };
   for (const [k, v] of Object.entries(takeoff.quantities)) {
     rows.push([k, v, units[k] || "m³"]);

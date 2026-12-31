@@ -1,6 +1,6 @@
 # Steel connections lite (end plate + baut) + NC/DSTV — Spesifikasi & Kriteria
 
-Status: **spec siap, belum diimplementasikan** (gap #26 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P1 Tekla** "Steel connection lite + NC/DSTV" di [`COMPETITORS.md`](COMPETITORS.md), saat ini tertulis "belum ada spec").
+Status: **diimplementasikan di v1.33.0** (spec reviewer HOME-6 2026-12-31; diimplementasikan, diverifikasi, dan dirilis builder HOME-5 2026-12-31; gap #26 di [`replace-all-matrix.md`](replace-all-matrix.md) bagian 10; pemicu: baris **P1 Tekla** "Steel connection lite + NC/DSTV" di [`COMPETITORS.md`](COMPETITORS.md)).
 Disusun reviewer (SELM-2, HOME-6) 2026-12-31 dari kode aktual `main` `8c7bf2f`.
 Target: **v1.33.0**, root test **191 → 196/196** (5 tes baru `tests/steel-connections.test.js`); `deterministic` 56/56 dan cargo 17/17 tidak berubah. Spec ini menyusul [`pdf-export-root.md`](pdf-export-root.md) (v1.31.0, root 181 → 186/186) dan [`feature-tree.md`](feature-tree.md) (v1.32.0, root 186 → 191/191) — **jangan diimplementasikan lebih dulu dari keduanya**.
 
@@ -79,12 +79,12 @@ Angka yang harus cocok (dihitung `python3`: pelat `200*200*10 = 400.000 mm³` �
 
 ## 4. Kriteria penerimaan (verifikasi reviewer)
 
-- [ ] Root `npm test` **196/196**, `deterministic/npm test` 56/56, `cargo test --workspace --offline` 17/17, `deterministic/scripts/verify.sh` → `VERIFY_OK` (nyalakan server di port baru dulu).
-- [ ] `GET /api/steel-connections` 200 dengan angka referensi di atas; CSV header `piece,kind,profile,length_mm,qty,mass_kg`.
-- [ ] `type: "conn"` masuk package `frame`; takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg` terisi; tidak ada perubahan pada desain yang tidak punya `conn`.
-- [ ] Kartu `#m5-steelconn` + tombol Add + link CSV ada; catatan kejujuran (bukan cek kekuatan sambungan, CSV bukan DSTV `.nc1` biner) tertulis di kartu dan di dokumen ini.
-- [ ] `docs/replace-all-matrix.md` baris #26 + tabel fitur 5D, [`roadmap.md`](roadmap.md), [`COMPETITORS.md`](COMPETITORS.md) (baris P1 Tekla), `CHANGELOG.md` root + `deterministic/CHANGELOG.md` sinkron dengan angka terukur.
-- [ ] Versi **1.33.0** seragam (`deterministic/package.json`, `deterministic/rust/Cargo.toml`, `launcher/manifest.json`, `/api/health`); rilis `v1.33.0-deterministic` **60 aset** (8 inti + 52 pendamping manual — lihat [`step-3mf-export.md`](step-3mf-export.md) §9).
+- [x] Root `npm test` **196/196**, `deterministic/npm test` 56/56, `cargo test --workspace --offline` 17/17, `deterministic/scripts/verify.sh` → `VERIFY_OK` (nyalakan server di port baru dulu).
+- [x] `GET /api/steel-connections` 200 dengan angka referensi di atas; CSV header `piece,kind,profile,length_mm,qty,mass_kg`.
+- [x] `type: "conn"` masuk package `frame`; takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg` terisi; tidak ada perubahan pada desain yang tidak punya `conn`.
+- [x] Kartu `#m5-steelconn` + tombol Add + link CSV ada; catatan kejujuran (bukan cek kekuatan sambungan, CSV bukan DSTV `.nc1` biner) tertulis di kartu dan di dokumen ini.
+- [x] `docs/replace-all-matrix.md` baris #26 + tabel fitur 5D, [`roadmap.md`](roadmap.md), [`COMPETITORS.md`](COMPETITORS.md) (baris P1 Tekla), `CHANGELOG.md` root + `deterministic/CHANGELOG.md` sinkron dengan angka terukur.
+- [x] Versi **1.33.0** seragam (`deterministic/package.json`, `deterministic/rust/Cargo.toml`, `launcher/manifest.json`, `/api/health`); rilis `v1.33.0-deterministic` **60 aset** (8 inti + 52 pendamping manual — lihat [`step-3mf-export.md`](step-3mf-export.md) §9).
 
 ## 5. Referensi kode
 
@@ -102,3 +102,12 @@ Tekla (dan BricsCAD/Rhino steel) menonjolkan **steel connections + NC/DSTV**; SE
 ## Verifikasi ulang reviewer HOME-6 (2026-12-31 01:4x WIB)
 
 - Klaim kondisi saat ini dicek ulang di `main` `70078a5`: `selm.house.layout` menerima `columns`/`beams` bertipe array (`src/agent/tools.js:152-172`); `MATERIAL_PROPERTIES` `src/core/stress.js:1-6` berisi `steel: { E: 200000, fy: 275 }`, `wood`, `concrete`, `default`; `packageIdForElement` (`src/core/nrm1.js:23-31`) memetakan `column`/`beam` material `wood`/`steel` → `frame`; `takeoff.js` belum menghitung sambungan/baut/plat. Tidak ada koreksi.
+
+## 7. Bukti implementasi (v1.33.0, terukur 2026-12-31)
+
+- **Modul**: `src/core/steel-connections.js` — `STEEL_CONN_DEFAULTS`, `findJoints`, `plateMassKg`, `boltMassKg`, `steelConnections`, `steelConnSummary`, `steelConnToCSV`, `makeSteelConnections`, `validateSteelConnections`.
+- **Tes**: `tests/steel-connections.test.js` **5/5** (joint/urutan/no-column; summary/massa/determinisme; CSV 5 baris + validasi; make/add + takeoff/NRM1/BOM/schedule/warning; web API/tool/UI/empty 200) → root **196/196**; `deterministic/npm test` 56/56; `cargo test --workspace --offline` 17/17; `deterministic/scripts/verify.sh` VERIFY_OK 1.33.0 (`EVIDENCE_OK version=1.33.0 renders=10 gui=22 dwg=31/37`).
+- **Angka referensi** (2 kolom baja 300×300×2800 di `(0,0)`/`(5800,0)` + 1 balok baja 200×300 `start [0,0] end [5800,0] z 2500`): 2 joint (`conn_0001` start / `conn_0002` end); 2 pelat / 8 baut; `plateMassKg` 6,28; `boltMassKg` 0,5051; `totalMassKg` 6,7851; CSV 5 baris (header + 4 data), 256 B, sha256 `486054f3c5aac794c8bcdbd0f95e2e5b2a93ae68cd6e6f764cd01144e2c44a2c`; `validateSteelConnections` ok; `makeSteelConnections` 2 elemen `conn` layer `S-CONN` + 1 solid pelat; `packageIdForElement` = `frame`; takeoff `steelConnCount` 2 / `steelConnBoltCount` 8 / `steelConnMassKg` 6,7851; desain tanpa conn → 0.
+- **Live API root `:4901`**: `/api/health` 1.33.0; desain default server tanpa balok → `/api/steel-connections` 200 0 joint; setelah layout referensi ditambahkan → 2 joint / 4 pieces / total 6,7851 kg; CSV 200 `text/csv` attachment `selm-steel-connections.csv` 256 B sha256 `486054f3c5aa…`; `POST /api/steel-connections/add` 200 `{ok:true,added:2,summary}` report ok; `/api/state` tidak memuat payload steel connections.
+- **Version bump 1.33.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.33.0 + entry baru, `docs/launcher-docs.json`, `tests/launcher.test.js`); rilis `v1.33.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip (detail di `docs/release-notes/v1.33.0.md`).
+- **Jujur**: takeoff geometrik (jumlah, volume, massa) dari dimensi yang diberikan — bukan design sambungan struktural (tanpa cek geser baut, tarik/tekan pelat, las, momen kapasitas), bukan Tekla Connection Designer, CSV potongan bukan file `.nc1` DSTV biner.

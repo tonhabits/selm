@@ -1,6 +1,7 @@
 import { polygonArea, round } from "./math.js";
 import { solidsBounds, solidVolume } from "./solids.js";
 import { DEFAULT_MATERIALS } from "./materials.js";
+import { findJoints } from "./steel-connections.js";
 
 function finiteAll(obj, path = "", errors = []) {
   if (typeof obj === "number") {
@@ -125,6 +126,67 @@ export function verifyDesign(design) {
           if (outside) break;
         }
         if (outside) warnings.push(`Temporary works outside site bounds: ${el.name || el.id}`);
+      }
+    }
+  }
+  const connElements = elements.filter((el) => el.type === "conn");
+  if (connElements.length) {
+    const joints = findJoints(design);
+    const jointById = new Map(joints.map((j) => [j.id, j]));
+    const byId = new Map(elements.map((el) => [el.id, el]));
+    const bboxOf = (el) => {
+      if (!el) return [];
+      const boxes = [];
+      if (el.solids?.length) {
+        const b = solidsBounds(el.solids);
+        if (Number.isFinite(b.min[0])) boxes.push(b);
+      }
+      const p = el.params || {};
+      if (el.type === "column") {
+        const x = Number(p.x) || 0, y = Number(p.y) || 0, z = Number(p.z) || 0;
+        const w = Number(p.w) || 0, d = Number(p.d) || 0, h = Number(p.height) || 0;
+        boxes.push({ min: [x - w / 2, y - d / 2, z], max: [x + w / 2, y + d / 2, z + h] });
+      } else if (el.type === "beam" && Array.isArray(p.start) && Array.isArray(p.end)) {
+        const x1 = Number(p.start[0]) || 0, y1 = Number(p.start[1]) || 0;
+        const x2 = Number(p.end[0]) || 0, y2 = Number(p.end[1]) || 0;
+        const z = Number(p.z) || 0;
+        const half = Math.max(Number(p.width) || 0, Number(p.depth) || 0) / 2;
+        boxes.push({
+          min: [Math.min(x1, x2) - half, Math.min(y1, y2) - half, z],
+          max: [Math.max(x1, x2) + half, Math.max(y1, y2) + half, z + (Number(p.depth) || 0)],
+        });
+      }
+      return boxes;
+    };
+    const inside = (pt, b) => pt[0] >= b.min[0] - 1 && pt[0] <= b.max[0] + 1
+      && pt[1] >= b.min[1] - 1 && pt[1] <= b.max[1] + 1
+      && pt[2] >= b.min[2] - 1 && pt[2] <= b.max[2] + 1;
+    for (const el of connElements) {
+      const p = el.params || {};
+      const beam = p.beamId ? byId.get(p.beamId) : null;
+      const column = p.columnId ? byId.get(p.columnId) : null;
+      const refBoxes = [beam, column].filter(Boolean).flatMap(bboxOf);
+      if (!refBoxes.length) continue;
+      let point = null;
+      if (Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)) && Number.isFinite(Number(p.z))) {
+        point = [Number(p.x), Number(p.y), Number(p.z)];
+      }
+      if (!point) {
+        const j = p.jointId ? jointById.get(p.jointId) : null;
+        if (j) point = [j.x, j.y, j.z];
+      }
+      if (!point && el.solids?.length) {
+        const b = solidsBounds(el.solids);
+        if (Number.isFinite(b.min[0])) point = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2];
+      }
+      if (!point && beam) {
+        const bp = beam.params || {};
+        const at = p.at === "end" ? bp.end : bp.start;
+        if (Array.isArray(at)) point = [Number(at[0]) || 0, Number(at[1]) || 0, Number(bp.z) || 0];
+      }
+      if (!point) continue;
+      if (refBoxes.some((b) => !inside(point, b))) {
+        warnings.push("Steel connection outside beam/column bounds");
       }
     }
   }

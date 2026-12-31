@@ -3,7 +3,7 @@ import { readFile, writeFile, readdir, mkdir, unlink } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { designSummary } from "../core/design-graph.js";
+import { designSummary, addElements } from "../core/design-graph.js";
 import { verifyDesign } from "../core/verify.js";
 import { renderPlanSVG, renderAxonSVG } from "../core/render.js";
 import { designToDXF } from "../core/dxf.js";
@@ -17,6 +17,7 @@ import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.j
 import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
+import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -83,6 +84,24 @@ function scheduleToCSV(s) {
   const rows = [["id", "type", "name", "material", "phase", "startDay", "endDay", "volumeM3", "costIDR"]];
   for (const e of s.elements) rows.push([e.id, e.type, e.name, e.material || "", e.phase, e.startDay, e.endDay, e.volumeM3, e.cost]);
   return rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+}
+
+function steelOptsFromBody(body = {}) {
+  const opts = {};
+  for (const key of ["plateW", "plateH", "plateT", "boltD", "boltLen", "boltRows", "boltCols", "jointTolMm", "steelDensityKgM3"]) {
+    if (body[key] !== undefined && body[key] !== null && body[key] !== "") {
+      const n = Number(body[key]);
+      if (Number.isFinite(n)) opts[key] = n;
+    }
+  }
+  if (body.layer) opts.layer = String(body.layer);
+  return opts;
+}
+
+function ensureSteelLayer(design, layer = STEEL_CONN_DEFAULTS.layer) {
+  if (!design.layers) design.layers = {};
+  if (!design.layers[layer]) design.layers[layer] = { color: "#6c7a89", visible: true };
+  return design.layers;
 }
 
 function sendJson(res, status, obj) {
@@ -612,6 +631,30 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const csv = featureTreeToCSV(buildFeatureTree(runtime.project.design));
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-feature-tree.csv"', "cache-control": "no-store" });
         return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/steel-connections") {
+        const result = steelConnections(runtime.project.design);
+        return sendJson(res, 200, { ok: true, summary: result.summary, joints: result.joints, pieces: result.pieces });
+      }
+
+      if (req.method === "GET" && path === "/api/export/steel-connections.csv") {
+        const csv = steelConnToCSV(steelConnections(runtime.project.design));
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-steel-connections.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "POST" && path === "/api/steel-connections/add") {
+        let body = {};
+        try { body = JSON.parse((await readBody(req)) || "{}"); } catch { body = {}; }
+        const opts = steelOptsFromBody(body);
+        const elements = makeSteelConnections(runtime.project.design, opts);
+        if (elements.length) ensureSteelLayer(runtime.project.design, opts.layer || STEEL_CONN_DEFAULTS.layer);
+        const added = addElements(runtime.project.design, elements);
+        runtime.rebuildSchedule();
+        const report = verifyDesign(runtime.project.design);
+        const summary = steelConnSummary(runtime.project.design, opts);
+        return sendJson(res, 200, { ok: report.ok, added: added.length, summary, report });
       }
 
       if (req.method === "POST" && path === "/api/feature-tree/toggle") {

@@ -1,3 +1,12 @@
+## 1.33.0 — Steel connections lite (end plate + baut) + CSV potongan + rilis
+
+- **Modul root JS**: `src/core/steel-connections.js` (`STEEL_CONN_DEFAULTS`, `findJoints`, `plateMassKg`, `boltMassKg`, `steelConnections`, `steelConnSummary`, `steelConnToCSV`, `makeSteelConnections`, `validateSteelConnections`); elemen `conn` layer `S-CONN` + blockout pelat 200×200×10; `conn` → package NRM1 `frame` + phase structure; takeoff `steelConnCount`/`steelConnBoltCount`/`steelConnMassKg`; BOM `Sambungan baja`; warning verify non-blocking `Steel connection outside beam/column bounds`.
+- **Angka referensi**: 2 kolom baja 300×300×2800 di (0,0)/(5800,0) + 1 balok baja 200×300 start [0,0] end [5800,0] z 2500 → 2 joint (`conn_0001` start / `conn_0002` end), 2 pelat / 8 baut, plateMassKg 6,28, boltMassKg 0,5051, totalMassKg 6,7851; CSV 5 baris 256 B sha256 `486054f3c5aa…`; takeoff 2/8/6,7851; `tests/steel-connections.test.js` 5/5 → root **196/196**.
+- **Tool/API/UI**: `selm.steel.connections` (+ `{csv:true}`), `selm.steel.add`; `GET /api/steel-connections`, `GET /api/export/steel-connections.csv` (attachment `selm-steel-connections.csv`), `POST /api/steel-connections/add` (design tanpa balok/kolom → 200 `added:0`); kartu Basis `#m5-steelconn` + tombol Add + link CSV + catatan kejujuran; badge `Joints: N` di inspector beam/column.
+- **Verifikasi**: root 196/196; deterministic **56/56**; cargo **17/17**; `deterministic/scripts/verify.sh` VERIFY_OK 1.33.0 (`web: SELM Deterministic 1.33.0`, `EVIDENCE_OK version=1.33.0 renders=10 gui=22 dwg=31/37`); live API root `:4901` health 1.33.0, 2 joint / 4 pieces / 6,7851 kg, CSV 256 B, POST add 2 elemen.
+- **Version bump 1.33.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.33.0 + entry baru, launcher-docs, tests/launcher); rilis `v1.33.0-deterministic` **60 aset** + 4/4 `.sha256` + smoke GUI arsip; detail `docs/release-notes/v1.33.0.md`.
+- **Jujur**: takeoff geometrik, bukan cek kekuatan sambungan, CSV potongan bukan DSTV `.nc1` biner; `makeSteelConnections` hanya blockout pelat (baut tidak dibuat solid).
+
 ## Unreleased — pra-review read-only WIP steel-connections v1.33.0 (defaults cocok spec)
 
 - WIP builder: src/core/steel-connections.js (8.396 B) + tests/steel-connections.test.js (14.069 B, 5 judul tes sesuai spec); STEEL_CONN_DEFAULTS cocok (plate 200x200x10, M16x40, 2x2, jointTolMm 300, 7850, layer S-CONN); ekspor lengkap. Belum dijalankan tes di worktree builder; menunggu PR/rilis. Docs-only.

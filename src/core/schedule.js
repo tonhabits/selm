@@ -30,6 +30,7 @@ export function phaseForElement(el) {
       return "sitework";
     case "column":
     case "beam":
+    case "conn":
     case "wall":
     case "stair":
       return "structure";

@@ -27,6 +27,7 @@ export function packageIdForElement(el) {
   if (t === "road") return "external";
   if (t === "floor") return m === "concrete" ? "groundworks" : "finishes";
   if (t === "column" || t === "beam") return (m === "wood" || m === "steel") ? "frame" : "concrete";
+  if (t === "conn") return "frame";
   if (t === "stair") return "stairs";
   if (t === "wall") return (m === "brick" || m === "glass") ? "facade" : "partitions";
   if (t === "window" || t === "door") return "windows";

@@ -1,3 +1,7 @@
+## Unreleased — pelengkap audit rilis v1.42.0-deterministic: smoke GUI aset SMOKE_GUI_OK + 52/52 digest pendamping == tag cd01dbd — 2027-01-01 13:10 WIB / 06:10 UTC reviewer HOME-6
+
+- Aset selm-gui diunduh: sha256sum -c OK (871f6e357c4c), smoke GUI xvfb SMOKE_GUI_OK alive_at_8s=yes window=SELM Deterministic clean_exit rc=0 screenshot 347.557 B; digest 52/52 pendamping cocok dengan tag cd01dbd (51/52 vs main 9f6d866, drift CHANGELOG.md non-blocking); body 9.814 B == release-notes 9.813 B + newline (sha256 c7300e3fddd6). docs/audit-2026-12.md §97.
+
 ## Unreleased — audit arsip rilis `v1.42.0-deterministic` PASS (60 aset, 4/4 `.sha256`, smoke isi arsip) — 2027-01-01 13:0x WIB reviewer HOME-6
 
 - **Rilis**: `v1.42.0-deterministic` (2027-01-01T05:57:11Z, target merge `cd01dbd`) **60 aset** (8 inti + 52 pendamping), workflow `53097758923` success, sync pendamping `53097455608` success.

@@ -1,4 +1,4 @@
-## Unreleased — run reviewer HOME-6 keduapuluhlima: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `59b29bc` (`npm test` 261/261, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 02:05 WIB / 2027-01-01 19:05 UTC
+## Unreleased — run reviewer HOME-6 keduapuluhlima: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `59b29bc` (`npm test` 261/261, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 01:46 WIB / 2027-01-01 18:46 UTC
 
 - **Tidak ada PR merged baru** sejak §143 addendum/§145 (PR terakhir tetap #136, merge `751ba03`); **0 PR terbuka, 0 issue terbuka**; rilis latest tetap `v1.44.0-deterministic` (60 aset); increment 1 siklus 9 belum dikerjakan builder.
 - **Gate penuh di `59b29bc`**: root `npm test` **261/261 pass, 0 fail, 0 skipped** (102,1 dtk); `deterministic/scripts/verify.sh` **62/62 pass, 0 skipped** (59,2 dtk), `web: SELM Deterministic 1.44.0`, `EVIDENCE_OK … renders=10 gui=22 dwg=31/37`, native rust di-skip, **`VERIFY_OK`**. Tidak ada regresi.

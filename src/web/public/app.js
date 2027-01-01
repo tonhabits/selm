@@ -1556,6 +1556,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-measure-clear")) { clearMeasures(); return; }
     if (e.target.closest?.("[data-vp-apply]")) { applyViewpoint(e.target.closest("[data-vp-apply]").dataset.vpApply); return; }
     if (e.target.closest?.("[data-vp-delete]")) { deleteViewpoint(e.target.closest("[data-vp-delete]").dataset.vpDelete); return; }
+    if (e.target.closest?.("#btn-ids-check")) { loadIdsCard(true); return; }
     if (e.target.closest?.("#btn-rule-check")) { loadRuleCheckCard(true); return; }
     if (e.target.closest?.("#btn-diff-baseline")) { setDiffBaseline(); return; }
     if (e.target.closest?.("#btn-diff-run")) { loadDiffCard(true); return; }
@@ -2394,6 +2395,7 @@ function renderBasis() {
   loadBcfCard(false);
   loadViewerCard(false);
   loadRuleCheckCard(false);
+  loadIdsCard(false);
   loadDiffCard(false);
   loadRoofFrameCard(false);
   loadClimateCard(false);
@@ -2891,6 +2893,32 @@ async function handleMeasureClick(e, key = "main") {
     await loadViewerCard(false);
     toast(`Ukur ${data.measure.kind}: ${data.measure.formatted}`, "ok");
   } catch (err) { state.measurePoints = []; toast(`Ukur: ${err.message}`, "err"); }
+}
+
+async function loadIdsCard(report) {
+  const host = $("ids-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/ids-check");
+    if (!data || !data.ok) throw new Error((data && data.error) || "IDS check gagal");
+    const s = data.summary || {};
+    const results = Array.isArray(s.results) ? s.results : [];
+    const rows = results.map((r) => {
+      const ok = (r.failures || []).length === 0;
+      const fail = (r.failures || []).slice(0, 2).map((f) => `${esc(f.element)}: ${esc(f.detail)}`).join(" · ");
+      return `<div class="b-item"><b>${ok ? "✔" : "✘"} ${esc(r.id)}</b> ${esc(r.title)} · ${esc(r.checked ?? 0)} checked · ${esc(r.skipped ?? 0)} skipped${ok ? "" : ` · ${esc(fail || "gagal")}`}</div>`;
+    }).join("");
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.rules ?? 0)}</b> aturan · <b>${esc(s.total ?? 0)}</b> cek · ${esc(s.passed ?? 0)} lolos · <b>${esc(s.failed ?? 0)}</b> gagal · ${esc(s.skipped ?? 0)} skipped · hash ${esc(s.hash || "—")}</div>
+      <div class="b-item"><b>IDS subset v2</b> — aturan berbasis facets sederhana (entity/properti), tanpa parser XML IDS atau specification/facets resmi · bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA) · hanya membaca data desain, tanpa IfcPropertySet IFC eksternal.</div>
+      ${rows}
+    </div>`;
+    const meta = $("ids-meta");
+    if (meta) meta.textContent = `${s.passed ?? 0}/${s.total ?? 0} lolos · ${s.failed ?? 0} gagal`;
+    if (report) toast(`IDS check: ${s.passed ?? 0}/${s.total ?? 0} lolos · ${s.failed ?? 0} gagal · hash ${s.hash}`, s.failed ? "warn" : "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">IDS check: ${esc(err.message)}</div>`;
+  }
 }
 
 async function loadRuleCheckCard(report) {

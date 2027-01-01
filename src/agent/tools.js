@@ -52,6 +52,7 @@ import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } 
 import { BCF_DEFAULTS, BCF_HONESTY_NOTES, bcfFromDesign, bcfSummary, validateBcf } from "../core/bcf.js";
 import { VIEWPOINT_DEFAULTS, VIEWPOINT_HONESTY_NOTES, viewpointFromDesign, viewpointsSummary, validateViewpoints, measureDistance, measureAngle, measuresSummary, validateMeasures } from "../core/viewpoint-measure.js";
 import { RULE_DEFAULTS, RULE_HONESTY_NOTES, ruleChecks, rulesSummary, ruleCheckToCSV, validateRuleCheck } from "../core/rule-check.js";
+import { IDS_DEFAULTS, IDS_HONESTY_NOTES, IDS_RULES, idsCheck, idsSummary, idsToCSV, validateIds } from "../core/ids-lite.js";
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV, validateDesignDiff } from "../core/diff-designs.js";
 import { TRUSS_DEFAULTS, TRUSS_HONESTY_NOTES, roofFramingSummary, roofFramingToCSV, validateRoofFraming, makeRoofFraming } from "../core/roof-framing.js";
 import { ensureNanoModel } from "../nano/store.js";
@@ -823,6 +824,36 @@ export function buildTools(runtime) {
       defaults: { ...RULE_DEFAULTS },
       honestyNotes: RULE_HONESTY_NOTES.slice(),
     };
+  });
+
+  add("selm.ids.check", "Run deterministic IDS lite v2 subset (10 data-driven rules I01-I10 with simple entity/property facets; no XML IDS parser); returns summary JSON, or format=csv returns CSV.", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: "Unknown format: " + format, errors: ["Unknown format: " + format], formats: ["summary", "csv"] };
+    }
+    const summary = idsSummary(runtime.project.design);
+    const validation = validateIds(runtime.project.design);
+    if (format === "csv") {
+      return { ok: validation.ok, format: "csv", csv: idsToCSV(runtime.project.design), validation };
+    }
+    const results = idsCheck(runtime.project.design).results;
+    return {
+      ...summary,
+      ok: validation.ok,
+      format: "summary",
+      summary: { ...summary, results },
+      results,
+      validation,
+      defaults: { ...IDS_DEFAULTS },
+      honestyNotes: IDS_HONESTY_NOTES.slice(),
+    };
+  });
+
+  add("selm.ids.rules", "List the 10 frozen IDS lite v2 rules (I01-I10) with defaults and honesty notes.", { type: "object", properties: {} }, async () => {
+    return { ok: true, rules: IDS_RULES, defaults: { ...IDS_DEFAULTS }, honestyNotes: IDS_HONESTY_NOTES.slice() };
   });
 
   add("selm.climate.summary", "Summarize deterministic monthly climate normals lite (3 built-in samples: jakarta/singapore/london) — mean temp/RH/GHI, comfort %, relative solar orientation index, hash.", {

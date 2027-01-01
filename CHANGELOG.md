@@ -1,3 +1,8 @@
+## Unreleased — SELM IDS lite v2 increment 2 (plumbing tool/API/UI `#m5-ids`, target v1.41.0)
+
+- Plumbing IDS: tool `selm.ids.check` (`{format?: "summary"|"csv"}`, format invalid → ok false) + `selm.ids.rules`; API `GET /api/ids-check` → 200 `{ok:true, summary, rules}` (demo house 27 elemen: 120 cek / 120 lolos / 0 gagal / 0 skipped, hash `d5b882025b57`), `GET /api/ids-check.csv` → `text/csv; charset=utf-8` attachment `selm-ids-check.csv` 11 baris, `GET /api/ids-rules` → 200 `{ok:true, rules}`; kartu `#m5-ids` di tab Basis (daftar aturan + status, `#btn-ids-check`, tautan `#link-ids-csv`, `#ids-honesty` 3 catatan jujur, `loadIdsCard`); `/api/state` tanpa payload IDS.
+- Tes: `tests/ids-lite.test.js` 5/5 diperluas (wiring marker UI/app/core, runtime tool summary/csv/invalid/rules, HTTP probe 200 JSON/CSV/rules) → root **236/236**; deterministic 62/62 dan cargo 17/17 tidak dijalankan ulang (tidak ada perubahan `deterministic/`). Jujur: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan (bukan SNI/IBC/NFPA); UI diverifikasi wiring + runtime/HTTP probe, bukan e2e browser headless.
+
 ## Unreleased — SELM IDS lite v2 increment 1 (core + 5 tes, target v1.41.0)
 
 - `src/core/ids-lite.js`: `IDS_DEFAULTS` (`hashLen 12`, `maxRules 64`), `IDS_HONESTY_NOTES` 3 poin, `IDS_RULES` 10 aturan beku I01–I10 (facets range/presence/property/enum/layer; I05 riser/lebar tangga, I10 dimensi aset), `idsSpecs`, `idsApplicable`, `idsCheck`, `idsSummary` (hash 12 hex SHA-256 pure JS), `idsToCSV`, `validateIds`; `tests/ids-lite.test.js` 5/5 → root **236/236**.

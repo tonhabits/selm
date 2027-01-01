@@ -1,6 +1,6 @@
 # Spec gap P2 — IDS validation lebih lengkap + 4D schedule linking lite (local-first)
 
-Status: **increment 1 implemented** (IDS lite v2 core + 5 tes, root 236/236; builder HOME-5, 2027-01-01); sebelumnya spec siap implementasi. Target rilis **v1.41.0**; sisa increment 2 plumbing IDS, increment 3 schedule-link core, increment 4 plumbing 4D link, increment 5 bump/rilis.
+Status: **increment 1-2 implemented** (IDS lite v2 core + plumbing tool/API/UI, 5 tes, root 236/236; builder HOME-5, 2027-01-01); sebelumnya spec siap implementasi. Target rilis **v1.41.0**; sisa increment 3 schedule-link core, increment 4 plumbing 4D link, increment 5 bump/rilis.
 Asal gap: [`COMPETITORS.md`](COMPETITORS.md) §2.35 Qonic (Coordination: IDS validation; Planning: 4D sequencing/schedule linking) — baris P2 "IDS validation lebih lengkap + 4D schedule linking lite di UI lokal".
 Spec ini dibangun di atas [`rule-check.md`](rule-check.md) (v1.36.0, IDS subset 6 aturan) dan [`schedule-import.md`](schedule-import.md) (v1.15.0, impor MSPDI/CSV/XLSX + external activities). **Bukan** IDS XML penuh, **bukan** 4D simulation/animasi hosted.
 
@@ -54,7 +54,7 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 - Tool: `selm.ids.check` `{ format?: "summary"|"csv" }`; `selm.ids.rules` → `{ ok: true, rules: IDS_RULES }`.
 - API: `GET /api/ids-check` → 200 `{ ok:true, summary, rules: IDS_RULES }`; `GET /api/ids-check.csv` → 200 `text/csv; charset=utf-8` attachment `selm-ids-check.csv`; `GET /api/ids-rules` → 200 `{ ok:true, rules }`.
 - UI: kartu `#m5-ids` di tab Basis (dekat `#m5-rulecheck`): daftar aturan + status, tombol `#btn-ids-check`, tautan `#link-ids-csv`, catatan jujur `#ids-honesty`.
-- Tes: `tests/ids-lite.test.js` 5/5 (root 231 → **236/236** setelah increment IDS).
+- Tes: `tests/ids-lite.test.js` 5/5 (root 231 → **236/236** setelah increment IDS); tes ke-5 diperluas increment 2 menjadi wiring UI/app/core + runtime tool + HTTP probe.
 
 ## 4. Spesifikasi 4D schedule linking lite — `src/core/schedule-link.js`
 
@@ -85,7 +85,7 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 ## 5. Urutan increment (1 turn = 1 increment kecil)
 
 1. **Increment 1:** `src/core/ids-lite.js` + `tests/ids-lite.test.js` 5/5 (root 231 → 236/231); docs spec §8 bukti; CHANGELOG.
-2. **Increment 2:** plumbing IDS (tool/API/UI `#m5-ids` + perluas tes ke-5 jadi wiring); root tetap 236/236.
+2. **Increment 2 (selesai 2027-01-01):** plumbing IDS (tool/API/UI `#m5-ids` + perluas tes ke-5 jadi wiring); root tetap 236/236.
 3. **Increment 3:** `src/core/schedule-link.js` + `tests/schedule-link.test.js` 5/5 (root 236 → 241/241); docs spec §8 bukti; CHANGELOG.
 4. **Increment 4:** plumbing 4D linking (tool/API/UI `#m5-schedulelink` + perluas tes ke-5 jadi wiring); root tetap 241/241.
 5. **Increment 5:** bump versi 1.41.0 + docs rilis + rilis `v1.41.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` (mengikuti proses rilis berlaku).
@@ -107,3 +107,11 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 - **Mutasi uji**: `wall_0001` tebal 80 → I01 gagal (`params.thickness=80 < 100`); `wall_0002` panjang 500 → I02; `floor_0001` polygon 3 titik → I04 (`length=3 != 4`); `floor_0002` material steel → I07; `wall_0003` layer `X-WALL` → I08; `wall_0004` tanpa `params` → I09; stair riser 1/lebar 700 → I05; asset w −1 → I10.
 - **Tes**: `tests/ids-lite.test.js` 5/5; root **236/236** (dijalankan penuh); deterministic 62/62 dan cargo 17/17 tidak dijalankan ulang (tidak ada perubahan di `deterministic/`).
 - **Jujur**: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan; tool/API/UI `#m5-ids` belum ada (increment 2).
+
+### Increment 2 (plumbing IDS tool/API/UI + perluas tes ke-5) — 2027-01-01, terukur
+
+- **Tool** (`src/agent/tools.js`): `selm.ids.check` `{format?: "summary"|"csv"}` (format invalid → `{ok:false, error, formats}`), ringkasan + `results` + `validation` + `defaults` + `honestyNotes`; `selm.ids.rules` → `{ok:true, rules: IDS_RULES, defaults, honestyNotes}`.
+- **API** (`src/web/server.js`): `GET /api/ids-check` → 200 `{ok:true, summary, rules}` (demo house 27 elemen: total 120 / passed 120 / failed 0 / skipped 0, hash `d5b882025b57`, 10 results); `GET /api/ids-check.csv` → 200 `text/csv; charset=utf-8`, `content-disposition: attachment; filename="selm-ids-check.csv"`, 11 baris; `GET /api/ids-rules` → 200 `{ok:true, rules}` 10 aturan I01-I10; `/api/state` tanpa payload IDS.
+- **UI** (`src/web/public/index.html`, `app.js`): kartu `#m5-ids` di tab Basis dekat `#m5-rulecheck` dengan `#ids-summary`, `#ids-list`, `#btn-ids-check`, `#link-ids-csv` (`/api/ids-check.csv`), `#ids-honesty` 3 catatan jujur, `#ids-meta`; `loadIdsCard(report)` memuat `/api/ids-check` saat init dan saat tombol diklik.
+- **Tes**: `tests/ids-lite.test.js` 5/5 (tes ke-5 diperluas: marker HTML/app/core, runtime tool summary/csv/invalid/rules, HTTP probe 200 JSON/CSV/rules, `/api/state` bersih) → root **236/236** (dijalankan penuh); deterministic 62/62 dan cargo 17/17 tidak dijalankan ulang (tidak ada perubahan di `deterministic/`).
+- **Jujur**: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan (bukan SNI/IBC/NFPA); UI diverifikasi wiring marker + runtime/HTTP probe, bukan e2e browser headless.

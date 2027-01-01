@@ -1,3 +1,5 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod panels;
 mod scene;
 mod state;
@@ -326,6 +328,11 @@ fn main() {
             .with_min_inner_size([900.0, 600.0])
             .with_title("SELM Deterministic — Rust CAD/BIM")
             .with_decorations(false)
+            .with_icon(std::sync::Arc::new(egui::IconData {
+                rgba: include_bytes!("../assets/selm-icon-128.rgba").to_vec(),
+                width: 128,
+                height: 128,
+            }))
             .with_position([0.0, 0.0]),
         ..Default::default()
     };
@@ -334,7 +341,20 @@ fn main() {
         Ok(Box::new(SelmApp::new(&args)))
     }));
     if let Err(e) = result {
-        eprintln!("selm-gui error: {}", e);
+        let msg = format!("selm-gui error: {}", e);
+        eprintln!("{}", msg);
+        let log_path = std::env::var("SELM_GUI_ERROR_LOG").ok().map(std::path::PathBuf::from).unwrap_or_else(|| {
+            let home = std::env::var("HOME").ok().or_else(|| std::env::var("USERPROFILE").ok());
+            match home {
+                Some(h) => std::path::PathBuf::from(h).join(".selm-gui-error.log"),
+                None => std::env::temp_dir().join("selm-gui-error.log"),
+            }
+        });
+        if let Err(w) = std::fs::write(&log_path, format!("{}\n", msg)) {
+            eprintln!("selm-gui error: gagal menulis log {}: {}", log_path.display(), w);
+        } else {
+            eprintln!("selm-gui error log: {}", log_path.display());
+        }
         std::process::exit(1);
     }
     let _ = Color32::WHITE;

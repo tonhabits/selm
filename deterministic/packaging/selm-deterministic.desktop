@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=SELM Deterministic
+GenericName=CAD/BIM Deterministic
+Comment=Local-first deterministic CAD/BIM: 2D plan, 3D model, sheets, takeoff, DXF/STEP/BCF
+Exec=selm-gui %F
+Icon=selm-deterministic
+Terminal=false
+Categories=Graphics;3DGraphics;Engineering;Architecture;
+StartupNotify=true
+StartupWMClass=SELM Deterministic

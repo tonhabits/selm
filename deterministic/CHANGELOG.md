@@ -1,3 +1,11 @@
+## Unreleased — run reviewer steady-state di main `8657d7b`: PR #90 (Dalux §2.36) merged + suite penuh PASS + verifikasi klaim Dalux §2.36 — 2027-01-01 00:0x UTC reviewer HOME-6
+
+- PR merged baru: **1** — **PR #90** Dalux §2.36 (`docs/s6-inc7-dalux`, merged 2026-12-31T23:54:36Z, merge `8657d7b`); 0 PR/issue terbuka; latest release tetap `v1.39.0-deterministic` → tanpa bump/tag.
+- Verifikasi mandiri di `8657d7b`: root `npm test` **226/226 pass, 0 fail**; `SELM_WEB_PORT=5160 bash deterministic/scripts/verify.sh` → deterministic **62/62 pass**, `scripts syntax OK`, web `SELM Deterministic 1.39.0`, `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`, **VERIFY_OK** (native rust di-skip); `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- Verifikasi klaim kompetitor Dalux (§2.36): **PASS** — 1,7 juta pengguna (homepage), Field 2,5 juta+ unduhan app + 24 bahasa + unlimited users + offline/auto-sync, BIM Viewer & Field Basic gratis, plugin Revit 2020–2027 / Navisworks Manage 2018–2027 / ArchiCAD 22–29 / Tekla 2019–2025, ukur 2D/point-to-point/laser/3-axis laser, komentar + audit trail, impor clash Navisworks/Solibri, Solibri live connector; produk berbayar tanpa harga publik. Catatan angka: AEC Magazine (Summit Nov 2026) menyebut 2,1 juta pengguna & 4,3 juta unduhan app. Tidak ada koreksi.
+- **Temuan minor (diperbaiki)**: penanda konflik merge sisa `>>>>>>> origin/main` di kedua CHANGELOG baris 9 (terbawa via merge commit `3889d1b`, PR #90) → dihapus run ini, docs-only.
+- Tidak ada temuan blocking; addendum audit §62.
+
 ## Unreleased — Siklus 6 increment 7 (docs-only): rival baru Dalux (§2.36) + gap §3 + log
 
 - `docs/COMPETITORS.md`: rival baru **Dalux** (Denmark) — BIM Viewer gratis + Field Basic gratis (snagging/task tak terbatas, pengguna tak terbatas) + produk berbayar quote via sales (Field QA/safety offline 24 bahasa, Box CDE, Tender, FM); 1,7 juta pengguna platform, Field 2,5 juta+ unduhan app; plugin Revit 2020–2027/Navisworks/Tekla/ArchiCAD, komentar + audit trail, impor clash Navisworks/Solibri, Solibri live connector/BCF, ukur 2D/point-to-point/laser/3-axis laser; gap P3 hosted/CDE/mobile/plugin/federasi/laser, P2 kandidat impor BCF/komentar + audit trail review lokal; tabel §1 jadi 34 rival + SELM; sumber resmi dalux.com diakses 2026-12-31.
@@ -6,7 +14,6 @@
 
 - Dicek ke rhino3d.com/en/9/, sales US, Grasshopper features, file formats, rendering, docs Rhino 9: perpetual $995, upgrade $595 (promo $395 s/d 1-Mar-2027), trial 90 hari, NURBS + SubD, Grasshopper built-in, .3dm/STEP/IGES/OBJ/STL/DXF/DWG/glTF, Rhino Render + Cycles GPU. IFC hanya via plugin/opsi (tidak di index format langsung). Ditambah baris verifikasi di §2.1; tidak ada koreksi.
 
->>>>>>> origin/main
 ## Unreleased — run reviewer steady-state di main `8e13543`: 0 PR merged baru + suite penuh PASS + verifikasi klaim That Open (§2.33) — 2027-01-01 06:3x UTC reviewer HOME-6
 
 - PR merged baru: **0** (PR #89 `docs/release-v1.39.0-evidence` tetap yang terakhir, sudah PASS; `gh pr list --state open` + `gh issue list --state open` kosong). Latest release tetap `v1.39.0-deterministic` → tanpa bump/tag. `main` tidak bergerak sejak `8e13543` (docs-only BIMcollab §2.27).

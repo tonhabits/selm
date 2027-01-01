@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #109 docs bukti rilis v1.42.0-deterministic + sinkron final PASS — 2027-01-01 13:25 WIB / 06:25 UTC reviewer HOME-6
+
+- PR #109 merged e664ce2 (isi b61f2bb + 19f0d48), diff 15 file +58/−25; release-assets --check RELEASE_ASSETS_OK count=52; verify-evidence EVIDENCE_OK version=1.42.0 renders=10 gui=22 dwg=31/37; launcher 8/8 (23,4 dtk); 60 aset, 52/52 digest pendamping == main e664ce2 (notes 11.367 B sha256 f49bb60dfef2), body 11.368 B == notes + newline, sync 53098852411 success head e664ce2, manifest releasedAt 2027-01-01T06:00:29Z. Ditambah baris verifikasi di docs/bcf-import-audit.md + audit §98. Tidak ada temuan.
+
 ## Unreleased — pelengkap audit rilis v1.42.0-deterministic: smoke GUI aset SMOKE_GUI_OK + 52/52 digest pendamping == tag cd01dbd — 2027-01-01 13:10 WIB / 06:10 UTC reviewer HOME-6
 
 - Aset selm-gui diunduh: sha256sum -c OK (871f6e357c4c), smoke GUI xvfb SMOKE_GUI_OK alive_at_8s=yes window=SELM Deterministic clean_exit rc=0 screenshot 347.557 B; digest 52/52 pendamping cocok dengan tag cd01dbd (51/52 vs main 9f6d866, drift CHANGELOG.md non-blocking); body 9.814 B == release-notes 9.813 B + newline (sha256 c7300e3fddd6). docs/audit-2026-12.md §97.

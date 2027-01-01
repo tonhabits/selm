@@ -178,7 +178,9 @@ test("round-trip demo house: 22 products / 42 solids / 262 faces / 336 vertices 
       { input: exp.text, encoding: "utf8", cwd: process.cwd() }
     );
     assert.equal(fresh.status, 0, fresh.stderr);
-    assert.equal(JSON.parse(fresh.stdout.trim()).hash, imp1.summary.hash);
+    const freshSummary = JSON.parse(fresh.stdout.trim());
+    assert.deepEqual(freshSummary, imp1.summary);
+    assert.equal(freshSummary.hash, imp1.summary.hash);
     assert.equal(validateStepImport(imp1).ok, true);
     assert.deepEqual(validateStepImport(imp1).issues, []);
     const sum = stepImportSummary(imp1.products);
@@ -187,6 +189,16 @@ test("round-trip demo house: 22 products / 42 solids / 262 faces / 336 vertices 
     assert.equal(sum.faces, 262);
     assert.equal(sum.vertices, 336);
     assert.equal(sum.hash, imp1.summary.hash);
+
+    const parsed = parseStepEntities(exp.text);
+    const productEntities = [...parsed.entities.values()].filter((e) => e.type === "PRODUCT").sort((a, b) => a.id - b.id);
+    assert.equal(productEntities.length, 22);
+    assert.deepEqual(
+      imp1.products.map((p) => [p.id, p.name]),
+      productEntities.map((e) => [e.args[0], e.args[1]])
+    );
+    assert.equal(new Set(imp1.products.map((p) => p.id)).size, 22);
+    assert.equal(imp1.products.reduce((n, p) => n + p.solids.length, 0), 42);
 
     const min = [Infinity, Infinity, Infinity];
     const max = [-Infinity, -Infinity, -Infinity];
@@ -207,6 +219,23 @@ test("round-trip demo house: 22 products / 42 solids / 262 faces / 336 vertices 
     }
     assert.deepEqual(min, [-75, -75, -150]);
     assert.deepEqual(max, [10075, 8075, 2800]);
+
+    const truncProducts = importStep(exp.text, { maxProducts: 5 });
+    assert.equal(truncProducts.ok, true);
+    assert.equal(truncProducts.summary.products, 5);
+    assert.equal(truncProducts.summary.truncated, true);
+    assert.ok(truncProducts.summary.solids < 42);
+    assert.equal(validateStepImport(truncProducts).ok, true);
+    const truncSolids = importStep(exp.text, { maxSolids: 10 });
+    assert.equal(truncSolids.ok, true);
+    assert.equal(truncSolids.summary.solids, 10);
+    assert.equal(truncSolids.summary.truncated, true);
+    assert.ok(truncSolids.summary.faces < 262);
+    const truncFaces = importStep(exp.text, { maxFaces: 100 });
+    assert.equal(truncFaces.ok, true);
+    assert.equal(truncFaces.summary.faces, 100);
+    assert.equal(truncFaces.summary.truncated, true);
+    assert.ok(truncFaces.summary.vertices <= 336);
   } finally {
     await rm(rt.dataDir, { recursive: true, force: true });
   }
@@ -232,6 +261,14 @@ test("special cases: triangle closed loop dedupes vertex, fallback product_<n>, 
   assert.equal(fb.summary.solids, 1);
   assert.equal(fb.products[0].id, "product_1");
   assert.equal(fb.products[0].name, "product_1");
+
+  const fbMulti = importStep(minimalStep({ solids: 2, withSdr: false }));
+  assert.equal(fbMulti.ok, true);
+  assert.equal(fbMulti.summary.products, 2);
+  assert.equal(fbMulti.summary.solids, 2);
+  assert.equal(fbMulti.summary.faces, 2);
+  assert.deepEqual(fbMulti.products.map((p) => p.id), ["product_1", "product_2"]);
+  assert.deepEqual(fbMulti.products.map((p) => p.name), ["product_1", "product_2"]);
 
   const nonGeo = importStep(minimalStep({ extraEntities: ["PLANE('',#901)", "DIRECTION('',(1.,1.,1.))"] }));
   assert.equal(nonGeo.ok, true);
@@ -456,6 +493,22 @@ test("edge/validation + wiring: non-STEP/BCF/unit/entity errors, tool/API/CSV/ru
       assert.equal(rt.stepImports().length, 1);
       const noInputTool = await rt.runTool("selm.step.import", {});
       assert.equal(noInputTool.ok, false);
+      const limitedTool = await rt.runTool("selm.step.import", { text: minimalStep({ facesPerSolid: 2 }), maxFaces: 1 });
+      assert.equal(limitedTool.ok, true);
+      assert.equal(limitedTool.summary.faces, 1);
+      assert.equal(limitedTool.summary.truncated, true);
+      assert.equal(limitedTool.validation.ok, true);
+      const entityLimitTool = await rt.runTool("selm.step.import", { text, maxEntities: 2 });
+      assert.equal(entityLimitTool.ok, false);
+      assert.ok(entityLimitTool.issues.some((i) => i.includes("too many entities")));
+      const unitBadPost = await fetch(`${base}/api/step/import`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: minimalStep({ unit: ".INCH." }) }),
+      });
+      assert.equal(unitBadPost.status, 400);
+      const unitBadData = await unitBadPost.json();
+      assert.equal(unitBadData.ok, false);
+      assert.ok(unitBadData.issues.includes("unsupported length unit"));
       const listTool = await rt.runTool("selm.step.imports");
       assert.equal(listTool.ok, true);
       assert.equal(listTool.format, "summary");

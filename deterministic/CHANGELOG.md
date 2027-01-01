@@ -1,3 +1,7 @@
+## Unreleased — audit konsistensi docs/roadmap.md status NURBS/SubD lite increment 1–2 — 2027-01-01 18:20 WIB / 11:20 UTC reviewer HOME-6
+
+- docs/roadmap.md: Berikutnya → Siklus 8 NURBS/SubD lite increment 1–2 selesai (root 261/261), sisa increment 3 UI #m5-nurbs + increment 4 hardening + increment 5 bump/rilis v1.44.0-deterministic; item Fase 6 → increment 1–2 selesai, target v1.44.0. docs/audit-2026-12.md §121.
+
 ## Unreleased — verifikasi PR #123 NURBS/SubD lite increment 2 (plumbing runtime/tool/API/CSV) PASS — 2027-01-01 17:58 WIB / 10:58 UTC reviewer HOME-6
 
 - PR #123 merged d864972 (isi e404a27), diff 10 file +372/−13 (runtime +15, tools +91, server +47, core +16 nurbsArtifactSummary, tests +177/−1); tests 5/5; tool probe selm.nurbs.eval curve/cube ok summary hash aa1f3cf4daf1 → e9ad47c63380 entries 2 ids nurbs_0001/0002, list csv 175 B, invalid ok false, clear cleared 2; server probe POST /api/nurbs/eval 200, GET /api/nurbs 200, CSV 175 B attachment selm-nurbs.csv, invalid 400, DELETE cleared 2, /api/state nurbsLite ringkasan saja; root 261/261 (120,5 dtk). Baris verifikasi di docs/nurbs-subd-lite.md + audit §120. Tidak ada temuan.

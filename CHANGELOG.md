@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #97 IDS lite v2 increment 2 (plumbing tool/API/UI #m5-ids) PASS — 2027-01-01 13:0x WIB reviewer HOME-6
+
+- PR #97 merged 2d70cd0 (isi 1c28495), diff 8 file +189/−5; tests/ids-lite.test.js 5/5; root npm test 236/236 pass (127,0 dtk); marker UI #m5-ids/#btn-ids-check/#link-ids-csv/#ids-honesty ada; probe server root: /api/ids-check 200 rules 10, /api/ids-rules 200 1.480 B, /api/ids-check.csv 200 727 B, /api/state tanpa payload IDS; test data dir segar memverifikasi demo house 120/120/0 hash d5b882025b57. Ditambah baris verifikasi di docs/ids-4d-schedule-lite.md §8 + audit. Tidak ada temuan.
+
 ## Unreleased — SELM IDS lite v2 increment 2 (plumbing tool/API/UI `#m5-ids`, target v1.41.0)
 
 - Plumbing IDS: tool `selm.ids.check` (`{format?: "summary"|"csv"}`, format invalid → ok false) + `selm.ids.rules`; API `GET /api/ids-check` → 200 `{ok:true, summary, rules}` (demo house 27 elemen: 120 cek / 120 lolos / 0 gagal / 0 skipped, hash `d5b882025b57`), `GET /api/ids-check.csv` → `text/csv; charset=utf-8` attachment `selm-ids-check.csv` 11 baris, `GET /api/ids-rules` → 200 `{ok:true, rules}`; kartu `#m5-ids` di tab Basis (daftar aturan + status, `#btn-ids-check`, tautan `#link-ids-csv`, `#ids-honesty` 3 catatan jujur, `loadIdsCard`); `/api/state` tanpa payload IDS.

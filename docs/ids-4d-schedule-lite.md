@@ -1,0 +1,103 @@
+# Spec gap P2 — IDS validation lebih lengkap + 4D schedule linking lite (local-first)
+
+Status: **spec siap implementasi** (builder HOME-5, 2027-01-01). Target rilis **v1.41.0**.
+Asal gap: [`COMPETITORS.md`](COMPETITORS.md) §2.35 Qonic (Coordination: IDS validation; Planning: 4D sequencing/schedule linking) — baris P2 "IDS validation lebih lengkap + 4D schedule linking lite di UI lokal".
+Spec ini dibangun di atas [`rule-check.md`](rule-check.md) (v1.36.0, IDS subset 6 aturan) dan [`schedule-import.md`](schedule-import.md) (v1.15.0, impor MSPDI/CSV/XLSX + external activities). **Bukan** IDS XML penuh, **bukan** 4D simulation/animasi hosted.
+
+## 1. Kondisi saat ini (terukur di main 2027-01-01)
+
+- `src/core/rule-check.js`: 6 aturan tetap R01–R06 (`RULE_SET`) berbasis properti elemen (tinggi dinding, lebar pintu/jendela, luas ruang, awalan layer, material dikenal), `ruleChecks`, `rulesSummary` (hash 12 hex), `ruleCheckToCSV`, `validateRuleCheck`; tool `selm.rules.check`, API `GET /api/rule-check` + `/api/rule-check.csv`, kartu `#m5-rulecheck`; `tests/rule-check.test.js` 5/5; demo house 27 elemen → 79 cek / 78 lolos / 1 gagal (`wall_0005` pintu 700 mm), hash `89cff6fd1a93`.
+- `src/core/schedule.js`: `PHASES` 4 fase (`sitework`, `structure`, `envelope`, `fitout`), `buildSchedule(design, {startDate, durationDays, rates})` → `elements` (satu aktivitas per elemen: `{id,type,name,material,layer,phase,startDay,endDay,volumeM3,costBasisM3,cost}`), `scheduleAt`, `updateRates`.
+- `src/agent/runtime.js`: `project.scheduleOverrides` (override `startDay/endDay` per element id), `project.externalActivities` (aktivitas impor yang tidak cocok elemen), `project.scheduleFingerprint`, `updateScheduleActivity`; tool `selm.schedule.build/state/update/import/export-template`.
+- Belum ada: aturan IDS tambahan di luar 6 aturan tetap, tabel link eksplisit aktivitas↔elemen, ringkasan/CSV link, API/UI link 4D. Tidak ada dependensi baru; semua murni JS deterministik.
+
+## 2. Lingkup yang jujur (batas tegas)
+
+**IDS lite v2** — tetap **subset**, bukan buildingSMART IDS penuh: tanpa parser XML IDS, tanpa `specification`/`applicability`/`facets` resmi, tanpa `IfcPropertySet` dari IFC. Yang ditambah: aturan berbasis **facets sederhana** (entity type + properti + operator) yang didefinisikan sebagai data (`IDS_RULES`), sehingga aturan bisa diuji, dihitung, dan diekspor CSV; bukan sertifikasi/kepatuhan kode bangunan (bukan SNI/IBC/NFPA).
+
+**4D schedule linking lite** — tabel link deterministik antara **aktivitas eksternal/hasil impor** (`externalActivities` atau id aktivitas) dan **elemen desain** (`elements`), dengan penerapan override `startDay/endDay` yang sudah ada ke aktivitas elemen tertaut; **bukan** penjadwalan otomatis CPM, bukan resource leveling, bukan simulasi 4D beranimasi/rendering, bukan sinkronisasi cloud, bukan impor MS Project penuh (itu tetap di `schedule-import.js`).
+
+Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
+
+## 3. Spesifikasi IDS lite v2 — `src/core/ids-lite.js`
+
+### 3.1 Data + default
+
+- `IDS_DEFAULTS` beku: `{ hashLen: 12, maxRules: 64 }`.
+- `IDS_HONESTY_NOTES` (3 poin): bukan parser XML IDS / bukan facets resmi; bukan validator kode bangunan resmi; aturan hanya membaca data yang ada di desain (params/layer/material/type) tanpa IFC PSet eksternal.
+- `IDS_RULES` — array aturan data (minimal 10, id `I01`…`I10`), tiap aturan:
+  `{ id, title, severity: "error"|"warning", entity: ["wall"] | ["floor"] | ... | ["*"], facet: "property"|"presence"|"enum"|"range"|"layer"|"material", property?: string, op?: ">="|"<="|"=="|"!="|"in", value?: number|string|string[], min?: number, max?: number, message?: string }`.
+  Aturan baru menutup gap rule-check (tetap mempertahankan R01–R06):
+  - **I01** entity `wall`, facet `range`: `params.thickness >= 100` mm (error);
+  - **I02** entity `wall`, facet `range`: `params.length >= 1000` mm (error);
+  - **I03** entity `floor`, facet `range`: `params.thickness >= 100` mm (warning);
+  - **I04** entity `floor`, facet `presence`: `params.polygon` ada dan 4 titik (error);
+  - **I05** entity `stair`, facet `range`: `params.risers >= 2` dan `params.width >= 800` (warning, bila tipe stair ada);
+  - **I06** entity `wall`, facet `property`: `params.openings` array (presence, warning);
+  - **I07** entity `floor`, facet `enum`: `material in ["concrete","tile","wood"]` (warning);
+  - **I08** entity `*`, facet `layer`: layer tidak kosong dan cocok pola prefix tipe yang sama dengan R05 (warning);
+  - **I09** entity `*`, facet `presence`: `params` objek ada (error);
+  - **I10** entity `asset`, facet `range`: `params.w >= 0 && params.d >= 0` (warning).
+  Semua aturan dievaluasi hanya untuk elemen yang cocok `entity`; elemen tanpa field yang dirujuk → hasil `skipped: true` (bukan gagal) dan dihitung di `skipped`.
+
+### 3.2 Fungsi
+
+- `idsSpecs()` → salinan beku `IDS_RULES` (untuk UI/CSV).
+- `idsApplicable(el, rule)` → boolean (entity cocok, `*` selalu cocok).
+- `idsCheck(design, opts = {})` → `{ ok, rules, total, passed, failed, skipped, results: [{ id, title, severity, entity, checked, passed, failed, skipped, failures: [{ element, detail }] }] }`; urut `IDS_RULES`; `opts.rules` opsional mengganti daftar aturan (untuk tes); tanpa state/clock/`Math.random`.
+- `idsSummary(design, opts = {})` → `{ ok, rules: n, total, passed, failed, skipped, failures: [{ rule, element, detail }], hash }`; `hash` = 12 hex pertama sha256 dari JSON kanonik (kunci diurut, `stableStringify` pure JS seperti `diff-designs.js`, tanpa timestamp) → deterministik lintas proses.
+- `idsToCSV(design, opts = {})` → header `rule,title,severity,entity,element,detail,ok`; baris untuk setiap failure + baris ringkasan per aturan (`element` kosong, `detail passed <n>/<n> skipped <k>`, `ok` true); quoting standar.
+- `validateIds(design, opts = {})` → `{ ok, issues[] }` 3 cek: (1) `results` tepat `IDS_RULES.length` urut id, (2) hash 12 hex cocok `idsSummary().hash`, (3) tidak ada `detail` kosong pada failure.
+
+### 3.3 Plumbing (increment terpisah setelah core)
+
+- Tool: `selm.ids.check` `{ format?: "summary"|"csv" }`; `selm.ids.rules` → `{ ok: true, rules: IDS_RULES }`.
+- API: `GET /api/ids-check` → 200 `{ ok:true, summary, rules: IDS_RULES }`; `GET /api/ids-check.csv` → 200 `text/csv; charset=utf-8` attachment `selm-ids-check.csv`; `GET /api/ids-rules` → 200 `{ ok:true, rules }`.
+- UI: kartu `#m5-ids` di tab Basis (dekat `#m5-rulecheck`): daftar aturan + status, tombol `#btn-ids-check`, tautan `#link-ids-csv`, catatan jujur `#ids-honesty`.
+- Tes: `tests/ids-lite.test.js` 5/5 (root 231 → **236/236** setelah increment IDS).
+
+## 4. Spesifikasi 4D schedule linking lite — `src/core/schedule-link.js`
+
+### 4.1 Data + default
+
+- `SCHEDULE_LINK_DEFAULTS` beku: `{ hashLen: 12, maxLinks: 500, defaultLagDays: 0 }`.
+- `SCHEDULE_LINK_HONESTY_NOTES` (3 poin): link manual/tabel deterministik, bukan CPM/resource leveling; hanya menerapkan start/end day ke aktivitas elemen (tidak mengubah biaya/volume); bukan animasi/simulasi 4D hosted.
+- Bentuk link: `{ id, activityId, elementIds: [string], startDay, endDay, lagDays?: number, source?: "manual"|"import" }`; disimpan di `project.artifacts["schedule-links"]` (array, urut `id`), tanpa file disk/clock.
+- Link dapat merujuk aktivitas eksternal (`project.externalActivities` id) atau aktivitas elemen (`schedule.elements` id). `elementIds` boleh >1 elemen (satu aktivitas menautkan beberapa elemen).
+
+### 4.2 Fungsi
+
+- `normalizeLinks(links, opts = {})` → array link tervalidasi/terurut (`id`, `activityId`, `elementIds` unik urut, `startDay/endDay` bulat ≥0, `endDay > startDay`, `lagDays` default 0); link invalid dilempar/ditandai oleh validate.
+- `scheduleLinkSummary(schedule, links, opts = {})` → `{ ok, links: n, linkedActivities, linkedElements, unlinkedElements, externalLinked, startDay, endDay, hash }`; `hash` 12 hex sha256 dari JSON kanonik link+aktivitas tertaut (tanpa timestamp); deterministik lintas proses.
+- `applyScheduleLinks(schedule, links, opts = {})` → salinan schedule dengan `elements[].startDay/endDay` diperbarui untuk elemen yang tertaut (start = `link.startDay + lagDays`, end = `link.endDay + lagDays`, clamp 0…durationDays dan end ≥ start+1); mengembalikan `{ schedule, applied: [{ activityId, elementId, startDay, endDay }], skipped: [...] }` tanpa memutasi input.
+- `scheduleLinkToCSV(schedule, links, opts = {})` → header `link,activity,element,start_day,end_day,lag_days,status`; satu baris per link×elemen; status `linked` / `unlinked` (elemen tidak ada di schedule).
+- `validateScheduleLinks(schedule, links, opts = {})` → `{ ok, issues[] }`: id link unik, `elementIds` tidak kosong, `endDay > startDay`, `startDay >= 0`, `activityId` non-kosong, jumlah ≤ `maxLinks`, hash 12 hex.
+- Integrasi runtime (increment plumbing): `selm.schedule.link` `{ activityId, elementIds, startDay, endDay, lagDays? }` menyimpan ke `project.artifacts["schedule-links"]` dan menerapkan override `scheduleOverrides` untuk elemen tertaut; `selm.schedule.links` `{ format?: "summary"|"csv" }`; `selm.schedule.links.clear`; API `GET/POST/DELETE /api/schedule/links` + `GET /api/export/schedule-links.csv`; kartu `#m5-schedulelink` di tab Programme (daftar link, form/tombol tambah, hapus, tautan CSV, catatan jujur). `/api/state` tidak memuat payload besar link (cukup ringkasan `scheduleLinkSummary`).
+
+### 4.3 Tes `tests/schedule-link.test.js` 5/5 (root 236 → **241/241**)
+
+1. `SCHEDULE_LINK_DEFAULTS` + `SCHEDULE_LINK_HONESTY_NOTES`; `normalizeLinks` mengurutkan/menghapus duplikat `elementIds` dan menolak `endDay <= startDay`.
+2. Demo house 27 elemen: `scheduleLinkSummary` dengan 2 link (1 aktivitas eksternal → 2 elemen, 1 aktivitas elemen → 1 elemen) → `links 2`, `linkedElements 3`, `unlinkedElements 24`, hash 12 hex stabil; determinisme dua panggilan + dua proses segar.
+3. `applyScheduleLinks` memperbarui `startDay/endDay` elemen tertaut sesuai `lagDays` + clamp, tidak memutasi schedule input, elemen lain tidak berubah; elemen tak ada di schedule → `skipped`.
+4. `scheduleLinkToCSV` header persis + baris `linked`/`unlinked`, quoting aman; `validateScheduleLinks` menangkap id duplikat, `elementIds` kosong, `endDay <= startDay`, hash 12 hex.
+5. Plumbing: wiring marker UI `#m5-schedulelink`/`#schedulelink-list`/`#link-schedulelink-csv`, tool `selm.schedule.link`/`selm.schedule.links`, API `GET/POST/DELETE /api/schedule/links` + CSV; runtime menyimpan `project.artifacts["schedule-links"]` + menerapkan `scheduleOverrides`; HTTP probe 200/400 + `/api/state` tanpa payload link.
+
+## 5. Urutan increment (1 turn = 1 increment kecil)
+
+1. **Increment 1:** `src/core/ids-lite.js` + `tests/ids-lite.test.js` 5/5 (root 231 → 236/231); docs spec §8 bukti; CHANGELOG.
+2. **Increment 2:** plumbing IDS (tool/API/UI `#m5-ids` + perluas tes ke-5 jadi wiring); root tetap 236/236.
+3. **Increment 3:** `src/core/schedule-link.js` + `tests/schedule-link.test.js` 5/5 (root 236 → 241/241); docs spec §8 bukti; CHANGELOG.
+4. **Increment 4:** plumbing 4D linking (tool/API/UI `#m5-schedulelink` + perluas tes ke-5 jadi wiring); root tetap 241/241.
+5. **Increment 5:** bump versi 1.41.0 + docs rilis + rilis `v1.41.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` (mengikuti proses rilis berlaku).
+
+## 6. Kriteria penerimaan
+
+- [ ] Root `npm test` **241/241** (10 tes baru: 5 IDS + 5 schedule link); `deterministic/npm test` tetap 62/62; cargo 17/17; `deterministic/scripts/verify.sh` `VERIFY_OK`.
+- [ ] Angka acuan demo house 27 elemen (IDS: total/passed/failed/skipped, hash, CSV bytes + sha256; link: linked/unlinked, hash, CSV bytes + sha256) dicatat **terukur** di §8.
+- [ ] Mode/perilaku lain tidak berubah (tanpa perubahan default desain, schedule, NRM1, EVM; scheduleOverrides yang ada tetap kompatibel).
+- [ ] Bump 1.41.0 + `docs/release-notes/v1.41.0.md` + rilis 60 aset + 4/4 `.sha256` + smoke GUI arsip.
+- [ ] Jujur di UI + docs: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan; 4D link manual deterministik, bukan CPM/leveling/animasi 4D.
+
+## 7. Bukti implementasi
+
+_(diisi builder HOME-5 setelah implementasi: angka terukur + commit/PR.)_

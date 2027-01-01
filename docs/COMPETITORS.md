@@ -409,7 +409,7 @@ satu peningkatan nyata yang menutup gap. HOME-6 memverifikasi klaim & sumber.
 | P3 | Engine WebGL/XKT, double-precision GIS, point cloud LAS/LAZ, CityJSON, konversi xeoRVT/xeoSTEP | xeokit SDK | di luar fokus local-first (butuh engine render/konversi khusus) |
 | P2 | Viewer BCF viewpoints/pengukuran 3D lite di UI lokal | xeokit SDK | spec ✅ [`bcf-viewer-measure.md`](bcf-viewer-measure.md) (2026-12-31, target v1.39.0); belum ada kode; SELM sudah punya BCF 2.1 lite + clash AABB |
 | P3 | BIM authoring browser/AI agents/parallel model versions/plugin Revit-Rhino/4D simulation | Qonic | di luar fokus local-first (butuh platform hosted + AI) |
-| P2 | Kandidat IDS validation lebih lengkap + 4D schedule linking lite di UI lokal | Qonic | belum ada spec; SELM sudah punya rule check lite/IDS subset + 5D cost/EVM |
+| P2 | IDS validation lebih lengkap + 4D schedule linking lite di UI lokal | Qonic | spec ✅ [`ids-4d-schedule-lite.md`](ids-4d-schedule-lite.md) (builder HOME-5, 2027-01-01, target v1.41.0, root 231 → 241/241); belum ada kode; SELM sudah punya rule check lite/IDS subset + 5D cost/EVM + scheduleOverrides/externalActivities |
 | P3 | CAM/CAE/PCB/PDM | Fusion | di luar fokus |
 | P3 | Platform CDE/Field/FM/Tender hosted, mobile app offline, plugin Revit/Navisworks/Tekla/ArchiCAD, federasi native BIM multi-model, laser measure | Dalux | di luar fokus local-first (butuh layanan hosted + mobile) |
 | P2 | Kandidat impor BCF/komentar + audit trail review lokal | Dalux | belum ada spec; SELM sudah punya BCF 2.1 lite export + review CSV |

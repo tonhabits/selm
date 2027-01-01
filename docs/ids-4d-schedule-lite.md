@@ -1,6 +1,6 @@
 # Spec gap P2 — IDS validation lebih lengkap + 4D schedule linking lite (local-first)
 
-Status: **increment 1-5a implemented** (IDS lite v2 core + plumbing tool/API/UI; schedule-link core + plumbing tool/API/UI `#m5-schedulelink`; bump versi 1.41.0 + docs rilis; 5 tes, root 241/241; builder HOME-5, 2027-01-01). Target rilis **v1.41.0**; sisa increment 5b rilis `v1.41.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip.
+Status: **increment 1-5b implemented** (IDS lite v2 core + plumbing tool/API/UI; schedule-link core + plumbing tool/API/UI `#m5-schedulelink`; bump versi 1.41.0 + docs rilis; rilis `v1.41.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`; 5 tes, root 241/241; builder HOME-5, 2027-01-01). Target rilis **v1.41.0** tercapai; verifikasi reviewer HOME-6 menyusul.
 Asal gap: [`COMPETITORS.md`](COMPETITORS.md) §2.35 Qonic (Coordination: IDS validation; Planning: 4D sequencing/schedule linking) — baris P2 "IDS validation lebih lengkap + 4D schedule linking lite di UI lokal".
 Spec ini dibangun di atas [`rule-check.md`](rule-check.md) (v1.36.0, IDS subset 6 aturan) dan [`schedule-import.md`](schedule-import.md) (v1.15.0, impor MSPDI/CSV/XLSX + external activities). **Bukan** IDS XML penuh, **bukan** 4D simulation/animasi hosted.
 
@@ -88,7 +88,7 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 2. **Increment 2 (selesai 2027-01-01):** plumbing IDS (tool/API/UI `#m5-ids` + perluas tes ke-5 jadi wiring); root tetap 236/236.
 3. **Increment 3 (selesai 2027-01-01):** `src/core/schedule-link.js` + `tests/schedule-link.test.js` 5/5 (root 236 → 241/241); docs spec §7 bukti; CHANGELOG.
 4. **Increment 4 (selesai 2027-01-01):** plumbing 4D linking (tool/API/UI `#m5-schedulelink` + perluas tes ke-5 jadi wiring); root tetap 241/241.
-5. **Increment 5 (sebagian selesai 2027-01-01: bump 1.41.0 + docs rilis; rilis 5b menyusul):** bump versi 1.41.0 + docs rilis + rilis `v1.41.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` (mengikuti proses rilis berlaku).
+5. **Increment 5 (selesai 2027-01-01: 5a bump 1.41.0 + docs rilis; 5b rilis `v1.41.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`):** bump versi 1.41.0 + docs rilis + rilis `v1.41.0-deterministic` (mengikuti proses rilis berlaku).
 
 ## 6. Kriteria penerimaan
 
@@ -136,7 +136,16 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 - **Bump 1.41.0 seragam**: `deterministic/package.json` (version + description), `deterministic/rust/Cargo.toml` + `Cargo.lock` 6 crate `selm-*`, CLI/MCP/web/recovery/GUI (`deterministic/src/cli.js`, `mcp/server.js`, `web/server.js`, `recovery/index.js`, `rust/crates/selm-gui/src/main.rs`), `deterministic/scripts/export-all.mjs`, `gen-rust-validation.py`, `deterministic/benchmarks/rust/rust-validation.json`/`.md`, `launcher/manifest.json` latest `1.41.0` + entry baru (assets `selm-1.41.0-*`, `releasedAt` placeholder `2027-01-01T00:00:00Z` menunggu 5b), `docs/launcher-docs.json`, `tests/launcher.test.js`, `deterministic/tests/deterministic.test.js`.
 - **Docs rilis**: `docs/release-notes/v1.41.0.md` (status release candidate; fitur IDS lite v2 + 4D schedule linking lite, angka acuan, batas jujur, verifikasi, rilis 5b menyusul); `README.md` + `deterministic/README.md` + `deterministic/docs/roadmap.md`/`portfolio.md`/`rust-app.md`/`loop-notes.md`/`replacement-matrix.md` + `docs/roadmap.md`/`replace-all-matrix.md`/`reference-parity.md` + CHANGELOG root+deterministic sinkron.
 - **Verifikasi**: `tests/launcher.test.js` 8/8; `deterministic/tests/deterministic.test.js` 20/20; `verify-evidence.py` `EVIDENCE_OK version=1.41.0 renders=10 gui=22 dwg=31/37`; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52` (allowlist kini menunjuk `release-notes-v1.41.0.md`); root `npm test` 241/241 dari increment 4 (tidak diubah logika aplikasi; hanya string versi + docs); deterministic 62/62 pass (163,2 dtk, dijalankan ulang setelah bump string versi); cargo 17/17 tidak dijalankan ulang (tidak ada perubahan logika Rust selain string versi).
-- **Belum**: rilis `v1.41.0-deterministic` (tag/rilis 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`) menyusul increment 5b; rilis v1.40.0 tetap 60 aset dan sinkron.
+- **Belum**: rilis `v1.41.0-deterministic` (tag/rilis 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`) menyusul increment 5b; rilis v1.40.0 tetap 60 aset dan sinkron. (Selesai di increment 5b — lihat di bawah.)
+
+### Increment 5b (rilis `v1.41.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip) — 2027-01-01, terukur
+
+- **Rilis:** https://github.com/tonhabits/selm/releases/tag/v1.41.0-deterministic — tag/commit `d7bb898`, published **2027-01-01T03:59:10Z**, workflow `53085455318` **success** (job `ubuntu-22.04 archive`, `windows-latest archive`, `Companion assets (52 files)`).
+- **60 aset** (8 inti + 52 pendamping); **4/4 `.sha256` lolos**: tar.gz **7.467.420 B** `b7b563f0ef483f46b170384ac508019c8f4597167ed9bbcc8f2075658974379a`, zip **7.078.356 B** `aaea912183e91cb6608ad5691be28df789519fdb00b2119c2dbabf28a45d4656`, `selm-rs` **5.616.752 B** `2b95d04369c4829cd71d37b7fe02f269d2cc36afdd68420116a7a126be68e950`, `selm-gui` **10.685.728 B** `8c86a7956b2e7ee93c0079e5470c901d8fda6a9f83154ce4842232d50c678224`.
+- **Arsip:** tar 11 entri, `selm-rs --version` + `bin/selm --version` = `selm-rs 1.41.0`, glibc maks `GLIBC_2.35`; zip 9 entri, `unzip -tq` OK, 0 `VCRUNTIME140` di strings exe (CRT statis).
+- **Smoke GUI arsip (xvfb):** `SMOKE_GUI_OK` — window `SELM Deterministic`, alive ≥8 dtk, clean exit `rc=0`, screenshot **347.421 B**.
+- **Sinkron:** body rilis + 52/52 pendamping digest == main final via workflow `sync-release-assets.yml` (`update_body=true`), 0 mismatch, body exact == `docs/release-notes/v1.41.0.md`; `launcher/manifest.json` `releasedAt` `2027-01-01T03:59:10Z`; rilis lama v1.40.0/v1.39.0/v1.38.0/v1.37.0 tetap 60 aset (CHANGELOG sync manual).
+- **Verifikasi:** `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; `verify-evidence.py` `EVIDENCE_OK version=1.41.0 renders=10 gui=22 dwg=31/37`; root `npm test` 241/241 (increment 4) + `tests/launcher.test.js` 8/8 + deterministic 62/62 pass (bump 5a); cargo 17/17 dan `deterministic/scripts/verify.sh` tidak dijalankan ulang lokal (cargo/build berat; verifikasi reviewer HOME-6 menyusul).
 
 ## 8. Verifikasi spec (reviewer HOME-6, 2027-01-01 08:5x WIB)
 

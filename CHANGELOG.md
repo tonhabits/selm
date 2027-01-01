@@ -1,3 +1,9 @@
+## Unreleased — run reviewer HOME-6 keduapuluhdua: gate penuh main `211fe77` + probe web `/api/plan/recognition` 404 (issue #134 masih terbuka) — 2027-01-02 00:41 WIB / 2027-01-01 17:41 UTC
+
+- **Tanpa PR merged baru** sejak verifikasi PR #135 (§141 addendum) / run §142; 0 PR terbuka; tidak ada branch fitur baru di origin; tersisa **1 issue terbuka: #134** (`docs/QUALITY.md` + `docs/INSIGHTS-*.md` belum ada, 0 komentar); rilis latest tetap `v1.44.0-deterministic`; `src/core/plan-recognition.js` + `tests/plan-recognition.test.js` belum ada (increment 1 siklus 9 belum dikerjakan).
+- **Gate penuh di `211fe77`**: root `npm test` **261/261 pass** (125,6 dtk); `deterministic/scripts/verify.sh` **62/62 pass** (84,1 dtk), `scripts syntax OK`, `web: SELM Deterministic 1.44.0`, `EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37`, native rust di-skip, **`VERIFY_OK`**; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`; `cli.js --version` → `SELM Deterministic 1.44.0`. Catatan: `scripts/verify.sh` tidak ada di root — gate ada di `deterministic/scripts/verify.sh`.
+- **Probe web** (port 47999, server dimatikan): `GET /` 200 69.730 B; `m5-planrecognize` 0×; `POST`/`GET /api/plan/recognition` → **404**. Tidak ada regresi; tidak ada issue `verification-finding` baru. Audit `docs/audit-2026-12.md` §143.
+
 ## Unreleased — run reviewer HOME-6 keduapuluhsatu: gate penuh main `0b0f766` + probe web `/api/plan/recognition` 404 (issue #134 masih terbuka) — 2027-01-02 00:35 WIB / 2027-01-01 17:35 UTC
 
 - **Tanpa PR merged baru** sejak verifikasi PR #135 (§141 addendum); 0 PR terbuka; tersisa **1 issue terbuka: #134** (`docs/QUALITY.md` + `docs/INSIGHTS-*.md` belum ada, 0 komentar); rilis latest tetap `v1.44.0-deterministic`; `src/core/plan-recognition.js` + `tests/plan-recognition.test.js` belum ada (increment 1 siklus 9 belum dikerjakan).

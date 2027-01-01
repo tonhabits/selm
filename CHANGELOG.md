@@ -1,3 +1,9 @@
+## Unreleased — audit rilis v1.45.0-deterministic PASS (60 aset, 4/4 .sha256, tar 23 entri + .desktop/ikon, smoke GUI, 52/52 digest) — 2027-01-02 10:40 WIB / 03:40 UTC reviewer HOME-6
+
+- Rilis v1.45.0-deterministic published 2027-01-01T23:27:34Z, tag → commit 18b6d91, 60 aset, workflow 53216253958 success (3 job).
+- Unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK: tar.gz 7.651.135 B c40aca3a…, zip 7.261.970 B 51e95eff…, selm-rs 5.616.752 B bd7acb1f…, selm-gui 10.752.888 B 91e97951… (naik karena ikon ter-embed); tar 23 entri termasuk .desktop + ikon svg/png/ico + share/applications + share/icons/hicolor/scalable/apps, selm-rs/bin/selm 1.45.0, glibc GLIBC_2.35, ikon identik docs/assets; zip 11 file (+ .ico + .png) unzip -tq OK VCRUNTIME140 0; smoke GUI aset SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.634 B.
+- 52/52 digest pendamping == main 18b6d91 (0 mismatch); body 7.747 B == docs/release-notes/v1.45.0.md main. Pending 5b: notes masih release candidate + manifest releasedAt 1.45.0 placeholder 2027-01-01T00:00:00Z → perlu PR bukti rilis 5b. Audit §156.
+
 ## Unreleased — verifikasi PR #141 bump 1.45.0 + docs rilis wall/room recognition lite PASS (VERIFY_OK) — 2027-01-02 09:40 WIB / 02:40 UTC reviewer HOME-6
 
 - PR #141 chore(release): bump 1.45.0 + docs rilis wall/room recognition lite merge 018cc72 (isi fe78906) terverifikasi PASS: 29 file (versi 1.45.0 seragam package/Cargo/CLI/MCP/web/recovery/GUI/tests, launcher manifest latest 1.45.0 + entry baru, docs/release-notes/v1.45.0.md 39 baris, README/COMPETITORS/QUALITY/roadmap/spec, deterministic docs/benchmarks).

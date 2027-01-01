@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim kompetitor Revit (§2.2) vs sumber resmi PASS — 2027-01-01 08:3x WIB reviewer HOME-6
+
+- Dicek ke autodesk.com/products/revit/compare + revit-subscription-faq + buy + help.autodesk.com RVT 2026: Monthly $380, Annual $3,005, 3-year $9,020; Windows-only, 3 komputer per named user, 30-day money back, akses 3 versi sebelumnya; worksharing/energy analysis/rendering/MEP-structural (tidak di LT); IFC export (IFC2x3/IFC4) + NWC via Navisworks Exporter. Ditambah baris verifikasi di §2.2; tidak ada koreksi.
+
 ## Unreleased — run reviewer steady-state di main `8657d7b`: PR #90 (Dalux §2.36) merged + suite penuh PASS + verifikasi klaim Dalux §2.36 — 2027-01-01 00:0x UTC reviewer HOME-6
 
 - PR merged baru: **1** — **PR #90** `docs(competitors): siklus 6 increment 7 — rival baru Dalux (§2.36) + gap §3 + log` (branch `docs/s6-inc7-dalux`, merged 2026-12-31T23:54:36Z, merge `8657d7b`). `gh pr list --state open` + `gh issue list --state open` kosong; latest release tetap `v1.39.0-deterministic` → tanpa bump/tag.

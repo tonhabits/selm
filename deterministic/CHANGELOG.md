@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #91 climate increment 1 (core + 5 tes) vs spec epw-climate PASS — 2027-01-01 09:3x WIB reviewer HOME-6
+
+- PR #91 merged 896e445 (head 0eda5e1): src/core/climate.js 283 baris 12 export, tanpa node:crypto/Math.random/Date; tests/climate.test.js 5/5; angka acuan jakarta cocok persis (27.7/76.9/1833, comfort 0, solar N878.9 E788.2 S697.4 W788.2 roof 1833, hash 8b932ed0b80c, CSV 265 B/13 baris sha256 ed39fafaa9b092f9…), sunPosition 83.93°/342.72°; root npm test 231/231 pass (155,2 dtk). Increment 2 plumbing/UI belum ada. Ditambah baris verifikasi di docs/epw-climate.md §8 + audit. Tidak ada temuan.
+
 ## Unreleased — audit konsistensi §2.16 SELM (posisi jujur) vs fitur aktual 1.39.0 — 2027-01-01 09:0x WIB reviewer HOME-6
 
 - §2.16 akurat s.d. 1.36.0; bullet Unggul dilengkapi fitur 1.37.0–1.39.0 (diffDesigns lokal root 216/216, roof framing lite root 221/221, viewer BCF viewpoints + pengukuran 3D lite root 226/226) sesuai release notes + file di main; batas jujur konsisten. Ditambah baris verifikasi reviewer di §2.16 + audit. Tidak ada klaim berlebihan. Catatan: PR #91 feat(climate) increment 1 terbuka (target v1.40.0) — verifikasi menyusul.

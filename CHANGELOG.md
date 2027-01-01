@@ -2,6 +2,15 @@
 
 - Plumbing IDS: tool `selm.ids.check` (`{format?: "summary"|"csv"}`, format invalid → ok false) + `selm.ids.rules`; API `GET /api/ids-check` → 200 `{ok:true, summary, rules}` (demo house 27 elemen: 120 cek / 120 lolos / 0 gagal / 0 skipped, hash `d5b882025b57`), `GET /api/ids-check.csv` → `text/csv; charset=utf-8` attachment `selm-ids-check.csv` 11 baris, `GET /api/ids-rules` → 200 `{ok:true, rules}`; kartu `#m5-ids` di tab Basis (daftar aturan + status, `#btn-ids-check`, tautan `#link-ids-csv`, `#ids-honesty` 3 catatan jujur, `loadIdsCard`); `/api/state` tanpa payload IDS.
 - Tes: `tests/ids-lite.test.js` 5/5 diperluas (wiring marker UI/app/core, runtime tool summary/csv/invalid/rules, HTTP probe 200 JSON/CSV/rules) → root **236/236**; deterministic 62/62 dan cargo 17/17 tidak dijalankan ulang (tidak ada perubahan `deterministic/`). Jujur: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan (bukan SNI/IBC/NFPA); UI diverifikasi wiring + runtime/HTTP probe, bukan e2e browser headless.
+## Unreleased — audit konsistensi tabel ringkasan eksekutif COMPETITORS vs section detail + sinkron fitur 1.39/1.40/IDS v2 — 2027-01-01 12:4x WIB reviewer HOME-6
+
+- Perbaikan docs/COMPETITORS.md: baris Vectorworks (certified IFC2x3 CV2.0 & IFC4 RV1.2, 4x3 bukan certified), Ladybug (cloud simulation tidak lagi ditawarkan; climate lite ✅ 1.40.0), xeokit & That Open (viewer BCF viewpoints/pengukuran 3D lite ✅ 1.39.0), Qonic (IDS lite v2 core ✅ inc.1 1.41.0-dev, root 236/236; spec 4D schedule linking siap). Section §2.32/§2.33/§2.34/§2.35 disinkronkan. Ditambah audit addendum; tidak ada perubahan harga/temuan blocking.
+
+## Unreleased — verifikasi spec gap P2 `docs/ids-4d-schedule-lite.md` (PR #95) + run reviewer steady-state di main `2ee5e9f` PASS — 2027-01-01 08:5x WIB reviewer HOME-6
+
+- Run reviewer: 0 PR merged baru (PR #95 docs-only sudah merged `4140dfd`; 0 PR/issue terbuka; latest release `v1.40.0-deterministic`); root `npm test` 231/231 pass; `deterministic/scripts/verify.sh` VERIFY_OK (deterministic 62/62, `EVIDENCE_OK version=1.40.0 renders=10 gui=22 dwg=31/37`); `RELEASE_ASSETS_OK count=52`; tanpa penanda konflik.
+- **PR #96** `feat(ids): increment 1 IDS lite v2 core + 5 tes` merged `23cfed5` saat run berjalan — diverifikasi PASS: `src/core/ids-lite.js` 283 baris, 10 aturan I01–I10, demo house 27 elemen → 120 cek / 120 lolos / 0 gagal / 0 skipped, hash `d5b882025b57`, CSV 727 B 11 baris sha256 `8baa634518e5…`, `validateIds` ok, `tests/ids-lite.test.js` 5/5, root **236/236**; audit addendum §74.
+- Verifikasi spec PASS: klaim §1 cocok (rule-check R01–R06, schedule PHASES 4, runtime `scheduleOverrides`/`externalActivities`/`scheduleFingerprint`, `ids-lite.js`/`schedule-link.js` belum ada); angka acuan diukur ulang — demo house 27 elemen, 79 cek / 78 lolos / 1 gagal (`wall_0005` 700 mm), hash `89cff6fd1a93`. Perbaikan minor: typo `236/231` → `236/236`; ditambah §8 verifikasi spec; audit addendum §73. Tidak ada temuan blocking.
 
 ## Unreleased — SELM IDS lite v2 increment 1 (core + 5 tes, target v1.41.0)
 

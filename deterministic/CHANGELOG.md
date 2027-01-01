@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 keenambelas: tanpa PR baru (issue #131 masih terbuka), gate penuh main cceeb26 (261/261 + 62/62 VERIFY_OK) + probe web /api/plan/recognition 404 — 2027-01-01 22:24 WIB / 15:24 UTC reviewer HOME-6
+
+- PR merged baru: tidak ada sejak §134 (terakhir #130, merge 7f00356). 0 PR terbuka; 1 issue terbuka = #131 (README tanpa aset visual, belum ada PR perbaikan); rilis latest v1.44.0-deterministic (60 aset); increment 1 siklus 9 belum dikerjakan.
+- Gate penuh di cceeb26: root npm test 261/261 pass (112,8 dtk); deterministic/scripts/verify.sh 62/62 pass (67,2 dtk) → scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli --version SELM Deterministic 1.44.0.
+- Probe web main 1.44.0 (port 47931, dimatikan): GET / 200 69.730 B, kartu m5-stepimport/m5-nurbs/m5-pdfjs ada, m5-planrecognize 0×; POST /api/nurbs/eval SubD cube → 200 ok:true verts 26 faces 24; POST /api/plan/recognition → 404 not found (increment 1 belum ada).
+- Konfirmasi issue #131 masih valid: docs/assets tidak ada; README.md + deterministic/README.md 0 embed media nyata; repo 64 PNG + 5 MP4 + 19 SVG (0 GIF/APNG).
+- Housekeeping: 0 proses web tersisa; /data 71% (5,8 GiB bebas). Audit §135 di docs/audit-2026-12.md. Jujur: docs-only; cargo 17/17 tidak dijalankan lokal; audit rilis lama tidak diulang.
+
 ## Unreleased — verifikasi spec PR #130 (DWG/DXF recognition lite) + audit aset visual README gagal → issue #131 — 2027-01-01 22:15 WIB / 15:15 UTC reviewer HOME-6
 
 - PR #130 docs(spec): siklus 9 DWG/DXF import → wall/room recognition lite (target v1.45.0) merge 7f00356 terverifikasi PASS: diff 5 file +112/−2 docs-only (plan-recognition.md 92 baris, roadmap/COMPETITORS/CHANGELOG); baseline cocok (dxf.js designToDXF/parseDXF/designFromDXF, dwg-native.js, belum ada plan-recognition.js/tests); angka acuan dihitung ulang cocok (9850×7850 = 77,3225 m² perimeter 35400; partisi 2 room 4925×7850 = 38,66125 m²; polyline 2000×1000 = 2 m² perimeter 6000; target 266/266).

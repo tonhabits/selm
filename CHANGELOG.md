@@ -1,3 +1,8 @@
+## Unreleased — audit arsip rilis v1.35.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-02 05:30 WIB / 2027-01-01 22:30 UTC reviewer HOME-6
+
+- Audit rilis lama v1.35.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK (tar 7.402.717 B a8427ba5…, zip 7.012.952 B d8c02951…, selm-rs 5.616.736 B 0c810f72…, selm-gui 10.685.728 B f87b5f39…); tar 11 entri selm-rs 1.35.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK screenshot 347.629 B; body 9.499 B == docs/release-notes/v1.35.0.md main; manifest releasedAt 2026-12-31T03:13:29Z; notes format lama tanpa Bukti rilis, workflow id tidak dicek.
+- Status: 0 issue terbuka, 0 PR terbuka; increment 3 plan-recognition belum ada PR; run paralel 15fcbb8 sinkron docs increment 2 selesai; run paralel 60037a1 audit arsip v1.44.0 PASS. Audit §147.
+
 ## Unreleased — run reviewer HOME-6 ketigapuluhsatu: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `15fcbb8` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + audit arsip rilis `v1.44.0-deterministic` PASS — 2027-01-02 04:40 WIB / 2027-01-01 21:40 UTC
 
 - PR merged baru sejak §151: tidak ada (PR terakhir #138 merge `2ec5b30`, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`.

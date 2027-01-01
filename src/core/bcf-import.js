@@ -36,6 +36,25 @@ function numOr(v, fallback) {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
 }
 
+export const BCF_VERSION_MAX_LEN = 32;
+
+export function normalizeBcfVersion(raw) {
+  const text = String(raw ?? "").trim();
+  if (!text) return "";
+  const attr = /<Version\b[^>]*\bVersionId\s*=\s*["']([^"']+)["']/i.exec(text);
+  if (attr && attr[1].trim()) return attr[1].trim().slice(0, BCF_VERSION_MAX_LEN);
+  const detail = /<DetailedVersion\b[^>]*>([\s\S]*?)<\/DetailedVersion>/i.exec(text);
+  if (detail) {
+    const value = decodeXmlEntities(detail[1]).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    if (value) return value.slice(0, BCF_VERSION_MAX_LEN);
+  }
+  if (text.includes("<")) {
+    const stripped = decodeXmlEntities(text).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    return stripped.slice(0, BCF_VERSION_MAX_LEN);
+  }
+  return text.split(/\s+/)[0].slice(0, BCF_VERSION_MAX_LEN);
+}
+
 function resolveOpts(opts = {}) {
   const o = opts && typeof opts === "object" ? opts : {};
   const hashLen = numOr(o.hashLen ?? BCF_IMPORT_DEFAULTS.hashLen, BCF_IMPORT_DEFAULTS.hashLen);
@@ -223,7 +242,7 @@ export function importBcf(bytes, opts = {}) {
   const issues = [];
   const versionEntry = byName.get("bcf.version");
   if (!versionEntry) issues.push("bcf.version missing");
-  const version = versionEntry ? Buffer.from(versionEntry.data).toString("utf8").trim() : "";
+  const version = versionEntry ? normalizeBcfVersion(Buffer.from(versionEntry.data).toString("utf8")) : "";
   if (versionEntry && !version) issues.push("bcf.version empty");
   const markups = entries
     .filter((e) => /^[^/]+\/markup\.bcf$/.test(e.name))
@@ -397,6 +416,9 @@ export function validateBcfImport(result, opts = {}) {
       const hash = typeof summary.hash === "string" ? summary.hash : "";
       if (!new RegExp(`^[0-9a-f]{${o.hashLen}}$`).test(hash)) issues.push(`summary hash must be ${o.hashLen} hex`);
       else if (hash !== bcfImportSummary(topics, o).hash) issues.push("summary hash does not match topics");
+      if (summary.version !== undefined && (typeof summary.version !== "string" || !summary.version || summary.version.length > BCF_VERSION_MAX_LEN || /[<>\r\n]/.test(summary.version))) {
+        issues.push("summary version invalid");
+      }
     }
   }
   return { ok: issues.length === 0, issues };

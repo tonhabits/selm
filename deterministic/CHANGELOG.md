@@ -1,3 +1,9 @@
+## Unreleased — verifikasi spec gap P2 `docs/ids-4d-schedule-lite.md` (PR #95) + run reviewer steady-state di main `2ee5e9f` PASS — 2027-01-01 08:5x WIB reviewer HOME-6
+
+- Run reviewer: 0 PR merged baru (PR #95 docs-only sudah merged `4140dfd`; 0 PR/issue terbuka; latest release `v1.40.0-deterministic`); root `npm test` 231/231 pass; `deterministic/scripts/verify.sh` VERIFY_OK (deterministic 62/62, `EVIDENCE_OK version=1.40.0 renders=10 gui=22 dwg=31/37`); `RELEASE_ASSETS_OK count=52`; tanpa penanda konflik.
+- **PR #96** `feat(ids): increment 1 IDS lite v2 core + 5 tes` merged `23cfed5` saat run berjalan — diverifikasi PASS: `src/core/ids-lite.js` 283 baris, 10 aturan I01–I10, demo house 27 elemen → 120 cek / 120 lolos / 0 gagal / 0 skipped, hash `d5b882025b57`, CSV 727 B 11 baris sha256 `8baa634518e5…`, `validateIds` ok, `tests/ids-lite.test.js` 5/5, root **236/236**; audit addendum §74.
+- Verifikasi spec PASS: klaim §1 cocok (rule-check R01–R06, schedule PHASES 4, runtime `scheduleOverrides`/`externalActivities`/`scheduleFingerprint`, `ids-lite.js`/`schedule-link.js` belum ada); angka acuan diukur ulang — demo house 27 elemen, 79 cek / 78 lolos / 1 gagal (`wall_0005` 700 mm), hash `89cff6fd1a93`. Perbaikan minor: typo `236/231` → `236/236`; ditambah §8 verifikasi spec; audit addendum §73. Tidak ada temuan blocking.
+
 ## Unreleased — SELM IDS lite v2 increment 1 (core + 5 tes, target v1.41.0)
 
 - `src/core/ids-lite.js`: `IDS_DEFAULTS` (`hashLen 12`, `maxRules 64`), `IDS_HONESTY_NOTES` 3 poin, `IDS_RULES` 10 aturan beku I01–I10 (facets range/presence/property/enum/layer; I05 riser/lebar tangga, I10 dimensi aset), `idsSpecs`, `idsApplicable`, `idsCheck`, `idsSummary` (hash 12 hex SHA-256 pure JS), `idsToCSV`, `validateIds`; `tests/ids-lite.test.js` 5/5 → root **236/236**.

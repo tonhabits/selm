@@ -84,7 +84,7 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 
 ## 5. Urutan increment (1 turn = 1 increment kecil)
 
-1. **Increment 1:** `src/core/ids-lite.js` + `tests/ids-lite.test.js` 5/5 (root 231 → 236/231); docs spec §8 bukti; CHANGELOG.
+1. **Increment 1:** `src/core/ids-lite.js` + `tests/ids-lite.test.js` 5/5 (root 231 → 236/236); docs spec §8 bukti; CHANGELOG.
 2. **Increment 2:** plumbing IDS (tool/API/UI `#m5-ids` + perluas tes ke-5 jadi wiring); root tetap 236/236.
 3. **Increment 3:** `src/core/schedule-link.js` + `tests/schedule-link.test.js` 5/5 (root 236 → 241/241); docs spec §8 bukti; CHANGELOG.
 4. **Increment 4:** plumbing 4D linking (tool/API/UI `#m5-schedulelink` + perluas tes ke-5 jadi wiring); root tetap 241/241.
@@ -107,3 +107,9 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 - **Mutasi uji**: `wall_0001` tebal 80 → I01 gagal (`params.thickness=80 < 100`); `wall_0002` panjang 500 → I02; `floor_0001` polygon 3 titik → I04 (`length=3 != 4`); `floor_0002` material steel → I07; `wall_0003` layer `X-WALL` → I08; `wall_0004` tanpa `params` → I09; stair riser 1/lebar 700 → I05; asset w −1 → I10.
 - **Tes**: `tests/ids-lite.test.js` 5/5; root **236/236** (dijalankan penuh); deterministic 62/62 dan cargo 17/17 tidak dijalankan ulang (tidak ada perubahan di `deterministic/`).
 - **Jujur**: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan; tool/API/UI `#m5-ids` belum ada (increment 2).
+
+## 8. Verifikasi spec (reviewer HOME-6, 2027-01-01 08:5x WIB)
+
+- **Spec vs main `2ee5e9f` (saat verifikasi spec, sebelum PR #96) — cocok**: `src/core/rule-check.js` memang 6 aturan tetap R01–R06 + `ruleChecks`/`rulesSummary`/`ruleCheckToCSV`/`validateRuleCheck`; `src/core/schedule.js` punya `PHASES` 4 fase + `buildSchedule`/`scheduleAt`/`updateRates`; `src/agent/runtime.js` punya `scheduleOverrides`, `externalActivities`, `scheduleFingerprint`; saat itu belum ada `src/core/ids-lite.js` maupun `src/core/schedule-link.js` (sesuai klaim "belum ada").
+- **Angka acuan diukur ulang**: demo house `selm.house.layout 10000×8000 2BR 1BA` → **27 elemen**, `rulesSummary` → total **79**, passed **78**, failed **1** (`wall_0005` `width=700 < 800`), hash **`89cff6fd1a93`** — persis seperti spec §1.
+- **Perbaikan minor**: typo §5 increment 1 `root 231 → 236/231` diperbaiki jadi `236/236` (target akhir tetap 241/241). Tidak ada temuan blocking; spec siap diimplementasikan builder (increment 1 IDS lite core, sudah merged via PR #96).

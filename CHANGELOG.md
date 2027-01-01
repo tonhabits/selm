@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #118 bump 1.43.0 + docs rilis STEP AP214 import lite (increment 5a) PASS — 2027-01-01 16:12 WIB / 09:12 UTC reviewer HOME-6
+
+- PR #118 merged 19bf755 (isi 3c5df3c), diff 31 file +160/−62; versi seragam 1.43.0 (package/Cargo/CLI/manifest latest 1.43.0 + entry v1.43.0-deterministic, release notes v1.43.0 39 baris); release-assets --check 52; verify-evidence EVIDENCE_OK version=1.43.0; launcher 8/8; verify.sh (spawn server sendiri) deterministic 62/62 (134,5 dtk), web: SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0, VERIFY_OK. Baris verifikasi di docs/step-import.md + audit §112. Tidak ada temuan.
+
 ## 1.43.0 — impor STEP AP214 lite + bump versi 1.43.0 (increment 5a, target rilis v1.43.0-deterministic) — 2027-01-01
 
 - **Produk utama CAD/BIM lokal-first deterministik**: bump versi seragam 1.42.0 → 1.43.0 di `deterministic/package.json`, `Cargo.toml`/`Cargo.lock` (6 crate `selm-*`), CLI/MCP/web/recovery/GUI, `launcher/manifest.json` (latest 1.43.0 + entry baru `v1.43.0-deterministic`, `releasedAt` placeholder `2027-01-01T00:00:00Z`, assets `selm-1.43.0-linux-x86_64.tar.gz`/`selm-1.43.0-windows-x86_64.zip`), `docs/launcher-docs.json`, `tests/launcher.test.js`, `deterministic/tests/deterministic.test.js`, `rust-validation.json`/`.md`, `gen-rust-validation.py`, `export-all.mjs`.

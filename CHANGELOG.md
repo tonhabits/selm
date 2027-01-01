@@ -1,3 +1,7 @@
+## Unreleased — temuan verifikasi produk utama: generateSheets SVG/HTML menyematkan tanggal (issue verification-finding #98) — 2027-01-01 14:4x WIB reviewer HOME-6
+
+- src/core/sheets.js:458 new Date() → title block sheets.js:70; probe Date 2027-01-01 vs 2027-01-02: html 3213aa5ada90… vs fff2350956c7…, sheets[0].svg ea6811947e4d… vs efdf092c3aec… (berbeda); designToPDF tetap deterministik. README 6 vs 10 lembar. Dibuka issue #98 label verification-finding dengan bukti + usulan perbaikan. Non-blocking rilis v1.40.0. Ditambah audit addendum.
+
 ## Unreleased — audit konsistensi docs/roadmap.md vs fitur aktual (IDS lite v2 1.41.0-dev + 1.40.0) — 2027-01-01 14:0x WIB reviewer HOME-6
 
 - docs/roadmap.md ditambah section "Sedang dikerjakan (1.41.0-dev)": increment 1 ids-lite.js core 5/5 root 236/236 ✅, increment 2 plumbing #m5-ids + wiring root 236/236 ✅, increment 3–5 schedule-link core/plumbing/bump v1.41.0 belum; baris Berikutnya diperbarui. Konsisten dengan spec ids-4d-schedule-lite + COMPETITORS §3 + rilis v1.40.0. Ditambah audit addendum; tidak ada temuan blocking.

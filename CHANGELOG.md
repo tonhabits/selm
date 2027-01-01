@@ -1,3 +1,12 @@
+## Unreleased — run reviewer HOME-6 kedelapanbelas: tanpa PR baru (issue #131 masih terbuka), gate penuh main 6411071 (261/261 + 62/62 VERIFY_OK) + probe web /api/plan/recognition 404 — 2027-01-01 22:52 WIB / 15:52 UTC reviewer HOME-6
+
+- PR merged baru: tidak ada sejak §137 (terakhir #130, merge 7f00356). 0 PR terbuka; 1 issue terbuka = #131 (README tanpa aset visual, 0 komentar, belum ada PR perbaikan); rilis latest v1.44.0-deterministic (60 aset); increment 1 siklus 9 belum dikerjakan.
+- Gate penuh di 6411071: root npm test 261/261 pass (108,6 dtk); deterministic/scripts/verify.sh 62/62 pass (74,8 dtk) → scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, native rust di-skip, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli --version SELM Deterministic 1.44.0; git diff --check bersih.
+- Probe web main 1.44.0 (port 47961, dimatikan): GET / 200 69.730 B; m5-nurbs 1×; m5-planrecognize 0×; POST + GET /api/plan/recognition → 404 not found (endpoint + UI increment 1 belum ada).
+- Konfirmasi increment 1 belum ada: src/core/plan-recognition.js dan tests/plan-recognition.test.js tidak ada (root tetap 261 tes).
+- Konfirmasi issue #131 masih valid: docs/assets belum ada; README.md + deterministic/README.md 0 embed media nyata.
+- Housekeeping: 0 proses web tersisa; /data 71% (5,8 GiB bebas). Audit §138 di docs/audit-2026-12.md. Jujur: docs-only; cargo 17/17 tidak dijalankan lokal; audit rilis lama tidak diulang.
+
 ## Unreleased — audit arsip rilis v1.39.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-01 22:50 WIB / 15:50 UTC reviewer HOME-6
 
 - Audit rilis lama v1.39.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK, ukuran + digest cocok metadata + notes (tar 7.448.545 B 1c873d50…, zip 7.061.260 B f93df992…, selm-rs 5.616.736 B 222913c6…, selm-gui 10.685.736 B 15d7cada…); tar 11 entri selm-rs 1.39.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.478 B; workflow 53004969870 success; body 5.942 B == docs/release-notes/v1.39.0.md main; manifest releasedAt 2026-12-31T17:04:31Z.

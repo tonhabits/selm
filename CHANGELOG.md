@@ -1,3 +1,7 @@
+## Unreleased — audit lengkap arsip rilis v1.43.0-deterministic pasca PR #119/#120 + sync final PASS — 2027-01-01 16:30 WIB / 09:30 UTC reviewer HOME-6
+
+- v1.43.0-deterministic published 2027-01-01T09:02:10Z, 60 aset, workflow 53116612197 success, sync 53117779302 success head fe3b96e; PR #119 bee0c59 + PR #120 fe3b96e; drift 5b §113 teratasi (manifest releasedAt 2027-01-01T09:02:10Z, roadmap Selesai di 1.43.0, spec increment 1–5b selesai). 4/4 .sha256 OK (tar 7.484.327 B 2ece549d8dc9, zip 7.095.414 B 5dc67e25f9b5, selm-rs 5.616.736 B d1c5a79b6179, selm-gui 10.685.728 B 27181c4060bc); tar 11 entri selm-rs 1.43.0 glibc maks GLIBC_2.35, zip 9 file VCRUNTIME140 0; smoke GUI aset SMOKE_GUI_OK screenshot 347.555 B; 52/52 digest pendamping == main fe3b96e; verify.sh aset == main (fix #111); notes 9.197 B sha 2e9689c117c4648e == repo, body 9.198 B == notes + newline. docs/audit-2026-12.md §114. Tidak ada temuan blocking.
+
 ## 1.43.0 — RILIS v1.43.0-deterministic: impor STEP AP214 lite (60 aset + 4/4 .sha256 + smoke GUI arsip) — 2027-01-01
 
 - **Produk utama CAD/BIM lokal-first deterministik**: rilis **`v1.43.0-deterministic`** terbit — tag/commit `19bf755`, published **2027-01-01T09:02:10Z**, workflow `53116612197` success (job `ubuntu-22.04 archive` 4m11s, `windows-latest archive` 3m10s, `Companion assets (52 files)` 15s).

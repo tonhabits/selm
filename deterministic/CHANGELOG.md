@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #116 STEP import increment 3 (UI #m5-stepimport + docs sinkron) PASS — 2027-01-01 15:25 WIB / 08:25 UTC reviewer HOME-6
+
+- PR #116 merged 8208088 (isi ef1f634), diff 10 file +129/−14; tests/step-import.test.js 5/5; halaman / server root nyata memuat 9 marker UI dengan urutan m5-step3mf < m5-stepimport < m5-pdfjs, /app.js 11 kemunculan loadStepImportCard/importStepFile/clearStepImports//api/step/import, GET /api/step/imports 200 hash 4f53cda18c2b; root 256/256 (178,3 dtk). Baris verifikasi di docs/step-import.md + audit §108. Tidak ada temuan.
+
 ## Unreleased — increment 3 STEP AP214 import lite: UI `#m5-stepimport` + docs sinkron (target v1.43.0)
 
 - **Produk utama CAD/BIM lokal-first deterministik**: kartu Basis `#m5-stepimport` di `src/web/public/index.html` tepat setelah `#m5-step3mf` sebelum `#m5-pdfjs` — `#stepimport-file` (`.step`/`.stp` teks), `#btn-step-import`, `#btn-step-import-clear`, `#stepimport-summary`, `#stepimport-list`, `#link-stepimport-csv` (`/api/export/step-import.csv`), `#stepimport-honesty` 3 catatan jujur, `#stepimport-meta`; hint `#m5-step3mf` menunjuk kartu Impor STEP.

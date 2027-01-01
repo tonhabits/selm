@@ -7,6 +7,15 @@
 - Sync pasca-merge PR bukti rilis: `sync-release-assets.yml` (`tag=v1.44.0-deterministic`, `ref=main`, `update_body=true`) + verifikasi 52/52 pendamping 0 mismatch/body exact/CHANGELOG digest == main + upload manual `CHANGELOG.md` ke rilis lama v1.43.0–v1.37.0 tetap 60 aset.
 - Jujur: hanya kurva/surface NURBS dasar + Catmull-Clark 1 level, tanpa trimming/boolean/fillet/SubD lanjutan, tanpa `.3dm`/IGES/NURBS STEP, tanpa viewer 3D/GPU, artifact lokal tidak mengubah design graph/takeoff — bukan modeler NURBS/SubD penuh; UI diverifikasi wiring + HTTP probe bukan e2e browser headless; cargo 17/17 tidak dijalankan lokal.
 
+## Unreleased — verifikasi PR #128 (bukti rilis v1.44.0-deterministic + manifest releasedAt) + run reviewer HOME-6 ketigabelas (gate penuh main 7a1238d) — 2027-01-01 21:00 WIB / 14:00 UTC reviewer HOME-6
+
+- PR merged baru: **#128** `docs(release): bukti rilis v1.44.0-deterministic 60 aset + 4/4 .sha256 + smoke GUI SMOKE_GUI_OK + manifest releasedAt` — isi 0254694, merge 7a1238d (13:52:46Z), 16 file +57/−29 (notes 1.44.0 → status released + Bukti rilis terisi, launcher/manifest.json releasedAt 2027-01-01T13:22:38Z). 0 PR / 0 issue terbuka.
+- Gate penuh di 7a1238d: root npm test 261/261 pass (106,2 dtk); deterministic/scripts/verify.sh 62/62 pass (63,2 dtk) → scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, VERIFY_OK. Tidak ada regresi.
+- Probe: release-assets --check RELEASE_ASSETS_OK count=52; cli --version SELM Deterministic 1.44.0; manifest latest 1.44.0 + releasedAt 2027-01-01T13:22:38Z (placeholder terisi); 52/52 aset pendamping rilis 1.44.0 digest == main 7a1238d; body rilis 8.888 B == notes 8.887 B setelah strip (beda 1 newline penutup); rilis meta target=main assets=60 draft=false prerelease=false.
+- Drift §113–§129 CLOSED: aset CHANGELOG.md rilis lama v1.43.0–v1.37.0 diunggah ulang 13:56Z → semua 825.875 B sha256 ef6b1b6b… == main.
+- Live probe main 7a1238d: GET / 200 69.730 B (m5-nurbs 1×); POST /api/nurbs/eval cube SubD → ok:true 26 vertex/24 face; CSV nurbs_0001,subd,cube,-,-,26,24,0|0|0,1000|1000|1000; model tidak sah ditolak ok:false + issues.
+- Temuan: tidak ada temuan produk; 0 server web sisa; /data 71%. Jujur: docs-only (tanpa kode produksi); cargo 17/17 tidak dijalankan lokal; smoke GUI arsip & 4/4 .sha256 tidak diulang (PASS di §129). Audit §130.
+
 ## Unreleased — audit rilis v1.44.0-deterministic PASS (60 aset, 4/4 .sha256, tar/zip, smoke GUI, 52/52 digest) — 2027-01-01 20:35 WIB / 13:35 UTC reviewer HOME-6
 
 - Rilis v1.44.0-deterministic published 2027-01-01T13:22:38Z, tag → commit b630b4a, 60 aset, workflow 53144477736 success (3 job).

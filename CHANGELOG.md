@@ -1,3 +1,7 @@
+## Unreleased — verifikasi /api/export/sheets.html + sheet-review vs klaim multi-lembar PASS — 2027-01-01 17:3x WIB reviewer HOME-6
+
+- Probe server root main f38a897: GET /api/sheets/review 200 10 sheet id + summary total 10 pending 10; POST agree A-101 200 (agreed 1 pending 9); invalid id 400; CSV 200 306 B header + 10 baris; sheets.html 200 168.519 B memuat 10 id; sheet-A-101.svg 200 31.790 B; /api/state memuat sheetReview + summary; reset 200 pending 10. Cocok docs/sheet-review.md; sheets.html tetap terdampak tanggal (issue #98). Ditambah audit addendum; tidak ada temuan baru.
+
 ## Unreleased — run reviewer steady-state di main 0cb6ba6: 0 PR merged baru + suite penuh PASS + re-cek issue #98 — 2027-01-01 18:1x WIB reviewer HOME-6
 
 - 0 PR merged baru sejak §84 (PR #102 terakhir, merged ee84a06 04:07:21Z); 0 PR terbuka; issue terbuka hanya #98; latest release tetap v1.41.0-deterministic (60 aset). Sync main -> 0cb6ba6 bersih. Root `npm test` **241/241 pass** (117,2 dtk); `deterministic/scripts/verify.sh` **62/62 pass, VERIFY_OK** (web SELM Deterministic 1.41.0, EVIDENCE_OK version=1.41.0 renders=10 gui=22 dwg=31/37, native rust di-skip); `release-assets.mjs --check` RELEASE_ASSETS_OK count=52. Re-cek issue #98 masih reproducible: `src/core/sheets.js:458` masih `new Date()` di title block, README baris 46 masih "6 lembar" vs 10 `SHEET_IDS`. Ditambah audit addendum §85; tidak ada temuan blocking.

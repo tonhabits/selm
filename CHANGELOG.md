@@ -1,3 +1,8 @@
+## Unreleased — audit arsip rilis v1.34.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-02 08:00 WIB / 01:00 UTC reviewer HOME-6
+
+- Audit rilis lama v1.34.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK (tar 7.398.964 B 3136e6c8…, zip 7.010.732 B af0c0f67…, selm-rs 5.616.736 B f178d550…, selm-gui 10.685.728 B cca9e114…); tar 11 entri selm-rs 1.34.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK screenshot 347.468 B; body 7.999 B == docs/release-notes/v1.34.0.md main; manifest releasedAt 2026-12-31T02:01:15Z; notes format lama tanpa Bukti rilis, workflow id tidak dicek.
+- Status: 0 issue terbuka, 0 PR terbuka; increment 5 bump 1.45.0 + rilis v1.45.0 belum ada. Audit §152.
+
 ## Unreleased — verifikasi independen PR #140 plan-recognition increment 4 hardening PASS (root 266/266) — 2027-01-02 07:10 WIB / 00:10 UTC reviewer HOME-6
 
 - PR #140 fix(plan-recognition) hardening merge fcf1aa4 (isi 3bfaf3c) terverifikasi PASS: diff 9 file +166/−9 termasuk src/core/plan-recognition.js +35/−2 (pointOnSegment/pointInPolygon/polygonContains; buang ruang bersarang sebelum maxRooms) + tests +134 + docs sinkron.

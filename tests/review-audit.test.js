@@ -435,6 +435,9 @@ test("review-audit: edge/validasi — opts hashLen/genesis/author/stamp, maxEven
       const bcfData = await bcfImport.json();
       assert.equal(bcfData.ok, true);
       assert.equal(bcfData.summary.topics, 31);
+      assert.equal(bcfData.auditAppended, 31);
+      assert.equal(bcfData.auditSkipped, 0);
+      assert.equal(bcfData.audit.events, 32);
       auditEvents = rt.project.artifacts["review-audit"];
       assert.equal(auditEvents.length, 32);
       const topicEvents = auditEvents.slice(1);
@@ -471,6 +474,9 @@ test("review-audit: edge/validasi — opts hashLen/genesis/author/stamp, maxEven
       const smallData = await smallImport.json();
       assert.equal(smallData.summary.topics, 1);
       assert.equal(smallData.summary.comments, 2);
+      assert.equal(smallData.auditAppended, 3);
+      assert.equal(smallData.auditSkipped, 0);
+      assert.equal(smallData.audit.events, 35);
       auditEvents = rt.project.artifacts["review-audit"];
       assert.equal(auditEvents.length, 35);
       const bcfEvents = auditEvents.slice(32);
@@ -501,6 +507,9 @@ test("review-audit: edge/validasi — opts hashLen/genesis/author/stamp, maxEven
       assert.equal(capped.status, 200);
       const cappedData = await capped.json();
       assert.equal(cappedData.ok, true);
+      assert.equal(cappedData.auditAppended, 2);
+      assert.equal(cappedData.auditSkipped, 1);
+      assert.equal(cappedData.audit.events, 1000);
       const afterCap = rt.project.artifacts["review-audit"];
       assert.equal(afterCap.length, 1000);
       assert.equal(validateReviewAudit(afterCap).ok, true);

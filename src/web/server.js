@@ -793,7 +793,10 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         if (!result.ok) {
           return sendJson(res, 400, { ok: false, error: result.error || "BCF import failed", issues: result.issues || [], summary: result.summary });
         }
-        return sendJson(res, 200, { ok: true, summary: result.summary, topics: result.topics, validation: result.validation });
+        return sendJson(res, 200, {
+          ok: true, summary: result.summary, topics: result.topics, validation: result.validation,
+          audit: result.audit, auditAppended: result.auditAppended, auditSkipped: result.auditSkipped,
+        });
       }
 
       if (req.method === "DELETE" && path === "/api/bcf/imports") {

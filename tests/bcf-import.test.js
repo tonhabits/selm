@@ -9,7 +9,7 @@ import { startWebServer } from "../src/web/server.js";
 import { zipStore } from "../src/core/step-3mf.js";
 import { bcfFromDesign, bcfSummary, xmlEscape } from "../src/core/bcf.js";
 import {
-  BCF_IMPORT_DEFAULTS, BCF_IMPORT_HONESTY_NOTES, readZipStore, decodeXmlEntities,
+  BCF_IMPORT_DEFAULTS, BCF_IMPORT_HONESTY_NOTES, BCF_VERSION_MAX_LEN, normalizeBcfVersion, readZipStore, decodeXmlEntities,
   parseBcfMarkup, importBcf, bcfImportSummary, bcfImportToCSV, validateBcfImport,
 } from "../src/core/bcf-import.js";
 
@@ -80,6 +80,12 @@ test("bcf-import: defaults beku, honesty 3 poin, readZipStore baca zip store-onl
   assert.equal(BCF_IMPORT_HONESTY_NOTES.length, 3);
   assert.ok(Object.isFrozen(BCF_IMPORT_HONESTY_NOTES));
   assert.ok(BCF_IMPORT_HONESTY_NOTES.every((n) => typeof n === "string" && n.length > 20));
+  assert.equal(BCF_VERSION_MAX_LEN, 32);
+  assert.equal(normalizeBcfVersion("2.1\n"), "2.1");
+  assert.equal(normalizeBcfVersion('<?xml version="1.0" encoding="UTF-8"?><Version VersionId="2.1" xsi:noNamespaceSchemaLocation="version.xsd"><DetailedVersion>2.1</DetailedVersion></Version>'), "2.1");
+  assert.equal(normalizeBcfVersion("<Version><DetailedVersion>2.1</DetailedVersion></Version>"), "2.1");
+  assert.equal(normalizeBcfVersion(`<Version>${'x'.repeat(200)}</Version>`).length, 32);
+  assert.equal(normalizeBcfVersion("   "), "");
   const rt = await bcfImportRuntime("BCF Import Zip");
   try {
     const bytes = bcfFromDesign(rt.project.design, { source: "clashes" });
@@ -385,6 +391,16 @@ test("bcf-import: edge/validasi — input invalid ok:false + issues, validateBcf
   assert.equal(badFormat.ok, false);
   assert.ok(badFormat.issues.some((i) => /12 hex/.test(i)));
   assert.equal(validateBcfImport({ ok: true, topics: res.topics }).ok, false);
+  const badVersion = validateBcfImport({ ...res, summary: { ...res.summary, version: "<Version>" } });
+  assert.equal(badVersion.ok, false);
+  assert.ok(badVersion.issues.some((i) => /version invalid/.test(i)));
+  const xmlVersion = importBcf(zipWith([
+    { name: "bcf.version", data: '<?xml version="1.0" encoding="UTF-8"?><Version VersionId="2.1" xsi:noNamespaceSchemaLocation="version.xsd"><DetailedVersion>2.1</DetailedVersion></Version>' },
+    { name: `${guid}/markup.bcf`, data: markup },
+  ]));
+  assert.equal(xmlVersion.ok, true);
+  assert.equal(xmlVersion.summary.version, "2.1");
+  assert.equal(validateBcfImport(xmlVersion).ok, true);
 
   const dupTopic = [res.topics[0], JSON.parse(JSON.stringify(res.topics[0]))];
   const dupTopicRes = { ok: true, topics: dupTopic, summary: { ok: true, ...bcfImportSummary(dupTopic) }, issues: [] };
@@ -480,6 +496,10 @@ test("bcf-import: edge/validasi — input invalid ok:false + issues, validateBcf
       assert.equal(posted.summary.viewpoints, 31);
       assert.equal(posted.summary.entries, 63);
       assert.equal(posted.summary.version, "2.1");
+      assert.equal(posted.auditAppended, 31);
+      assert.equal(posted.auditSkipped, 0);
+      assert.equal(posted.audit.events, 31);
+      assert.equal(posted.audit.chainOk, true);
       assert.equal(posted.summary.hash, "1a971467aec3");
       assert.equal(posted.summary.bytesLength, bytes.length);
       assert.equal(posted.topics.length, 31);

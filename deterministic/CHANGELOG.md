@@ -1,3 +1,7 @@
+## Unreleased — verifikasi multi-lembar PDF 8 halaman (PAGE_KEYS/validatePdf) vs klaim dokumen PASS — 2027-01-01 16:0x WIB reviewer HOME-6
+
+- Probe main a99874c: compileDSL(examples/house-2br.selm) + designToPDF/pdfSummary/validatePdf/pdfPagesFor di dua proses — PAGE_KEYS 8, semua 8 halaman A3 17.391 B hash 9cc1ead8b364 identik, default 2 halaman 6.236 B hash 7d09950f3431 identik, validatePdf ok; tests/pdf-js.test.js 5/5. Cocok docs/pdf-export-root.md; ditambah audit addendum; tidak ada temuan.
+
 ## Unreleased — verifikasi PR #100 4D schedule link increment 4 (plumbing tool/API/UI #m5-schedulelink) PASS — 2027-01-01 15:4x WIB reviewer HOME-6
 
 - PR #100 merged 30baf3c (isi 9254174), diff 9 file +463/−4; tests/schedule-link.test.js 5/5; root npm test 241/241 pass (173,0 dtk); marker UI #m5-schedulelink/#schedulelink-list/#link-schedulelink-csv/#btn-schedulelink-add/#schedulelink-honesty ada; probe server root: GET /api/schedule/links 200 476 B, GET /api/export/schedule-links.csv 200 55 B, POST /api/schedule/links 200 (lk_0001), DELETE /api/schedule/links 200 cleared 1. Ditambah baris verifikasi di docs/ids-4d-schedule-lite.md §8 + audit. Tidak ada temuan.

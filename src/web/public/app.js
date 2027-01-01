@@ -1552,6 +1552,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-bcf-build")) { loadBcfCard(true); return; }
     if (e.target.closest?.("#btn-bcf-import")) { importBcfFile(); return; }
     if (e.target.closest?.("#btn-bcf-import-clear")) { clearBcfImports(); return; }
+    if (e.target.closest?.("#btn-reviewaudit-refresh")) { loadReviewAuditCard(true); return; }
     if (e.target.closest?.("#btn-vp-save")) { saveViewpoint(); return; }
     if (e.target.closest?.("#btn-measure-distance")) { setMeasureMode("distance"); return; }
     if (e.target.closest?.("#btn-measure-angle")) { setMeasureMode("angle"); return; }
@@ -2453,6 +2454,7 @@ function renderBasis() {
   loadClashCard(false);
   loadBcfCard(false);
   loadBcfImportCard(false);
+  loadReviewAuditCard(false);
   loadViewerCard(false);
   loadRuleCheckCard(false);
   loadIdsCard(false);
@@ -2888,6 +2890,34 @@ async function clearBcfImports() {
     toast(`Impor BCF dibersihkan (${data.cleared ?? 0} topik)`, "ok");
   } catch (err) {
     toast(`Impor BCF: ${err.message}`, "err");
+  }
+}
+
+async function loadReviewAuditCard(report) {
+  const host = $("reviewaudit-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/review/audit");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Audit trail gagal");
+    state.reviewAuditData = data;
+    const s = data.summary || {};
+    const events = Array.isArray(data.events) ? data.events : [];
+    const valid = data.validation?.ok ? "OK" : "GAGAL";
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.events ?? 0)}</b> event · rantai ${valid} · hash ${esc(s.hash || "—")} · seq ${esc(s.firstSeq ?? 0)}–${esc(s.lastSeq ?? 0)}</div>
+      <div class="b-item">Audit trail lokal deterministik: bukan CDE/cloud dan bukan audit trail hukum, tanpa timestamp jam dinding atau tanda tangan digital (stempel konstan + urutan seq, author string), tanpa identitas pengguna nyata.</div>
+    </div>`;
+    const list = $("reviewaudit-list");
+    if (list) {
+      list.innerHTML = events.length
+        ? events.map((e) => `<div class="b-item"><b>${esc(e.seq)}</b> ${esc(e.id)} · ${esc(e.kind)} · ${esc(e.target)} · ${esc(e.note || "")} · <code>${esc(String(e.hash || "").slice(0, 8))}</code></div>`).join("")
+        : '<div class="hint">Belum ada event audit review.</div>';
+    }
+    const meta = $("reviewaudit-meta");
+    if (meta) meta.textContent = `${s.events ?? 0} event · ${s.chainOk ? "chain OK" : "chain rusak"}`;
+    if (report) toast(`Audit trail: ${s.events ?? 0} event · hash ${s.hash}`, data.validation?.ok ? "ok" : "warn");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Audit trail: ${esc(err.message)}</div>`;
   }
 }
 

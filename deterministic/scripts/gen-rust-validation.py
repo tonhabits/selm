@@ -18,7 +18,7 @@ BENCH = DET / "benchmarks" / "rust"
 RENDERS = BENCH / "renders"
 JSON_PATH = BENCH / "rust-validation.json"
 MD_PATH = BENCH / "rust-validation.md"
-VERSION = "1.41.0"
+VERSION = "1.42.0"
 AUTOPILOT_STATUS = Path("/data/home/.capy/autoloop/selm/status.json")
 AUTOPILOT_FALLBACK = Path.home() / ".capy" / "work" / "selm-autopilot" / "status.json"
 

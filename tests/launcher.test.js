@@ -198,13 +198,13 @@ test("server compatibility: /api/health and minClient handling across versions",
   try {
     const h = await fetch(`http://127.0.0.1:${port}/api/health`).then((r) => r.json());
     assert.equal(h.ok, true);
-    assert.equal(h.version, "1.41.0");
+    assert.equal(h.version, "1.42.0");
     assert.equal(h.apiVersion, "v1");
     assert.equal(h.minClient, "1.11.0");
     assert.equal(h.dataSchema, 1);
     const hd = await fetch(`http://127.0.0.1:${detSrv.port}/api/health`).then((r) => r.json());
     assert.equal(hd.ok, true);
-    assert.equal(hd.version, "1.41.0");
+    assert.equal(hd.version, "1.42.0");
     assert.equal(hd.apiVersion, "v1");
     assert.equal(hd.minClient, "1.11.0");
     const online = await checkServer({ baseUrl: `http://127.0.0.1:${port}`, clientVersion: "1.12.0" });
@@ -294,7 +294,7 @@ test("launcher state, web actions and CLI work against a temp SELM_HOME", async 
     const st = await fetch(`${base}/api/launcher/state`).then((r) => r.json());
     assert.equal(st.ok, true);
     assert.equal(st.active, null);
-    assert.equal(st.manifest.latest, "1.41.0");
+    assert.equal(st.manifest.latest, "1.42.0");
     assert.ok(st.versions.some((v) => v.version === "1.12.0" && v.installed === false));
     assert.equal(st.data.projects, 1);
     assert.equal(st.data.account.loggedIn, true);

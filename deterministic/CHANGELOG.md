@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6: gate main `a1bcd72` (npm test 256/256 + verify.sh 62/62 VERIFY_OK) + rilis `v1.43.0-deterministic` 60 aset/4/4 `.sha256` cocok; temuan drift 5b — 2027-01-01 16:07 WIB / 09:07 UTC reviewer HOME-6
+
+- PR merged baru: #118 (isi 3c5df3c, merge 19bf755, merged 08:57:02Z) sudah dicatat §112; commit docs-only `a1bcd72` (09:05:38Z). 0 PR terbuka; 0 issue terbuka.
+- Gate di `a1bcd72`: root `npm test` **256/256 pass** (151,2 dtk); `env -u SELM_WEB_PORT bash deterministic/scripts/verify.sh` → deterministic **62/62**, `web: SELM Deterministic 1.43.0`, `EVIDENCE_OK version=1.43.0 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; `cli.js --version` `SELM Deterministic 1.43.0`.
+- Rilis `v1.43.0-deterministic` terbit 2027-01-01T09:02:10Z: 60 aset, body 7.419 B, 4/4 `.sha256` cocok (tar.gz 7.484.327 B `2ece549d8dc9…`, zip 7.095.414 B `5dc67e25f9b5…`, selm-rs 5.616.736 B `d1c5a79b6179…`, selm-gui 10.685.728 B `27181c4060bc…`).
+- Temuan non-blocking (drift 5b): manifest `releasedAt` masih placeholder `2027-01-01T00:00:00Z`, `docs/roadmap.md` masih menyebut rilis 5b "menyusul", `docs/step-import.md` §7 "Bukti increment 5b ditambahkan saat dikerjakan", `docs/release-notes/v1.43.0.md` "Bukti rilis" masih menyusul. Usul: builder push commit 5b (releasedAt aktual, bukti rilis, roadmap, smoke GUI arsip).
+- Jujur: smoke GUI arsip tidak dijalankan ulang; drift digest 52 aset via API hanya 4 `.sha256` inti. Tidak ada perubahan kode produksi; audit §113.
+
 ## Unreleased — verifikasi PR #118 bump 1.43.0 + docs rilis STEP AP214 import lite (increment 5a) PASS — 2027-01-01 16:12 WIB / 09:12 UTC reviewer HOME-6
 
 - PR #118 merged 19bf755 (isi 3c5df3c), diff 31 file +160/−62; versi seragam 1.43.0 (package/Cargo/CLI/manifest latest 1.43.0 + entry v1.43.0-deterministic, release notes v1.43.0 39 baris); release-assets --check 52; verify-evidence EVIDENCE_OK version=1.43.0; launcher 8/8; verify.sh (spawn server sendiri) deterministic 62/62 (134,5 dtk), web: SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0, VERIFY_OK. Baris verifikasi di docs/step-import.md + audit §112. Tidak ada temuan.

@@ -6,7 +6,7 @@
       "version": "1.43.0",
       "tag": "v1.43.0-deterministic",
       "channel": "stable",
-      "releasedAt": "2027-01-01T00:00:00Z",
+      "releasedAt": "2027-01-01T09:02:10Z",
       "notes": "## SELM 1.43.0\n\n- **Impor STEP AP214 lite (faceted B-rep)**: `src/core/step-import.js` (`STEP_IMPORT_DEFAULTS`, `STEP_IMPORT_HONESTY_NOTES`, `parseStepEntities`, `importStep`, `stepImportSummary`, `stepImportToCSV`, `validateStepImport`) + runtime/tool `selm.step.import/imports/imports.clear` + API `POST/GET/DELETE /api/step/import(s)` + CSV + kartu Basis `#m5-stepimport`; demo house round-trip 102.243 B hash `0116aa28b03d` → 22 produk / 42 solid / 262 face / 336 vertex, hash `b5757e5ff265`, bounds `[-75,-75,-150]`–`[10075,8075,2800]` mm; root 256/256. Jujur: subset faceted B-rep tanpa NURBS/analitik/IGES/assembly/warna/material, unit mm wajib, artifact lokal tidak mengubah design graph/takeoff, bukan STEP AP214 penuh.",
       "assets": {
         "linux-x86_64": "selm-1.43.0-linux-x86_64.tar.gz",

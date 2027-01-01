@@ -1,3 +1,7 @@
+## Unreleased — verifikasi determinisme produk utama DSL/geometri/ekspor lintas proses PASS — 2027-01-01 15:1x WIB reviewer HOME-6
+
+- Probe main 7864ef4: compileDSL(examples/house-2br.selm) di dua proses terpisah → 35 elemen, 81 solids, floorArea 80 m²; dxf 75.407 B hash 5e6dfa16bc60 identik, svg 25.414 B hash b07a286f2a1d identik, pdf hash 7d09950f3431 6.236 B identik; tests dsl + pdf-js 10/10. design JSON beda karena meta.createdAt/updatedAt (didokumentasikan docs/element-id-deterministic.md, bukan temuan). Issue #98 masih terbuka; PR #99 increment 3 schedule-link merged 7864ef4. Ditambah audit addendum.
+
 ## Unreleased — temuan verifikasi produk utama: generateSheets SVG/HTML menyematkan tanggal (issue verification-finding #98) — 2027-01-01 14:4x WIB reviewer HOME-6
 
 - src/core/sheets.js:458 new Date() → title block sheets.js:70; probe Date 2027-01-01 vs 2027-01-02: html 3213aa5ada90… vs fff2350956c7…, sheets[0].svg ea6811947e4d… vs efdf092c3aec… (berbeda); designToPDF tetap deterministik. README 6 vs 10 lembar. Dibuka issue #98 label verification-finding dengan bukti + usulan perbaikan. Non-blocking rilis v1.40.0. Ditambah audit addendum.

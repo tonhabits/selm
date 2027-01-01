@@ -1,0 +1,433 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import { SelmRuntime } from "../src/agent/runtime.js";
+import { zipStore } from "../src/core/step-3mf.js";
+import { bcfFromDesign, bcfSummary, xmlEscape } from "../src/core/bcf.js";
+import {
+  BCF_IMPORT_DEFAULTS, BCF_IMPORT_HONESTY_NOTES, readZipStore, decodeXmlEntities,
+  parseBcfMarkup, importBcf, bcfImportSummary, bcfImportToCSV, validateBcfImport,
+} from "../src/core/bcf-import.js";
+
+async function bcfImportRuntime(name = "BCF Import Demo") {
+  const dataDir = await mkdtemp(join(tmpdir(), "selm-bcf-import-"));
+  const rt = new SelmRuntime({ name, dataDir, sketchupUrl: "http://127.0.0.1:1" });
+  await rt.runTool("selm.house.layout", { w: 10000, d: 8000, bedrooms: 2, bathrooms: 1 });
+  await rt.runTool("selm.clash.check");
+  return rt;
+}
+
+const guidRe = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/;
+
+function markupFor({
+  guid,
+  title = "Topik uji",
+  description = "Deskripsi uji",
+  comments = [],
+  viewpoint = null,
+  vpGuid = "AAAAAAAA-1111-2222-3333-444444444444",
+  topicType = "Issue",
+  topicStatus = "Open",
+  priority = "High",
+  author = "selm@local",
+  date = "1970-01-01T00:00:00",
+}) {
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    "<Markup>",
+    `  <Topic Guid="${guid}" TopicType="${topicType}" TopicStatus="${topicStatus}">`,
+    `    <Title>${xmlEscape(title)}</Title>`,
+    `    <Priority>${xmlEscape(priority)}</Priority>`,
+    `    <CreationDate>${date}</CreationDate>`,
+    `    <CreationAuthor>${author}</CreationAuthor>`,
+    `    <Description>${xmlEscape(description)}</Description>`,
+  ];
+  if (viewpoint) {
+    lines.push(`    <Viewpoints Guid="${vpGuid}">`, `      <Viewpoint>${xmlEscape(viewpoint)}</Viewpoint>`, "    </Viewpoints>");
+  }
+  if (comments.length) {
+    lines.push("    <Comments>");
+    for (const c of comments) {
+      lines.push(
+        `      <Comment Guid="${c.guid}">`,
+        `        <Date>${c.date}</Date>`,
+        `        <Author>${xmlEscape(c.author)}</Author>`,
+        `        <Comment>${xmlEscape(c.text)}</Comment>`,
+        "      </Comment>"
+      );
+    }
+    lines.push("    </Comments>");
+  }
+  lines.push("  </Topic>", "</Markup>", "");
+  return lines.join("\n");
+}
+
+const VIEWPOINT_XML = '<?xml version="1.0" encoding="UTF-8"?>\n<VisualizationInfo Guid="AAAAAAAA-1111-2222-3333-444444444444">\n  <Components><Selection /></Components>\n</VisualizationInfo>\n';
+
+function zipWith(entries) {
+  return zipStore(entries);
+}
+
+test("bcf-import: defaults beku, honesty 3 poin, readZipStore baca zip store-only dan tolak non-zip/terkompresi", async () => {
+  assert.deepEqual(BCF_IMPORT_DEFAULTS, {
+    hashLen: 12, maxTopics: 200, maxComments: 500, maxBytes: 5_000_000, maxEntries: 1000, stamp: "1970-01-01T00:00:00",
+  });
+  assert.ok(Object.isFrozen(BCF_IMPORT_DEFAULTS));
+  assert.equal(BCF_IMPORT_HONESTY_NOTES.length, 3);
+  assert.ok(Object.isFrozen(BCF_IMPORT_HONESTY_NOTES));
+  assert.ok(BCF_IMPORT_HONESTY_NOTES.every((n) => typeof n === "string" && n.length > 20));
+  const rt = await bcfImportRuntime("BCF Import Zip");
+  try {
+    const bytes = bcfFromDesign(rt.project.design, { source: "clashes" });
+    const exp = bcfSummary(rt.project.design, { source: "clashes" });
+    const entries = readZipStore(bytes);
+    assert.equal(entries.length, 1 + 2 * exp.topics);
+    assert.equal(entries[0].name, "bcf.version");
+    assert.equal(Buffer.from(entries[0].data).toString("utf8").trim(), "2.1");
+    assert.ok(entries.every((e) => e.data instanceof Uint8Array && e.data.length > 0));
+    assert.ok(entries.some((e) => e.name.endsWith("/markup.bcf")));
+    assert.ok(entries.some((e) => e.name.endsWith("/viewpoint.bcfv")));
+
+    const small = zipStore([
+      { name: "a.txt", data: "hello" },
+      { name: "dir/b.bin", data: Uint8Array.from([1, 2, 3, 4]) },
+    ]);
+    const parsed = readZipStore(small);
+    assert.deepEqual(parsed.map((e) => e.name), ["a.txt", "dir/b.bin"]);
+    assert.equal(Buffer.from(parsed[0].data).toString("utf8"), "hello");
+    assert.deepEqual([...parsed[1].data], [1, 2, 3, 4]);
+
+    assert.throws(() => readZipStore(Buffer.from("not a zip")), /not a zip/i);
+    assert.throws(() => readZipStore("bukan bytes"), /not a zip/i);
+    const compressed = Buffer.from(small);
+    compressed.writeUInt16LE(8, 8);
+    assert.throws(() => readZipStore(compressed), /compressed.*store method 0/i);
+    const corrupt = Buffer.from(small);
+    corrupt[30 + Buffer.byteLength("a.txt")] ^= 0xff;
+    assert.throws(() => readZipStore(corrupt), /CRC32 mismatch/i);
+    const truncated = small.subarray(0, small.length - 5);
+    assert.throws(() => readZipStore(truncated), /not a zip|EOCD|truncated/i);
+    assert.throws(() => readZipStore(small, { maxBytes: 10 }), /maxBytes/);
+    assert.throws(() => readZipStore(small, { maxEntries: 1 }), /maxEntries/);
+  } finally {
+    await rm(rt.dataDir, { recursive: true, force: true });
+  }
+});
+
+test("bcf-import: round-trip bcfFromDesign demo house — topik, viewpoint present, hash 12 hex, determinisme lintas proses", async () => {
+  const rt = await bcfImportRuntime("BCF Import Roundtrip");
+  try {
+    const design = rt.project.design;
+    const bytes = bcfFromDesign(design, { source: "clashes" });
+    const exp = bcfSummary(design, { source: "clashes" });
+    const res = importBcf(bytes);
+    assert.equal(res.ok, true);
+    assert.deepEqual(res.issues, []);
+    assert.equal(res.topics.length, exp.topics);
+    assert.equal(res.topics.length, 31);
+    assert.equal(res.summary.ok, true);
+    assert.equal(res.summary.topics, exp.topics);
+    assert.equal(res.summary.comments, 0);
+    assert.equal(res.summary.viewpoints, exp.topics);
+    assert.equal(res.summary.entries, exp.entries);
+    assert.equal(res.summary.bytesLength, bytes.length);
+    assert.equal(res.summary.version, "2.1");
+    assert.equal(res.summary.truncated, false);
+    assert.match(res.summary.hash, /^[0-9a-f]{12}$/);
+    const guids = res.topics.map((t) => t.guid);
+    assert.deepEqual(guids, guids.slice().sort());
+    for (const t of res.topics) {
+      assert.match(t.guid, guidRe);
+      assert.equal(t.sourceFile, `${t.guid}/markup.bcf`);
+      assert.equal(t.topicType, "Clash");
+      assert.equal(t.topicStatus, "Open");
+      assert.equal(t.priority, "Normal");
+      assert.equal(t.author, "selm@local");
+      assert.equal(t.date, "1970-01-01T00:00:00");
+      assert.ok(t.title.startsWith("Clash "));
+      assert.ok(t.description.includes("kind="));
+      assert.deepEqual(t.comments, []);
+      assert.ok(t.viewpoint);
+      assert.equal(t.viewpoint.fileName, "viewpoint.bcfv");
+      assert.equal(t.viewpoint.present, true);
+      assert.match(t.viewpoint.guid, guidRe);
+    }
+    assert.equal(validateBcfImport(res).ok, true);
+    assert.equal(validateBcfImport(res.topics).ok, true);
+    const again = importBcf(bytes);
+    assert.deepEqual(again, res);
+    const sum = bcfImportSummary(res.topics);
+    assert.equal(sum.ok, true);
+    assert.equal(sum.topics, res.topics.length);
+    assert.equal(sum.comments, 0);
+    assert.equal(sum.viewpoints, res.topics.length);
+    assert.equal(sum.hash, res.summary.hash);
+
+    const code = `
+      import { mkdtempSync, rmSync } from "node:fs";
+      import { tmpdir } from "node:os";
+      import { join } from "node:path";
+      import { SelmRuntime } from ${JSON.stringify(new URL("../src/agent/runtime.js", import.meta.url).href)};
+      import { bcfFromDesign } from ${JSON.stringify(new URL("../src/core/bcf.js", import.meta.url).href)};
+      import { importBcf } from ${JSON.stringify(new URL("../src/core/bcf-import.js", import.meta.url).href)};
+      const dataDir = mkdtempSync(join(tmpdir(), "selm-bcf-import-child-"));
+      try {
+        const rt = new SelmRuntime({ name: "BCF Import Child", dataDir, sketchupUrl: "http://127.0.0.1:1" });
+        await rt.runTool("selm.house.layout", { w: 10000, d: 8000, bedrooms: 2, bathrooms: 1 });
+        await rt.runTool("selm.clash.check");
+        const bytes = bcfFromDesign(rt.project.design, { source: "clashes" });
+        console.log(JSON.stringify(importBcf(bytes).summary));
+      } finally {
+        rmSync(dataDir, { recursive: true, force: true });
+      }
+    `;
+    const run = () => spawnSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8" });
+    const a = run();
+    const b = run();
+    assert.equal(a.status, 0, a.stderr);
+    assert.equal(b.status, 0, b.stderr);
+    assert.equal(a.stdout, b.stdout);
+    assert.deepEqual(JSON.parse(a.stdout), res.summary);
+  } finally {
+    await rm(rt.dataDir, { recursive: true, force: true });
+  }
+});
+
+test("bcf-import: komentar + viewpoint ter-decode (entity/kutip), maxComments memotong dengan truncated", () => {
+  assert.equal(decodeXmlEntities("&amp; &lt; &gt; &quot; &apos; &#65; &#x42;"), "& < > \" ' A B");
+  const guid = "11111111-2222-4333-8444-555555555555";
+  const vpGuid = "AAAAAAAA-1111-2222-3333-444444444444";
+  const markup = markupFor({
+    guid,
+    title: "Judul & <uji>",
+    description: "Catatan & uji",
+    viewpoint: "viewpoint.bcfv",
+    vpGuid,
+    comments: [
+      { guid: "c-0001", date: "1970-01-01T00:00:01", author: "a@local", text: "Baris satu & <dua> \"kutip\"" },
+      { guid: "c-0002", date: "1970-01-01T00:00:02", author: "b@local", text: "Komentar kedua" },
+    ],
+  });
+  assert.ok(markup.includes("&amp;"));
+  assert.ok(markup.includes("&lt;dua&gt;"));
+  const parsed = parseBcfMarkup(markup);
+  assert.equal(parsed.topic.guid, guid);
+  assert.equal(parsed.topic.title, "Judul & <uji>");
+  assert.equal(parsed.topic.description, "Catatan & uji");
+  assert.equal(parsed.topic.topicType, "Issue");
+  assert.equal(parsed.topic.topicStatus, "Open");
+  assert.equal(parsed.topic.priority, "High");
+  assert.equal(parsed.topic.author, "selm@local");
+  assert.equal(parsed.topic.date, "1970-01-01T00:00:00");
+  assert.equal(parsed.topic.comments.length, 2);
+  assert.deepEqual(parsed.topic.comments[0], {
+    guid: "c-0001", author: "a@local", date: "1970-01-01T00:00:01", text: "Baris satu & <dua> \"kutip\"",
+  });
+  assert.equal(parsed.topic.comments[1].text, "Komentar kedua");
+  assert.deepEqual(parsed.viewpoints, [{ guid: vpGuid, fileName: "viewpoint.bcfv", present: true }]);
+  assert.throws(() => parseBcfMarkup("<Markup></Markup>"), /Topic/);
+  assert.throws(() => parseBcfMarkup('<Markup><Topic TopicType="Issue"><Title>x</Title></Topic></Markup>'), /Guid/);
+
+  const bytes = zipWith([
+    { name: "bcf.version", data: "2.1\n" },
+    { name: `${guid}/markup.bcf`, data: markup },
+    { name: `${guid}/viewpoint.bcfv`, data: VIEWPOINT_XML },
+  ]);
+  const res = importBcf(bytes);
+  assert.equal(res.ok, true);
+  assert.equal(res.topics.length, 1);
+  assert.equal(res.topics[0].comments.length, 2);
+  assert.equal(res.topics[0].comments[0].text, "Baris satu & <dua> \"kutip\"");
+  assert.equal(res.topics[0].viewpoint.present, true);
+  assert.equal(res.topics[0].viewpoint.guid, vpGuid);
+  assert.equal(res.summary.comments, 2);
+  assert.equal(res.summary.viewpoints, 1);
+  assert.equal(res.summary.truncated, false);
+  assert.equal(validateBcfImport(res).ok, true);
+
+  const cut = importBcf(bytes, { maxComments: 1 });
+  assert.equal(cut.ok, true);
+  assert.equal(cut.topics[0].comments.length, 1);
+  assert.equal(cut.topics[0].comments[0].guid, "c-0001");
+  assert.equal(cut.summary.comments, 1);
+  assert.equal(cut.summary.truncated, true);
+  assert.equal(validateBcfImport(cut, { maxComments: 1 }).ok, true);
+  assert.equal(validateBcfImport(cut).ok, true);
+
+  const noVp = importBcf(zipWith([
+    { name: "bcf.version", data: "2.1\n" },
+    { name: `${guid}/markup.bcf`, data: markup },
+  ]));
+  assert.equal(noVp.ok, true);
+  assert.equal(noVp.topics[0].viewpoint.present, false);
+  assert.equal(noVp.summary.viewpoints, 0);
+  assert.equal(validateBcfImport(noVp).ok, true);
+
+  const noTopics = importBcf(bytes, { maxTopics: 0 });
+  assert.equal(noTopics.ok, true);
+  assert.equal(noTopics.topics.length, 0);
+  assert.equal(noTopics.summary.truncated, true);
+  assert.equal(noTopics.summary.topics, 0);
+  assert.equal(noTopics.summary.comments, 0);
+});
+
+test("bcf-import: bcfImportToCSV header persis, baris per komentar + topik tanpa komentar, quoting aman, urut deterministik", () => {
+  const a = "11111111-1111-4111-8111-111111111111";
+  const b = "22222222-2222-4222-8222-222222222222";
+  const bytes = zipWith([
+    { name: "bcf.version", data: "2.1\n" },
+    {
+      name: `${a}/markup.bcf`,
+      data: markupFor({
+        guid: a,
+        title: "Judul, \"kutip\"",
+        viewpoint: "viewpoint.bcfv",
+        comments: [
+          { guid: "c-0001", date: "1970-01-01T00:00:01", author: "a@local", text: "Komentar, \"kutip\"" },
+          { guid: "c-0002", date: "1970-01-01T00:00:02", author: "b@local", text: "Komentar kedua" },
+        ],
+      }),
+    },
+    { name: `${a}/viewpoint.bcfv`, data: VIEWPOINT_XML },
+    {
+      name: `${b}/markup.bcf`,
+      data: markupFor({ guid: b, title: "Topik tanpa komentar", topicType: "Remark", topicStatus: "Closed", priority: "Low" }),
+    },
+  ]);
+  const res = importBcf(bytes);
+  assert.equal(res.ok, true);
+  assert.equal(res.topics.length, 2);
+  assert.equal(res.summary.comments, 2);
+  assert.equal(res.summary.viewpoints, 1);
+  const csv = bcfImportToCSV(res.topics);
+  const lines = csv.split("\n");
+  assert.equal(lines[0], "topic_guid,topic_title,status,type,comment_guid,author,date,comment,viewpoint");
+  assert.equal(lines.length, 4);
+  assert.equal(
+    lines[1],
+    `${a},"Judul, ""kutip""",Open,Issue,c-0001,a@local,1970-01-01T00:00:01,"Komentar, ""kutip""",viewpoint.bcfv`
+  );
+  assert.equal(lines[2], `${a},"Judul, ""kutip""",Open,Issue,c-0002,b@local,1970-01-01T00:00:02,Komentar kedua,viewpoint.bcfv`);
+  assert.equal(lines[3], `${b},Topik tanpa komentar,Closed,Remark,,,,,`);
+  assert.equal(lines[3].split(",").length, 9);
+  assert.equal(bcfImportToCSV(res.topics), csv);
+  assert.equal(bcfImportToCSV(res.topics.slice().reverse()), csv);
+  const sum = bcfImportSummary(res.topics);
+  assert.equal(sum.ok, true);
+  assert.equal(sum.topics, 2);
+  assert.equal(sum.comments, 2);
+  assert.equal(sum.viewpoints, 1);
+  assert.match(sum.hash, /^[0-9a-f]{12}$/);
+  assert.equal(sum.hash, res.summary.hash);
+  assert.equal(bcfImportSummary(res.topics).hash, sum.hash);
+});
+
+test("bcf-import: edge/validasi — input invalid ok:false + issues, validateBcfImport tangkap hash/duplikat/teks mentah", () => {
+  const notZip = importBcf(Buffer.from("not a zip"));
+  assert.equal(notZip.ok, false);
+  assert.deepEqual(notZip.topics, []);
+  assert.equal(notZip.summary.ok, false);
+  assert.equal(notZip.summary.topics, 0);
+  assert.equal(notZip.summary.comments, 0);
+  assert.equal(notZip.summary.viewpoints, 0);
+  assert.equal(notZip.summary.entries, 0);
+  assert.equal(notZip.summary.bytesLength, 9);
+  assert.equal(notZip.summary.hash, "000000000000");
+  assert.equal(notZip.issues.length, 1);
+  assert.match(notZip.issues[0], /not a zip/i);
+  assert.equal(validateBcfImport(notZip).ok, false);
+  assert.ok(validateBcfImport(notZip).issues.length >= 1);
+
+  const guid = "33333333-3333-4333-8333-333333333333";
+  const markup = markupFor({ guid, title: "Valid", comments: [{ guid: "c-1", date: "1970-01-01T00:00:01", author: "a@local", text: "isi" }] });
+  const noVersion = importBcf(zipWith([{ name: `${guid}/markup.bcf`, data: markup }]));
+  assert.equal(noVersion.ok, false);
+  assert.ok(noVersion.issues.some((i) => /bcf\.version missing/.test(i)));
+
+  const noGuid = importBcf(zipWith([
+    { name: "bcf.version", data: "2.1\n" },
+    { name: `${guid}/markup.bcf`, data: '<Markup><Topic TopicType="Issue"><Title>Tanpa Guid</Title></Topic></Markup>' },
+  ]));
+  assert.equal(noGuid.ok, false);
+  assert.ok(noGuid.issues.some((i) => /missing Guid/.test(i)));
+
+  const mismatch = importBcf(zipWith([
+    { name: "bcf.version", data: "2.1\n" },
+    { name: "44444444-4444-4444-8444-444444444444/markup.bcf", data: markup },
+  ]));
+  assert.equal(mismatch.ok, false);
+  assert.ok(mismatch.issues.some((i) => /does not match folder/.test(i)));
+
+  const goodBytes = zipWith([
+    { name: "bcf.version", data: "2.1\n" },
+    { name: `${guid}/markup.bcf`, data: markup },
+  ]);
+  const compressed = Buffer.from(goodBytes);
+  compressed.writeUInt16LE(8, 8);
+  const compRes = importBcf(compressed);
+  assert.equal(compRes.ok, false);
+  assert.ok(compRes.issues.some((i) => /compressed/.test(i)));
+  const tooBig = importBcf(goodBytes, { maxBytes: 10 });
+  assert.equal(tooBig.ok, false);
+  assert.ok(tooBig.issues.some((i) => /maxBytes/.test(i)));
+
+  const res = importBcf(goodBytes);
+  assert.equal(res.ok, true);
+  assert.equal(validateBcfImport(res).ok, true);
+  const badHash = validateBcfImport({ ...res, summary: { ...res.summary, hash: "000000000000" } });
+  assert.equal(badHash.ok, false);
+  assert.ok(badHash.issues.some((i) => /hash does not match/.test(i)));
+  const badFormat = validateBcfImport({ ...res, summary: { ...res.summary, hash: "xyz" } });
+  assert.equal(badFormat.ok, false);
+  assert.ok(badFormat.issues.some((i) => /12 hex/.test(i)));
+  assert.equal(validateBcfImport({ ok: true, topics: res.topics }).ok, false);
+
+  const dupTopic = [res.topics[0], JSON.parse(JSON.stringify(res.topics[0]))];
+  const dupTopicRes = { ok: true, topics: dupTopic, summary: { ok: true, ...bcfImportSummary(dupTopic) }, issues: [] };
+  const vDupTopic = validateBcfImport(dupTopicRes);
+  assert.equal(vDupTopic.ok, false);
+  assert.ok(vDupTopic.issues.some((i) => /duplicate topic guid/.test(i)));
+
+  const twoComments = importBcf(zipWith([
+    { name: "bcf.version", data: "2.1\n" },
+    {
+      name: `${guid}/markup.bcf`,
+      data: markupFor({
+        guid,
+        comments: [
+          { guid: "c-1", date: "1970-01-01T00:00:01", author: "a@local", text: "satu" },
+          { guid: "c-2", date: "1970-01-01T00:00:02", author: "b@local", text: "dua" },
+        ],
+      }),
+    },
+  ]));
+  assert.equal(twoComments.ok, true);
+  assert.equal(validateBcfImport(twoComments).ok, true);
+  const dupCommentTopics = JSON.parse(JSON.stringify(twoComments.topics));
+  dupCommentTopics[0].comments[1].guid = "c-1";
+  const vDupComment = validateBcfImport({ ok: true, topics: dupCommentTopics, summary: { ok: true, ...bcfImportSummary(dupCommentTopics) } });
+  assert.equal(vDupComment.ok, false);
+  assert.ok(vDupComment.issues.some((i) => /duplicate comment guid c-1/.test(i)));
+
+  const ampTopics = JSON.parse(JSON.stringify(twoComments.topics));
+  ampTopics[0].title = "Judul &amp; mentah";
+  const vAmp = validateBcfImport({ ok: true, topics: ampTopics, summary: { ok: true, ...bcfImportSummary(ampTopics) } });
+  assert.equal(vAmp.ok, false);
+  assert.ok(vAmp.issues.some((i) => /raw &amp;/.test(i)));
+
+  const tagTopics = JSON.parse(JSON.stringify(twoComments.topics));
+  tagTopics[0].title = '<Topic Guid="x">';
+  const vTag = validateBcfImport({ ok: true, topics: tagTopics, summary: { ok: true, ...bcfImportSummary(tagTopics) } });
+  assert.equal(vTag.ok, false);
+  assert.ok(vTag.issues.some((i) => /raw </.test(i)));
+
+  const vMaxTopics = validateBcfImport(res, { maxTopics: 0 });
+  assert.equal(vMaxTopics.ok, false);
+  assert.ok(vMaxTopics.issues.some((i) => /maxTopics/.test(i)));
+  const vMaxComments = validateBcfImport(twoComments, { maxComments: 1 });
+  assert.equal(vMaxComments.ok, false);
+  assert.ok(vMaxComments.issues.some((i) => /maxComments/.test(i)));
+});

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #100 4D schedule link increment 4 (plumbing tool/API/UI #m5-schedulelink) PASS — 2027-01-01 15:4x WIB reviewer HOME-6
+
+- PR #100 merged 30baf3c (isi 9254174), diff 9 file +463/−4; tests/schedule-link.test.js 5/5; root npm test 241/241 pass (173,0 dtk); marker UI #m5-schedulelink/#schedulelink-list/#link-schedulelink-csv/#btn-schedulelink-add/#schedulelink-honesty ada; probe server root: GET /api/schedule/links 200 476 B, GET /api/export/schedule-links.csv 200 55 B, POST /api/schedule/links 200 (lk_0001), DELETE /api/schedule/links 200 cleared 1. Ditambah baris verifikasi di docs/ids-4d-schedule-lite.md §8 + audit. Tidak ada temuan.
+
 ## Unreleased — verifikasi determinisme produk utama DSL/geometri/ekspor lintas proses PASS — 2027-01-01 15:1x WIB reviewer HOME-6
 
 - Probe main 7864ef4: compileDSL(examples/house-2br.selm) di dua proses terpisah → 35 elemen, 81 solids, floorArea 80 m²; dxf 75.407 B hash 5e6dfa16bc60 identik, svg 25.414 B hash b07a286f2a1d identik, pdf hash 7d09950f3431 6.236 B identik; tests dsl + pdf-js 10/10. design JSON beda karena meta.createdAt/updatedAt (didokumentasikan docs/element-id-deterministic.md, bukan temuan). Issue #98 masih terbuka; PR #99 increment 3 schedule-link merged 7864ef4. Ditambah audit addendum.

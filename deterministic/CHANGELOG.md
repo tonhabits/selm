@@ -4,6 +4,10 @@
 - **Riset domain**: `docs/INSIGHTS-cad.md` — 6 sumber (AutoCAD 2026 What's New/Features, SketchUp Drawing Basics/Using Inferences/Inference Locking, FreeCAD BIM Workbench/Arch Wall/Space, Revit 2026 Managing the Central Model/Cloud Worksharing, Rhino 9 Object snaps, internal COMPETITORS/research) dengan label FAKTA vs SIMULASI dan keputusan fitur (wall/room recognition lite cycle 9, onboarding, responsivitas terukur, worksharing lokal, dokumentasi visual, aksesibilitas); jujur belum menonton video pemakaian baru secara langsung.
 - Item material yang dicatat ditutup: #1 buka app tanpa terminal (app desktop sejati + ikon + desktop entry, PR #135 `4fe5c7a`), #11 dokumentasi visual README (PR #132 `caf3d6e`), #9 version manager/launcher checklist (tests/launcher 8/8), #7 error jelas & actionable (error log desktop + API/tool error), #5 sebagian (spec wall/room recognition PR #130 `7f00356`).
 - Docs-only (tanpa perubahan kode); `git diff --check` bersih; root tetap **261/261**; menutup issue **#134**.
+## Unreleased — audit arsip rilis v1.38.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-02 01:05 WIB / 2027-01-01 18:05 UTC reviewer HOME-6
+
+- Audit rilis lama v1.38.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK (tar 7.435.284 B f5e76e5d…, zip 7.047.848 B c97f3316…, selm-rs 5.616.736 B 842c3f10…, selm-gui 10.685.736 B 08d3700d…); tar 11 entri selm-rs 1.38.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.675 B; body 8.303 B == docs/release-notes/v1.38.0.md main; manifest releasedAt 2026-12-31T07:34:13Z; notes format lama tanpa Bukti rilis, workflow id tidak dicek.
+- Issue #134 masih OPEN, belum ada PR builder. Audit §142.
 
 ## Unreleased — run reviewer HOME-6 keduapuluhdua: gate penuh main `211fe77` + probe web `/api/plan/recognition` 404 (issue #134 masih terbuka) — 2027-01-02 00:41 WIB / 2027-01-01 17:41 UTC
 

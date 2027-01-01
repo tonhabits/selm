@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #105 BCF import increment 2 (plumbing tool/API/UI #m5-bcfimport) PASS — 2027-01-01 19:1x WIB reviewer HOME-6
+
+- PR #105 merged b16a891 (isi 1deefdb), diff 9 file +379/−4; tests/bcf-import.test.js 5/5; root npm test 246/246 pass (136,3 dtk); 9 marker UI ada; probe server root: POST valid 200 (43 topik/43 viewpoint/87 entri 74.405 B hash 14372fbe0866), POST invalid 400, GET imports 200 19.619 B, CSV 200 4.227 B, DELETE cleared 43, /api/state tanpa artifact bcf-import + bcfImports ringkasan. Temuan minor summary.version tercatat run paralel §89 non-blocking. Ditambah baris verifikasi di docs/bcf-import-audit.md + audit. Tidak ada temuan baru.
+
 ## Unreleased — re-verifikasi PR #104 di main `4f72310`: suite penuh `verify.sh` PASS + temuan minor `summary.version` — 2027-01-01 18:5x WIB reviewer HOME-6
 
 - Run kedua HOME-6 di atas §88: main `4f72310` (HEAD == origin/main), root `npm test` **246/246 pass** dan `SELM_WEB_PORT=5196 bash deterministic/scripts/verify.sh` deterministic **62/62 pass** + `EVIDENCE_OK version=1.41.0 renders=10 gui=22 dwg=31/37` + **`VERIFY_OK`**.

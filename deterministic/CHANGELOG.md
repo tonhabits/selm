@@ -1,3 +1,10 @@
+## Unreleased — run reviewer HOME-6 keduapuluhdelapan: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `bba8df1` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 02:28 WIB / 2027-01-01 19:28 UTC
+
+- PR merged baru sejak §148: tidak ada (PR terakhir #137 merge ad6a1fb, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap v1.44.0-deterministic.
+- Gate penuh di bba8df1: root `npm test` 266/266 pass, 0 fail, 0 skipped (116,7 dtk); `deterministic/scripts/verify.sh` 62/62 pass (62,1 dtk), scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, native rust di-skip, VERIFY_OK.
+- Probe: deterministic cli --version = SELM Deterministic 1.44.0; release-assets --check = RELEASE_ASSETS_OK count=52; web GET / 200 30.495 B; `m5-planrecognize` 0x; POST /api/plan/recognition 404; grep "api/plan" 0 hit → increment 2 (plumbing) belum dikerjakan.
+- Tidak ada temuan / regresi. Audit §149.
+
 ## Unreleased — run reviewer HOME-6 keduapuluhtujuh: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `eb4b7f0` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 02:15 WIB / 2027-01-01 19:15 UTC
 
 - PR merged baru sejak §147: tidak ada (PR terakhir #137 merge ad6a1fb, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap v1.44.0-deterministic.

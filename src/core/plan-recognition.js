@@ -87,6 +87,33 @@ function polygonBounds(points) {
   return [round6(minX), round6(minY), round6(maxX), round6(maxY)];
 }
 
+function pointOnSegment(p, a, b) {
+  const len = dist(a, b);
+  const crossVal = Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]));
+  if (crossVal > 1e-6 * Math.max(1, len)) return false;
+  const dot = (p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1]);
+  if (dot < -1e-6) return false;
+  return dot <= len * len + 1e-6;
+}
+
+function pointInPolygon(p, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[j], b = poly[i];
+    if (pointOnSegment(p, a, b)) return true;
+    const crosses = ((b[1] > p[1]) !== (a[1] > p[1]))
+      && (p[0] < ((a[0] - b[0]) * (p[1] - b[1])) / (a[1] - b[1]) + b[0]);
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}
+
+function polygonContains(outer, inner) {
+  if (inner.length < 3) return false;
+  for (const p of inner) if (!pointInPolygon(p, outer)) return false;
+  return true;
+}
+
 function normalizePolygon(points) {
   const pts = points.map((p) => [round6(p[0]), round6(p[1])]);
   const area = polygonArea(pts);
@@ -375,8 +402,14 @@ export function recognizePlan(input, opts = {}) {
     for (let k = 0; k < 2; k++) if (ba[k] !== bb[k]) return ba[k] - bb[k];
     return a.key.localeCompare(b.key);
   });
-  if (uniqueRooms.length > o.maxRooms) { uniqueRooms.length = o.maxRooms; truncated = true; }
-  const rooms = uniqueRooms.map((r, idx) => ({
+  const nonNestedRooms = uniqueRooms.filter((r, i) => !uniqueRooms.some((other, j) => {
+    if (i === j) return false;
+    const areaR = Math.abs(polygonArea(r.points));
+    const areaOther = Math.abs(polygonArea(other.points));
+    return areaOther > areaR && polygonContains(other.points, r.points);
+  }));
+  if (nonNestedRooms.length > o.maxRooms) { nonNestedRooms.length = o.maxRooms; truncated = true; }
+  const rooms = nonNestedRooms.map((r, idx) => ({
     id: `room_${String(idx + 1).padStart(4, "0")}`,
     layer: r.layer,
     points: r.points,

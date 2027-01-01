@@ -532,6 +532,24 @@
                       </div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-nurbs">
+                    <div class="panel-title">NURBS/SubD lite <span id="nurbs-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="nurbs-summary" class="hint">—</div>
+                      <div id="nurbs-list"></div>
+                      <div class="insp-actions">
+                        <textarea id="nurbs-model" class="input small" rows="3" placeholder='{"kind":"curve","degree":2,"controlPoints":[[0,0,0],[5000,0,0],[5000,5000,0]],"weights":[1,1,1],"knots":[0,0,0,1,1,1]}'></textarea>
+                        <button class="btn primary small" id="btn-nurbs-eval">Evaluasi</button>
+                        <button class="btn ghost small" id="btn-nurbs-clear">Clear</button>
+                        <a class="btn ghost small" id="link-nurbs-csv" href="/api/export/nurbs.csv" download>selm-nurbs.csv</a>
+                      </div>
+                      <div id="nurbs-honesty" class="hint">
+                        <div>1. Hanya evaluasi NURBS kurva/surface dasar (B-spline rasional, knot clamped) dan Catmull-Clark 1 level untuk quad mesh — tanpa trimming, boolean, fillet, atau SubD lanjutan.</div>
+                        <div>2. Tanpa impor/ekspor .3dm, IGES, atau NURBS STEP; tanpa viewer 3D/GPU — hasil berupa angka ringkasan + CSV.</div>
+                        <div>3. Hasil disimpan sebagai artifact lokal (nurbs-lite); tidak mengubah design graph/takeoff/render dan tidak menulis file model.</div>
+                      </div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-pdfjs">
                     <div class="panel-title">PDF JS <span id="pdf-meta"></span></div>
                     <div class="m5-basis-list">

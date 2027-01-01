@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { SelmRuntime } from "../src/agent/runtime.js";
 import { startWebServer } from "../src/web/server.js";
 import { buildParametricDesign } from "../src/core/parametric.js";
 import { buildSchedule } from "../src/core/schedule.js";
 import { buildTakeoff, buildBOM, takeoffToCSV, bomToCSV } from "../src/core/takeoff.js";
 import { buildCashFlow, buildGantt, cashFlowAt, cashflowToCSV } from "../src/core/cashflow.js";
-import { generateSheets } from "../src/core/sheets.js";
+import { generateSheets, SHEET_DATE_DEFAULT } from "../src/core/sheets.js";
 import { designToDXF, parseDXF, designFromDXF } from "../src/core/dxf.js";
 
 test("takeoff and BOM are deterministic, sourced, and flagged", () => {
@@ -56,14 +57,45 @@ test("construction sheet pack has 10 deterministic sheets and printable HTML", (
   const schedule = buildSchedule(design);
   const res = generateSheets(design, schedule);
   assert.deepEqual(res.sheets.map((s) => s.id), ["A-001", "A-101", "A-102", "A-103", "A-201", "A-202", "A-301", "A-302", "A-401", "A-402"]);
+  assert.equal(SHEET_DATE_DEFAULT, "1970-01-01");
   for (const s of res.sheets) {
     assert.ok(s.svg.startsWith("<svg"));
     assert.ok(s.svg.includes("SELM"));
     assert.ok(s.svg.includes(s.id));
+    assert.ok(s.svg.includes(`SELM deterministic · no-slop · ${SHEET_DATE_DEFAULT}`));
   }
   assert.ok(res.html.includes("SELM SHEETS"));
   assert.ok(res.html.includes("A-101"));
   assert.ok(res.html.includes("window.print"));
+  const RealDate = globalThis.Date;
+  const withFakeNow = (iso, fn) => {
+    globalThis.Date = class extends RealDate {
+      constructor(...args) {
+        super(...(args.length ? args : [iso]));
+      }
+      static now() {
+        return new RealDate(iso).getTime();
+      }
+    };
+    try {
+      return fn();
+    } finally {
+      globalThis.Date = RealDate;
+    }
+  };
+  const day1 = withFakeNow("2027-01-01T12:00:00Z", () => generateSheets(design, schedule));
+  const day2 = withFakeNow("2027-01-02T12:00:00Z", () => generateSheets(design, schedule));
+  const sha = (s) => createHash("sha256").update(s).digest("hex");
+  assert.equal(day1.html, day2.html);
+  assert.equal(sha(day1.html), sha(day2.html));
+  assert.equal(day1.sheets[0].svg, day2.sheets[0].svg);
+  assert.ok(day1.html.includes(SHEET_DATE_DEFAULT));
+  assert.ok(!day1.html.includes("2027-01-01"));
+  const dated = generateSheets(design, schedule, null, { date: "2027-01-02" });
+  assert.equal(dated.sheets.length, 10);
+  assert.ok(dated.sheets[0].svg.includes("SELM deterministic · no-slop · 2027-01-02"));
+  assert.equal(generateSheets(design, schedule, null, { date: "2027-01-02" }).html, dated.html);
+  assert.notEqual(sha(dated.html), sha(day1.html));
 });
 
 test("DXF is R12-compatible (AC1009, POLYLINE/VERTEX/SEQEND) and round-trips", () => {

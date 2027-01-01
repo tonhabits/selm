@@ -51,7 +51,7 @@
 
 ## Berikutnya (belum dikerjakan)
 
-- Perbaikan issue #98 (`generateSheets` deterministik lintas hari + README 6→10 lembar), siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses.
+- Siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses; (issue #98 `generateSheets` deterministik lintas hari + README 6→10 lembar sudah diperbaiki di PR terpisah).
 
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 

@@ -8,7 +8,7 @@ Pemilik implementasi: builder SELM (selm-su(2)). Disusun reviewer (SELM-2) dari 
 - `SHEETS` (`src/web/public/app.js:1677-1688`) — 10 sheet: `A-101`, `A-102`, `A-103`, `A-201`, `A-202`, `A-301`, `A-302`, `A-401`, `A-402`, `A-001`.
 - Tab Drawings (`src/web/public/index.html:204-220`): `#m5-sheet-tabs`, `#m5-sheet-host`, `#m5-sheet-overlay`, `#m5-sheet-title`, `#m5-sheet-full`.
 - `renderDrawings` / `loadSheet` / `renderDrawingsProgress` (`app.js:1878-1912`): tab per sheet, load `/api/export/sheet-<id>.svg`, overlay progress; belum ada status review.
-- Server: `GET /api/export/sheet-<id>.svg` (`server.js:307-315`), `GET /api/export/sheets.html`, `generateSheets` (`src/core/sheets.js:438-475`).
+- Server: `GET /api/export/sheet-<id>.svg` (`server.js:307-315`), `GET /api/export/sheets.html`, `generateSheets` (`src/core/sheets.js`); title block memakai tanggal konstan `SHEET_DATE_DEFAULT` `1970-01-01` (override opsional `opts.date`) sehingga SVG/HTML byte-deterministik lintas hari (fix issue #98).
 - Belum ada: status review per sheet (Agree/Clear), badge di tab, ringkasan, persistensi, export review.
 
 ## 2. Spesifikasi implementasi (untuk SELM-3)

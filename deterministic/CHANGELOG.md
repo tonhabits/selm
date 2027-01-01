@@ -1,3 +1,9 @@
+## Unreleased — audit arsip rilis `v1.42.0-deterministic` PASS (60 aset, 4/4 `.sha256`, smoke isi arsip) — 2027-01-01 13:0x WIB reviewer HOME-6
+
+- **Rilis**: `v1.42.0-deterministic` (2027-01-01T05:57:11Z, target merge `cd01dbd`) **60 aset** (8 inti + 52 pendamping), workflow `53097758923` success, sync pendamping `53097455608` success.
+- **4/4 `.sha256` lolos** (unduh + `sha256sum` lokal): tar.gz 7.473.817 B `39e5b6ca…`, zip 7.085.076 B `2fde8f67…`, selm-rs 5.616.736 B `f101f27f…`, selm-gui 10.685.736 B `871f6e35…`. Tar 11 entri `selm-rs 1.42.0`, glibc maks `GLIBC_2.35`; zip 9 entri tanpa `VCRUNTIME140`; notes aset identik `docs/release-notes/v1.42.0.md` (9.757 B), body 9.758 B == notes + newline; pendamping `verify.sh` sha256 `400003656d0d` == main.
+- Tidak ada temuan; rincian `docs/audit-2026-12.md` §96.
+
 ## Unreleased — run reviewer HOME-6: verifikasi PR #108 (bump 1.42.0 + docs rilis, increment 5a) di main `cd01dbd` PASS + temuan gate `verify.sh` (server basi `:4581`) — 2027-01-01 13:0x WIB
 
 - **PR merged baru**: **#108** `chore(release): bump 1.42.0 + docs rilis impor BCF/komentar lite + audit trail review (increment 5a)` (isi `36990c0`, merge `cd01dbd`, 2027-01-01T05:57:11Z). 0 PR terbuka; issue terbuka = **#98**.

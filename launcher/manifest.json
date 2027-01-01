@@ -6,7 +6,7 @@
       "version": "1.44.0",
       "tag": "v1.44.0-deterministic",
       "channel": "stable",
-      "releasedAt": "2027-01-01T00:00:00Z",
+      "releasedAt": "2027-01-01T13:22:38Z",
       "notes": "## SELM 1.44.0\n\n- **NURBS/SubD lite (kurva/surface dasar + Catmull-Clark 1 level)**: `src/core/nurbs-lite.js` (`NURBS_DEFAULTS`, `NURBS_HONESTY_NOTES`, `validateNurbsModel`, `evalCurve`, `sampleCurve`, `evalSurface`, `sampleSurface`, `subdivideQuadMesh`, `evaluateNurbs`, `nurbsSummary`, `nurbsToCSV`, `validateNurbsArtifact`, `nurbsArtifactSummary`) + runtime/tool `selm.nurbs.eval/list/clear` + API `POST/GET/DELETE /api/nurbs` + CSV + kartu Basis `#m5-nurbs`; hash acuan `curve_ref cd9333d934d5`, `arc_ref 441f68242a9f`, `surf_ref cdf6e4492198`, `cube 2d2409f0e6f6`, `patch e73adc712b40`; `tests/nurbs-subd.test.js` 5/5, root 261/261. Jujur: hanya kurva/surface NURBS dasar + Catmull-Clark 1 level, tanpa trimming/boolean/fillet/SubD lanjutan, tanpa `.3dm`/IGES/NURBS STEP, tanpa viewer 3D/GPU, artifact lokal tidak mengubah design graph/takeoff.",
       "assets": {
         "linux-x86_64": "selm-1.44.0-linux-x86_64.tar.gz",

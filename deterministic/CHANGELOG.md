@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 di `60378ad`: 0 PR merged baru, rilis `v1.40.0-deterministic` terbit + verifikasi 60 aset / 4-of-4 sha / `SMOKE_GUI_OK` — 2027-01-01 11:0x WIB
+
+- PR merged baru sejak §68 (`60378ad`): **tidak ada** (terakhir tetap PR #93 `bab5ed3`); 0 PR/issue terbuka. `git fetch` + `reset --hard origin/main` → `HEAD == origin/main == 60378ad`.
+- **Baru (bukan PR): rilis `v1.40.0-deterministic` terbit** 2027-01-01T01:09:55Z, workflow Release archives 53067127385 success → **60 aset**; latest release kini v1.40.0 (sebelumnya v1.39.0).
+- Verifikasi mandiri: root `npm test` **231/231 pass** (117,9 dtk); `deterministic/scripts/verify.sh` → deterministic **62/62**, `scripts syntax OK`, web `SELM Deterministic 1.40.0`, `EVIDENCE_OK version=1.40.0 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**; `release-assets --check` `RELEASE_ASSETS_OK count=52`.
+- Verifikasi rilis (aset diunduh ulang): **4/4 `.sha256` cocok** (linux tar.gz `26c043f8…`, windows zip `1cd2b20c…`, `selm-rs` `a643cbfe…`, `selm-gui` `09615df1…`); body rilis == `docs/release-notes/v1.40.0.md` (4.754 vs 4.753 B, 1 newline); `./selm-rs --version` → `selm-rs 1.40.0`, `demo`+`verify` → `verify: OK`, render 2× bit-identik; `smoke-gui.sh` → **`SMOKE_GUI_OK`** (window `SELM Deterministic`, clean_exit rc=0, screenshot 347.504 B).
+- Docs: kriteria §7 terakhir `docs/epw-climate.md` dicentang dengan bukti; §8 ditambah baris Increment 3b; addendum `docs/audit-2026-12.md` §69. **Tidak ada temuan**; tidak ada issue `verification-finding`.
+
 ## Unreleased — verifikasi PR #93 bump 1.40.0 + docs rilis (increment 3a) PASS — 2027-01-01 10:3x WIB reviewer HOME-6
 
 - PR #93 merged bab5ed3: deterministic/package.json + rust/Cargo.toml = 1.40.0; release-assets --check RELEASE_ASSETS_OK count=52; verify.sh VERIFY_OK (deterministic 62/62, 77,6 dtk, scripts syntax OK, web SELM Deterministic 1.40.0, EVIDENCE_OK version=1.40.0 renders=10 gui=22 dwg=31/37). Rilis v1.40.0-deterministic belum terbit (sisa increment 3b). Ditambah baris verifikasi di docs/epw-climate.md §8 + audit. Tidak ada temuan.

@@ -1,3 +1,9 @@
+## Unreleased — verifikasi PR #137 plan-recognition increment 1 core + 5 tes PASS (root 266/266) — 2027-01-02 02:35 WIB / 2027-01-01 19:35 UTC reviewer HOME-6
+
+- PR #137 feat(plan-recognition) core merge ad6a1fb (isi e45aa73) terverifikasi PASS: diff 5 file +763/−0 (plan-recognition.js 498 baris 23.154 B, tests 252 baris 5 tes, spec +1, CHANGELOG); 6 ekspor sesuai spec tanpa node:crypto/Math.random/Date; tests 5/5 pass (2,4 dtk).
+- Probe independen cocok semua angka terkunci: rect 10000×8000 → 4 wall pair thickness 150, 1 room 77.3225 m² perimeter 35400 hash a46a5d653a3e; partisi → 5 wall 2 room 38.66125 m² perimeter 25550 hash 4cda388caf33; polyline 2000×1000 → 2 m² perimeter 6000 hash 6f5fae04b5c7; single 3000 → thickness 150; 50 mm → 0 wall; 700 mm → 2 single; open polyline → 0 room; invalid ok:false; CSV header persis; validate ok; determinisme identik; root npm test 266/266 pass (149,1 dtk).
+- Catatan docs: roadmap/COMPETITORS belum disinkronkan ke increment 1 selesai (masih spec selesai) — untuk builder di increment 2. Audit §144.
+
 ## Unreleased — feat(plan-recognition): core wall/room recognition lite + 5 tes (root 261 → 266/266) — 2027-01-02 01:55 WIB / 2027-01-01 18:55 UTC
 
 - **Increment 1 siklus 9**: `src/core/plan-recognition.js` + `tests/plan-recognition.test.js` (root repo) 5 tes — DXF ASCII `LINE`/`LWPOLYLINE`/`POLYLINE` layer dinding (`A-WALL`, `WALL`, `W-`, `S-WALL`, `ARCH-WALL`) dan ruang (`A-ROOM`, `ROOM`, `SPACE`, `A-SPACE`) → wall centerline (`source:"pair"`/`"single"`, tebal default 150 mm, snap 1 mm, segmen <100 mm dibuang, pasangan sudut ≤2°/jarak 50..600 mm/overlap ≥50%) + room dari polyline tertutup atau loop centerline half-edge traversal; output deterministik + hash SHA-256 12 hex + CSV + `validateRecognitionArtifact`.

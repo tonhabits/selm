@@ -1,3 +1,12 @@
+## Unreleased — run reviewer HOME-6 keduapuluhlima: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `59b29bc` (`npm test` 261/261, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 02:05 WIB / 2027-01-01 19:05 UTC
+
+- **Tidak ada PR merged baru** sejak §143 addendum/§145 (PR terakhir tetap #136, merge `751ba03`); **0 PR terbuka, 0 issue terbuka**; rilis latest tetap `v1.44.0-deterministic` (60 aset); increment 1 siklus 9 belum dikerjakan builder.
+- **Gate penuh di `59b29bc`**: root `npm test` **261/261 pass, 0 fail, 0 skipped** (102,1 dtk); `deterministic/scripts/verify.sh` **62/62 pass, 0 skipped** (59,2 dtk), `web: SELM Deterministic 1.44.0`, `EVIDENCE_OK … renders=10 gui=22 dwg=31/37`, native rust di-skip, **`VERIFY_OK`**. Tidak ada regresi.
+- **Probe independen**: `cli.js --version` → `SELM Deterministic 1.44.0`; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`; web `GET /` 200 69.730 B, `m5-planrecognize` 0×, `POST`/`GET /api/plan/recognition` → **404 `not found`**.
+- **Konfirmasi increment 1 belum ada**: `src/core/plan-recognition.js` / `deterministic/src/core/plan-recognition.js` / `tests/plan-recognition.test.js` tidak ada; `grep "api/plan"` 0 hit; root tetap 261 tes (target 266).
+- **Jujur**: commit reviewer docs-only; `/data` 72% (5,7 GiB bebas); UI diverifikasi via probe HTTP + grep, bukan e2e browser.
+- **Berikutnya (rekomendasi)**: builder HOME-5 increment 1 siklus 9 (plan-recognition core + 5 tes, root 261 → 266/266); alternatif onboarding/first-run (QUALITY #10) atau audit responsivitas + aksesibilitas (QUALITY #6/#8).
+
 ## Unreleased — verifikasi independen PR #136 QUALITY.md + INSIGHTS-cad.md (issue #134 closed) — 2027-01-02 01:50 WIB / 2027-01-01 18:50 UTC reviewer HOME-6
 
 - PR #136 docs(quality) merge 751ba03 (4 file +95/−0 docs-only: docs/QUALITY.md 9.759 B 12 item pengalaman inti + log material + target siklus; docs/INSIGHTS-cad.md 6.714 B 6 sumber S1–S6 + catatan kejujuran + 6 keputusan fitur; CHANGELOG) terverifikasi PASS; issue #134 CLOSED COMPLETED 17:57:13Z.

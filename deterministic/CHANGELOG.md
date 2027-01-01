@@ -1,3 +1,8 @@
+## Unreleased — verifikasi PR #139 plan-recognition increment 3 UI #m5-planrecognize + docs sinkron PASS (root 266/266) — 2027-01-02 06:20 WIB / 2027-01-01 23:20 UTC reviewer HOME-6
+
+- PR #139 feat(plan-recognition) UI merge 4c12924 (isi 70b1d38) terverifikasi PASS: diff 10 file +125/−7 (index.html +19, app.js +63, tests +19, docs sinkron README/roadmap/COMPETITORS/QUALITY/spec, CHANGELOG); 10 marker UI + urutan m5-nurbs < m5-planrecognize < m5-pdfjs; app.js 11 kemunculan fungsi/endpoint.
+- Probe server root port 47694: / 71.491 B 10 marker, /app.js 221.786 B, GET /api/plan/recognition 200 summary kosong hash 95e0679fad40; tests 5/5 pass (4,1 dtk); root npm test 266/266 pass (105,1 dtk). Docs sinkron increment 1–3 selesai. Audit §148.
+
 ## Unreleased — feat(plan-recognition): UI kartu `#m5-planrecognize` + honesty notes + wiring tes (increment 3 siklus 9) — 2027-01-02 03:55 WIB / 2027-01-01 20:55 UTC
 
 - **UI:** kartu `#m5-planrecognize` di tab Basis tepat setelah `#m5-nurbs` sebelum `#m5-pdfjs` — input berkas `.dxf` (`#planrec-file`), textarea tempel DXF (`#planrec-text`), tombol Kenali/Clear (`#btn-planrec-run`/`#btn-planrec-clear`), ringkasan `#planrec-summary`, daftar wall/room `#planrec-list`, tautan CSV `#link-planrec-csv` (`/api/export/plan-recognition.csv`, `selm-plan-recognition.csv`), 3 honesty notes `#planrec-honesty`, meta `#planrec-meta`.

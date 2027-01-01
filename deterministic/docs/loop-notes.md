@@ -8,6 +8,11 @@
 - CDN/PR: https://github.com/tonhabits/selm/pull/1 (merged).
 - Berikutnya: multi-sheet per lantai + section/potongan, atau kop/legenda tambahan di PDF.
 
+## SELM Deterministic 1.40.0 — climate/sunpath/solar/comfort lite + bump versi
+- **Increment 1**: `src/core/climate.js` + `tests/climate.test.js` 5/5; root 231/231; `docs/epw-climate.md` §8 bukti.
+- **Increment 2**: tool `selm.climate.summary/sun`, API `/api/climate` + `/api/climate/sunpath` + `/api/export/climate.csv`, UI kartu `#m5-climate`; tes wiring + runtime + HTTP probe; root 231/231.
+- **Increment 3a**: bump versi 1.40.0 seragam + `docs/release-notes/v1.40.0.md` + CHANGELOG/docs sinkron; rilis `v1.40.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI menyusul 3b.
+
 ## SELM Deterministic 1.39.0 — viewer BCF viewpoints + pengukuran 3D lite + bump versi
 - **Increment 1**: `src/core/viewpoint-measure.js` + `bcf.js` `opts.viewpoints` + `tests/bcf-viewer-measure.test.js` 5/5; root 226/226.
 - **Increment 2**: tool `selm.viewpoint.save/list/apply` + `selm.measure.distance/angle`, API `/api/viewpoints` + `/api/measures` + `/api/export/measures.csv`, UI kartu `#m5-viewer` + playback/measure; tes wiring + runtime + HTTP probe; root 226/226.

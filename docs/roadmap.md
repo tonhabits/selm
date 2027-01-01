@@ -1,3 +1,9 @@
+## Selesai di 1.40.0 (climate/sunpath/solar/comfort lite + bump versi)
+- [x] `src/core/climate.js` (`CLIMATE_DEFAULTS`, `CLIMATE_HONESTY_NOTES`, `CLIMATE_SAMPLES` 3 set beku, `climateSampleOf`, `sunPosition`, `dayLengthHours`, `sunPath`, `solarByOrientation`, `comfortMonths`, `climateSummary` hash 12 hex, `climateToCSV`, `validateClimate`) + tool `selm.climate.summary/sun` + API `GET /api/climate` + `/api/climate/sunpath` + `/api/export/climate.csv` + kartu Basis `#m5-climate`.
+- [x] `tests/climate.test.js` 5/5 → root **231/231**; deterministic **62/62** (verifikasi reviewer terakhir); `verify-evidence.py` `EVIDENCE_OK version=1.40.0 renders=10 gui=22 dwg=31/37`.
+- [x] **Version bump 1.40.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.40.0 + entry baru, launcher-docs, tests/launcher, rust-validation) + `docs/release-notes/v1.40.0.md` + CHANGELOG/docs sinkron; rilis `v1.40.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI **menyusul di increment 3b**.
+- Jujur: bukan file EPW, bukan simulasi termal/daylight, radiasi per orientasi indeks relatif, comfort memakai pita tetap 20–26 °C / RH 30–70 % (default comfort 0 % untuk ketiga sample karena RH 71–87 %), bukan standar ASHRAE 55/SNI; UI diverifikasi wiring + runtime/HTTP bukan e2e browser.
+
 ## Selesai di 1.39.0 (viewer BCF viewpoints + pengukuran 3D lite + bump versi)
 - [x] `src/core/viewpoint-measure.js` + `src/core/bcf.js` `opts.viewpoints` + tool `selm.viewpoint.*`/`selm.measure.*` + API `/api/viewpoints`/`/api/measures`/`/api/export/measures.csv` + kartu Basis `#m5-viewer`.
 - [x] `tests/bcf-viewer-measure.test.js` 5/5 → root **226/226**; deterministic **62/62** (reviewer terakhir); `verify-evidence.py` `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`.

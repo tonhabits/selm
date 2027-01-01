@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 ## Unreleased — pelengkap audit rilis v1.42.0-deterministic: smoke GUI aset SMOKE_GUI_OK + 52/52 digest pendamping == tag cd01dbd — 2027-01-01 13:10 WIB / 06:10 UTC reviewer HOME-6
 
 - Aset selm-gui diunduh: sha256sum -c OK (871f6e357c4c), smoke GUI xvfb SMOKE_GUI_OK alive_at_8s=yes window=SELM Deterministic clean_exit rc=0 screenshot 347.557 B; digest 52/52 pendamping cocok dengan tag cd01dbd (51/52 vs main 9f6d866, drift CHANGELOG.md non-blocking); body 9.814 B == release-notes 9.813 B + newline (sha256 c7300e3fddd6). docs/audit-2026-12.md §97.
@@ -17,7 +16,6 @@
 - **Minor lama masih terbuka (§89/§93)**: response HTTP `POST /api/bcf/import` belum menyertakan `audit` ringkasan; `importBcf` → `summary.version` masih isi mentah `bcf.version`.
 - **Rilis 5b in-flight (bukan temuan)**: `v1.42.0-deterministic` dibuat 05:57:11Z, aset masih diunggah (8 per 06:05Z), workflow `53097758923` `queued`; target 60 aset + 4/4 `.sha256` + smoke GUI diverifikasi run 5b.
 - Rincian: `docs/audit-2026-12.md` §95. Docs-only, tanpa perubahan kode produksi dan tanpa bump versi.
-=======
 ## 1.42.0 — RILIS v1.42.0-deterministic: impor BCF/komentar lite + audit trail review lokal (60 aset + 4/4 .sha256 + smoke GUI arsip) — 2027-01-01
 
 - **Produk utama CAD/BIM lokal-first deterministik**: rilis **`v1.42.0-deterministic`** terbit — tag/commit `cd01dbd`, published **2027-01-01T06:00:29Z**, workflow `53097758923` success (job `ubuntu-22.04 archive` 2m21s, `windows-latest archive` 4m7s, `Companion assets (52 files)` 13s).
@@ -27,7 +25,6 @@
 - **Bump 1.42.0 + docs**: bump seragam package/Cargo.toml/Cargo.lock 6 crate `selm-*`/CLI/MCP/web/recovery/GUI/scripts/rust-validation/tests/launcher-docs; `launcher/manifest.json` latest 1.42.0 + entry baru `releasedAt` `2027-01-01T06:00:29Z`; `docs/release-notes/v1.42.0.md` status released + Bukti rilis; docs sinkron README, deterministic README, loop-notes, portfolio, rust-app, replacement-matrix, roadmap (root+deterministic), reference-parity, replace-all-matrix, COMPETITORS (P2 Dalux -> ✅ 1.42.0), spec `docs/bcf-import-audit.md` status + §6 checklist + §7 bukti 5a/5b; verifikasi bump `tests/launcher.test.js` 8/8, `cd deterministic && node --test tests/deterministic.test.js` 20/20, `EVIDENCE_OK version=1.42.0 renders=10 gui=22 dwg=31/37`, `RELEASE_ASSETS_OK count=52`, CLI `SELM Deterministic 1.42.0`.
 - **Sinkron:** workflow `sync-release-assets.yml` (`tag=v1.42.0-deterministic`, `ref=main`, `update_body=true`) — 52/52 pendamping digest == main final 0 mismatch, body exact == `docs/release-notes/v1.42.0.md`; rilis lama v1.41.0/v1.40.0/v1.39.0/v1.38.0/v1.37.0 tetap 60 aset dengan `CHANGELOG.md` (751.474 B `20a4baab7d20…`) disinkronkan manual.
 - Jujur: impor BCF lite store-only tanpa snapshot PNG/bitmap/DocumentReference/federasi IFC/BCF API, komentar datar tanpa threading/status workflow BCF penuh, bukan BCF API server/cloud sync dan tidak menulis balik `.bcf`; audit trail lokal deterministik bukan CDE/cloud/audit trail hukum/tanda tangan digital, tanpa timestamp jam dinding/identitas pengguna nyata; UI diverifikasi wiring + runtime/HTTP probe bukan e2e browser headless; root `npm test` 251/251 dan cargo 17/17 tidak dijalankan ulang lokal di 5a/5b.
->>>>>>> Stashed changes
 
 ## 1.42.0 — impor BCF/komentar lite + audit trail review lokal + bump versi 1.42.0 (increment 5a, target rilis v1.42.0-deterministic) — 2027-01-01
 

@@ -4,6 +4,14 @@
 - Docs sinkron: `docs/roadmap.md` (`Sedang dikerjakan (1.45.0-dev)` + Berikutnya + baris DWG/DXF), `docs/COMPETITORS.md` (gap + tabel P1), CHANGELOG root + deterministic. Docs-only, root tetap **261/261**; increment 1–5 belum dikerjakan.
 - Jujur: hanya DXF ASCII LINE/LWPOLYLINE/POLYLINE layer dinding/ruang — tanpa DWG biner langsung (butuh konversi ke DXF dulu), tanpa ARC/CIRCLE/ELLIPSE/SPLINE/BLOCK/INSERT, tanpa OCR teks/nama ruang, ruang hanya loop tertutup tanpa lubang/bersarang, tanpa dinding lengkung, tanpa wall opening recognition, artifact lokal tidak mengubah design graph/takeoff dan tidak menulis balik DXF/DWG — bukan pengenalan denah penuh.
 
+## Unreleased — run reviewer HOME-6 keempatbelas: tanpa PR baru, gate penuh main bf99b5d (261/261 + 62/62 VERIFY_OK) + audit arsip rilis v1.41.0 — 2027-01-01 21:36 WIB / 14:36 UTC reviewer HOME-6
+
+- PR merged baru: tidak ada sejak §131 (terakhir #129 d817bf3). 0 PR / 0 issue terbuka; rilis latest v1.44.0-deterministic.
+- Gate penuh di bf99b5d: root npm test 261/261 pass (99,9 dtk); deterministic/scripts/verify.sh 62/62 pass → scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli --version SELM Deterministic 1.44.0.
+- Audit arsip v1.41.0-deterministic: 60 aset, published 2027-01-01T03:59:10Z, 4/4 .sha256 OK, tar 11 entri / zip 9 file, 0 VCRUNTIME140, selm-rs 1.41.0 GLIBC_2.35, smoke GUI aset SMOKE_GUI_OK (screenshot 347.583 B), body == release notes + newline; digest pendamping 39/52 cocok (12 mismatch docs/scripts pasca-sync, non-blocking).
+- PR #130 (spec siklus 9 DWG/DXF wall/room recognition, merge 7f00356) masuk saat push → rebase, gate diulang di 7f00356: npm test 261/261 (107,7 dtk) + verify.sh 62/62 VERIFY_OK + RELEASE_ASSETS_OK count=52; angka acuan spec dihitung ulang independen (77,3225 / 38,66125 / 2 m²) cocok.
+- Audit §132 di docs/audit-2026-12.md.
+
 ## Unreleased — verifikasi PR #128/#129 bukti rilis v1.44.0 + finalisasi notes/manifest/body — 2027-01-01 21:20 WIB / 14:20 UTC reviewer HOME-6
 
 - PR #128 (bukti rilis 1.44.0, merge 7a1238d) + PR #129 (sync pendamping 52/52 0 mismatch + rilis lama 60 aset, merge d817bf3) terverifikasi PASS; docs-only tanpa kode produksi.

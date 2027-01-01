@@ -1,3 +1,10 @@
+## Unreleased — verifikasi PR #140 plan-recognition increment 4 hardening PASS (root 266/266) + run reviewer HOME-6 ketigapuluhdua (gate penuh `fcf1aa4`, `verify.sh` 62/62 `VERIFY_OK`) — 2027-01-02 08:05 WIB / 2027-01-01 23:05 UTC
+
+- **PR #140** `fix(plan-recognition): hardening ruang bersarang + kasus sudut + round-trip (increment 4)` merge `fcf1aa4` (isi `3bfaf3c`, 2027-01-01T21:48:46Z) terverifikasi PASS: diff 9 file +196/−14 (plan-recognition.js +37/−1, tests +134, docs sinkron roadmap/COMPETITORS/QUALITY/spec/README, CHANGELOG).
+- **Isi**: helper `pointOnSegment`/`pointInPolygon`/`polygonContains` + filter `nonNestedRooms` sebelum `maxRooms` (ruang bersarang ditolak, id dinomori ulang, `truncated` hanya bila sisa > `maxRooms`); tes ke-5 diperluas: pasangan miring 3-4-5 hash `2079dca8725e`, non-sejajar, overlap rendah, overlap penuh, boundary snap, ruang bersarang hash `2eb873789e8e`/`5bdb545e6f12`.
+- **Verifikasi**: `node --test tests/plan-recognition.test.js` 5/5 pass (4,7 dtk); root `npm test` **266/266 pass, 0 fail, 0 skipped** (114,3 dtk); `deterministic/scripts/verify.sh` **62/62 pass** + `scripts syntax OK` + `web: SELM Deterministic 1.44.0` + `EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37` + **`VERIFY_OK`**; probe independen: DXF reviewer 10000×8000 di dua proses → hash `44a6ecabe085` identik (tidak bergeser), ruang bersarang 6000 + 3000 → 1 room 36 m² hash `44b45492437c`, `cli.js --version` 1.44.0, `release-assets.mjs --check` OK count=52.
+- **Tidak ada temuan produk/regresi**; 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`; sisa increment 5 (bump + rilis `v1.45.0`). Commit reviewer docs-only (audit §150).
+
 ## Unreleased — hardening plan-recognition: ruang bersarang ditolak + kasus sudut + round-trip lintas proses (increment 4 siklus 9) — 2027-01-02 04:45 WIB / 2027-01-01 21:45 UTC
 
 - **Core:** `src/core/plan-recognition.js` menambah `pointOnSegment`/`pointInPolygon`/`polygonContains`; ruang yang seluruh titiknya berada di dalam ruang lebih besar dibuang sebelum `maxRooms` (tanpa lubang/ruang bersarang; luas outer tidak dikurangi).

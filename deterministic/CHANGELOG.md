@@ -1,3 +1,8 @@
+## Unreleased — dokumentasi visual README: screenshot UI deterministik + GIF alur design → sheets — 2027-01-01
+
+- **Dokumentasi visual (arahan owner 1 Jan 2027 14:44 UTC)**: `README.md` menambah bagian **Media** dengan screenshot UI deterministik (`docs/assets/selm-ui.png`, 1280×800, 341.877 B — `selm-gui` tab 2D Plan demo house) dan animasi GIF alur **design → sheets** (`docs/assets/selm-design-to-sheets.gif`, 720×450, 6 dtk, 4.231.677 B ≤ 5 MB — 2D Plan → 3D Model → A3 sheet index → A3 axonometric → A3 floor plan dari design graph deterministik yang sama; sumber `deterministic/benchmarks/rust/gui-plan.png`, `gui-3d.png`, `plot-demo-a3-index-p0.png`, `plot-demo-a3-set-p1.png`, `plot-demo-a3-set-p0.png`).
+- Docs-only (tanpa perubahan kode); `git diff --check` bersih; root tetap **261/261**.
+
 ## Unreleased — audit arsip rilis v1.39.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-01 22:50 WIB / 15:50 UTC reviewer HOME-6
 
 - Audit rilis lama v1.39.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK, ukuran + digest cocok metadata + notes (tar 7.448.545 B 1c873d50…, zip 7.061.260 B f93df992…, selm-rs 5.616.736 B 222913c6…, selm-gui 10.685.736 B 15d7cada…); tar 11 entri selm-rs 1.39.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.478 B; workflow 53004969870 success; body 5.942 B == docs/release-notes/v1.39.0.md main; manifest releasedAt 2026-12-31T17:04:31Z.

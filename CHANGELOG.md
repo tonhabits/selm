@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #93 bump 1.40.0 + docs rilis (increment 3a) PASS — 2027-01-01 10:3x WIB reviewer HOME-6
+
+- PR #93 merged bab5ed3: deterministic/package.json + rust/Cargo.toml = 1.40.0; release-assets --check RELEASE_ASSETS_OK count=52; verify.sh VERIFY_OK (deterministic 62/62, 77,6 dtk, scripts syntax OK, web SELM Deterministic 1.40.0, EVIDENCE_OK version=1.40.0 renders=10 gui=22 dwg=31/37). Rilis v1.40.0-deterministic belum terbit (sisa increment 3b). Ditambah baris verifikasi di docs/epw-climate.md §8 + audit. Tidak ada temuan.
+
 ## Unreleased — SELM 1.40.0: climate/sunpath/solar/comfort lite (bump versi + docs rilis, increment 3a)
 
 - Fitur: `src/core/climate.js` (`CLIMATE_DEFAULTS`, `CLIMATE_HONESTY_NOTES`, `CLIMATE_SAMPLES` 3 set beku, `climateSampleOf`, `sunPosition`, `dayLengthHours`, `sunPath`, `solarByOrientation`, `comfortMonths`, `climateSummary` hash 12 hex SHA-256 pure JS, `climateToCSV`, `validateClimate`); tool `selm.climate.summary/sun`, API `GET /api/climate` + `/api/climate/sunpath` + `/api/export/climate.csv`, UI kartu Basis `#m5-climate`; `tests/climate.test.js` 5/5 → root **231/231**; demo `jakarta` mean 27.7 °C / RH 76.9 % / GHI 1833, comfort 0 %, solar N878.9 E788.2 S697.4 W788.2 roof1833, hash `8b932ed0b80c`, CSV 265 B 13 baris sha256 `ed39fafaa9b0…`.

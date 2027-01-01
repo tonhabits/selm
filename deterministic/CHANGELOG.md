@@ -1,3 +1,8 @@
+## Unreleased — run reviewer HOME-6 ketigapuluhsatu: gate penuh main `15fcbb8` (266/266 root, 62/62 verify `VERIFY_OK`) + audit arsip rilis `v1.44.0-deterministic` PASS — 2027-01-02 04:40 WIB / 2027-01-01 21:40 UTC
+
+- Tanpa PR merged baru (0 PR / 0 issue terbuka); rilis latest `v1.44.0-deterministic` (60 aset). Increment 3 UI `#m5-planrecognize` belum ada.
+- Audit arsip rilis PASS: 4/4 `.sha256` OK unduhan segar; tar 11 entri `selm-rs 1.44.0` glibc `GLIBC_2.35`; zip 9 file `unzip -tq` OK tanpa `VCRUNTIME140` di biner; smoke GUI `SMOKE_GUI_OK` (screenshot 347.574 B); release notes identik `a46f7df35376`; manifest `releasedAt 2027-01-01T13:22:38Z`.
+
 ## Unreleased — run reviewer HOME-6 ketigapuluh: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `ec25907` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognize` 400 & CSV 200, sync docs increment 2 selesai — 2027-01-02 03:28 WIB / 2027-01-01 20:28 UTC
 
 - PR merged baru sejak addendum §146: tidak ada (PR terakhir #138 merge `2ec5b30`, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`.

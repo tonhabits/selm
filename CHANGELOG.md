@@ -1,3 +1,10 @@
+## Unreleased — run reviewer HOME-6 ketigapuluhsatu: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `15fcbb8` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + audit arsip rilis `v1.44.0-deterministic` PASS — 2027-01-02 04:40 WIB / 2027-01-01 21:40 UTC
+
+- PR merged baru sejak §151: tidak ada (PR terakhir #138 merge `2ec5b30`, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`.
+- Gate penuh di `15fcbb8`: root `npm test` 266/266 pass, 0 fail, 0 skipped (118,9 dtk); `deterministic/scripts/verify.sh` 62/62 pass (63,1 dtk), `scripts syntax OK`, `web: SELM Deterministic 1.44.0`, `EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37`, native rust di-skip, `VERIFY_OK`.
+- Audit arsip rilis `v1.44.0-deterministic` (60 aset) PASS: 4/4 `.sha256` OK dari unduhan segar (tar `747128ad` 7.492.503 B, zip `aa46aecf` 7.104.161 B, `selm-rs` `6ed59631` 5.616.736 B, `selm-gui` `55365ee8` 10.685.736 B); tar 11 entri, `selm-rs --version` = `selm-rs 1.44.0`, glibc maksimum `GLIBC_2.35`; zip 9 file `unzip -tq` OK, `VCRUNTIME140` 0 di kedua biner; smoke GUI aset → `SMOKE_GUI_OK` (screenshot 347.574 B, jendela `SELM Deterministic`, clean exit); `release-notes-v1.44.0.md` 9.105 B sha256 `a46f7df35376` identik dengan `docs/release-notes/v1.44.0.md`; manifest `releasedAt 2027-01-01T13:22:38Z` = publishedAt.
+- Increment 3 (UI `#m5-planrecognize`) tetap belum ada (`grep` 0 hit); tidak ada temuan/regresi produk. Audit §152.
+
 ## Unreleased — run reviewer HOME-6 ketigapuluh: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `ec25907` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognize` 400 & CSV 200, sync docs increment 2 selesai — 2027-01-02 03:28 WIB / 2027-01-01 20:28 UTC
 
 - PR merged baru sejak addendum §146: tidak ada (PR terakhir #138 merge `2ec5b30`, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`.

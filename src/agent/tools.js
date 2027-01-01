@@ -13,6 +13,7 @@ import {
   defaultHouseRooms, makeHouseLayout, makeRoof, makeRoad, makeAsset, makeColumn, makeBeam, makeStair, makeFloor, makeLabel, makeWall,
 } from "../core/geometry.js";
 import { buildSchedule, scheduleAt, updateRates, formatIDR } from "../core/schedule.js";
+import { SCHEDULE_LINK_DEFAULTS, SCHEDULE_LINK_HONESTY_NOTES, scheduleLinkSummary, scheduleLinkToCSV, validateScheduleLinks } from "../core/schedule-link.js";
 import { buildParametricDesign } from "../core/parametric.js";
 import { buildTakeoff, buildBOM, takeoffToCSV, bomToCSV } from "../core/takeoff.js";
 import { buildCashFlow, buildGantt, cashflowToCSV } from "../core/cashflow.js";
@@ -1028,6 +1029,84 @@ export function buildTools(runtime) {
     const schedule = runtime.updateScheduleActivity(args.id, args.startDay, args.endDay);
     const el = schedule.elements.find((e) => e.id === args.id);
     return { ok: true, activity: el, schedule };
+  });
+
+  add("selm.schedule.link", "Create a deterministic 4D schedule link (external or element activity to one or more element ids); persists to project.artifacts[\"schedule-links\"] and applies scheduleOverrides for linked elements.", {
+    type: "object",
+    properties: {
+      id: { type: "string" }, activityId: { type: "string" },
+      elementIds: { type: "array", items: { type: "string" } },
+      startDay: { type: "number" }, endDay: { type: "number" }, lagDays: { type: "number" },
+      source: { type: "string", enum: ["manual", "import"] },
+    },
+    required: ["activityId", "elementIds", "startDay", "endDay"],
+  }, async (args = {}) => {
+    const existing = runtime.scheduleLinks();
+    let id = args.id ? String(args.id).trim() : "";
+    if (!id) {
+      let max = 0;
+      for (const l of existing) {
+        const m = /^lk_(\d+)$/.exec(String(l.id || ""));
+        if (m) max = Math.max(max, Number(m[1]));
+      }
+      id = "lk_" + String(max + 1).padStart(4, "0");
+      while (existing.some((l) => l.id === id)) {
+        max += 1;
+        id = "lk_" + String(max + 1).padStart(4, "0");
+      }
+    }
+    if (existing.some((l) => l.id === id)) throw new Error("Duplicate link id: " + id);
+    const elementIds = Array.isArray(args.elementIds) ? args.elementIds : (args.elementIds === undefined || args.elementIds === null || args.elementIds === "" ? [] : [args.elementIds]);
+    const candidate = {
+      id,
+      activityId: args.activityId,
+      elementIds,
+      startDay: args.startDay,
+      endDay: args.endDay,
+      lagDays: args.lagDays,
+      source: args.source === "import" ? "import" : "manual",
+    };
+    const rawNext = [...existing, candidate];
+    const schedule = runtime.ensureSchedule();
+    const validation = validateScheduleLinks(schedule, rawNext);
+    if (!validation.ok) throw new Error(validation.issues.join("; "));
+    const res = runtime.applyScheduleLinksState(rawNext);
+    const link = res.links.find((l) => l.id === id);
+    return {
+      ok: true, link, links: res.links, summary: res.summary, applied: res.applied, skipped: res.skipped,
+      validation: res.validation, defaults: { ...SCHEDULE_LINK_DEFAULTS }, honestyNotes: SCHEDULE_LINK_HONESTY_NOTES.slice(),
+    };
+  });
+
+  add("selm.schedule.links", "List deterministic 4D schedule links as summary JSON or CSV (format=summary|csv).", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: "Unknown format: " + format, errors: ["Unknown format: " + format], formats: ["summary", "csv"] };
+    }
+    const schedule = runtime.ensureSchedule();
+    const links = runtime.scheduleLinks();
+    const summary = scheduleLinkSummary(schedule, links);
+    const validation = validateScheduleLinks(schedule, links);
+    if (format === "csv") {
+      return { ok: validation.ok, format: "csv", csv: scheduleLinkToCSV(schedule, links), validation };
+    }
+    return {
+      ...summary, ok: summary.ok && validation.ok, format: "summary", summary, links, validation,
+      defaults: { ...SCHEDULE_LINK_DEFAULTS }, honestyNotes: SCHEDULE_LINK_HONESTY_NOTES.slice(),
+    };
+  });
+
+  add("selm.schedule.links.clear", "Clear all deterministic 4D schedule links and restore linked element schedule overrides.", {
+    type: "object", properties: {},
+  }, async () => {
+    const res = runtime.clearScheduleLinks();
+    return {
+      ok: true, cleared: res.cleared, links: res.links, summary: res.summary,
+      defaults: { ...SCHEDULE_LINK_DEFAULTS }, honestyNotes: SCHEDULE_LINK_HONESTY_NOTES.slice(),
+    };
   });
 
   add("selm.cost.rates", "Update 5D material rates (IDR per m³) and recompute the cost model.", {

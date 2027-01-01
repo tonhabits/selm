@@ -258,6 +258,28 @@
                     <div class="hint">Batasan jujur: XLSX hanya sheet pertama + nilai cache (tanpa formula, tanpa .xls/.ods); MSPDI hanya Task (tanpa resource/WBS/calendar, durasi hari kalender, tanggal naif, predecessor tidak dipakai); impor tidak mengubah geometri/material/volume — hanya tanggal, progres, dan biaya rencana dilaporkan.</div>
                   </div>
                 </div>
+                <div class="m5-basis-card" id="m5-schedulelink" style="margin-top:12px">
+                  <div class="panel-title">4D schedule links <span id="schedulelink-meta"></span></div>
+                  <div class="m5-basis-list">
+                    <div id="schedulelink-summary" class="hint">—</div>
+                    <div id="schedulelink-list"></div>
+                    <div class="field"><label>Aktivitas</label><input id="schedulelink-activity" placeholder="wall_0003 atau ext_0001"></div>
+                    <div class="field"><label>Elemen (pisahkan koma)</label><input id="schedulelink-elements" placeholder="wall_0001, wall_0002"></div>
+                    <div class="field"><label>Start day</label><input id="schedulelink-start" type="number" min="0" value="0"></div>
+                    <div class="field"><label>End day</label><input id="schedulelink-end" type="number" min="1" value="1"></div>
+                    <div class="field"><label>Lag (hari)</label><input id="schedulelink-lag" type="number" value="0"></div>
+                    <div class="insp-actions">
+                      <button class="btn primary small" id="btn-schedulelink-add">Tambah link</button>
+                      <button class="btn ghost small" id="btn-schedulelink-clear">Hapus semua</button>
+                      <a class="btn ghost small" id="link-schedulelink-csv" href="/api/export/schedule-links.csv" download>selm-schedule-links.csv</a>
+                    </div>
+                    <div id="schedulelink-honesty" class="hint">
+                      <div>1. Link manual/tabel deterministik, bukan CPM/resource leveling.</div>
+                      <div>2. Hanya menerapkan start/end day ke aktivitas elemen (tidak mengubah biaya/volume).</div>
+                      <div>3. bukan animasi/simulasi 4D hosted.</div>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="m5-view hidden" id="m5-view-cashflow">
                 <div class="m5-cashflow-head">

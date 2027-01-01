@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { createDesign, designSummary, serializeDesign, deserializeDesign } from "../core/design-graph.js";
 import { verifyDesign } from "../core/verify.js";
 import { buildSchedule, DEFAULT_RATES } from "../core/schedule.js";
+import { normalizeLinks, applyScheduleLinks, scheduleLinkSummary, validateScheduleLinks } from "../core/schedule-link.js";
 import { DEFAULT_PARAMS } from "../core/parametric.js";
 import { buildTools } from "./tools.js";
 import { loadNanoModel } from "../nano/store.js";
@@ -147,6 +148,46 @@ export class SelmRuntime {
     this.project.schedule = null;
     this.project.scheduleFingerprint = null;
     return this.ensureSchedule();
+  }
+
+  scheduleLinks() {
+    const links = this.project.artifacts["schedule-links"];
+    return Array.isArray(links) ? links : [];
+  }
+
+  applyScheduleLinksState(links) {
+    const schedule = this.ensureSchedule();
+    const norm = normalizeLinks(links);
+    const validation = validateScheduleLinks(schedule, norm);
+    if (!validation.ok) throw new Error(validation.issues.join("; "));
+    const prevIds = new Set(this.scheduleLinks().flatMap((l) => Array.isArray(l.elementIds) ? l.elementIds : []));
+    const nextIds = new Set(norm.flatMap((l) => l.elementIds));
+    const overrides = this.project.scheduleOverrides || (this.project.scheduleOverrides = {});
+    for (const id of prevIds) if (!nextIds.has(id)) delete overrides[id];
+    const appliedRes = applyScheduleLinks(schedule, norm);
+    for (const a of appliedRes.applied) overrides[a.elementId] = { startDay: a.startDay, endDay: a.endDay };
+    this.setArtifact("schedule-links", norm);
+    this.project.schedule = null;
+    this.project.scheduleFingerprint = null;
+    const nextSchedule = this.ensureSchedule();
+    return {
+      links: norm,
+      applied: appliedRes.applied,
+      skipped: appliedRes.skipped,
+      summary: scheduleLinkSummary(nextSchedule, norm),
+      validation,
+    };
+  }
+
+  clearScheduleLinks() {
+    const prev = this.scheduleLinks();
+    const overrides = this.project.scheduleOverrides || {};
+    for (const id of new Set(prev.flatMap((l) => Array.isArray(l.elementIds) ? l.elementIds : []))) delete overrides[id];
+    this.setArtifact("schedule-links", []);
+    this.project.schedule = null;
+    this.project.scheduleFingerprint = null;
+    const schedule = this.ensureSchedule();
+    return { cleared: prev.length, links: [], summary: scheduleLinkSummary(schedule, []) };
   }
 
   captureBaseline() {

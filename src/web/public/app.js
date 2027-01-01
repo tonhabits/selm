@@ -1546,6 +1546,8 @@ function initInspector() {
     if (e.target.closest?.("#btn-skp-build")) { loadSkpCard(true); return; }
     if (e.target.closest?.("#btn-step-build")) { loadStep3mfCard(true); return; }
     if (e.target.closest?.("#btn-tf3-build")) { loadStep3mfCard(true); return; }
+    if (e.target.closest?.("#btn-step-import")) { importStepFile(); return; }
+    if (e.target.closest?.("#btn-step-import-clear")) { clearStepImports(); return; }
     if (e.target.closest?.("#btn-pdf-build")) { loadPdfJsCard(true); return; }
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
@@ -2449,6 +2451,7 @@ function renderBasis() {
   loadDwgCard(false);
   loadSkpCard(false);
   loadStep3mfCard(false);
+  loadStepImportCard(false);
   loadPdfJsCard(false);
   loadSteelConnCard(false);
   loadClashCard(false);
@@ -2725,6 +2728,60 @@ async function loadStep3mfCard(report) {
     if (report) toast(`STEP: ${s.solids} solid / ${s.faces} face · 3MF: ${t.objects} object / ${t.triangles} triangle`, "ok");
   } catch (err) {
     hostStep.innerHTML = `<div class="hint stress-fail">STEP/3MF: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadStepImportCard(report) {
+  const host = $("stepimport-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/step/imports");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Impor STEP gagal");
+    state.stepImportData = data;
+    const s = data.summary || {};
+    const products = Array.isArray(data.products) ? data.products : [];
+    const valid = data.validation?.ok ? "OK" : "GAGAL";
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.products ?? 0)}</b> produk · ${esc(s.solids ?? 0)} solid · ${esc(s.faces ?? 0)} face · ${esc(s.vertices ?? 0)} vertex · hash ${esc(s.hash || "—")} · validasi ${valid}</div>
+      <div class="b-item">Impor STEP AP214 lite: subset faceted B-rep (FACETED_BREP/CLOSED_SHELL/ADVANCED_FACE/POLY_LOOP/CARTESIAN_POINT), unit mm wajib; tanpa NURBS/B-rep analitik, IGES, assembly transform, warna/layer AP214, atau material/PSet; artifact lokal tidak mengubah design graph/takeoff dan tidak menulis balik STEP.</div>
+    </div>`;
+    const list = $("stepimport-list");
+    if (list) {
+      list.innerHTML = products.length
+        ? products.map((p) => `<div class="b-item"><b>${esc(p.id)}</b> ${esc(p.name || "")} · ${esc((p.solids || []).length)} solid</div>`).join("")
+        : '<div class="hint">Belum ada produk STEP diimpor.</div>';
+    }
+    const meta = $("stepimport-meta");
+    if (meta) meta.textContent = `${s.products ?? 0} produk · ${s.solids ?? 0} solid`;
+    if (report) toast(`Impor STEP: ${s.products ?? 0} produk · ${s.solids ?? 0} solid · hash ${s.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Impor STEP: ${esc(err.message)}</div>`;
+  }
+}
+
+async function importStepFile() {
+  const input = $("stepimport-file");
+  const file = input?.files?.[0];
+  if (!file) { toast("Pilih berkas .step/.stp dulu", "err"); return; }
+  try {
+    const text = await file.text();
+    const data = await api("/api/step/import", { method: "POST", body: JSON.stringify({ text }) });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Impor STEP gagal");
+    await loadStepImportCard(false);
+    toast(`Impor STEP: ${data.summary?.products ?? 0} produk · ${data.summary?.solids ?? 0} solid`, "ok");
+  } catch (err) {
+    toast(`Impor STEP: ${err.message}`, "err");
+  }
+}
+
+async function clearStepImports() {
+  try {
+    const data = await api("/api/step/imports", { method: "DELETE" });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Clear impor STEP gagal");
+    await loadStepImportCard(false);
+    toast(`Impor STEP dibersihkan (${data.cleared ?? 0} produk)`, "ok");
+  } catch (err) {
+    toast(`Impor STEP: ${err.message}`, "err");
   }
 }
 

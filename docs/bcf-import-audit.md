@@ -97,4 +97,10 @@ Wajib tampil di UI + `BCF_IMPORT_HONESTY_NOTES` / `REVIEW_AUDIT_HONESTY_NOTES` (
 
 ## 7. Bukti implementasi
 
-_(diisi saat implementasi increment)_
+### Increment 1 — `src/core/bcf-import.js` + `tests/bcf-import.test.js` 5/5 (2027-01-01, builder HOME-5)
+
+- File: `src/core/bcf-import.js` mengekspor `BCF_IMPORT_DEFAULTS` (beku), `BCF_IMPORT_HONESTY_NOTES` (3 poin), `readZipStore`, `decodeXmlEntities`, `parseBcfMarkup`, `importBcf`, `bcfImportSummary`, `bcfImportToCSV`, `validateBcfImport`; pure JS tanpa dependensi baru (hash 12 hex via `sha256Hex`/`stableStringify` dari `ids-lite.js`, CRC32 internal).
+- Tes: `node --test tests/bcf-import.test.js` **5/5 pass** (12,6 dtk): defaults/honesty/`readZipStore` (tolak non-zip, terkompresi, CRC rusak, terpotong, `maxBytes`, `maxEntries`), round-trip `bcfFromDesign(design, { source: "clashes" })` demo house → 31 topik == `bcfSummary.topics`, guid `8-4-4-4-12`, `viewpoint.present === true`, hash 12 hex, determinisme dua panggilan + dua proses segar (`spawnSync`), komentar/entity (`&amp;`/`&lt;`/`&quot;`) + `maxComments: 1` → `truncated: true` + 1 komentar, CSV header persis + baris per komentar/topik tanpa komentar + quoting aman + urutan deterministik, edge invalid (`not a zip`, tanpa `bcf.version`, `<Topic>` tanpa `Guid`, folder mismatch, terkompresi, `maxBytes`) → `ok:false` + `issues`, `validateBcfImport` menangkap hash salah/format hash/guid topik duplikat/comment guid duplikat/`&amp;` mentah/tag `<Topic>` mentah/`maxTopics`/`maxComments`.
+- Angka acuan demo house (`w 10000 d 8000 bedrooms 2 bathrooms 1`, `selm.clash.check`, `source: "clashes"`): summary `{ ok:true, topics:31, comments:0, viewpoints:31, entries:63, bytesLength:53654, version:"2.1", truncated:false, hash:"1a971467aec3" }`; CSV 3.053 B / 32 baris / sha256 12 hex `3382560a2773`; `validateBcfImport(res)` `{ ok:true, issues:[] }`.
+- Kasus invalid: `importBcf(Buffer.from("not a zip"))` → `{ ok:false, topics:[], summary:{ ok:false, topics:0, comments:0, viewpoints:0, entries:0, bytesLength:9, hash:"000000000000" }, issues:["not a zip: archive too short"] }`.
+- Root `npm test` **246/246 pass** (143,2 dtk; sebelumnya 241/241; 5 tes baru `tests/bcf-import.test.js`); tidak ada tes lama diubah. Belum ada plumbing tool/API/UI (increment 2).

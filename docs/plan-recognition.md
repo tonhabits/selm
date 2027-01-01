@@ -1,6 +1,6 @@
 # Spec gap P1 — DWG/DXF import → wall/room recognition lite (polyline → wall centerline + loop ruang, local-first deterministik)
 
-Status: **spec selesai (increment 0), implementasi increment 1–5 belum** — target rilis **v1.45.0**, root baseline **261/261** → target **266/266** (5 tes baru `tests/plan-recognition.test.js`).
+Status: **spec selesai (increment 0), increment 1 (core + 5 tes) selesai 2027-01-01 (PR #137), increment 2–5 belum** — target rilis **v1.45.0**, root baseline **261/261** → **266/266** tercapai (5 tes baru `tests/plan-recognition.test.js`).
 Asal gap: [`roadmap.md`](roadmap.md) baris `DWG/DXF import → wall/room recognition (polyline → wall centerline)` dan [`COMPETITORS.md`](COMPETITORS.md) — gap AutoCAD/BricsCAD/Allplan/FreeCAD: SELM sudah punya DWG native (`src/core/dwg-native.js`, format DWG-like sendiri) dan DXF export/import geometri mentah (`src/core/dxf.js`: `designToDXF`, `parseDXF`, `designFromDXF` → polyline/label), tetapi **belum** mengenali dinding (centerline + tebal) dan ruang (loop tertutup) dari DXF denah. Spec ini menambahkan **recognition lite deterministik** murni JS tanpa dependensi. **Bukan** parser DWG biner Autodesk, bukan pengenalan lengkap: tanpa ARC/CIRCLE/SPLINE/BLOCK/INSERT, tanpa OCR teks/nama ruang, tanpa lubang/ruang bersarang, tanpa dinding lengkung, dan tidak mengubah design graph/takeoff/render.
 
 ## 1. Kondisi saat ini (terukur di `main` 2027-01-01, v1.44.0-deterministic)

@@ -1,3 +1,10 @@
+## Unreleased — run reviewer HOME-6 keduapuluhenam: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `fccc4ed` (npm test 266/266, verify.sh 62/62 VERIFY_OK) + sync docs increment 1 selesai — 2027-01-02 02:13 WIB / 2027-01-01 19:13 UTC
+
+- PR merged baru sejak addendum §144: tidak ada (PR terakhir #137 merge ad6a1fb, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap v1.44.0-deterministic.
+- Gate penuh di fccc4ed: root `npm test` 266/266 pass, 0 fail, 0 skipped (144,8 dtk); `deterministic/scripts/verify.sh` 62/62 pass (68,3 dtk), scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, native rust di-skip, VERIFY_OK.
+- Probe: deterministic cli --version = SELM Deterministic 1.44.0; release-assets --check = RELEASE_ASSETS_OK count=52; web GET / 200 30.495 B; `m5-planrecognize` 0x; POST /api/plan/recognition 404; grep "api/plan" 0 hit → increment 2 (plumbing) belum dikerjakan.
+- Sync docs (temuan run sebelumnya): docs/plan-recognition.md status + docs/roadmap.md 3 tempat + docs/COMPETITORS.md 2 tempat → increment 1 selesai (root 266/266), sisa increment 2–5. Audit §147.
+
 ## Unreleased — verifikasi PR #137 plan-recognition increment 1 core + 5 tes PASS (root 266/266) — 2027-01-02 02:35 WIB / 2027-01-01 19:35 UTC reviewer HOME-6
 
 - PR #137 feat(plan-recognition) core merge ad6a1fb (isi e45aa73) terverifikasi PASS: diff 5 file +763/−0 (plan-recognition.js 498 baris 23.154 B, tests 252 baris 5 tes, spec +1, CHANGELOG); 6 ekspor sesuai spec tanpa node:crypto/Math.random/Date; tests 5/5 pass (2,4 dtk).

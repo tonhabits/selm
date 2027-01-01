@@ -525,7 +525,7 @@ export function stepImportSummary(products, opts = {}) {
     }
   }
   return {
-    ok: Array.isArray(products) && products.length > 0,
+    ok: Array.isArray(products),
     products: list.length,
     solids,
     faces,

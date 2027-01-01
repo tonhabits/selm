@@ -15,6 +15,7 @@ import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
 import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.js";
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
+import { stepImportSummary, stepImportToCSV, validateStepImport } from "../core/step-import.js";
 import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
@@ -216,6 +217,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         delete stateArtifacts["schedule-links"];
         delete stateArtifacts["bcf-import"];
         delete stateArtifacts["review-audit"];
+        delete stateArtifacts["step-import"];
         return sendJson(res, 200, {
           project: runtime.project.name,
           summary: designSummary(runtime.project.design),
@@ -225,6 +227,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           scheduleLinks: scheduleLinkSummary(schedule, runtime.scheduleLinks()),
           bcfImports: bcfImportSummary(runtime.bcfImports()),
           reviewAudit: auditSummary(runtime.reviewAuditEvents()),
+          stepImports: stepImportSummary(runtime.stepImports()),
           baseline: runtime.project.baseline || null,
           sheetReview: normalizeReview(runtime.project.sheetReview),
           sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
@@ -269,6 +272,50 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const tf3 = tf3Summary(design);
         if (!tf3.ok) return sendJson(res, 400, { ok: false, error: tf3.error, errors: [tf3.error] });
         return sendJson(res, 200, { ok: true, step, tf3 });
+      }
+
+      if (req.method === "GET" && path === "/api/step/imports") {
+        const products = runtime.stepImports();
+        const summary = stepImportSummary(products);
+        const validation = validateStepImport({ ok: true, products, summary: { ...summary, truncated: false }, issues: [] });
+        return sendJson(res, 200, { ok: summary.ok && validation.ok, summary, products, validation });
+      }
+
+      if (req.method === "POST" && path === "/api/step/import") {
+        let raw;
+        try {
+          raw = await readBodyLimited(req, 8 * 1024 * 1024);
+        } catch (e) {
+          if (e.code === "TOO_LARGE") return sendJson(res, 413, { ok: false, error: "Body too large (max 8 MB)" });
+          throw e;
+        }
+        let body;
+        try {
+          body = JSON.parse(raw || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        let result;
+        try {
+          result = await runtime.runTool("selm.step.import", body || {});
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+        if (!result.ok) {
+          return sendJson(res, 400, { ok: false, error: result.error || "STEP import failed", issues: result.issues || [], summary: result.summary });
+        }
+        return sendJson(res, 200, { ok: true, summary: result.summary, products: result.products, validation: result.validation });
+      }
+
+      if (req.method === "DELETE" && path === "/api/step/imports") {
+        const clearedRes = runtime.clearStepImports();
+        return sendJson(res, 200, { ok: true, cleared: clearedRes.cleared, summary: stepImportSummary(clearedRes.products) });
+      }
+
+      if (req.method === "GET" && path === "/api/export/step-import.csv") {
+        const csv = stepImportToCSV(runtime.stepImports());
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-step-import.csv"', "cache-control": "no-store" });
+        return res.end(csv);
       }
 
       if (req.method === "GET" && path === "/api/pdf-js/summary") {

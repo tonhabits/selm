@@ -2,6 +2,11 @@
 
 - PR #115 merged 482f3cd (isi 954ab2e), diff 9 file +301/−5; tests/step-import.test.js 5/5; tool probe selm.step.import ok summary hash b5757e5ff265 artifact 22, imports csv 2.190 B, invalid ok false, clear cleared 22; server probe POST/GET /api/step/import(s) 200, CSV 2.190 B header product_id,..., DELETE cleared 22, /api/state hanya stepImports ringkasan tanpa FACETED_BREP; root 256/256 (217,0 dtk). Baris verifikasi di docs/step-import.md + audit §105. Tidak ada temuan.
 
+## Unreleased — verifikasi PR #115 STEP import increment 2 (plumbing runtime/tool/API/CSV + wiring tes ke-5) PASS — 2027-01-01 15:0x WIB / 08:0x UTC reviewer HOME-6
+
+- PR #115 merged 482f3cd (isi 954ab2e), diff 9 file +301/−5 (runtime.js +15, tools.js +76, server.js +47, step-import.js +1/−1, tests +145); tests/step-import.test.js 5/5 (5,5 dtk); root npm test 256/256 (221,1 dtk); verify.sh 62/62 + web SELM Deterministic 1.42.0 + EVIDENCE_OK + VERIFY_OK (101,5 dtk).
+- Probe independen: export house 102.243 B → import ok products 22/solids 42/faces 262/entities 2461/hash b5757e5ff265; CSV 43 baris header product_id,...; clear cleared:22 hash 4f53cda18c2b; invalid → ok:false not ISO-10303-21; HTTP POST 200/400, GET imports 200, GET csv 200 attachment selm-step-import.csv, DELETE 200; /api/state hanya ringkasan stepImports tanpa teks STEP mentah. Tanpa event audit BCF (sesuai spec). Tidak ada temuan; increment 3–5 belum. Audit §106.
+
 ## Unreleased — increment 2 STEP AP214 import lite: plumbing runtime/tool/API/CSV + wiring tes ke-5 (target v1.43.0)
 
 - **Produk utama CAD/BIM lokal-first deterministik**: plumbing STEP import lite — `src/agent/runtime.js` (`stepImports()`, `setStepImports(products)`, `clearStepImports()` di `project.artifacts["step-import"]`); `src/agent/tools.js` (`selm.step.import` `{ text? | bytesBase64?, format?: summary|csv }` → impor + validasi + simpan artifact tanpa event audit BCF; `selm.step.imports` summary/csv; `selm.step.imports.clear`); `src/web/server.js` (`POST /api/step/import` 200/400, `GET /api/step/imports`, `DELETE /api/step/imports`, `GET /api/export/step-import.csv` attachment `selm-step-import.csv`, `/api/state` tanpa artifact mentah + ringkasan `stepImports`).

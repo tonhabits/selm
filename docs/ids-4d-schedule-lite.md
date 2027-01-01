@@ -1,6 +1,6 @@
 # Spec gap P2 — IDS validation lebih lengkap + 4D schedule linking lite (local-first)
 
-Status: **spec siap implementasi** (builder HOME-5, 2027-01-01). Target rilis **v1.41.0**.
+Status: **increment 1 implemented** (IDS lite v2 core + 5 tes, root 236/236; builder HOME-5, 2027-01-01); sebelumnya spec siap implementasi. Target rilis **v1.41.0**; sisa increment 2 plumbing IDS, increment 3 schedule-link core, increment 4 plumbing 4D link, increment 5 bump/rilis.
 Asal gap: [`COMPETITORS.md`](COMPETITORS.md) §2.35 Qonic (Coordination: IDS validation; Planning: 4D sequencing/schedule linking) — baris P2 "IDS validation lebih lengkap + 4D schedule linking lite di UI lokal".
 Spec ini dibangun di atas [`rule-check.md`](rule-check.md) (v1.36.0, IDS subset 6 aturan) dan [`schedule-import.md`](schedule-import.md) (v1.15.0, impor MSPDI/CSV/XLSX + external activities). **Bukan** IDS XML penuh, **bukan** 4D simulation/animasi hosted.
 
@@ -100,4 +100,10 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 
 ## 7. Bukti implementasi
 
-_(diisi builder HOME-5 setelah implementasi: angka terukur + commit/PR.)_
+### Increment 1 (IDS lite v2 core + 5 tes) — 2027-01-01, terukur
+
+- **Modul**: `src/core/ids-lite.js` — `IDS_DEFAULTS` (`hashLen 12`, `maxRules 64` beku), `IDS_HONESTY_NOTES` 3 poin, `IDS_RULES` 10 aturan beku I01–I10 (range/presence/property/enum/layer; I05 cek `params.risers >= 2` + `params.width >= 800`; I10 cek `params.w >= 0` + `params.d >= 0`), `idsSpecs`, `idsApplicable`, `idsCheck`, `idsSummary` (hash 12 hex SHA-256 pure JS dari `stableStringify(results)`), `idsToCSV`, `validateIds`.
+- **Angka acuan demo house 27 elemen**: `total 120`, `passed 120`, `failed 0`, `skipped 0`, `ok true`, hash `d5b882025b57`; per aturan `checked` I01 17 / I02 17 / I03 5 / I04 5 / I05 0 / I06 17 / I07 5 / I08 27 / I09 27 / I10 0; CSV **727 B** 11 baris (header `rule,title,severity,entity,element,detail,ok` + 10 baris ringkasan) sha256 `8baa634518e5cea70fd87110ddd8a8436ebf4466a8336889ee320263ec783a7d`; desain kosong hash `c1a97a0b11ab` (0 cek, ok true).
+- **Mutasi uji**: `wall_0001` tebal 80 → I01 gagal (`params.thickness=80 < 100`); `wall_0002` panjang 500 → I02; `floor_0001` polygon 3 titik → I04 (`length=3 != 4`); `floor_0002` material steel → I07; `wall_0003` layer `X-WALL` → I08; `wall_0004` tanpa `params` → I09; stair riser 1/lebar 700 → I05; asset w −1 → I10.
+- **Tes**: `tests/ids-lite.test.js` 5/5; root **236/236** (dijalankan penuh); deterministic 62/62 dan cargo 17/17 tidak dijalankan ulang (tidak ada perubahan di `deterministic/`).
+- **Jujur**: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan; tool/API/UI `#m5-ids` belum ada (increment 2).

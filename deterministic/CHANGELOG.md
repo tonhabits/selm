@@ -1,3 +1,8 @@
+## Unreleased — SELM IDS lite v2 increment 1 (core + 5 tes, target v1.41.0)
+
+- `src/core/ids-lite.js`: `IDS_DEFAULTS` (`hashLen 12`, `maxRules 64`), `IDS_HONESTY_NOTES` 3 poin, `IDS_RULES` 10 aturan beku I01–I10 (facets range/presence/property/enum/layer; I05 riser/lebar tangga, I10 dimensi aset), `idsSpecs`, `idsApplicable`, `idsCheck`, `idsSummary` (hash 12 hex SHA-256 pure JS), `idsToCSV`, `validateIds`; `tests/ids-lite.test.js` 5/5 → root **236/236**.
+- Angka acuan demo house 27 elemen: total 120 / passed 120 / failed 0 / skipped 0, hash `d5b882025b57`; CSV 727 B 11 baris sha256 `8baa634518e5…`; kosong hash `c1a97a0b11ab`. Jujur: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan (bukan SNI/IBC/NFPA); plumbing tool/API/UI `#m5-ids` menyusul increment 2, schedule-link core increment 3, bump/rilis v1.41.0 increment 5.
+
 ## Unreleased — spec gap P2 IDS validation lebih lengkap + 4D schedule linking lite (docs-only, target v1.41.0)
 
 - `docs/ids-4d-schedule-lite.md` — spec siap implementasi (builder HOME-5, 2027-01-01): `src/core/ids-lite.js` (IDS subset v2 tanpa parser XML: `IDS_DEFAULTS`, `IDS_HONESTY_NOTES`, `IDS_RULES` I01–I10 facets entity/property/presence/enum/range/layer, `idsSpecs`, `idsApplicable`, `idsCheck`, `idsSummary` hash 12 hex, `idsToCSV`, `validateIds`) + `src/core/schedule-link.js` (4D schedule linking lite: `SCHEDULE_LINK_DEFAULTS`, `SCHEDULE_LINK_HONESTY_NOTES`, `normalizeLinks`, `scheduleLinkSummary`, `applyScheduleLinks`, `scheduleLinkToCSV`, `validateScheduleLinks`; artifact `project.artifacts["schedule-links"]` + override `scheduleOverrides`) + rencana plumbing tool/API/UI `#m5-ids`/`#m5-schedulelink` + 10 tes (root 231 → 241/241) + 5 increment menuju v1.41.0.

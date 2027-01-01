@@ -1556,6 +1556,9 @@ function initInspector() {
     if (e.target.closest?.("#btn-measure-clear")) { clearMeasures(); return; }
     if (e.target.closest?.("[data-vp-apply]")) { applyViewpoint(e.target.closest("[data-vp-apply]").dataset.vpApply); return; }
     if (e.target.closest?.("[data-vp-delete]")) { deleteViewpoint(e.target.closest("[data-vp-delete]").dataset.vpDelete); return; }
+    if (e.target.closest?.("#btn-schedulelink-add")) { addScheduleLink(); return; }
+    if (e.target.closest?.("#btn-schedulelink-clear")) { clearScheduleLinks(); return; }
+    if (e.target.closest?.("[data-schedulelink-delete]")) { deleteScheduleLink(e.target.closest("[data-schedulelink-delete]").dataset.schedulelinkDelete); return; }
     if (e.target.closest?.("#btn-ids-check")) { loadIdsCard(true); return; }
     if (e.target.closest?.("#btn-rule-check")) { loadRuleCheckCard(true); return; }
     if (e.target.closest?.("#btn-diff-baseline")) { setDiffBaseline(); return; }
@@ -1625,8 +1628,62 @@ async function loadScheduleData() {
     state.cashflow = cf.cashflow;
     state.gantt = cf.gantt;
     renderScheduleTab();
+    loadScheduleLinkCard(false);
   } catch (e) {
     if (state.activeTab === "schedule") $("sched-cards").innerHTML = `<div class="hint">Gagal memuat 4D/5D: ${esc(e.message)}</div>`;
+  }
+}
+async function loadScheduleLinkCard(report) {
+  const host = $("schedulelink-list");
+  if (!host) return;
+  try {
+    const data = await api("/api/schedule/links");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Schedule links gagal");
+    const s = data.summary || {};
+    const links = Array.isArray(data.links) ? data.links : [];
+    const rows = links.map((l) => `<div class="b-item"><b>${esc(l.id)}</b> ${esc(l.activityId)} → ${esc((l.elementIds || []).join(", "))} · hari ${esc(l.startDay)}–${esc(l.endDay)} · lag ${esc(l.lagDays ?? 0)} <button class="btn ghost small" data-schedulelink-delete="${esc(l.id)}">Hapus</button></div>`).join("");
+    const sum = $("schedulelink-summary");
+    if (sum) sum.innerHTML = `<div class="b-item"><b>${esc(s.links ?? 0)}</b> link · <b>${esc(s.linkedElements ?? 0)}</b> elemen tertaut · ${esc(s.unlinkedElements ?? 0)} belum · ${esc(s.externalLinked ?? 0)} eksternal · hash ${esc(s.hash || "—")}</div>`;
+    host.innerHTML = rows || `<div class="b-item">Belum ada link 4D.</div>`;
+    const meta = $("schedulelink-meta");
+    if (meta) meta.textContent = `${s.links ?? 0} link · ${s.linkedElements ?? 0} elemen · hash ${s.hash || "—"}`;
+    if (report) toast(`Schedule links: ${s.links ?? 0} link · ${s.linkedElements ?? 0} elemen · hash ${s.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Schedule links: ${esc(err.message)}</div>`;
+  }
+}
+async function addScheduleLink() {
+  const activityId = ($("schedulelink-activity")?.value || "").trim();
+  const elementIds = ($("schedulelink-elements")?.value || "").split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
+  const startDay = Number($("schedulelink-start")?.value ?? 0);
+  const endDay = Number($("schedulelink-end")?.value ?? 1);
+  const lagDays = Number($("schedulelink-lag")?.value ?? 0);
+  if (!activityId || elementIds.length === 0) { toast("Aktivitas dan elemen wajib diisi", "warn"); return; }
+  try {
+    const data = await api("/api/schedule/links", { method: "POST", body: JSON.stringify({ activityId, elementIds, startDay, endDay, lagDays }) });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Gagal menambah link");
+    toast(`Link ${data.link?.id || ""} ditambahkan · hash ${data.summary?.hash || "—"}`, "ok");
+    await loadScheduleData();
+  } catch (err) {
+    toast(`Schedule link: ${err.message}`, "warn");
+  }
+}
+async function deleteScheduleLink(id) {
+  try {
+    const data = await api(`/api/schedule/links?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+    toast(`Link ${data.deleted || id} dihapus`, "ok");
+    await loadScheduleData();
+  } catch (err) {
+    toast(`Schedule link: ${err.message}`, "warn");
+  }
+}
+async function clearScheduleLinks() {
+  try {
+    const data = await api("/api/schedule/links", { method: "DELETE" });
+    toast(`Schedule links dibersihkan (${data.cleared ?? 0})`, "ok");
+    await loadScheduleData();
+  } catch (err) {
+    toast(`Schedule link: ${err.message}`, "warn");
   }
 }
 function renderScheduleTab() {

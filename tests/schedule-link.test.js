@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
 import {
   SCHEDULE_LINK_DEFAULTS, SCHEDULE_LINK_HONESTY_NOTES, normalizeLinks,
   scheduleLinkSummary, applyScheduleLinks, scheduleLinkToCSV, validateScheduleLinks,
@@ -199,7 +200,7 @@ test("schedule-link: CSV header + linked/unlinked + quoting aman; validate menan
   }
 });
 
-test("schedule-link: edge kosong, default lag/source, hash berubah, hashLen opsi, tanpa mutasi", async () => {
+test("schedule-link: edge kosong, default lag/source, hash berubah, hashLen opsi, tanpa mutasi, wiring tool/API/UI", async () => {
   const { rt, dataDir } = await house();
   try {
     const schedule = rt.ensureSchedule();
@@ -241,6 +242,176 @@ test("schedule-link: edge kosong, default lag/source, hash berubah, hashLen opsi
     assert.equal(validateScheduleLinks(schedule, [{ id: "lk_1", activityId: "ext_1", elementIds: ["wall_0001"], startDay: 1, endDay: 4 }], { hashLen: 8 }).ok, true);
 
     assert.throws(() => scheduleLinkSummary(schedule, null), /links harus array/);
+
+    const baseWall1 = { ...schedule.elements.find((e) => e.id === "wall_0001") };
+    const baseFloor1 = { ...schedule.elements.find((e) => e.id === "floor_0001") };
+    const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    const base = `http://127.0.0.1:${port}`;
+    try {
+      const initial = await fetch(`${base}/api/schedule/links`).then((r) => r.json());
+      assert.equal(initial.ok, true);
+      assert.equal(initial.summary.links, 0);
+      assert.deepEqual(initial.links, []);
+      assert.equal(initial.defaults.maxLinks, 500);
+
+      const post1 = await fetch(`${base}/api/schedule/links`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ activityId: "ext_0001", elementIds: ["wall_0001", "wall_0002"], startDay: 5, endDay: 15, lagDays: 2, source: "import" }),
+      });
+      assert.equal(post1.status, 200);
+      const p1 = await post1.json();
+      assert.equal(p1.ok, true);
+      assert.equal(p1.link.id, "lk_0001");
+      assert.equal(p1.link.lagDays, 2);
+      assert.equal(p1.link.source, "import");
+      assert.equal(p1.summary.links, 1);
+      assert.equal(p1.summary.linkedElements, 2);
+      assert.equal(p1.summary.externalLinked, 1);
+      assert.match(p1.summary.hash, /^[0-9a-f]{12}$/);
+      assert.equal(rt.project.artifacts["schedule-links"].length, 1);
+      assert.deepEqual(rt.project.scheduleOverrides.wall_0001, { startDay: 7, endDay: 17 });
+      assert.deepEqual(rt.project.scheduleOverrides.wall_0002, { startDay: 7, endDay: 17 });
+      assert.equal(rt.ensureSchedule().elements.find((e) => e.id === "wall_0001").startDay, 7);
+      assert.equal(rt.ensureSchedule().elements.find((e) => e.id === "wall_0001").endDay, 17);
+
+      const post2 = await fetch(`${base}/api/schedule/links`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ activityId: "wall_0003", elementIds: ["floor_0001"], startDay: 10, endDay: 20 }),
+      });
+      assert.equal(post2.status, 200);
+      const p2 = await post2.json();
+      assert.equal(p2.ok, true);
+      assert.equal(p2.link.id, "lk_0002");
+      assert.equal(p2.link.source, "manual");
+      assert.equal(p2.summary.links, 2);
+      assert.equal(p2.summary.linkedElements, 3);
+      assert.equal(p2.summary.unlinkedElements, 24);
+      assert.equal(p2.summary.externalLinked, 1);
+      assert.match(p2.summary.hash, /^[0-9a-f]{12}$/);
+      const liveHash = p2.summary.hash;
+      assert.equal(rt.ensureSchedule().elements.find((e) => e.id === "floor_0001").startDay, 10);
+      assert.equal(rt.ensureSchedule().elements.find((e) => e.id === "floor_0001").endDay, 20);
+
+      const badPost = await fetch(`${base}/api/schedule/links`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ activityId: "ext_x", elementIds: [], startDay: 5, endDay: 3 }),
+      });
+      assert.equal(badPost.status, 400);
+      assert.equal((await badPost.json()).ok, false);
+      const dupPost = await fetch(`${base}/api/schedule/links`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: "lk_0001", activityId: "ext_x", elementIds: ["wall_0004"], startDay: 0, endDay: 2 }),
+      });
+      assert.equal(dupPost.status, 400);
+      const badJson = await fetch(`${base}/api/schedule/links`, { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
+      assert.equal(badJson.status, 400);
+
+      const list = await fetch(`${base}/api/schedule/links`).then((r) => r.json());
+      assert.equal(list.ok, true);
+      assert.equal(list.links.length, 2);
+      assert.equal(list.summary.hash, liveHash);
+      assert.equal(list.validation.ok, true);
+
+      const csvRes = await fetch(`${base}/api/export/schedule-links.csv`);
+      assert.equal(csvRes.status, 200);
+      assert.ok((csvRes.headers.get("content-type") || "").startsWith("text/csv"));
+      assert.match(csvRes.headers.get("content-disposition") || "", /attachment; filename="selm-schedule-links\.csv"/);
+      const csvText = await csvRes.text();
+      assert.equal(csvText.split("\n").length, 4);
+      assert.equal(csvText.split("\n")[0], "link,activity,element,start_day,end_day,lag_days,status");
+      assert.ok(csvText.includes("lk_0001,ext_0001,wall_0001,5,15,2,linked"));
+
+      const state = await fetch(`${base}/api/state`).then((r) => r.json());
+      assert.equal(state.artifacts["schedule-links"], undefined);
+      assert.equal(state.links, undefined);
+      assert.equal(state.scheduleLinks.links, 2);
+      assert.equal(state.scheduleLinks.hash, liveHash);
+
+      const tool = await rt.runTool("selm.schedule.links");
+      assert.equal(tool.ok, true);
+      assert.equal(tool.format, "summary");
+      assert.equal(tool.links.length, 2);
+      assert.equal(tool.hash, liveHash);
+      assert.deepEqual(tool.defaults, SCHEDULE_LINK_DEFAULTS);
+      assert.equal(tool.honestyNotes.length, 3);
+      const csvTool = await rt.runTool("selm.schedule.links", { format: "csv" });
+      assert.equal(csvTool.ok, true);
+      assert.equal(csvTool.format, "csv");
+      assert.ok(csvTool.csv.startsWith("link,activity,element,start_day,end_day,lag_days,status\n"));
+      const badTool = await rt.runTool("selm.schedule.links", { format: "xml" });
+      assert.equal(badTool.ok, false);
+      const addTool = await rt.runTool("selm.schedule.link", { activityId: "ext_tool", elementIds: ["wall_0004"], startDay: 1, endDay: 3 });
+      assert.equal(addTool.ok, true);
+      assert.equal(addTool.link.id, "lk_0003");
+      assert.equal(addTool.summary.links, 3);
+      const clearTool = await rt.runTool("selm.schedule.links.clear");
+      assert.equal(clearTool.ok, true);
+      assert.equal(clearTool.cleared, 3);
+      assert.deepEqual(clearTool.links, []);
+      assert.equal(clearTool.summary.links, 0);
+      assert.equal(rt.project.scheduleOverrides.wall_0001, undefined);
+      assert.equal(rt.project.scheduleOverrides.wall_0004, undefined);
+      const restoredWall1 = rt.ensureSchedule().elements.find((e) => e.id === "wall_0001");
+      assert.equal(restoredWall1.startDay, baseWall1.startDay);
+      assert.equal(restoredWall1.endDay, baseWall1.endDay);
+      const restoredFloor1 = rt.ensureSchedule().elements.find((e) => e.id === "floor_0001");
+      assert.equal(restoredFloor1.startDay, baseFloor1.startDay);
+      assert.equal(restoredFloor1.endDay, baseFloor1.endDay);
+
+      const postA = await fetch(`${base}/api/schedule/links`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ activityId: "ext_a", elementIds: ["wall_0001"], startDay: 2, endDay: 6 }),
+      }).then((r) => r.json());
+      const postB = await fetch(`${base}/api/schedule/links`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ activityId: "ext_b", elementIds: ["wall_0002"], startDay: 3, endDay: 7 }),
+      }).then((r) => r.json());
+      assert.equal(postA.link.id, "lk_0001");
+      assert.equal(postB.link.id, "lk_0002");
+      const delOne = await fetch(`${base}/api/schedule/links?id=lk_0001`, { method: "DELETE" });
+      assert.equal(delOne.status, 200);
+      const d1 = await delOne.json();
+      assert.equal(d1.ok, true);
+      assert.equal(d1.deleted, "lk_0001");
+      assert.equal(d1.links.length, 1);
+      assert.equal(d1.links[0].id, "lk_0002");
+      assert.equal(rt.project.scheduleOverrides.wall_0001, undefined);
+      assert.deepEqual(rt.project.scheduleOverrides.wall_0002, { startDay: 3, endDay: 7 });
+      const delUnknown = await fetch(`${base}/api/schedule/links?id=lk_9999`, { method: "DELETE" });
+      assert.equal(delUnknown.status, 400);
+      const delBody = await fetch(`${base}/api/schedule/links`, { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: "lk_0002" }) });
+      assert.equal(delBody.status, 200);
+      assert.equal((await delBody.json()).links.length, 0);
+      const postC = await fetch(`${base}/api/schedule/links`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ activityId: "ext_c", elementIds: ["wall_0003"], startDay: 4, endDay: 9 }),
+      }).then((r) => r.json());
+      assert.equal(postC.link.id, "lk_0001");
+      const delAll = await fetch(`${base}/api/schedule/links`, { method: "DELETE" });
+      assert.equal(delAll.status, 200);
+      const da = await delAll.json();
+      assert.equal(da.ok, true);
+      assert.equal(da.cleared, 1);
+      assert.equal(da.summary.links, 0);
+
+      const pageHtml = await fetch(`${base}/`).then((r) => r.text());
+      for (const m of [
+        'id="m5-schedulelink"', 'id="schedulelink-list"', 'id="schedulelink-summary"', 'id="btn-schedulelink-add"',
+        'id="btn-schedulelink-clear"', 'id="link-schedulelink-csv"', 'id="schedulelink-honesty"',
+        "/api/export/schedule-links.csv", "bukan CPM/resource leveling", "tidak mengubah biaya/volume", "bukan animasi/simulasi 4D hosted",
+      ]) {
+        assert.ok(pageHtml.includes(m), `page missing ${m}`);
+      }
+      const appJs = await fetch(`${base}/app.js`).then((r) => r.text());
+      for (const m of ["loadScheduleLinkCard", "/api/schedule/links", "btn-schedulelink-add", "data-schedulelink-delete", "Schedule links"]) {
+        assert.ok(appJs.includes(m), `app.js missing ${m}`);
+      }
+      const coreRes = await fetch(`${base}/core/schedule-link.js`);
+      assert.equal(coreRes.status, 200);
+      assert.ok((await coreRes.text()).includes("export function scheduleLinkSummary"));
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
   } finally {
     await rm(dataDir, { recursive: true, force: true });
   }

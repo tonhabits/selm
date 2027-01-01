@@ -26,6 +26,7 @@ import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV } from ".
 import { TRUSS_DEFAULTS, roofFramingSummary, roofFramingToCSV, makeRoofFraming, roofSpecOf, trussPositions } from "../core/roof-framing.js";
 import { CLIMATE_DEFAULTS, climateSampleOf, climateSummary, sunPath, climateToCSV } from "../core/climate.js";
 import { IDS_RULES, idsCheck, idsSummary, idsToCSV } from "../core/ids-lite.js";
+import { SCHEDULE_LINK_DEFAULTS, SCHEDULE_LINK_HONESTY_NOTES, scheduleLinkSummary, scheduleLinkToCSV, validateScheduleLinks } from "../core/schedule-link.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -209,12 +210,15 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         }
         const nano = await runtime.getNano();
         const schedule = runtime.ensureSchedule();
+        const stateArtifacts = { ...runtime.project.artifacts };
+        delete stateArtifacts["schedule-links"];
         return sendJson(res, 200, {
           project: runtime.project.name,
           summary: designSummary(runtime.project.design),
           report: verifyDesign(runtime.project.design),
-          artifacts: runtime.project.artifacts,
+          artifacts: stateArtifacts,
           schedule,
+          scheduleLinks: scheduleLinkSummary(schedule, runtime.scheduleLinks()),
           baseline: runtime.project.baseline || null,
           sheetReview: normalizeReview(runtime.project.sheetReview),
           sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
@@ -584,6 +588,73 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         } catch (e) {
           return sendJson(res, 200, { ok: false, error: String(e.message || e) });
         }
+      }
+
+      if (req.method === "GET" && path === "/api/schedule/links") {
+        const schedule = runtime.ensureSchedule();
+        const links = runtime.scheduleLinks();
+        const summary = scheduleLinkSummary(schedule, links);
+        const validation = validateScheduleLinks(schedule, links);
+        return sendJson(res, 200, {
+          ok: summary.ok && validation.ok, summary, links, validation,
+          defaults: { ...SCHEDULE_LINK_DEFAULTS }, honestyNotes: SCHEDULE_LINK_HONESTY_NOTES.slice(),
+        });
+      }
+
+      if (req.method === "POST" && path === "/api/schedule/links") {
+        let raw;
+        try {
+          raw = await readBodyLimited(req);
+        } catch (e) {
+          if (e.code === "TOO_LARGE") return sendJson(res, 413, { ok: false, error: "Body too large (max 2 MB)" });
+          throw e;
+        }
+        let body;
+        try {
+          body = JSON.parse(raw || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        try {
+          const result = await runtime.runTool("selm.schedule.link", body);
+          return sendJson(res, 200, { ok: true, ...result });
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+      }
+
+      if (req.method === "DELETE" && path === "/api/schedule/links") {
+        let id = url.searchParams.get("id") || "";
+        if (!id) {
+          try {
+            const raw = await readBodyLimited(req);
+            if (raw && raw.trim()) {
+              const body = JSON.parse(raw);
+              if (body && body.id) id = String(body.id);
+            }
+          } catch (e) {
+            if (e.code === "TOO_LARGE") return sendJson(res, 413, { ok: false, error: "Body too large (max 2 MB)" });
+            return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+          }
+        }
+        if (id) {
+          const links = runtime.scheduleLinks();
+          if (!links.some((l) => l.id === id)) return sendJson(res, 400, { ok: false, error: "Unknown link: " + id });
+          try {
+            const res2 = runtime.applyScheduleLinksState(links.filter((l) => l.id !== id));
+            return sendJson(res, 200, { ok: true, deleted: id, links: res2.links, summary: res2.summary, validation: res2.validation });
+          } catch (e) {
+            return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+          }
+        }
+        const cleared = runtime.clearScheduleLinks();
+        return sendJson(res, 200, { ok: true, cleared: cleared.cleared, links: cleared.links, summary: cleared.summary });
+      }
+
+      if (req.method === "GET" && path === "/api/export/schedule-links.csv") {
+        const csv = scheduleLinkToCSV(runtime.ensureSchedule(), runtime.scheduleLinks());
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-schedule-links.csv"', "cache-control": "no-store" });
+        return res.end(csv);
       }
 
       if (req.method === "GET" && path === "/api/takeoff") {

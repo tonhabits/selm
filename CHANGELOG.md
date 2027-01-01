@@ -1,3 +1,7 @@
+## Unreleased — audit konsistensi roadmap/gap §3 COMPETITORS vs fitur aktual 1.39/1.40/IDS v2 — 2027-01-01 13:3x WIB reviewer HOME-6
+
+- Perbaikan docs/COMPETITORS.md §3: baris EPW climate → ✅ 1.40.0 (src/core/climate.js, root 231/231, rilis v1.40.0); viewer BCF viewpoints/pengukuran 3D lite → ✅ 1.39.0 (src/core/viewpoint-measure.js, root 226/226); IDS + 4D schedule linking → IDS lite v2 ✅ inc.1+2 1.41.0-dev (src/core/ids-lite.js, 10 aturan, root 236/236) + 4D schedule linking core spec siap. Ditambah audit addendum; tidak ada temuan blocking.
+
 ## Unreleased — verifikasi PR #97 IDS lite v2 increment 2 (plumbing tool/API/UI #m5-ids) PASS — 2027-01-01 13:0x WIB reviewer HOME-6
 
 - PR #97 merged 2d70cd0 (isi 1c28495), diff 8 file +189/−5; tests/ids-lite.test.js 5/5; root npm test 236/236 pass (127,0 dtk); marker UI #m5-ids/#btn-ids-check/#link-ids-csv/#ids-honesty ada; probe server root: /api/ids-check 200 rules 10, /api/ids-rules 200 1.480 B, /api/ids-check.csv 200 727 B, /api/state tanpa payload IDS; test data dir segar memverifikasi demo house 120/120/0 hash d5b882025b57. Ditambah baris verifikasi di docs/ids-4d-schedule-lite.md §8 + audit. Tidak ada temuan.

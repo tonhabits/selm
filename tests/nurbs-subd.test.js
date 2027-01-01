@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
 import {
   NURBS_DEFAULTS,
   NURBS_HONESTY_NOTES,
@@ -14,6 +19,7 @@ import {
   nurbsSummary,
   nurbsToCSV,
   validateNurbsArtifact,
+  nurbsArtifactSummary,
 } from "../src/core/nurbs-lite.js";
 
 const curveRef = {
@@ -285,7 +291,7 @@ test("nurbs-lite: SubD Catmull-Clark cube 26/24 + patch terbuka 15/8, determinis
   assert.equal(evaluateNurbs(cube, { maxLevels: 1, levels: 2 }).ok, false);
 });
 
-test("nurbs-lite: CSV + validate artifact + edge/limit", () => {
+test("nurbs-lite: CSV + validate artifact + edge/limit + wiring runtime/tool/API/HTTP", async () => {
   const entries = [
     entryFrom("nurbs_0001", curveRef, { count: 5 }),
     entryFrom("nurbs_0002", surfaceRef, { samplesU: 3, samplesV: 3 }),
@@ -327,4 +333,174 @@ test("nurbs-lite: CSV + validate artifact + edge/limit", () => {
   assert.equal(evaluateNurbs(cube, { maxFaces: 2 }).ok, false);
   assert.equal(evaluateNurbs(null).ok, false);
   assert.equal(evaluateNurbs([]).ok, false);
+
+  const rt = new SelmRuntime({ name: "NURBS Wiring", dataDir: await mkdtemp(join(tmpdir(), "selm-nurbs-wiring-")), sketchupUrl: "http://127.0.0.1:1" });
+  try {
+    const emptySummary = nurbsArtifactSummary([]);
+    const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    const base = `http://127.0.0.1:${port}`;
+    try {
+      const initial = await fetch(`${base}/api/nurbs`).then((r) => r.json());
+      assert.equal(initial.ok, true);
+      assert.deepEqual(initial.entries, []);
+      assert.equal(initial.summary.models, 0);
+      assert.equal(initial.summary.curves, 0);
+      assert.equal(initial.summary.surfaces, 0);
+      assert.equal(initial.summary.subd, 0);
+      assert.equal(initial.summary.hash, emptySummary.hash);
+      assert.equal(initial.validation.ok, true);
+      const emptyCsv = await fetch(`${base}/api/export/nurbs.csv`);
+      assert.equal(emptyCsv.status, 200);
+      assert.ok((emptyCsv.headers.get("content-type") || "").startsWith("text/csv"));
+      assert.match(emptyCsv.headers.get("content-disposition") || "", /attachment; filename="selm-nurbs\.csv"/);
+      assert.equal(await emptyCsv.text(), "id,kind,name,degree,control_points,points,faces,bounds_min,bounds_max\n");
+
+      const badPost = await fetch(`${base}/api/nurbs/eval`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: { kind: "curve", degree: 9 } }),
+      });
+      assert.equal(badPost.status, 400);
+      const badData = await badPost.json();
+      assert.equal(badData.ok, false);
+      assert.ok(Array.isArray(badData.issues) && badData.issues.length >= 1);
+      assert.equal(badData.summary.ok, false);
+      assert.equal(rt.project.artifacts["nurbs-lite"], undefined);
+      const badJson = await fetch(`${base}/api/nurbs/eval`, { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
+      assert.equal(badJson.status, 400);
+      const missing = await fetch(`${base}/api/nurbs/eval`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}) });
+      assert.equal(missing.status, 400);
+
+      const postCurve = await fetch(`${base}/api/nurbs/eval`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: curveRef, count: 5 }),
+      });
+      assert.equal(postCurve.status, 200);
+      const posted = await postCurve.json();
+      assert.equal(posted.ok, true);
+      assert.equal(posted.entries.length, 1);
+      assert.equal(posted.entries[0].id, "nurbs_0001");
+      assert.equal(posted.entries[0].kind, "curve");
+      assert.equal(posted.entries[0].summary.hash, "cd9333d934d5");
+      assert.equal(posted.summary.models, 1);
+      assert.equal(posted.summary.curves, 1);
+      assert.equal(posted.summary.hash, nurbsArtifactSummary(posted.entries).hash);
+      assert.equal(posted.validation.ok, true);
+      assert.equal(rt.project.artifacts["nurbs-lite"].length, 1);
+      assert.equal(rt.nurbsLite().length, 1);
+      assert.equal(rt.reviewAuditEvents().length, 0);
+      assert.equal(rt.project.artifacts["review-audit"], undefined);
+
+      const postSurface = await fetch(`${base}/api/nurbs/eval`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: surfaceRef, samplesU: 3, samplesV: 3 }),
+      }).then((r) => r.json());
+      assert.equal(postSurface.ok, true);
+      assert.equal(postSurface.entries.length, 2);
+      assert.equal(postSurface.entries[1].id, "nurbs_0002");
+      assert.equal(postSurface.summary.models, 2);
+      assert.equal(postSurface.summary.curves, 1);
+      assert.equal(postSurface.summary.surfaces, 1);
+
+      const postCube = await fetch(`${base}/api/nurbs/eval`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: cube }),
+      }).then((r) => r.json());
+      assert.equal(postCube.ok, true);
+      assert.equal(postCube.entries.length, 3);
+      assert.equal(postCube.entries[2].id, "nurbs_0003");
+      assert.equal(postCube.entries[2].kind, "subd");
+      assert.equal(postCube.entries[2].mesh.faces.length, 24);
+      assert.equal(postCube.summary.models, 3);
+      assert.equal(postCube.summary.subd, 1);
+      assert.equal(postCube.validation.ok, true);
+
+      const listed = await fetch(`${base}/api/nurbs`).then((r) => r.json());
+      assert.equal(listed.ok, true);
+      assert.equal(listed.entries.length, 3);
+      assert.equal(listed.summary.hash, postCube.summary.hash);
+      assert.equal(listed.validation.ok, true);
+      const csvRes = await fetch(`${base}/api/export/nurbs.csv`);
+      const csvText = await csvRes.text();
+      assert.equal(csvText, nurbsToCSV(listed.entries));
+      assert.equal(csvText.trimEnd().split("\n").length, 4);
+      assert.equal(csvText.split("\n")[0], "id,kind,name,degree,control_points,points,faces,bounds_min,bounds_max");
+
+      const state = await fetch(`${base}/api/state`).then((r) => r.json());
+      assert.equal(state.artifacts["nurbs-lite"], undefined);
+      assert.equal(state.nurbsLite.ok, undefined);
+      assert.equal(state.nurbsLite.models, 3);
+      assert.equal(state.nurbsLite.curves, 1);
+      assert.equal(state.nurbsLite.surfaces, 1);
+      assert.equal(state.nurbsLite.subd, 1);
+      assert.equal(state.nurbsLite.hash, postCube.summary.hash);
+      assert.equal(Array.isArray(state.nurbsLite.entries), false);
+      assert.ok(!JSON.stringify(state.nurbsLite).includes("points"));
+      assert.ok(!JSON.stringify(state.artifacts).includes("nurbs-lite"));
+
+      const toolEval = await rt.runTool("selm.nurbs.eval", { models: [curveRef, arcRef], count: 5 });
+      assert.equal(toolEval.ok, true);
+      assert.equal(toolEval.added, 2);
+      assert.equal(toolEval.entries.length, 5);
+      assert.equal(toolEval.entries[3].id, "nurbs_0004");
+      assert.equal(toolEval.entries[4].id, "nurbs_0005");
+      assert.equal(toolEval.summary.models, 5);
+      assert.equal(toolEval.summary.curves, 3);
+      assert.equal(toolEval.validation.ok, true);
+      assert.deepEqual(toolEval.defaults, NURBS_DEFAULTS);
+      assert.equal(toolEval.honestyNotes.length, 3);
+      const badTool = await rt.runTool("selm.nurbs.eval", { model: { kind: "subd", vertices: [[0, 0, 0]], faces: [] } });
+      assert.equal(badTool.ok, false);
+      assert.ok(badTool.issues.length >= 1);
+      const noInputTool = await rt.runTool("selm.nurbs.eval", {});
+      assert.equal(noInputTool.ok, false);
+      const limitTool = await rt.runTool("selm.nurbs.eval", { model: curveRef, count: 5, maxModels: 5 });
+      assert.equal(limitTool.ok, false);
+      assert.ok(limitTool.issues.some((i) => i.includes("maxModels")));
+      assert.equal(rt.nurbsLite().length, 5);
+      const listTool = await rt.runTool("selm.nurbs.list");
+      assert.equal(listTool.ok, true);
+      assert.equal(listTool.format, "summary");
+      assert.equal(listTool.entries.length, 5);
+      assert.equal(listTool.summary.models, 5);
+      assert.equal(listTool.validation.ok, true);
+      assert.deepEqual(listTool.defaults, NURBS_DEFAULTS);
+      assert.equal(listTool.honestyNotes.length, 3);
+      const listCsvTool = await rt.runTool("selm.nurbs.list", { format: "csv" });
+      assert.equal(listCsvTool.ok, true);
+      assert.equal(listCsvTool.format, "csv");
+      assert.equal(listCsvTool.csv.trimEnd().split("\n").length, 6);
+      const listBadTool = await rt.runTool("selm.nurbs.list", { format: "xml" });
+      assert.equal(listBadTool.ok, false);
+      const clearTool = await rt.runTool("selm.nurbs.clear");
+      assert.equal(clearTool.ok, true);
+      assert.equal(clearTool.cleared, 5);
+      assert.deepEqual(clearTool.entries, []);
+      assert.equal(clearTool.summary.models, 0);
+      assert.equal(clearTool.summary.hash, emptySummary.hash);
+      assert.equal(clearTool.validation.ok, true);
+      assert.deepEqual(rt.project.artifacts["nurbs-lite"], []);
+
+      const postAgain = await fetch(`${base}/api/nurbs/eval`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: curveRef, count: 5 }),
+      }).then((r) => r.json());
+      assert.equal(postAgain.ok, true);
+      assert.equal(postAgain.entries.length, 1);
+      assert.equal(postAgain.entries[0].id, "nurbs_0001");
+      const del = await fetch(`${base}/api/nurbs`, { method: "DELETE" });
+      assert.equal(del.status, 200);
+      const delData = await del.json();
+      assert.equal(delData.ok, true);
+      assert.equal(delData.cleared, 1);
+      assert.equal(delData.summary.models, 0);
+      assert.equal(delData.summary.hash, emptySummary.hash);
+      assert.equal(rt.nurbsLite().length, 0);
+      const delEmpty = await fetch(`${base}/api/nurbs`, { method: "DELETE" }).then((r) => r.json());
+      assert.equal(delEmpty.cleared, 0);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  } finally {
+    await rm(rt.dataDir, { recursive: true, force: true });
+  }
 });

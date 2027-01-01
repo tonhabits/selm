@@ -47,6 +47,7 @@ import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.j
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { STEP_IMPORT_DEFAULTS, STEP_IMPORT_HONESTY_NOTES, importStep, stepImportSummary, stepImportToCSV, validateStepImport } from "../core/step-import.js";
+import { NURBS_DEFAULTS, NURBS_HONESTY_NOTES, evaluateNurbs, nurbsToCSV, validateNurbsArtifact, nurbsArtifactSummary } from "../core/nurbs-lite.js";
 import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
@@ -651,6 +652,96 @@ export function buildTools(runtime) {
     const res = runtime.clearStepImports();
     const summary = stepImportSummary(res.products);
     return { ok: true, cleared: res.cleared, products: res.products, summary, defaults: { ...STEP_IMPORT_DEFAULTS }, honestyNotes: STEP_IMPORT_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.nurbs.eval", "Evaluate NURBS curve/surface or Catmull-Clark 1-level quad SubD model(s) into project.artifacts[\"nurbs-lite\"]; lite deterministic evaluator, tanpa trimming/boolean/fillet/.3dm/IGES/viewer 3D.", {
+    type: "object",
+    properties: {
+      model: { type: "object" },
+      models: { type: "array", items: { type: "object" } },
+      count: { type: "number" },
+      samplesU: { type: "number" },
+      samplesV: { type: "number" },
+      levels: { type: "number" },
+      maxDegree: { type: "number" },
+      maxControlPoints: { type: "number" },
+      maxKnots: { type: "number" },
+      maxSamples: { type: "number" },
+      maxFaces: { type: "number" },
+      maxModels: { type: "number" },
+      maxLevels: { type: "number" },
+    },
+  }, async (args = {}) => {
+    const models = Array.isArray(args.models) ? args.models : (args.model !== undefined ? [args.model] : []);
+    if (!models.length) {
+      const issues = ["model or models is required"];
+      return { ok: false, error: issues.join("; "), issues, summary: { ok: false, models: 0, hash: "0".repeat(NURBS_DEFAULTS.hashLen) } };
+    }
+    const opts = {};
+    for (const key of ["count", "samplesU", "samplesV", "levels", "maxDegree", "maxControlPoints", "maxKnots", "maxSamples", "maxFaces", "maxModels", "maxLevels"]) {
+      if (args[key] !== undefined && args[key] !== null && args[key] !== "") opts[key] = num(args[key], NURBS_DEFAULTS[key]);
+    }
+    const evaluated = models.map((model, index) => ({ ...evaluateNurbs(model, opts), index }));
+    const failed = evaluated.filter((r) => !r.ok);
+    if (failed.length) {
+      const issues = failed.flatMap((r) => r.issues.map((msg) => (models.length > 1 ? `model ${r.index}: ${msg}` : msg)));
+      return { ok: false, error: issues.join("; "), issues, summary: { ok: false, models: models.length, evaluated: 0, hash: "0".repeat(NURBS_DEFAULTS.hashLen) } };
+    }
+    const existing = runtime.nurbsLite();
+    let nextNum = existing.reduce((max, e) => {
+      const m = /^nurbs_(\d+)$/.exec(String(e?.id || ""));
+      return m ? Math.max(max, Number(m[1])) : max;
+    }, 0) + 1;
+    const added = evaluated.map((r, i) => ({
+      id: `nurbs_${String(nextNum + i).padStart(4, "0")}`,
+      kind: r.kind,
+      name: r.name,
+      summary: r.summary,
+      points: r.points,
+      ...(r.mesh ? { mesh: r.mesh } : {}),
+    }));
+    const all = [...existing, ...added];
+    const validation = validateNurbsArtifact(all, opts);
+    if (!validation.ok) {
+      const issues = validation.issues;
+      return { ok: false, error: issues.join("; "), issues, summary: nurbsArtifactSummary(existing, opts), validation };
+    }
+    runtime.setNurbsLite(all);
+    const summary = nurbsArtifactSummary(all, opts);
+    return {
+      ok: true, added: added.length, entries: all, summary, validation,
+      defaults: { ...NURBS_DEFAULTS }, honestyNotes: NURBS_HONESTY_NOTES.slice(),
+    };
+  });
+
+  add("selm.nurbs.list", "List evaluated NURBS/SubD entries stored in project.artifacts[\"nurbs-lite\"] as summary JSON or CSV (format=summary|csv).", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const entries = runtime.nurbsLite();
+    const summary = nurbsArtifactSummary(entries);
+    const validation = validateNurbsArtifact(entries);
+    const ok = validation.ok;
+    if (format === "csv") {
+      return { ok, format: "csv", csv: nurbsToCSV(entries), summary, validation, defaults: { ...NURBS_DEFAULTS }, honestyNotes: NURBS_HONESTY_NOTES.slice() };
+    }
+    return { ok, format: "summary", entries, summary, validation, defaults: { ...NURBS_DEFAULTS }, honestyNotes: NURBS_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.nurbs.clear", "Clear evaluated NURBS/SubD entries from project.artifacts[\"nurbs-lite\"].", {
+    type: "object", properties: {},
+  }, async () => {
+    const res = runtime.clearNurbsLite();
+    const summary = nurbsArtifactSummary(res.entries);
+    const validation = validateNurbsArtifact(res.entries);
+    return {
+      ok: true, cleared: res.cleared, entries: res.entries, summary, validation,
+      defaults: { ...NURBS_DEFAULTS }, honestyNotes: NURBS_HONESTY_NOTES.slice(),
+    };
   });
 
   add("selm.pdf.export", "Export the design as a deterministic PDF 1.4 drawing set (wireframe schematic) in root JS, or return a summary; format=pdf returns base64 bytes.", {

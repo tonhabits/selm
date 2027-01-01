@@ -556,7 +556,25 @@
                         <button class="btn primary small" id="btn-bcf-build">Build BCF summary</button>
                         <a class="btn ghost small" id="link-bcf-export" href="/api/export/bcf" download>selm-issues.bcf</a>
                       </div>
-                      <div class="hint">GUID topik turunan sha256 dari kunci topik, bukan GUID IFC · id elemen SELM ditulis di atribut IfcGuid (pemetaan lite, bukan IFC GlobalId) · tanpa snapshot PNG, tanpa komentar bertingkat, tanpa import BCF. Zip store-only; topik dari clash AABB dan sheet review cleared.</div>
+                      <div class="hint">GUID topik turunan sha256 dari kunci topik, bukan GUID IFC · id elemen SELM ditulis di atribut IfcGuid (pemetaan lite, bukan IFC GlobalId) · tanpa snapshot PNG, tanpa komentar bertingkat; impor BCF lite ada di kartu Impor BCF. Zip store-only; topik dari clash AABB dan sheet review cleared.</div>
+                    </div>
+                  </div>
+                  <div class="m5-basis-card" id="m5-bcfimport">
+                    <div class="panel-title">Impor BCF / komentar lite <span id="bcfimport-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="bcfimport-summary" class="hint">—</div>
+                      <div id="bcfimport-list"></div>
+                      <div class="insp-actions">
+                        <input type="file" id="bcfimport-file" accept=".bcf" class="input small">
+                        <button class="btn primary small" id="btn-bcf-import">Impor .bcf</button>
+                        <button class="btn ghost small" id="btn-bcf-import-clear">Clear</button>
+                        <a class="btn ghost small" id="link-bcfimport-csv" href="/api/export/bcf-import.csv" download>selm-bcf-import.csv</a>
+                      </div>
+                      <div id="bcfimport-honesty" class="hint">
+                        <div>1. Hanya zip store-only: bcf.version, markup.bcf dan viewpoint.bcfv teks; tanpa snapshot PNG/bitmap, DocumentReference, atau federasi IFC.</div>
+                        <div>2. Komentar dibaca datar tanpa threading dan tanpa status workflow BCF penuh.</div>
+                        <div>3. Bukan BCF API server/cloud sync dan tidak menulis balik berkas .bcf.</div>
+                      </div>
                     </div>
                   </div>
                   <div class="m5-basis-card" id="m5-viewer">

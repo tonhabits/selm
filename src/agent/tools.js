@@ -51,6 +51,7 @@ import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGr
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
 import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } from "../core/clash.js";
 import { BCF_DEFAULTS, BCF_HONESTY_NOTES, bcfFromDesign, bcfSummary, validateBcf } from "../core/bcf.js";
+import { BCF_IMPORT_DEFAULTS, BCF_IMPORT_HONESTY_NOTES, importBcf, bcfImportSummary, bcfImportToCSV, validateBcfImport } from "../core/bcf-import.js";
 import { VIEWPOINT_DEFAULTS, VIEWPOINT_HONESTY_NOTES, viewpointFromDesign, viewpointsSummary, validateViewpoints, measureDistance, measureAngle, measuresSummary, validateMeasures } from "../core/viewpoint-measure.js";
 import { RULE_DEFAULTS, RULE_HONESTY_NOTES, ruleChecks, rulesSummary, ruleCheckToCSV, validateRuleCheck } from "../core/rule-check.js";
 import { IDS_DEFAULTS, IDS_HONESTY_NOTES, IDS_RULES, idsCheck, idsSummary, idsToCSV, validateIds } from "../core/ids-lite.js";
@@ -731,6 +732,71 @@ export function buildTools(runtime) {
       honestyNotes: BCF_HONESTY_NOTES.slice(),
       validation,
     };
+  });
+
+  add("selm.bcf.import", "Import a store-only BCF 2.1 lite zip (bcf.version + <guid>/markup.bcf + viewpoint.bcfv text) into project.artifacts[\"bcf-import\"]; flat comments only, no PNG snapshots/DocumentReference/IFC federation. format=summary|csv.", {
+    type: "object",
+    properties: {
+      bytesBase64: { type: "string" },
+      format: { type: "string", enum: ["summary", "csv"] },
+      maxTopics: { type: "number" },
+      maxComments: { type: "number" },
+    },
+    required: ["bytesBase64"],
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const raw = typeof args.bytesBase64 === "string" ? args.bytesBase64.trim() : "";
+    if (!raw) return { ok: false, error: "bytesBase64 is required", issues: ["bytesBase64 is required"] };
+    const opts = {};
+    if (args.maxTopics !== undefined && args.maxTopics !== null && args.maxTopics !== "") opts.maxTopics = num(args.maxTopics, BCF_IMPORT_DEFAULTS.maxTopics);
+    if (args.maxComments !== undefined && args.maxComments !== null && args.maxComments !== "") opts.maxComments = num(args.maxComments, BCF_IMPORT_DEFAULTS.maxComments);
+    const bytes = Buffer.from(raw, "base64");
+    if (!bytes.length) return { ok: false, error: "bytesBase64 is empty", issues: ["bytesBase64 is empty"] };
+    const result = importBcf(bytes, opts);
+    if (!result.ok) {
+      const issues = result.issues.length ? result.issues : ["BCF import failed"];
+      return { ok: false, error: issues.join("; "), issues, summary: result.summary };
+    }
+    const validation = validateBcfImport(result, opts);
+    if (!validation.ok) {
+      return { ok: false, error: validation.issues.join("; "), issues: validation.issues, summary: result.summary, validation };
+    }
+    runtime.setBcfImports(result.topics);
+    const base = {
+      ok: true, format, summary: result.summary, topics: result.topics, validation,
+      defaults: { ...BCF_IMPORT_DEFAULTS }, honestyNotes: BCF_IMPORT_HONESTY_NOTES.slice(),
+    };
+    if (format === "csv") return { ...base, csv: bcfImportToCSV(result.topics) };
+    return base;
+  });
+
+  add("selm.bcf.imports", "List imported BCF topics/comments stored in project.artifacts[\"bcf-import\"] as summary JSON or CSV (format=summary|csv).", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const topics = runtime.bcfImports();
+    const summary = bcfImportSummary(topics);
+    const validation = validateBcfImport({ ok: true, topics, summary, issues: [] });
+    const ok = summary.ok && validation.ok;
+    if (format === "csv") {
+      return { ok, format: "csv", csv: bcfImportToCSV(topics), summary, validation, defaults: { ...BCF_IMPORT_DEFAULTS }, honestyNotes: BCF_IMPORT_HONESTY_NOTES.slice() };
+    }
+    return { ...summary, ok, format: "summary", summary, topics, validation, defaults: { ...BCF_IMPORT_DEFAULTS }, honestyNotes: BCF_IMPORT_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.bcf.imports.clear", "Clear imported BCF topics/comments from project.artifacts[\"bcf-import\"].", {
+    type: "object", properties: {},
+  }, async () => {
+    const res = runtime.clearBcfImports();
+    const summary = bcfImportSummary(res.topics);
+    return { ok: true, cleared: res.cleared, topics: res.topics, summary, defaults: { ...BCF_IMPORT_DEFAULTS }, honestyNotes: BCF_IMPORT_HONESTY_NOTES.slice() };
   });
 
   add("selm.viewpoint.save", "Save a deterministic orthogonal viewpoint (az/el/zoom) for the current design into project artifacts; optional elements/title/key.", {

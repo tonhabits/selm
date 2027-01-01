@@ -1550,6 +1550,8 @@ function initInspector() {
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
     if (e.target.closest?.("#btn-bcf-build")) { loadBcfCard(true); return; }
+    if (e.target.closest?.("#btn-bcf-import")) { importBcfFile(); return; }
+    if (e.target.closest?.("#btn-bcf-import-clear")) { clearBcfImports(); return; }
     if (e.target.closest?.("#btn-vp-save")) { saveViewpoint(); return; }
     if (e.target.closest?.("#btn-measure-distance")) { setMeasureMode("distance"); return; }
     if (e.target.closest?.("#btn-measure-angle")) { setMeasureMode("angle"); return; }
@@ -2450,6 +2452,7 @@ function renderBasis() {
   loadSteelConnCard(false);
   loadClashCard(false);
   loadBcfCard(false);
+  loadBcfImportCard(false);
   loadViewerCard(false);
   loadRuleCheckCard(false);
   loadIdsCard(false);
@@ -2821,13 +2824,70 @@ async function loadBcfCard(report) {
     const s = data.summary || {};
     host.innerHTML = `<div class="m5-basis-list">
       <div class="b-item"><b>${esc(s.topics ?? 0)}</b> topik · ${esc(s.viewpoints ?? 0)} viewpoint · ${esc(s.entries ?? 0)} entri zip · ${esc(s.bytesLength ?? 0)} B · hash ${esc(s.hash || "—")}${s.truncated ? " · TRUNCATED (maxTopics)" : ""}</div>
-      <div class="b-item">GUID topik turunan sha256 dari kunci topik, bukan GUID IFC · id elemen SELM ditulis di atribut IfcGuid (pemetaan lite, bukan IFC GlobalId) · tanpa snapshot PNG, tanpa komentar bertingkat, tanpa import BCF.</div>
+      <div class="b-item">GUID topik turunan sha256 dari kunci topik, bukan GUID IFC · id elemen SELM ditulis di atribut IfcGuid (pemetaan lite, bukan IFC GlobalId) · tanpa snapshot PNG, tanpa komentar bertingkat; impor BCF lite ada di kartu Impor BCF.</div>
     </div>`;
     const meta = $("bcf-meta");
     if (meta) meta.textContent = `${s.topics ?? 0} topik · ${s.hash || "—"}`;
     if (report) toast(`BCF: ${s.topics ?? 0} topik · ${s.bytesLength ?? 0} B · hash ${s.hash}`, "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">BCF: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadBcfImportCard(report) {
+  const host = $("bcfimport-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/bcf/imports");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Impor BCF gagal");
+    state.bcfImportData = data;
+    const s = data.summary || {};
+    const topics = Array.isArray(data.topics) ? data.topics : [];
+    const valid = data.validation?.ok ? "OK" : "GAGAL";
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.topics ?? 0)}</b> topik · ${esc(s.comments ?? 0)} komentar · ${esc(s.viewpoints ?? 0)} viewpoint · hash ${esc(s.hash || "—")}${s.truncated ? " · TRUNCATED" : ""} · validasi ${valid}</div>
+      <div class="b-item">Impor BCF lite: hanya zip store-only markup.bcf/viewpoint.bcfv teks tanpa snapshot PNG/bitmap, DocumentReference, atau federasi IFC; komentar datar tanpa threading dan tanpa status workflow BCF penuh; bukan BCF API server/cloud sync dan tidak menulis balik .bcf.</div>
+    </div>`;
+    const list = $("bcfimport-list");
+    if (list) {
+      list.innerHTML = topics.length
+        ? topics.map((t) => `<div class="b-item"><b>${esc(t.guid)}</b> ${esc(t.title || "")} · ${esc(t.topicStatus || "")}/${esc(t.topicType || "")} · ${esc((t.comments || []).length)} komentar${t.viewpoint && t.viewpoint.present ? " · viewpoint" : ""}</div>`).join("")
+        : '<div class="hint">Belum ada topik BCF diimpor.</div>';
+    }
+    const meta = $("bcfimport-meta");
+    if (meta) meta.textContent = `${s.topics ?? 0} topik · ${s.comments ?? 0} komentar`;
+    if (report) toast(`Impor BCF: ${s.topics ?? 0} topik · ${s.comments ?? 0} komentar · hash ${s.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Impor BCF: ${esc(err.message)}</div>`;
+  }
+}
+
+async function importBcfFile() {
+  const input = $("bcfimport-file");
+  const file = input?.files?.[0];
+  if (!file) { toast("Pilih berkas .bcf dulu", "err"); return; }
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    const bytesBase64 = btoa(binary);
+    const data = await api("/api/bcf/import", { method: "POST", body: JSON.stringify({ bytesBase64 }) });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Impor BCF gagal");
+    await loadBcfImportCard(false);
+    toast(`Impor BCF: ${data.summary?.topics ?? 0} topik · ${data.summary?.comments ?? 0} komentar`, "ok");
+  } catch (err) {
+    toast(`Impor BCF: ${err.message}`, "err");
+  }
+}
+
+async function clearBcfImports() {
+  try {
+    const data = await api("/api/bcf/imports", { method: "DELETE" });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Clear impor BCF gagal");
+    await loadBcfImportCard(false);
+    toast(`Impor BCF dibersihkan (${data.cleared ?? 0} topik)`, "ok");
+  } catch (err) {
+    toast(`Impor BCF: ${err.message}`, "err");
   }
 }
 

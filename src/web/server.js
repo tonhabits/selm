@@ -20,6 +20,7 @@ import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeTo
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
 import { findClashes, clashSummary, clashToCSV, clashBoxes } from "../core/clash.js";
 import { bcfFromDesign, bcfSummary } from "../core/bcf.js";
+import { bcfImportSummary, bcfImportToCSV, validateBcfImport } from "../core/bcf-import.js";
 import { VIEWPOINT_DEFAULTS, viewpointFromDesign, viewpointsSummary, validateViewpoints, measureDistance, measureAngle, measuresSummary, measuresToCSV, validateMeasures } from "../core/viewpoint-measure.js";
 import { ruleChecks, rulesSummary, ruleCheckToCSV } from "../core/rule-check.js";
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV } from "../core/diff-designs.js";
@@ -212,6 +213,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const schedule = runtime.ensureSchedule();
         const stateArtifacts = { ...runtime.project.artifacts };
         delete stateArtifacts["schedule-links"];
+        delete stateArtifacts["bcf-import"];
         return sendJson(res, 200, {
           project: runtime.project.name,
           summary: designSummary(runtime.project.design),
@@ -219,6 +221,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           artifacts: stateArtifacts,
           schedule,
           scheduleLinks: scheduleLinkSummary(schedule, runtime.scheduleLinks()),
+          bcfImports: bcfImportSummary(runtime.bcfImports()),
           baseline: runtime.project.baseline || null,
           sheetReview: normalizeReview(runtime.project.sheetReview),
           sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
@@ -755,6 +758,50 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           "content-length": bytes.length,
         });
         return res.end(bytes);
+      }
+
+      if (req.method === "GET" && path === "/api/bcf/imports") {
+        const topics = runtime.bcfImports();
+        const summary = bcfImportSummary(topics);
+        const validation = validateBcfImport({ ok: true, topics, summary, issues: [] });
+        return sendJson(res, 200, { ok: summary.ok && validation.ok, summary, topics, validation });
+      }
+
+      if (req.method === "POST" && path === "/api/bcf/import") {
+        let raw;
+        try {
+          raw = await readBodyLimited(req, 8 * 1024 * 1024);
+        } catch (e) {
+          if (e.code === "TOO_LARGE") return sendJson(res, 413, { ok: false, error: "Body too large (max 8 MB)" });
+          throw e;
+        }
+        let body;
+        try {
+          body = JSON.parse(raw || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        let result;
+        try {
+          result = await runtime.runTool("selm.bcf.import", body || {});
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+        if (!result.ok) {
+          return sendJson(res, 400, { ok: false, error: result.error || "BCF import failed", issues: result.issues || [], summary: result.summary });
+        }
+        return sendJson(res, 200, { ok: true, summary: result.summary, topics: result.topics, validation: result.validation });
+      }
+
+      if (req.method === "DELETE" && path === "/api/bcf/imports") {
+        const clearedRes = runtime.clearBcfImports();
+        return sendJson(res, 200, { ok: true, cleared: clearedRes.cleared, summary: bcfImportSummary(clearedRes.topics) });
+      }
+
+      if (req.method === "GET" && path === "/api/export/bcf-import.csv") {
+        const csv = bcfImportToCSV(runtime.bcfImports());
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-bcf-import.csv"', "cache-control": "no-store" });
+        return res.end(csv);
       }
 
       if (req.method === "GET" && path === "/api/viewpoints") {

@@ -16,6 +16,10 @@
 
 *Animasi alur **design → sheets** (GIF 6 dtk, 720×450, ±4,2 MB): 2D Plan → 3D Model → A3 sheet index → A3 axonometric → A3 floor plan — semuanya dari design graph deterministik yang sama (tangkapan `selm-gui` + plot PDF A3 Rust; tanpa GPU/cloud).*
 
+<video controls muted loop playsinline width="720" src="docs/assets/selm-turntable.mp4"></video>
+
+*Klip pendek **turntable orbit** (`docs/assets/selm-turntable.mp4`, 169 KB, MP4 — render PBR Rust deterministik dari demo house; fallback tautan: [selm-turntable.mp4](docs/assets/selm-turntable.mp4)).*
+
 ## Kenapa "no slop"?
 
 Semua output geometri berasal dari **kernel parametrik deterministik** (dinding, ruang, kolom, balok, tangga, atap, jalan, layout rumah) yang dihitung dengan matematika eksak dalam milimeter. Model neural tidak pernah "mengarang" bentuk 3D: ia hanya menghasilkan **DSL** yang dikompilasi, divalidasi, dan diverifikasi. Jika DSL tidak valid, output ditolak.

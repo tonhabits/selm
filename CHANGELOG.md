@@ -1,7 +1,15 @@
 ## Unreleased — dokumentasi visual README: screenshot UI deterministik + GIF alur design → sheets — 2027-01-01
 
-- **Dokumentasi visual (arahan owner 1 Jan 2027 14:44 UTC)**: `README.md` menambah bagian **Media** dengan screenshot UI deterministik (`docs/assets/selm-ui.png`, 1280×800, 341.877 B — `selm-gui` tab 2D Plan demo house) dan animasi GIF alur **design → sheets** (`docs/assets/selm-design-to-sheets.gif`, 720×450, 6 dtk, 4.231.677 B ≤ 5 MB — 2D Plan → 3D Model → A3 sheet index → A3 axonometric → A3 floor plan dari design graph deterministik yang sama; sumber `deterministic/benchmarks/rust/gui-plan.png`, `gui-3d.png`, `plot-demo-a3-index-p0.png`, `plot-demo-a3-set-p1.png`, `plot-demo-a3-set-p0.png`).
+- **Dokumentasi visual (arahan owner 1 Jan 2027 14:44 UTC; menutup issue #131)**: `README.md` + `deterministic/README.md` menambah bagian **Media** dengan **visual** screenshot UI deterministik (`docs/assets/selm-ui.png`, 1280×800, 341.877 B — `selm-gui` tab 2D Plan demo house), **animasi** GIF alur **design → sheets** (`docs/assets/selm-design-to-sheets.gif`, 720×450, 6 dtk, 4.231.677 B ≤ 5 MB — 2D Plan → 3D Model → A3 sheet index → A3 axonometric → A3 floor plan dari design graph deterministik yang sama; sumber `deterministic/benchmarks/rust/gui-plan.png`, `gui-3d.png`, `plot-demo-a3-index-p0.png`, `plot-demo-a3-set-p1.png`, `plot-demo-a3-set-p0.png`), dan **audiovisual** klip pendek turntable orbit (`docs/assets/selm-turntable.mp4`, 169 KB — `deterministic/benchmarks/rust/renders/demo-orbit-turntable.mp4`); embed langsung path repo relatif + fallback tautan.
 - Docs-only (tanpa perubahan kode); `git diff --check` bersih; root tetap **261/261**.
+## Unreleased — run reviewer HOME-6 kedelapanbelas: tanpa PR baru (issue #131 masih terbuka), gate penuh main 6411071 (261/261 + 62/62 VERIFY_OK) + probe web /api/plan/recognition 404 — 2027-01-01 22:52 WIB / 15:52 UTC reviewer HOME-6
+
+- PR merged baru: tidak ada sejak §137 (terakhir #130, merge 7f00356). 0 PR terbuka; 1 issue terbuka = #131 (README tanpa aset visual, 0 komentar, belum ada PR perbaikan); rilis latest v1.44.0-deterministic (60 aset); increment 1 siklus 9 belum dikerjakan.
+- Gate penuh di 6411071: root npm test 261/261 pass (108,6 dtk); deterministic/scripts/verify.sh 62/62 pass (74,8 dtk) → scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, native rust di-skip, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli --version SELM Deterministic 1.44.0; git diff --check bersih.
+- Probe web main 1.44.0 (port 47961, dimatikan): GET / 200 69.730 B; m5-nurbs 1×; m5-planrecognize 0×; POST + GET /api/plan/recognition → 404 not found (endpoint + UI increment 1 belum ada).
+- Konfirmasi increment 1 belum ada: src/core/plan-recognition.js dan tests/plan-recognition.test.js tidak ada (root tetap 261 tes).
+- Konfirmasi issue #131 masih valid: docs/assets belum ada; README.md + deterministic/README.md 0 embed media nyata.
+- Housekeeping: 0 proses web tersisa; /data 71% (5,8 GiB bebas). Audit §138 di docs/audit-2026-12.md. Jujur: docs-only; cargo 17/17 tidak dijalankan lokal; audit rilis lama tidak diulang.
 
 ## Unreleased — audit arsip rilis v1.39.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-01 22:50 WIB / 15:50 UTC reviewer HOME-6
 

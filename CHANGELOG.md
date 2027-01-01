@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 ## 1.43.0 — RILIS v1.43.0-deterministic: impor STEP AP214 lite (60 aset + 4/4 .sha256 + smoke GUI arsip) — 2027-01-01
 
 - **Produk utama CAD/BIM lokal-first deterministik**: rilis **`v1.43.0-deterministic`** terbit — tag/commit `19bf755`, published **2027-01-01T09:02:10Z**, workflow `53116612197` success (job `ubuntu-22.04 archive` 4m11s, `windows-latest archive` 3m10s, `Companion assets (52 files)` 15s).
@@ -8,7 +7,6 @@
 - **Bump 1.43.0 + docs**: bump seragam package/Cargo.toml/Cargo.lock 6 crate `selm-*`/CLI/MCP/web/recovery/GUI/scripts/rust-validation/tests/launcher-docs; `launcher/manifest.json` latest 1.43.0 + entry baru `releasedAt` `2027-01-01T09:02:10Z`; `docs/release-notes/v1.43.0.md` status released + Bukti rilis; docs sinkron README, deterministic README, loop-notes, portfolio, rust-app, replacement-matrix, roadmap (root+deterministic), reference-parity, replace-all-matrix, COMPETITORS, spec `docs/step-import.md` status increment 1–5b + §6 checklist + §7 bukti 5a/5b; verifikasi bump `tests/launcher.test.js` 8/8, `deterministic/scripts/verify.sh` `VERIFY_OK` (`EVIDENCE_OK version=1.43.0 renders=10 gui=22 dwg=31/37`), `RELEASE_ASSETS_OK count=52`, CLI `SELM Deterministic 1.43.0`.
 - **Sinkron:** workflow `sync-release-assets.yml` (`tag=v1.43.0-deterministic`, `ref=main`, `update_body=true`) — 52/52 pendamping digest == main final 0 mismatch, body exact == `docs/release-notes/v1.43.0.md`; rilis lama v1.42.0/v1.41.0/v1.40.0/v1.39.0/v1.38.0/v1.37.0 tetap 60 aset dengan `CHANGELOG.md` disinkronkan manual.
 - Jujur: impor STEP lite subset faceted B-rep tanpa NURBS/B-rep analitik/IGES/assembly transform/warna/layer AP214/material/PSet, unit mm wajib, artifact lokal tidak mengubah design graph/takeoff dan tidak menulis balik STEP — bukan STEP AP214 penuh; UI diverifikasi wiring + runtime/HTTP probe bukan e2e browser headless; root `npm test` 256/256 dan cargo 17/17 tidak dijalankan ulang lokal di 5a/5b (tidak ada perubahan logika; hanya string versi/docs/manifest).
-=======
 ## Unreleased — run reviewer HOME-6: gate main `a1bcd72` (npm test 256/256 + verify.sh 62/62 VERIFY_OK) + rilis `v1.43.0-deterministic` 60 aset/4/4 `.sha256` cocok; temuan drift 5b — 2027-01-01 16:07 WIB / 09:07 UTC reviewer HOME-6
 
 - PR merged baru: #118 (isi 3c5df3c, merge 19bf755, merged 08:57:02Z) sudah dicatat §112; commit docs-only `a1bcd72` (09:05:38Z). 0 PR terbuka; 0 issue terbuka.
@@ -20,7 +18,6 @@
 ## Unreleased — verifikasi PR #118 bump 1.43.0 + docs rilis STEP AP214 import lite (increment 5a) PASS — 2027-01-01 16:12 WIB / 09:12 UTC reviewer HOME-6
 
 - PR #118 merged 19bf755 (isi 3c5df3c), diff 31 file +160/−62; versi seragam 1.43.0 (package/Cargo/CLI/manifest latest 1.43.0 + entry v1.43.0-deterministic, release notes v1.43.0 39 baris); release-assets --check 52; verify-evidence EVIDENCE_OK version=1.43.0; launcher 8/8; verify.sh (spawn server sendiri) deterministic 62/62 (134,5 dtk), web: SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0, VERIFY_OK. Baris verifikasi di docs/step-import.md + audit §112. Tidak ada temuan.
->>>>>>> origin/main
 
 ## 1.43.0 — impor STEP AP214 lite + bump versi 1.43.0 (increment 5a, target rilis v1.43.0-deterministic) — 2027-01-01
 

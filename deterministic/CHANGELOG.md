@@ -5,6 +5,15 @@
 - Docs sinkron: `README.md`, `deterministic/README.md`, `deterministic/docs/{loop-notes,portfolio,rust-app,replacement-matrix,roadmap}.md`, `docs/roadmap.md`, `docs/reference-parity.md`, `docs/replace-all-matrix.md`, `docs/COMPETITORS.md`, `docs/nurbs-subd-lite.md` status increment 1–5a + §6 centang root/verify + §7 bukti 5a.
 - Verifikasi bump: deterministic **62/62 pass** + `deterministic/scripts/verify.sh` **`VERIFY_OK`** (`EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37`); `tests/launcher.test.js` **8/8 pass**; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; `node deterministic/src/cli.js --version` = `SELM Deterministic 1.44.0`.
 - Tidak ada tag/rilis dibuat di 5a; rilis `v1.44.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` + sync body/pendamping dijadwalkan increment 5b. Jujur: hanya kurva/surface NURBS dasar + Catmull-Clark 1 level, tanpa trimming/boolean/fillet/SubD lanjutan, tanpa `.3dm`/IGES/NURBS STEP, tanpa viewer 3D/GPU, artifact lokal tidak mengubah design graph/takeoff — bukan modeler NURBS/SubD penuh; UI diverifikasi wiring + HTTP probe bukan e2e browser headless.
+## Unreleased — run reviewer HOME-6 kesebelas: gate penuh main a3da5d5 (deterministic 62/62 VERIFY_OK) + probe NURBS/SubD lite — 2027-01-01 19:29 WIB / 12:29 UTC reviewer HOME-6
+
+- deterministic/scripts/verify.sh: 62/62 pass (67,7 dtk), scripts syntax OK, web SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli.js --version SELM Deterministic 1.43.0.
+- Docs-only (audit §126); tanpa perubahan kode; cargo 17/17 tidak dijalankan lokal; tidak ada PR baru; rilis v1.44.0-deterministic (increment 5) belum ada.
+
+## Unreleased — run reviewer HOME-6 kesepuluh: gate penuh main 0f69efa (deterministic 62/62 VERIFY_OK) + probe NURBS/SubD lite — 2027-01-01 19:15 WIB / 12:15 UTC reviewer HOME-6
+
+- deterministic/scripts/verify.sh: 62/62 pass (66,4 dtk), scripts syntax OK, web SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52.
+- Docs-only (README heading NURBS increment 1–4 + audit §125); tidak ada perubahan kode; cargo 17/17 tidak dijalankan lokal; rilis v1.44.0-deterministic (increment 5) belum ada.
 
 ## Unreleased — verifikasi PR #126 NURBS/SubD lite increment 4 hardening + koreksi docs reference-parity — 2027-01-01 19:05 WIB / 12:05 UTC reviewer HOME-6
 

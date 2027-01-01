@@ -5,6 +5,21 @@
 - Docs sinkron: `README.md`, `deterministic/README.md`, `deterministic/docs/{loop-notes,portfolio,rust-app,replacement-matrix,roadmap}.md`, `docs/roadmap.md`, `docs/reference-parity.md`, `docs/replace-all-matrix.md`, `docs/COMPETITORS.md`, `docs/nurbs-subd-lite.md` status increment 1–5a + §6 centang root/verify + §7 bukti 5a.
 - Verifikasi bump: deterministic **62/62 pass** + `deterministic/scripts/verify.sh` **`VERIFY_OK`** (`EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37`); `tests/launcher.test.js` **8/8 pass**; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; `node deterministic/src/cli.js --version` = `SELM Deterministic 1.44.0`.
 - Tidak ada tag/rilis dibuat di 5a; rilis `v1.44.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` + sync body/pendamping dijadwalkan increment 5b. Jujur: hanya kurva/surface NURBS dasar + Catmull-Clark 1 level, tanpa trimming/boolean/fillet/SubD lanjutan, tanpa `.3dm`/IGES/NURBS STEP, tanpa viewer 3D/GPU, artifact lokal tidak mengubah design graph/takeoff — bukan modeler NURBS/SubD penuh; UI diverifikasi wiring + HTTP probe bukan e2e browser headless.
+## Unreleased — run reviewer HOME-6 kesebelas: tanpa PR baru, gate penuh main a3da5d5 (npm test 261/261, verify.sh 62/62 VERIFY_OK) + probe independen NURBS/SubD lite — 2027-01-01 19:29 WIB / 12:29 UTC reviewer HOME-6
+
+- Tidak ada PR merged baru sejak §125 (PR #126 `e89e85f` sudah PASS); `origin/main` tetap `a3da5d5`; 0 PR/0 issue terbuka; rilis latest `v1.43.0-deterministic`.
+- Gate penuh: root npm test 261/261 pass (120,1 dtk); deterministic/scripts/verify.sh 62/62 → scripts syntax OK, web SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli.js --version SELM Deterministic 1.43.0; git diff --check bersih.
+- Probe independen: hash terkunci cocok — cube 2d2409f0e6f6 (26 vertex/24 face), patch e73adc712b40 (15/8), artifactSummary kosong 48e97ea64168, kurva derajat 2 5 sampel 51e588ea456a; model invalid ok:false hash 000000000000 + isu degree/controlPoints.
+- Housekeeping: 0 proses web sisa; /data 69%. Temuan berulang non-blocking: drift aset pendamping CHANGELOG v1.43.0 (792.617 B vs main 816.177 B); gate verify.sh di deterministic/scripts/.
+- Jujur: docs-only (tanpa kode produksi); cargo 17/17 tidak dijalankan lokal; increment 5 bump 1.44.0 + rilis v1.44.0-deterministic belum ada. Audit §126.
+
+## Unreleased — run reviewer HOME-6 kesepuluh: gate penuh main 0f69efa (npm test 261/261, verify.sh 62/62 VERIFY_OK) + probe independen NURBS/SubD lite + housekeeping 13 server sisa — 2027-01-01 19:15 WIB / 12:15 UTC reviewer HOME-6
+
+- Tidak ada PR merged baru sejak §124 (PR #126 sudah PASS); main `0f69efa`; 0 PR/issue terbuka; rilis latest `v1.43.0-deterministic`.
+- Gate penuh: root npm test 261/261 pass (106,2 dtk); deterministic/scripts/verify.sh VERIFY_OK (62/62, EVIDENCE_OK version=1.43.0); release-assets --check count=52; cli.js --version SELM Deterministic 1.43.0.
+- Probe independen: hash NURBS terkunci cocok (curve_ref cd9333d934d5, arc_ref 441f68242a9f, cube 2d2409f0e6f6, patch e73adc712b40, quad 3d46edfcd565), invalid hash 000000000000, CSV header cocok, artifactSummary kosong 48e97ea64168; live server / 69.730 B urutan kartu stepimport<nurbs<pdfjs, POST /api/nurbs/eval 200 (nurbs_0001), POST invalid 400, CSV 122 B, /api/state hanya ringkasan nurbsLite, DELETE cleared:1.
+- Housekeeping: 13 proses web sisa probe dimatikan (0 tersisa); README baris 47 heading increment 1–3 → increment 1–4; /data 82% → 69%.
+- Jujur: docs-only (tanpa kode produksi); drift aset pendamping CHANGELOG v1.43.0 (792.617 B vs main 814.827 B) non-blocking; increment 5 bump 1.44.0 + rilis v1.44.0-deterministic belum ada. Audit §125.
 
 ## Unreleased — verifikasi PR #126 NURBS/SubD lite increment 4 hardening + koreksi docs reference-parity — 2027-01-01 19:05 WIB / 12:05 UTC reviewer HOME-6
 

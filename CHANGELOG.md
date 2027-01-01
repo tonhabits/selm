@@ -1,3 +1,8 @@
+## Unreleased — verifikasi independen PR #140 plan-recognition increment 4 hardening PASS (root 266/266) — 2027-01-02 07:10 WIB / 00:10 UTC reviewer HOME-6
+
+- PR #140 fix(plan-recognition) hardening merge fcf1aa4 (isi 3bfaf3c) terverifikasi PASS: diff 9 file +166/−9 termasuk src/core/plan-recognition.js +35/−2 (pointOnSegment/pointInPolygon/polygonContains; buang ruang bersarang sebelum maxRooms) + tests +134 + docs sinkron.
+- Probe independen cocok semua angka: nested poly rooms → 1 room 16 m² roomEntities 2 hash 2eb873789e8e; nested wall loops → 8 wall 1 room 16 m² hash 5bdb545e6f12; diagonal pair → length 5000 thickness 150 start [-60,45] end [2940,4045] hash 2079dca8725e; 5.7° → 2 single 3000 & 3014.962686; overlap 30% → 2 single; 1000 dalam 3000 → 1 pair; snap → start [0.5,75] end [1000,75] length 999.5 hash 4d829b564e71; closure first==last → 2 m² perimeter 6000 hash 6f5fae04b5c7; maxEntities:2 ok false; determinisme identik; tests 5/5 (4,7 dtk); root 266/266 (147,5 dtk). Audit §151.
+
 ## Unreleased — verifikasi PR #140 plan-recognition increment 4 hardening PASS (root 266/266) + run reviewer HOME-6 ketigapuluhdua (gate penuh `fcf1aa4`, `verify.sh` 62/62 `VERIFY_OK`) — 2027-01-02 08:05 WIB / 2027-01-01 23:05 UTC
 
 - **PR #140** `fix(plan-recognition): hardening ruang bersarang + kasus sudut + round-trip (increment 4)` merge `fcf1aa4` (isi `3bfaf3c`, 2027-01-01T21:48:46Z) terverifikasi PASS: diff 9 file +196/−14 (plan-recognition.js +37/−1, tests +134, docs sinkron roadmap/COMPETITORS/QUALITY/spec/README, CHANGELOG).

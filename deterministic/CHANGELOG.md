@@ -1,3 +1,12 @@
+## Unreleased — run reviewer HOME-6: verifikasi PR #108 (bump 1.42.0 + docs rilis, increment 5a) di main `cd01dbd` PASS + temuan gate `verify.sh` (server basi `:4581`) — 2027-01-01 13:0x WIB
+
+- **PR merged baru**: **#108** `chore(release): bump 1.42.0 + docs rilis impor BCF/komentar lite + audit trail review (increment 5a)` (isi `36990c0`, merge `cd01dbd`, 2027-01-01T05:57:11Z). 0 PR terbuka; issue terbuka = **#98**.
+- **Verifikasi di worktree bersih @ `cd01dbd`**: root `npm test` **251/251 pass, 0 fail** (132,3 dtk); `deterministic/scripts/verify.sh` → deterministic **62/62 pass**, `scripts syntax OK`, `EVIDENCE_OK version=1.42.0 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`** (native rust di-skip); `node deterministic/src/cli.js --version` `SELM Deterministic 1.42.0`; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; manifest `latest 1.42.0` + entri `1.42.0`; probe web port segar **5311** → `edition SELM Deterministic 1.42.0`. Tidak ada regresi.
+- **Temuan baru (non-blocking, gate)**: `deterministic/scripts/verify.sh:22` hanya `curl :4581` + assert prefix `SELM Deterministic` tanpa cek versi/proses — run ini dilayani proses basi `node src/cli.js web --port 4581` (pid 410678, `edition 1.33.0`). Usul: spawn server sendiri/port bebas atau assert `edition` == versi `package.json`, dan bersihkan proses web sisa. Dicek silang dengan probe `:5311` (1.42.0).
+- **Minor lama masih terbuka (§89/§93)**: response HTTP `POST /api/bcf/import` belum menyertakan `audit` ringkasan; `importBcf` → `summary.version` masih isi mentah `bcf.version`.
+- **Rilis 5b in-flight (bukan temuan)**: `v1.42.0-deterministic` dibuat 05:57:11Z, aset masih diunggah (8 per 06:05Z), workflow `53097758923` `queued`; target 60 aset + 4/4 `.sha256` + smoke GUI diverifikasi run 5b.
+- Rincian: `docs/audit-2026-12.md` §95. Docs-only, tanpa perubahan kode produksi dan tanpa bump versi.
+
 ## 1.42.0 — impor BCF/komentar lite + audit trail review lokal + bump versi 1.42.0 (increment 5a, target rilis v1.42.0-deterministic) — 2027-01-01
 
 - **Produk utama CAD/BIM lokal-first deterministik**: bump versi seragam 1.41.0 → 1.42.0 di `deterministic/package.json`, `Cargo.toml`/`Cargo.lock` (6 crate `selm-*`), CLI/MCP/web/recovery/GUI, `launcher/manifest.json` (latest 1.42.0 + entry baru `selm-1.42.0-*`), `docs/launcher-docs.json`, `tests/launcher.test.js`, `deterministic/tests/deterministic.test.js`, `rust-validation.json`/`.md`, `gen-rust-validation.py`, `export-all.mjs`.

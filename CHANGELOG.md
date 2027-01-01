@@ -2,6 +2,14 @@
 
 - docs/roadmap.md: Berikutnya → Siklus 8 NURBS/SubD lite increment 1–2 selesai (root 261/261), sisa increment 3 UI #m5-nurbs + increment 4 hardening + increment 5 bump/rilis v1.44.0-deterministic; item Fase 6 → increment 1–2 selesai, target v1.44.0. docs/audit-2026-12.md §121.
 
+## Unreleased — run reviewer HOME-6 kesembilan: gate penuh main acf21c6 (npm test 261/261, verify.sh 62/62 VERIFY_OK) + probe independen berlapis increment 2 NURBS/SubD lite — 2027-01-01 18:35 WIB / 11:35 UTC
+
+- PR merged baru sejak verifikasi terakhir (§118 `3be0e6e`): hanya #123 (isi e404a27, merge d864972, 10 file +372/−13); 0 PR terbuka, 0 issue terbuka, rilis latest tetap v1.43.0-deterministic 60 aset.
+- Gate penuh di acf21c6: root npm test 261/261 pass 0 fail (117,2 dtk); deterministic/scripts/verify.sh → 62/62 pass (83,3 dtk), scripts syntax OK, web SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0 renders=10 gui=22 dwg=31/37, native rust di-skip, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli.js --version SELM Deterministic 1.43.0. Tidak ada regresi.
+- Probe independen increment 2: tool selm.nurbs.eval curve_ref hash aa1f3cf4daf1 → +cube hash e9ad47c63380 ids nurbs_0001/nurbs_0002, list csv 175 B; guard maxModels:2 → ok false "entries exceeds maxModels 2" tanpa mutasi artifact (hash tetap 30ebe7ff3826); model invalid → ok false 3 issues hash 000000000000; HTTP POST 200 / GET /api/nurbs 200 / CSV 200 text/csv attachment selm-nurbs.csv 175 B / POST rusak 400 / DELETE cleared 2 (summary kosong 48e97ea64168); /api/state hanya ringkasan nurbsLite, grep nurbs_0001 = false. Cocok §120, tidak ada temuan.
+- Temuan berulang non-blocking: (a) pendamping CHANGELOG.md rilis v1.43.0-deterministic 792.617 B sha d81088a429c8 (unduhan nyata + sha256sum) vs main 806.357 B sha eeb9b5cd8164 → drift melebar; (b) 15 proses cli.js web --port sisa probe (naik dari 13 di §118); (c) scripts/verify.sh tidak ada di root (gate di deterministic/scripts/verify.sh).
+- Jujur: docs-only dari reviewer; smoke GUI arsip, 4 .sha256, drift 52/52 tidak diulang; cargo 17/17 tidak dijalankan lokal; increment 3 (UI #m5-nurbs), 4 (hardening), 5 (bump 1.44.0 + rilis) belum ada.
+
 ## Unreleased — verifikasi PR #123 NURBS/SubD lite increment 2 (plumbing runtime/tool/API/CSV) PASS — 2027-01-01 17:58 WIB / 10:58 UTC reviewer HOME-6
 
 - PR #123 merged d864972 (isi e404a27), diff 10 file +372/−13 (runtime +15, tools +91, server +47, core +16 nurbsArtifactSummary, tests +177/−1); tests 5/5; tool probe selm.nurbs.eval curve/cube ok summary hash aa1f3cf4daf1 → e9ad47c63380 entries 2 ids nurbs_0001/0002, list csv 175 B, invalid ok false, clear cleared 2; server probe POST /api/nurbs/eval 200, GET /api/nurbs 200, CSV 175 B attachment selm-nurbs.csv, invalid 400, DELETE cleared 2, /api/state nurbsLite ringkasan saja; root 261/261 (120,5 dtk). Baris verifikasi di docs/nurbs-subd-lite.md + audit §120. Tidak ada temuan.

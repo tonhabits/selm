@@ -1,3 +1,7 @@
+## Unreleased — audit konsistensi docs/roadmap.md vs fitur aktual (IDS lite v2 1.41.0-dev + 1.40.0) — 2027-01-01 14:0x WIB reviewer HOME-6
+
+- docs/roadmap.md ditambah section "Sedang dikerjakan (1.41.0-dev)": increment 1 ids-lite.js core 5/5 root 236/236 ✅, increment 2 plumbing #m5-ids + wiring root 236/236 ✅, increment 3–5 schedule-link core/plumbing/bump v1.41.0 belum; baris Berikutnya diperbarui. Konsisten dengan spec ids-4d-schedule-lite + COMPETITORS §3 + rilis v1.40.0. Ditambah audit addendum; tidak ada temuan blocking.
+
 ## Unreleased — audit konsistensi roadmap/gap §3 COMPETITORS vs fitur aktual 1.39/1.40/IDS v2 — 2027-01-01 13:3x WIB reviewer HOME-6
 
 - Perbaikan docs/COMPETITORS.md §3: baris EPW climate → ✅ 1.40.0 (src/core/climate.js, root 231/231, rilis v1.40.0); viewer BCF viewpoints/pengukuran 3D lite → ✅ 1.39.0 (src/core/viewpoint-measure.js, root 226/226); IDS + 4D schedule linking → IDS lite v2 ✅ inc.1+2 1.41.0-dev (src/core/ids-lite.js, 10 aturan, root 236/236) + 4D schedule linking core spec siap. Ditambah audit addendum; tidak ada temuan blocking.

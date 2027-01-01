@@ -4,6 +4,15 @@
 - [x] **Version bump 1.40.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.40.0 + entry baru, launcher-docs, tests/launcher, rust-validation) + `docs/release-notes/v1.40.0.md` + CHANGELOG/docs sinkron; rilis `v1.40.0-deterministic` **terbit** (target `60378ad`, published **2027-01-01T01:09:55Z**, workflow `53067127385` success) **60 aset** (8 inti + 52 pendamping) + **4/4 `.sha256` lolos** + smoke GUI arsip `SMOKE_GUI_OK`; detail `docs/release-notes/v1.40.0.md`.
 - Jujur: bukan file EPW, bukan simulasi termal/daylight, radiasi per orientasi indeks relatif, comfort memakai pita tetap 20–26 °C / RH 30–70 % (default comfort 0 % untuk ketiga sample karena RH 71–87 %), bukan standar ASHRAE 55/SNI; UI diverifikasi wiring + runtime/HTTP bukan e2e browser.
 
+## Sedang dikerjakan (1.41.0-dev) — IDS lite v2 + 4D schedule linking lite
+
+- [x] Increment 1: src/core/ids-lite.js (IDS_DEFAULTS, IDS_HONESTY_NOTES, IDS_RULES I01–I10, idsSpecs, idsApplicable, idsCheck, idsSummary, idsToCSV, validateIds) + tests/ids-lite.test.js 5/5 → root **236/236**; demo house 120/120/0 hash d5b882025b57, CSV 727 B.
+- [x] Increment 2: plumbing IDS — tool selm.ids.check/selm.ids.rules, API GET /api/ids-check + /api/ids-check.csv + /api/ids-rules, kartu #m5-ids, tes ke-5 wiring; root **236/236**; verifikasi reviewer PR #97.
+- [ ] Increment 3: src/core/schedule-link.js + tests/schedule-link.test.js 5/5 (root 236 → 241/241).
+- [ ] Increment 4: plumbing 4D linking (tool selm.schedule.link/links, API /api/schedule/links + CSV, kartu #m5-schedulelink).
+- [ ] Increment 5: bump 1.41.0 + docs/release-notes/v1.41.0.md + rilis v1.41.0-deterministic 60 aset + 4/4 .sha256 + smoke GUI arsip.
+- Jujur: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan; 4D link manual deterministik, bukan CPM/leveling/animasi 4D. Spec: docs/ids-4d-schedule-lite.md.
+
 ## Selesai di 1.39.0 (viewer BCF viewpoints + pengukuran 3D lite + bump versi)
 - [x] `src/core/viewpoint-measure.js` + `src/core/bcf.js` `opts.viewpoints` + tool `selm.viewpoint.*`/`selm.measure.*` + API `/api/viewpoints`/`/api/measures`/`/api/export/measures.csv` + kartu Basis `#m5-viewer`.
 - [x] `tests/bcf-viewer-measure.test.js` 5/5 → root **226/226**; deterministic **62/62** (reviewer terakhir); `verify-evidence.py` `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`.
@@ -36,7 +45,7 @@
 
 ## Berikutnya (belum dikerjakan)
 
-- Siklus 6 kompetitor increment 3 (1 rival baru docs-only), audit independen rilis, atau release body otomatis sebagai follow-up proses.
+- Increment 3–5 IDS lite v2 + 4D schedule linking lite (target v1.41.0), siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses.
 
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 

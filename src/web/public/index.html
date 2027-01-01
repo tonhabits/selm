@@ -550,6 +550,25 @@
                       </div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-planrecognize">
+                    <div class="panel-title">Wall/room recognition lite <span id="planrec-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="planrec-summary" class="hint">—</div>
+                      <div id="planrec-list"></div>
+                      <div class="insp-actions">
+                        <input type="file" id="planrec-file" accept=".dxf,text/plain" class="input small">
+                        <textarea id="planrec-text" class="input small" rows="3" placeholder="Tempel DXF ASCII (LINE/LWPOLYLINE/POLYLINE layer A-WALL/A-ROOM) di sini..."></textarea>
+                        <button class="btn primary small" id="btn-planrec-run">Kenali</button>
+                        <button class="btn ghost small" id="btn-planrec-clear">Clear</button>
+                        <a class="btn ghost small" id="link-planrec-csv" href="/api/export/plan-recognition.csv" download>selm-plan-recognition.csv</a>
+                      </div>
+                      <div id="planrec-honesty" class="hint">
+                        <div>1. Hanya membaca DXF ASCII (LINE/LWPOLYLINE/POLYLINE) pada layer dinding/ruang — tanpa ARC/CIRCLE/BLOCK/INSERT, tanpa DWG biner langsung, tanpa OCR teks.</div>
+                        <div>2. Ruang hanya dari loop tertutup centerline dinding (tanpa lubang/ruang bersarang, tanpa dinding lengkung) atau polyline ruang tertutup; denah terbuka = 0 ruang.</div>
+                        <div>3. Hasil disimpan sebagai artifact lokal (plan-recognition); tidak mengubah design graph/takeoff/render dan tidak menulis balik DXF/DWG.</div>
+                      </div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-pdfjs">
                     <div class="panel-title">PDF JS <span id="pdf-meta"></span></div>
                     <div class="m5-basis-list">

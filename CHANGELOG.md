@@ -1,3 +1,11 @@
+## Unreleased — feat(plan-recognition): UI kartu `#m5-planrecognize` + honesty notes + wiring tes (increment 3 siklus 9) — 2027-01-02 03:55 WIB / 2027-01-01 20:55 UTC
+
+- **UI:** kartu `#m5-planrecognize` di tab Basis tepat setelah `#m5-nurbs` sebelum `#m5-pdfjs` — input berkas `.dxf` (`#planrec-file`), textarea tempel DXF (`#planrec-text`), tombol Kenali/Clear (`#btn-planrec-run`/`#btn-planrec-clear`), ringkasan `#planrec-summary`, daftar wall/room `#planrec-list`, tautan CSV `#link-planrec-csv` (`/api/export/plan-recognition.csv`, `selm-plan-recognition.csv`), 3 honesty notes `#planrec-honesty`, meta `#planrec-meta`.
+- **app.js:** `loadPlanRecognitionCard`, `runPlanRecognition` (berkas `.dxf` via `file.text()` atau textarea → POST `/api/plan/recognize`), `clearPlanRecognition` (DELETE `/api/plan/recognition`); listener tombol + init setelah `loadNurbsCard`.
+- **Tes & docs:** tes ke-5 diperluas dengan marker HTML, urutan kartu, dan marker app.js; README (bullet fitur wall/room recognition lite), roadmap, COMPETITORS, QUALITY, spec §7, CHANGELOG sinkron.
+- **Bukti:** `node --test tests/plan-recognition.test.js` **5/5 pass** (5,9 dtk); root `npm test` **266/266 pass, 0 fail, 0 skipped** (106,7 dtk).
+- **Jujur:** UI diverifikasi wiring + HTTP/static probe, belum e2e browser headless; screenshot kartu belum diambil; batas DXF ASCII lite tidak berubah (tanpa DWG biner/ARC/CIRCLE/BLOCK/OCR/lubang/dinding lengkung); artifact lokal tidak mengubah design graph/takeoff.
+
 ## Unreleased — audit arsip rilis v1.35.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-02 05:30 WIB / 2027-01-01 22:30 UTC reviewer HOME-6
 
 - Audit rilis lama v1.35.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK (tar 7.402.717 B a8427ba5…, zip 7.012.952 B d8c02951…, selm-rs 5.616.736 B 0c810f72…, selm-gui 10.685.728 B f87b5f39…); tar 11 entri selm-rs 1.35.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK screenshot 347.629 B; body 9.499 B == docs/release-notes/v1.35.0.md main; manifest releasedAt 2026-12-31T03:13:29Z; notes format lama tanpa Bukti rilis, workflow id tidak dicek.

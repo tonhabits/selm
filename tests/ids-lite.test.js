@@ -4,6 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
 import {
   IDS_DEFAULTS, IDS_HONESTY_NOTES, IDS_RULES, idsSpecs, idsApplicable,
   idsCheck, idsSummary, idsToCSV, validateIds,
@@ -129,7 +130,7 @@ test("ids-lite: aturan kustom (I05 stair, I10 asset), skip field hilang, enum/ra
   assert.equal(ok.ok, true);
 });
 
-test("ids-lite: CSV 11 baris, quoting aman, validateIds, desain kosong", async () => {
+test("ids-lite: CSV 11 baris, quoting aman, validateIds, desain kosong, wiring tool/API/UI", async () => {
   const { rt, dataDir } = await house();
   try {
     const design = rt.project.design;
@@ -155,6 +156,82 @@ test("ids-lite: CSV 11 baris, quoting aman, validateIds, desain kosong", async (
     assert.equal(empty.hash, "c1a97a0b11ab");
     assert.equal(idsToCSV({ elements: [] }).split("\n").length, 11);
     assert.equal(validateIds({ elements: [] }).ok, true);
+    const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    const base = `http://127.0.0.1:${port}`;
+    try {
+      const res = await fetch(`${base}/api/ids-check`);
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.ok, true);
+      assert.equal(data.summary.rules, 10);
+      assert.equal(data.summary.total, 120);
+      assert.equal(data.summary.passed, 120);
+      assert.equal(data.summary.failed, 0);
+      assert.equal(data.summary.skipped, 0);
+      assert.equal(data.summary.hash, "d5b882025b57");
+      assert.equal(data.summary.results.length, 10);
+      assert.equal(data.rules.length, 10);
+      assert.equal(data.rules[0].id, "I01");
+
+      const csvRes = await fetch(`${base}/api/ids-check.csv`);
+      assert.equal(csvRes.status, 200);
+      assert.ok((csvRes.headers.get("content-type") || "").startsWith("text/csv"));
+      assert.match(csvRes.headers.get("content-disposition") || "", /attachment; filename="selm-ids-check\.csv"/);
+      const csvText = await csvRes.text();
+      assert.equal(csvText.split("\n").length, 11);
+      assert.equal(csvText.split("\n")[0], "rule,title,severity,entity,element,detail,ok");
+
+      const rulesRes = await fetch(`${base}/api/ids-rules`);
+      assert.equal(rulesRes.status, 200);
+      const rulesData = await rulesRes.json();
+      assert.equal(rulesData.ok, true);
+      assert.equal(rulesData.rules.length, 10);
+      assert.deepEqual(rulesData.rules.map((r) => r.id), ["I01", "I02", "I03", "I04", "I05", "I06", "I07", "I08", "I09", "I10"]);
+
+      const state = await fetch(`${base}/api/state`).then((r) => r.json());
+      assert.equal(state.idsCheck, undefined);
+      assert.equal(state.idsSummary, undefined);
+
+      const tool = await rt.runTool("selm.ids.check");
+      assert.equal(tool.ok, true);
+      assert.equal(tool.format, "summary");
+      assert.equal(tool.rules, 10);
+      assert.equal(tool.total, 120);
+      assert.equal(tool.hash, "d5b882025b57");
+      assert.equal(tool.summary.total, 120);
+      assert.equal(tool.results.length, 10);
+      assert.equal(tool.validation.ok, true);
+      assert.deepEqual(tool.defaults, IDS_DEFAULTS);
+      assert.equal(tool.honestyNotes.length, 3);
+      const csvTool = await rt.runTool("selm.ids.check", { format: "csv" });
+      assert.equal(csvTool.ok, true);
+      assert.equal(csvTool.format, "csv");
+      assert.ok(csvTool.csv.startsWith("rule,title,severity,entity,element,detail,ok\n"));
+      const badTool = await rt.runTool("selm.ids.check", { format: "xml" });
+      assert.equal(badTool.ok, false);
+      const rulesTool = await rt.runTool("selm.ids.rules");
+      assert.equal(rulesTool.ok, true);
+      assert.equal(rulesTool.rules.length, 10);
+      assert.deepEqual(rulesTool.defaults, IDS_DEFAULTS);
+      assert.equal(rulesTool.honestyNotes.length, 3);
+
+      const pageHtml = await fetch(`${base}/`).then((r) => r.text());
+      for (const m of [
+        'id="m5-ids"', 'id="ids-summary"', 'id="ids-list"', 'id="btn-ids-check"', 'id="link-ids-csv"', 'id="ids-honesty"',
+        "/api/ids-check.csv", "IDS lite v2", "tanpa parser XML IDS", "bukan validator kode bangunan resmi", "tanpa IfcPropertySet",
+      ]) {
+        assert.ok(pageHtml.includes(m), `page missing ${m}`);
+      }
+      const appJs = await fetch(`${base}/app.js`).then((r) => r.text());
+      for (const m of ["loadIdsCard", "/api/ids-check", "IDS subset v2", "bukan validator kode bangunan resmi", "btn-ids-check"]) {
+        assert.ok(appJs.includes(m), `app.js missing ${m}`);
+      }
+      const coreRes = await fetch(`${base}/core/ids-lite.js`);
+      assert.equal(coreRes.status, 200);
+      assert.ok((await coreRes.text()).includes("export function idsCheck"));
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
   } finally {
     await rm(dataDir, { recursive: true, force: true });
   }

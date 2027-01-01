@@ -565,6 +565,22 @@
                       <div class="hint"><b>IDS subset</b> — peta aturan tetap berbasis properti elemen, tanpa parser XML IDS · bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA) · luas ruang = bbox polygon lantai 4 titik, bukan luas polygon umum. 6 aturan R01–R06; hasil bukan perizinan.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-ids">
+                    <div class="panel-title">IDS lite v2 <span id="ids-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="ids-summary" class="hint">—</div>
+                      <div id="ids-list"></div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-ids-check">Run IDS check</button>
+                        <a class="btn ghost small" id="link-ids-csv" href="/api/ids-check.csv" download>selm-ids-check.csv</a>
+                      </div>
+                      <div id="ids-honesty" class="hint">
+                        <div>1. IDS subset v2 — aturan berbasis facets sederhana (entity/properti), tanpa parser XML IDS atau specification/facets resmi.</div>
+                        <div>2. Bukan validator kode bangunan resmi (bukan SNI/IBC/NFPA) dan bukan sertifikasi kepatuhan.</div>
+                        <div>3. Hanya membaca data yang ada di desain (params/layer/material/type), tanpa IfcPropertySet dari IFC eksternal.</div>
+                      </div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-diff">
                     <div class="panel-title">Diff designs <span id="diff-meta"></span></div>
                     <div class="m5-basis-list">

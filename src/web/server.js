@@ -25,6 +25,7 @@ import { ruleChecks, rulesSummary, ruleCheckToCSV } from "../core/rule-check.js"
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV } from "../core/diff-designs.js";
 import { TRUSS_DEFAULTS, roofFramingSummary, roofFramingToCSV, makeRoofFraming, roofSpecOf, trussPositions } from "../core/roof-framing.js";
 import { CLIMATE_DEFAULTS, climateSampleOf, climateSummary, sunPath, climateToCSV } from "../core/climate.js";
+import { IDS_RULES, idsCheck, idsSummary, idsToCSV } from "../core/ids-lite.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -763,6 +764,21 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const csv = measuresToCSV(measures);
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-measures.csv"', "cache-control": "no-store" });
         return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/ids-check") {
+        const summary = idsSummary(runtime.project.design);
+        return sendJson(res, 200, { ok: true, summary: { ...summary, results: idsCheck(runtime.project.design).results }, rules: IDS_RULES });
+      }
+
+      if (req.method === "GET" && path === "/api/ids-check.csv") {
+        const csv = idsToCSV(runtime.project.design);
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-ids-check.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/ids-rules") {
+        return sendJson(res, 200, { ok: true, rules: IDS_RULES });
       }
 
       if (req.method === "GET" && path === "/api/climate") {

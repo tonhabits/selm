@@ -1,3 +1,9 @@
+## Unreleased — audit rilis v1.44.0-deterministic PASS (60 aset, 4/4 .sha256, tar/zip, smoke GUI, 52/52 digest) — 2027-01-01 20:35 WIB / 13:35 UTC reviewer HOME-6
+
+- Rilis v1.44.0-deterministic published 2027-01-01T13:22:38Z, tag → commit b630b4a, 60 aset, workflow 53144477736 success (3 job).
+- Unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK: tar.gz 7.492.503 B 747128ad…, zip 7.104.161 B aa46aecf…, selm-rs 5.616.736 B 6ed59631…, selm-gui 10.685.736 B 55365ee8…; tar 11 entri selm-rs 1.44.0 glibc maks GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI aset SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.591 B; 52/52 digest pendamping == main b630b4a; body 6.627 B == docs/release-notes/v1.44.0.md main.
+- Pending 5b: notes masih release candidate (Bukti rilis menyusul increment 5b) + manifest releasedAt 1.44.0 masih placeholder 2027-01-01T00:00:00Z → perlu PR bukti rilis 1.44.0. Audit §129.
+
 ## Unreleased — verifikasi PR #127 bump 1.44.0 + run reviewer HOME-6 keduabelas: gate penuh main b081495 (npm test 261/261, verify.sh 62/62 VERIFY_OK) — 2027-01-01 20:13 WIB / 13:13 UTC reviewer HOME-6
 
 - PR merged baru: **#127** `chore(release): bump 1.44.0 + docs rilis NURBS/SubD lite` — isi 438257f, merge 394b596 (12:51:03Z), 31 file +151/−51; setelahnya hanya commit reviewer docs-only b081495 (§127). 0 PR/0 issue terbuka; rilis latest tetap v1.43.0-deterministic (tag v1.44.0-deterministic → 404).

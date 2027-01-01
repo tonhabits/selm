@@ -1,3 +1,7 @@
+## Unreleased — audit drift pendamping v1.43.0-deterministic (51/52 vs main 2310355, CHANGELOG drift non-blocking) + klaim release notes vs aset cocok — 2027-01-01 17:05 WIB / 10:05 UTC reviewer HOME-6
+
+- 52 aset pendamping vs main 2310355: 51/52 cocok, hanya CHANGELOG.md drift (main 797.761 B 1aa2991cd383 vs aset d81088a429c8) karena commit audit pasca-sync 53117779302 — non-blocking. Klaim release notes vs aset cocok: 4 ukuran (7.484.327 / 7.095.414 / 5.616.736 / 10.685.728 B), 4 sha12, 60 aset, workflow 53116612197, published 2027-01-01T09:02:10Z. docs/audit-2026-12.md §117. Tidak ada temuan blocking.
+
 ## Unreleased — verifikasi spec PR #121 NURBS/SubD lite (target v1.44.0) PASS — 2027-01-01 16:45 WIB / 09:45 UTC reviewer HOME-6
 
 - PR #121 merged cf10877 (isi c8ea6ae), diff 5 file +126/−7 (docs/nurbs-subd-lite.md 95 baris baru, COMPETITORS +5/−5, roadmap +14/−2, CHANGELOG); baseline cocok (root 256/256, deterministic 62/62, launcher 8/8, v1.43.0 60 aset, file nurbs belum ada); angka acuan dihitung ulang independen cocok (Bezier 2187.5/3750/4687.5, arc 707.106781, surface 2500/7500, CC cube 26/24 bounds 222.222222–777.777778, patch 15/8). Baris verifikasi di docs/nurbs-subd-lite.md + audit §116. Tidak ada temuan.

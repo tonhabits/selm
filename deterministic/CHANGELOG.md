@@ -1,3 +1,9 @@
+## Unreleased — run reviewer HOME-6 ketigapuluh empat: tanpa PR merged baru, gate penuh `f42a95d` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) — 2027-01-02 05:53 WIB / 2027-01-01 22:53 UTC
+
+- Tidak ada PR merged baru sejak #140 (sudah PASS §150/§151); 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`; increment 5 (bump 1.45.0 + rilis `v1.45.0-deterministic`) masih WIP tanpa commit dan tanpa PR di worktree builder HOME-5.
+- Gate penuh di `f42a95d`: root `npm test` 266/266 pass (106,5 dtk); `deterministic/scripts/verify.sh` → deterministic 62/62 pass, `scripts syntax OK`, `web: SELM Deterministic 1.44.0`, `EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- Tidak ada temuan produk / regresi. Audit §154.
+
 ## Unreleased — run reviewer HOME-6 ketigapuluh tiga: tanpa PR merged baru, gate penuh `8395e9f` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) — 2027-01-02 09:55 WIB / 02:55 UTC
 
 - Tidak ada PR merged baru sejak #140 (sudah PASS §150); 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`; increment 5 (bump 1.45.0 + rilis `v1.45.0-deterministic`) belum ada PR.

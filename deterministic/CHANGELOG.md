@@ -1,8 +1,22 @@
+<<<<<<< HEAD
 ## Unreleased — SELM climate/sunpath/solar/comfort lite increment 1 (core + 5 tes, target v1.40.0)
 
 - `src/core/climate.js`: `CLIMATE_DEFAULTS` (sample jakarta, albedo 0.2, comfortMin 20, comfortMax 26, rhMin 30, rhMax 70, hashLen 12), `CLIMATE_HONESTY_NOTES` 3 poin, `CLIMATE_SAMPLES` 3 set normal bulanan beku (jakarta/singapore/london, 12 bulan urut Jan–Des), `climateSampleOf`, `sunPosition` (NOAA sederhana), `dayLengthHours`, `sunPath`, `solarByOrientation`, `comfortMonths` (sebaran segitiga t±6 °C + pita RH), `climateSummary` (hash 12 hex SHA-256 pure JS), `climateToCSV`, `validateClimate`; `tests/climate.test.js` 5/5 → root **231/231**.
 - Angka acuan `jakarta`: mean 27.7 °C / RH 76.9 % / GHI 1833 kWh/m²·thn, comfort 0 % (RH 73–81 % di atas pita 30–70 %), solar N878.9 E788.2 S697.4 W788.2 roof1833, hash `8b932ed0b80c`; CSV 265 B 13 baris sha256 `ed39fafaa9b0…`. Jujur: bukan file EPW, bukan simulasi termal/daylight, radiasi indeks relatif, comfort bukan standar ASHRAE 55/SNI.
 - Docs-only plumbing belum ada: tool `selm.climate.summary/sun`, API `/api/climate` + CSV, UI `#m5-climate` menyusul increment 2; bump 1.40.0 + rilis menyusul increment 3.
+=======
+## Unreleased — verifikasi klaim kompetitor Revit (§2.2) vs sumber resmi PASS — 2027-01-01 08:3x WIB reviewer HOME-6
+
+- Dicek ke autodesk.com/products/revit/compare + revit-subscription-faq + buy + help.autodesk.com RVT 2026: Monthly $380, Annual $3,005, 3-year $9,020; Windows-only, 3 komputer per named user, 30-day money back, akses 3 versi sebelumnya; worksharing/energy analysis/rendering/MEP-structural (tidak di LT); IFC export (IFC2x3/IFC4) + NWC via Navisworks Exporter. Ditambah baris verifikasi di §2.2; tidak ada koreksi.
+
+## Unreleased — run reviewer steady-state di main `8657d7b`: PR #90 (Dalux §2.36) merged + suite penuh PASS + verifikasi klaim Dalux §2.36 — 2027-01-01 00:0x UTC reviewer HOME-6
+
+- PR merged baru: **1** — **PR #90** Dalux §2.36 (`docs/s6-inc7-dalux`, merged 2026-12-31T23:54:36Z, merge `8657d7b`); 0 PR/issue terbuka; latest release tetap `v1.39.0-deterministic` → tanpa bump/tag.
+- Verifikasi mandiri di `8657d7b`: root `npm test` **226/226 pass, 0 fail**; `SELM_WEB_PORT=5160 bash deterministic/scripts/verify.sh` → deterministic **62/62 pass**, `scripts syntax OK`, web `SELM Deterministic 1.39.0`, `EVIDENCE_OK version=1.39.0 renders=10 gui=22 dwg=31/37`, **VERIFY_OK** (native rust di-skip); `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- Verifikasi klaim kompetitor Dalux (§2.36): **PASS** — 1,7 juta pengguna (homepage), Field 2,5 juta+ unduhan app + 24 bahasa + unlimited users + offline/auto-sync, BIM Viewer & Field Basic gratis, plugin Revit 2020–2027 / Navisworks Manage 2018–2027 / ArchiCAD 22–29 / Tekla 2019–2025, ukur 2D/point-to-point/laser/3-axis laser, komentar + audit trail, impor clash Navisworks/Solibri, Solibri live connector; produk berbayar tanpa harga publik. Catatan angka: AEC Magazine (Summit Nov 2026) menyebut 2,1 juta pengguna & 4,3 juta unduhan app. Tidak ada koreksi.
+- **Temuan minor (diperbaiki)**: penanda konflik merge sisa `>>>>>>> origin/main` di kedua CHANGELOG baris 9 (terbawa via merge commit `3889d1b`, PR #90) → dihapus run ini, docs-only.
+- Tidak ada temuan blocking; addendum audit §62.
+>>>>>>> origin/main
 
 ## Unreleased — Siklus 6 increment 7 (docs-only): rival baru Dalux (§2.36) + gap §3 + log
 
@@ -12,7 +26,6 @@
 
 - Dicek ke rhino3d.com/en/9/, sales US, Grasshopper features, file formats, rendering, docs Rhino 9: perpetual $995, upgrade $595 (promo $395 s/d 1-Mar-2027), trial 90 hari, NURBS + SubD, Grasshopper built-in, .3dm/STEP/IGES/OBJ/STL/DXF/DWG/glTF, Rhino Render + Cycles GPU. IFC hanya via plugin/opsi (tidak di index format langsung). Ditambah baris verifikasi di §2.1; tidak ada koreksi.
 
->>>>>>> origin/main
 ## Unreleased — run reviewer steady-state di main `8e13543`: 0 PR merged baru + suite penuh PASS + verifikasi klaim That Open (§2.33) — 2027-01-01 06:3x UTC reviewer HOME-6
 
 - PR merged baru: **0** (PR #89 `docs/release-v1.39.0-evidence` tetap yang terakhir, sudah PASS; `gh pr list --state open` + `gh issue list --state open` kosong). Latest release tetap `v1.39.0-deterministic` → tanpa bump/tag. `main` tidak bergerak sejak `8e13543` (docs-only BIMcollab §2.27).

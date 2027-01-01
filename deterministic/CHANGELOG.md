@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #111 fix gate verify.sh (spawn server web port bebas + assert edition == versi package.json + cleanup PID) PASS — 2027-01-01 13:58 WIB / 06:58 UTC reviewer HOME-6
+
+- PR #111 merged aef9724 (isi 5b6aefa), diff 3 file +58/−3 (deterministic/scripts/verify.sh +48/−3, CHANGELOG); menutup temuan §95. Dijalankan env -u SELM_WEB_PORT bash deterministic/scripts/verify.sh di main aef9724 tanpa server disiapkan → deterministic 62/62 pass, web: SELM Deterministic 1.42.0 (assert == package.json), EVIDENCE_OK version=1.42.0, VERIFY_OK, tidak ada proses web --port 0 tersisa. docs/audit-2026-12.md §100. Tidak ada temuan.
+
 ## Unreleased — gate `verify.sh` mandiri: spawn server web sendiri di port bebas + assert edition == versi package.json + cleanup PID (temuan reviewer HOME-6)
 
 - `deterministic/scripts/verify.sh` tidak lagi mengandalkan server web yang sudah hidup di `SELM_WEB_PORT` (default 4581); gate sekarang membaca versi dari `package.json`, menjalankan `node src/cli.js web --port "${SELM_WEB_PORT:-0}" --empty` sebagai proses anak, menunggu baris `SELM web UI: http://127.0.0.1:<port>` + polling `/api/state`, lalu meng-assert `edition == "SELM Deterministic <versi package.json>"` (bukan sekadar prefix) dan mematikan server by PID via trap `EXIT`/cleanup (port default 0 = port bebas ephemeral; `SELM_WEB_PORT` tetap dihormati bila diset eksplisit).

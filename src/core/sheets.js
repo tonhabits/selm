@@ -435,7 +435,9 @@ btns.forEach(b=>b.addEventListener("click",()=>{const i=b.dataset.sheet;btns.for
 </script></body></html>`;
 }
 
-export function generateSheets(design, schedule, takeoff = null) {
+export const SHEET_DATE_DEFAULT = "1970-01-01";
+
+export function generateSheets(design, schedule, takeoff = null, opts = {}) {
   const tk = takeoff || buildTakeoff(design, schedule);
   const bom = buildBOM(design, schedule);
   const errors = tk.flags.filter((f) => f.severity === "error");
@@ -455,7 +457,7 @@ export function generateSheets(design, schedule, takeoff = null) {
       { id: "A-402", title: "Details" },
     ],
   };
-  const date = new Date().toISOString().slice(0, 10);
+  const date = typeof opts.date === "string" && opts.date.trim() ? opts.date.trim() : SHEET_DATE_DEFAULT;
   const projectName = design.name || "SELM Project";
   const frame = (id, title, subtitle, body, scale) => sheetFrame({ id, title, subtitle, body, projectName, date, scale });
   const sheets = [];

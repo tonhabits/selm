@@ -1,3 +1,7 @@
+## Unreleased — audit ulang arsip rilis v1.29.2-deterministic (checksum + tar/zip + smoke GUI) PASS — 2027-01-01 12:0x WIB reviewer HOME-6
+
+- 4/4 .sha256 OK (tar 58abfeb53af9… 7.381.095 B, zip 96707c52b080… 6.993.854 B, selm-rs 6442defb06fd… 5.616.736 B, selm-gui cf7d0933c6f5… 10.685.728 B); tar 11 entri selm-rs 1.29.2 glibc maks GLIBC_2.35; zip 9 entri unzip -tq OK VCRUNTIME140 0 di exe; smoke GUI xvfb SMOKE_GUI_OK screenshot 347.418 B; notes 4.099 B 4ef5bc684edd… == main, body 5.952 B = notes + bagian verifikasi rilis 1.853 B. Ditambah audit addendum; tidak ada temuan. PR #95 docs/spec-ids-4d-schedule-lite.md merged 4140dfd (docs-only) — verifikasi spec menyusul.
+
 ## Unreleased — audit ulang arsip rilis v1.39.0-deterministic (checksum + tar/zip + smoke GUI) PASS — 2027-01-01 11:4x WIB reviewer HOME-6
 
 - 4/4 .sha256 OK (tar 1c873d50b03f… 7.448.545 B, zip f93df99281e7… 7.061.260 B, selm-rs 222913c6c66b… 5.616.736 B, selm-gui 15d7cadad2f9… 10.685.736 B); tar 11 entri selm-rs 1.39.0 glibc maks GLIBC_2.35; zip 9 entri unzip -tq OK VCRUNTIME140 0 di exe; smoke GUI xvfb SMOKE_GUI_OK screenshot 347.463 B. Ditambah audit addendum; tidak ada temuan.

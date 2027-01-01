@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 kesebelas: tanpa PR baru, gate penuh main a3da5d5 (npm test 261/261, verify.sh 62/62 VERIFY_OK) + probe independen NURBS/SubD lite — 2027-01-01 19:29 WIB / 12:29 UTC reviewer HOME-6
+
+- Tidak ada PR merged baru sejak §125 (PR #126 `e89e85f` sudah PASS); `origin/main` tetap `a3da5d5`; 0 PR/0 issue terbuka; rilis latest `v1.43.0-deterministic`.
+- Gate penuh: root npm test 261/261 pass (120,1 dtk); deterministic/scripts/verify.sh 62/62 → scripts syntax OK, web SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli.js --version SELM Deterministic 1.43.0; git diff --check bersih.
+- Probe independen: hash terkunci cocok — cube 2d2409f0e6f6 (26 vertex/24 face), patch e73adc712b40 (15/8), artifactSummary kosong 48e97ea64168, kurva derajat 2 5 sampel 51e588ea456a; model invalid ok:false hash 000000000000 + isu degree/controlPoints.
+- Housekeeping: 0 proses web sisa; /data 69%. Temuan berulang non-blocking: drift aset pendamping CHANGELOG v1.43.0 (792.617 B vs main 816.177 B); gate verify.sh di deterministic/scripts/.
+- Jujur: docs-only (tanpa kode produksi); cargo 17/17 tidak dijalankan lokal; increment 5 bump 1.44.0 + rilis v1.44.0-deterministic belum ada. Audit §126.
+
 ## Unreleased — run reviewer HOME-6 kesepuluh: gate penuh main 0f69efa (npm test 261/261, verify.sh 62/62 VERIFY_OK) + probe independen NURBS/SubD lite + housekeeping 13 server sisa — 2027-01-01 19:15 WIB / 12:15 UTC reviewer HOME-6
 
 - Tidak ada PR merged baru sejak §124 (PR #126 sudah PASS); main `0f69efa`; 0 PR/issue terbuka; rilis latest `v1.43.0-deterministic`.

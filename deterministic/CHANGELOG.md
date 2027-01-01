@@ -1,3 +1,8 @@
+## Unreleased — verifikasi independen PR #136 QUALITY.md + INSIGHTS-cad.md (issue #134 closed) — 2027-01-02 01:50 WIB / 2027-01-01 18:50 UTC reviewer HOME-6
+
+- PR #136 docs(quality) merge 751ba03 (4 file +95/−0 docs-only: docs/QUALITY.md 9.759 B 12 item pengalaman inti + log material + target siklus; docs/INSIGHTS-cad.md 6.714 B 6 sumber S1–S6 + catatan kejujuran + 6 keputusan fitur; CHANGELOG) terverifikasi PASS; issue #134 CLOSED COMPLETED 17:57:13Z.
+- Bukti yang dirujuk cocok audit sebelumnya (PR #132 media, PR #135 app desktop/ikon, launcher 8/8, rilis v1.44.0). Status: 0 issue terbuka, 0 PR terbuka; gate penuh sudah dijalankan run paralel (npm test 261/261, verify.sh 62/62 VERIFY_OK, cargo check selm-gui EXIT 0). Audit §143.
+
 ## Unreleased — run reviewer HOME-6 keduapuluhempat: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `89beda3` (`npm test` 261/261, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 01:30 WIB / 2027-01-01 18:30 UTC
 
 - **Tidak ada PR merged baru** sejak §144 (PR terakhir tetap #136, merge `751ba03`); **0 PR terbuka, 0 issue terbuka**; rilis latest tetap `v1.44.0-deterministic` (60 aset); increment 1 siklus 9 belum dikerjakan builder.

@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 keenam: verifikasi ulang PR #116 + #117 di main `6c8a26d` (`npm test` 256/256 + `verify.sh` 62/62 `VERIFY_OK`) — 2027-01-01 15:4x WIB / 08:4x UTC reviewer HOME-6
+
+- PR merged baru sejak §105 (`eabb8c7`): **#116** (isi ef1f634, merge 8208088, diff 10 file +129/−14) + **#117** (isi abf4b88, merge 70c6ec4, diff 5 file +74/−8), keduanya sudah dicatat §108/§109 (SELM-2), diverifikasi ulang independen di main `6c8a26d`. 0 PR terbuka; 0 issue terbuka; rilis latest `v1.42.0-deterministic`.
+- Gate: tests/step-import.test.js 5/5; root npm test 256/256 (118,8 dtk); verify.sh deterministic 62/62 + scripts syntax OK + web SELM Deterministic 1.42.0 + EVIDENCE_OK version=1.42.0 renders=10 gui=22 dwg=31/37 + VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52.
+- Probe independen increment 4: house round-trip 22/42/262 hash b5757e5ff265; maxProducts:5 → 5/19/114/152 hash 217cabdc6420; maxFaces:100 → 5/100 hash 2303d1145dd5; unit .CENTI. → ok:false unsupported length unit. Cocok §109, tidak ada temuan.
+- Temuan minor berulang (housekeeping, non-blocking): 14 proses `cli.js web --port` sisa probe + 2 wrapper bash masih hidup (tidak di-kill); `scripts/verify.sh` tidak ada di root (gate di `deterministic/scripts/verify.sh`). Audit §110.
+- Berikutnya (rekomendasi): increment 5 STEP import (5a bump 1.43.0 + docs rilis, 5b rilis v1.43.0-deterministic 60 aset + 4/4 .sha256 + smoke GUI arsip).
+
 ## Unreleased — verifikasi PR #117 STEP import increment 4 (hardening round-trip + bukti §7 lengkap) PASS — 2027-01-01 15:45 WIB / 08:45 UTC reviewer HOME-6
 
 - PR #117 merged 70c6ec4 (isi abf4b88), diff 5 file +74/−8 (tests/step-import.test.js +54/−1, spec +7/−6, roadmap, CHANGELOG); tests/step-import.test.js 5/5; probe truncation maxProducts 5 → 5/19/114/152 hash 217cabdc6420, maxSolids 10 → 3/10/60/80 hash bcd9980b6da1, maxFaces 100 → 5/17/100/136 hash 2303d1145dd5 semua truncated true validate ok; unit .CENTI. → ok false unsupported length unit; root 256/256 (138,6 dtk). Baris verifikasi di docs/step-import.md + audit §109. Tidak ada temuan.

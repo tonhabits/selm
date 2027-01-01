@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.39.0",
+  "latest": "1.40.0",
   "versions": [
+    {
+      "version": "1.40.0",
+      "tag": "v1.40.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2027-01-01T00:00:00Z",
+      "notes": "## SELM 1.40.0\n\n- **Climate / sunpath / solar / comfort lite**: `src/core/climate.js` (`CLIMATE_DEFAULTS`, `CLIMATE_HONESTY_NOTES`, `CLIMATE_SAMPLES` 3 set normal bulanan beku, `climateSampleOf`, `sunPosition`, `dayLengthHours`, `sunPath`, `solarByOrientation`, `comfortMonths`, `climateSummary` hash 12 hex SHA-256 pure JS, `climateToCSV`, `validateClimate`); tool `selm.climate.summary/sun`, API `GET /api/climate` + `/api/climate/sunpath` + `/api/export/climate.csv`, kartu Basis `#m5-climate`; `tests/climate.test.js` 5/5 (root 231/231). Demo `jakarta`: mean 27.7 °C / RH 76.9 % / GHI 1833, comfort 0 %, solar N878.9 E788.2 S697.4 W788.2 roof1833, hash `8b932ed0b80c`. Jujur: bukan file EPW, bukan simulasi termal/daylight, radiasi indeks relatif, comfort bukan standar ASHRAE 55/SNI.",
+      "assets": {
+        "linux-x86_64": "selm-1.40.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.40.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.39.0",
       "tag": "v1.39.0-deterministic",

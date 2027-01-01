@@ -1550,6 +1550,8 @@ function initInspector() {
     if (e.target.closest?.("#btn-step-import-clear")) { clearStepImports(); return; }
     if (e.target.closest?.("#btn-nurbs-eval")) { evalNurbsModel(); return; }
     if (e.target.closest?.("#btn-nurbs-clear")) { clearNurbs(); return; }
+    if (e.target.closest?.("#btn-planrec-run")) { runPlanRecognition(); return; }
+    if (e.target.closest?.("#btn-planrec-clear")) { clearPlanRecognition(); return; }
     if (e.target.closest?.("#btn-pdf-build")) { loadPdfJsCard(true); return; }
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
@@ -2455,6 +2457,7 @@ function renderBasis() {
   loadStep3mfCard(false);
   loadStepImportCard(false);
   loadNurbsCard(false);
+  loadPlanRecognitionCard(false);
   loadPdfJsCard(false);
   loadSteelConnCard(false);
   loadClashCard(false);
@@ -2840,6 +2843,66 @@ async function clearNurbs() {
     toast(`NURBS/SubD dibersihkan (${data.cleared ?? 0} model)`, "ok");
   } catch (err) {
     toast(`NURBS/SubD: ${err.message}`, "err");
+  }
+}
+
+async function loadPlanRecognitionCard(report) {
+  const host = $("planrec-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/plan/recognition");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Plan recognition gagal");
+    state.planRecognitionData = data;
+    const s = data.summary || {};
+    const art = data.artifact || {};
+    const walls = Array.isArray(art.walls) ? art.walls : [];
+    const rooms = Array.isArray(art.rooms) ? art.rooms : [];
+    const valid = data.validation?.ok ? "OK" : "GAGAL";
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.walls ?? 0)}</b> wall · <b>${esc(s.rooms ?? 0)}</b> room · ${esc(s.areaM2 ?? 0)} m² · ${esc(s.entities ?? 0)} entitas · hash ${esc(s.hash || "—")} · validasi ${valid}${s.truncated ? " · terpotong" : ""}</div>
+      <div class="b-item">Wall/room recognition lite: DXF ASCII LINE/LWPOLYLINE/POLYLINE layer dinding/ruang → centerline dinding (pair/single) + loop ruang; artifact lokal tidak mengubah design graph/takeoff, tanpa DWG biner/ARC/CIRCLE/BLOCK/OCR/lubang/dinding lengkung.</div>
+    </div>`;
+    const list = $("planrec-list");
+    if (list) {
+      const rows = [
+        ...walls.map((w) => `<div class="b-item"><b>${esc(w.id)}</b> wall ${esc(w.layer || "")} · ${esc(w.source || "")} · ${esc(w.length ?? 0)} mm × ${esc(w.thickness ?? 0)} mm</div>`),
+        ...rooms.map((r) => `<div class="b-item"><b>${esc(r.id)}</b> room ${esc(r.layer || "")} · ${esc(r.source || "")} · ${esc(r.areaM2 ?? 0)} m² · perimeter ${esc(r.perimeter ?? 0)} mm</div>`),
+      ];
+      list.innerHTML = rows.length ? rows.join("") : '<div class="hint">Belum ada denah dikenali.</div>';
+    }
+    const meta = $("planrec-meta");
+    if (meta) meta.textContent = `${s.walls ?? 0} wall · ${s.rooms ?? 0} room · ${s.areaM2 ?? 0} m²`;
+    if (report) toast(`Plan recognition: ${s.walls ?? 0} wall · ${s.rooms ?? 0} room · hash ${s.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Plan recognition: ${esc(err.message)}</div>`;
+  }
+}
+
+async function runPlanRecognition() {
+  try {
+    const input = $("planrec-file");
+    const file = input?.files?.[0];
+    let text = "";
+    if (file) text = await file.text();
+    else text = ($("planrec-text")?.value || "");
+    if (!text.trim()) { toast("Pilih berkas .dxf atau tempel teks DXF dulu", "err"); return; }
+    const data = await api("/api/plan/recognize", { method: "POST", body: JSON.stringify({ text }) });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Plan recognition gagal");
+    await loadPlanRecognitionCard(false);
+    toast(`Plan recognition: ${data.summary?.walls ?? 0} wall · ${data.summary?.rooms ?? 0} room · hash ${data.summary?.hash}`, "ok");
+  } catch (err) {
+    toast(`Plan recognition: ${err.message}`, "err");
+  }
+}
+
+async function clearPlanRecognition() {
+  try {
+    const data = await api("/api/plan/recognition", { method: "DELETE" });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Clear plan recognition gagal");
+    await loadPlanRecognitionCard(false);
+    toast(`Plan recognition dibersihkan (${data.cleared ?? 0} artifact)`, "ok");
+  } catch (err) {
+    toast(`Plan recognition: ${err.message}`, "err");
   }
 }
 

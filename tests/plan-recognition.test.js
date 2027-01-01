@@ -375,6 +375,25 @@ test("plan-recognition: artifact summary, CSV determinism across processes, vali
       assert.equal(toolAfterClear.ok, true);
       assert.equal(toolAfterClear.artifact, null);
 
+      const pageHtml = await fetch(`${base}/`).then((r) => r.text());
+      for (const m of [
+        'id="m5-planrecognize"', 'id="planrec-file"', 'accept=".dxf,text/plain"', 'id="planrec-text"',
+        'id="btn-planrec-run"', 'id="btn-planrec-clear"', 'id="planrec-summary"', 'id="planrec-list"',
+        'id="link-planrec-csv"', 'href="/api/export/plan-recognition.csv"', "selm-plan-recognition.csv",
+        'id="planrec-honesty"', 'id="planrec-meta"',
+        "Hanya membaca DXF ASCII (LINE/LWPOLYLINE/POLYLINE)", "Ruang hanya dari loop tertutup centerline dinding",
+        "Hasil disimpan sebagai artifact lokal (plan-recognition)", "tidak menulis balik DXF/DWG",
+      ]) {
+        assert.ok(pageHtml.includes(m), `page missing ${m}`);
+      }
+      const nurbsPos = pageHtml.indexOf('id="m5-nurbs"');
+      const planPos = pageHtml.indexOf('id="m5-planrecognize"');
+      const pdfPos = pageHtml.indexOf('id="m5-pdfjs"');
+      assert.ok(nurbsPos >= 0 && planPos > nurbsPos && pdfPos > planPos, "kartu plan-recognition setelah NURBS sebelum PDF JS");
+      const appJs = await fetch(`${base}/app.js`).then((r) => r.text());
+      for (const m of ["loadPlanRecognitionCard", "runPlanRecognition", "clearPlanRecognition", "/api/plan/recognition", "/api/plan/recognize", "btn-planrec-run", "btn-planrec-clear", "planrec-file", "planrec-text"]) {
+        assert.ok(appJs.includes(m), `app.js missing ${m}`);
+      }
       const coreRes = await fetch(`${base}/core/plan-recognition.js`);
       assert.equal(coreRes.status, 200);
       assert.ok((await coreRes.text()).includes("export function recognizePlan"));

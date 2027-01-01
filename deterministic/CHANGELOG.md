@@ -1,3 +1,8 @@
+## Unreleased — audit arsip rilis v1.42.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-01 19:50 WIB / 12:50 UTC reviewer HOME-6
+
+- Audit rilis lama v1.42.0-deterministic: unduh nyata 4 aset inti + 4 .sha256, sha256sum -c 4/4 OK, ukuran + digest cocok metadata dan release notes (tar 7.473.817 B 39e5b6ca…, zip 7.085.076 B 2fde8f67…, selm-rs 5.616.736 B f101f27f…, selm-gui 10.685.736 B 871f6e35…); tar 11 entri selm-rs 1.42.0 glibc maks GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.518 B; workflow 53097758923 success; body rilis 11.367 B == docs/release-notes/v1.42.0.md main; manifest releasedAt 06:00:29Z.
+- Catatan: notes di tag v1.42.0 masih versi release-candidate (bukti 5b di commit pasca-tag b61f2bb); PR #127 bump 1.44.0 merged 394b596 saat audit berjalan, rilis v1.44.0 belum terbit — verifikasi turn berikutnya. Audit §127.
+
 ## 1.44.0 — NURBS/SubD lite + bump versi 1.44.0 (increment 5a, target rilis v1.44.0-deterministic) — 2027-01-01
 
 - **Produk utama CAD/BIM lokal-first deterministik**: bump versi seragam 1.43.0 → 1.44.0 di `deterministic/package.json`, `Cargo.toml`/`Cargo.lock` (6 crate `selm-*`), CLI/MCP/web/recovery/GUI, `launcher/manifest.json` (latest 1.44.0 + entry baru `v1.44.0-deterministic`, `releasedAt` placeholder `2027-01-01T00:00:00Z`, assets `selm-1.44.0-linux-x86_64.tar.gz`/`selm-1.44.0-windows-x86_64.zip`), `docs/launcher-docs.json`, `tests/launcher.test.js`, `deterministic/tests/deterministic.test.js`, `rust-validation.json`/`.md`, `gen-rust-validation.py`, `export-all.mjs`.

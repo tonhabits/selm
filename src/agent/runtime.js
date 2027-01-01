@@ -190,6 +190,21 @@ export class SelmRuntime {
     return { cleared: prev.length, links: [], summary: scheduleLinkSummary(schedule, []) };
   }
 
+  bcfImports() {
+    const list = this.project.artifacts["bcf-import"];
+    return Array.isArray(list) ? list : [];
+  }
+
+  setBcfImports(topics) {
+    return this.setArtifact("bcf-import", Array.isArray(topics) ? topics : []);
+  }
+
+  clearBcfImports() {
+    const prev = this.bcfImports();
+    this.setArtifact("bcf-import", []);
+    return { cleared: prev.length, topics: [] };
+  }
+
   captureBaseline() {
     const schedule = this.ensureSchedule();
     this.project.baseline = {

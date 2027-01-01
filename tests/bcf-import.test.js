@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
 import { zipStore } from "../src/core/step-3mf.js";
 import { bcfFromDesign, bcfSummary, xmlEscape } from "../src/core/bcf.js";
 import {
@@ -325,7 +326,7 @@ test("bcf-import: bcfImportToCSV header persis, baris per komentar + topik tanpa
   assert.equal(bcfImportSummary(res.topics).hash, sum.hash);
 });
 
-test("bcf-import: edge/validasi — input invalid ok:false + issues, validateBcfImport tangkap hash/duplikat/teks mentah", () => {
+test("bcf-import: edge/validasi — input invalid ok:false + issues, validateBcfImport tangkap hash/duplikat/teks mentah, wiring tool/API/UI", async () => {
   const notZip = importBcf(Buffer.from("not a zip"));
   assert.equal(notZip.ok, false);
   assert.deepEqual(notZip.topics, []);
@@ -430,4 +431,155 @@ test("bcf-import: edge/validasi — input invalid ok:false + issues, validateBcf
   const vMaxComments = validateBcfImport(twoComments, { maxComments: 1 });
   assert.equal(vMaxComments.ok, false);
   assert.ok(vMaxComments.issues.some((i) => /maxComments/.test(i)));
+
+  const rt = await bcfImportRuntime("BCF Import Wiring");
+  try {
+    const bytes = bcfFromDesign(rt.project.design, { source: "clashes" });
+    const bytesBase64 = Buffer.from(bytes).toString("base64");
+    const emptySummary = bcfImportSummary([]);
+    const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    const base = `http://127.0.0.1:${port}`;
+    try {
+      const initial = await fetch(`${base}/api/bcf/imports`).then((r) => r.json());
+      assert.equal(initial.ok, true);
+      assert.equal(initial.summary.topics, 0);
+      assert.equal(initial.summary.comments, 0);
+      assert.equal(initial.summary.viewpoints, 0);
+      assert.equal(initial.summary.hash, emptySummary.hash);
+      assert.deepEqual(initial.topics, []);
+      assert.equal(initial.validation.ok, true);
+      const emptyCsv = await fetch(`${base}/api/export/bcf-import.csv`);
+      assert.equal(emptyCsv.status, 200);
+      assert.ok((emptyCsv.headers.get("content-type") || "").startsWith("text/csv"));
+      assert.match(emptyCsv.headers.get("content-disposition") || "", /attachment; filename="selm-bcf-import\.csv"/);
+      assert.equal(await emptyCsv.text(), "topic_guid,topic_title,status,type,comment_guid,author,date,comment,viewpoint");
+
+      const badPost = await fetch(`${base}/api/bcf/import`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ bytesBase64: Buffer.from("not a zip").toString("base64") }),
+      });
+      assert.equal(badPost.status, 400);
+      const badData = await badPost.json();
+      assert.equal(badData.ok, false);
+      assert.ok(Array.isArray(badData.issues) && badData.issues.length >= 1);
+      assert.equal(rt.project.artifacts["bcf-import"], undefined);
+      const badJson = await fetch(`${base}/api/bcf/import`, { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
+      assert.equal(badJson.status, 400);
+      const missing = await fetch(`${base}/api/bcf/import`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}) });
+      assert.equal(missing.status, 400);
+
+      const post = await fetch(`${base}/api/bcf/import`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ bytesBase64 }),
+      });
+      assert.equal(post.status, 200);
+      const posted = await post.json();
+      assert.equal(posted.ok, true);
+      assert.equal(posted.summary.topics, 31);
+      assert.equal(posted.summary.comments, 0);
+      assert.equal(posted.summary.viewpoints, 31);
+      assert.equal(posted.summary.entries, 63);
+      assert.equal(posted.summary.version, "2.1");
+      assert.equal(posted.summary.hash, "1a971467aec3");
+      assert.equal(posted.summary.bytesLength, bytes.length);
+      assert.equal(posted.topics.length, 31);
+      assert.equal(posted.validation.ok, true);
+      assert.equal(rt.project.artifacts["bcf-import"].length, 31);
+      assert.equal(rt.bcfImports().length, 31);
+
+      const listed = await fetch(`${base}/api/bcf/imports`).then((r) => r.json());
+      assert.equal(listed.ok, true);
+      assert.equal(listed.summary.hash, "1a971467aec3");
+      assert.equal(listed.topics.length, 31);
+      assert.equal(listed.validation.ok, true);
+
+      const csvRes = await fetch(`${base}/api/export/bcf-import.csv`);
+      assert.equal(csvRes.status, 200);
+      const csvText = await csvRes.text();
+      assert.equal(csvText, bcfImportToCSV(listed.topics));
+      assert.equal(csvText.split("\n").length, 32);
+      assert.equal(csvText.split("\n")[0], "topic_guid,topic_title,status,type,comment_guid,author,date,comment,viewpoint");
+
+      const state = await fetch(`${base}/api/state`).then((r) => r.json());
+      assert.equal(state.artifacts["bcf-import"], undefined);
+      assert.equal(state.bcfImports.topics, 31);
+      assert.equal(state.bcfImports.comments, 0);
+      assert.equal(state.bcfImports.viewpoints, 31);
+      assert.equal(state.bcfImports.hash, "1a971467aec3");
+      assert.ok(!JSON.stringify(state).includes("sourceFile"));
+
+      const toolCsv = await rt.runTool("selm.bcf.import", { bytesBase64, format: "csv" });
+      assert.equal(toolCsv.ok, true);
+      assert.equal(toolCsv.format, "csv");
+      assert.equal(toolCsv.csv.split("\n").length, 32);
+      assert.equal(toolCsv.summary.hash, "1a971467aec3");
+      assert.deepEqual(toolCsv.defaults, BCF_IMPORT_DEFAULTS);
+      assert.equal(toolCsv.honestyNotes.length, 3);
+      const badTool = await rt.runTool("selm.bcf.import", { bytesBase64, format: "xml" });
+      assert.equal(badTool.ok, false);
+      const badBytesTool = await rt.runTool("selm.bcf.import", { bytesBase64: Buffer.from("nope").toString("base64") });
+      assert.equal(badBytesTool.ok, false);
+      assert.ok(badBytesTool.issues.length >= 1);
+      assert.equal(rt.bcfImports().length, 31);
+      const noBytesTool = await rt.runTool("selm.bcf.import", {});
+      assert.equal(noBytesTool.ok, false);
+      const listTool = await rt.runTool("selm.bcf.imports");
+      assert.equal(listTool.ok, true);
+      assert.equal(listTool.format, "summary");
+      assert.equal(listTool.topics.length, 31);
+      assert.equal(listTool.hash, "1a971467aec3");
+      assert.equal(listTool.validation.ok, true);
+      assert.deepEqual(listTool.defaults, BCF_IMPORT_DEFAULTS);
+      assert.equal(listTool.honestyNotes.length, 3);
+      const listCsvTool = await rt.runTool("selm.bcf.imports", { format: "csv" });
+      assert.equal(listCsvTool.ok, true);
+      assert.equal(listCsvTool.format, "csv");
+      assert.equal(listCsvTool.csv.split("\n").length, 32);
+      const listBadTool = await rt.runTool("selm.bcf.imports", { format: "xml" });
+      assert.equal(listBadTool.ok, false);
+      const clearTool = await rt.runTool("selm.bcf.imports.clear");
+      assert.equal(clearTool.ok, true);
+      assert.equal(clearTool.cleared, 31);
+      assert.deepEqual(clearTool.topics, []);
+      assert.equal(clearTool.summary.topics, 0);
+      assert.deepEqual(rt.project.artifacts["bcf-import"], []);
+
+      const postAgain = await fetch(`${base}/api/bcf/import`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ bytesBase64 }),
+      }).then((r) => r.json());
+      assert.equal(postAgain.ok, true);
+      const del = await fetch(`${base}/api/bcf/imports`, { method: "DELETE" });
+      assert.equal(del.status, 200);
+      const delData = await del.json();
+      assert.equal(delData.ok, true);
+      assert.equal(delData.cleared, 31);
+      assert.equal(delData.summary.topics, 0);
+      assert.equal(delData.summary.hash, emptySummary.hash);
+      assert.equal(rt.bcfImports().length, 0);
+      const delEmpty = await fetch(`${base}/api/bcf/imports`, { method: "DELETE" }).then((r) => r.json());
+      assert.equal(delEmpty.cleared, 0);
+
+      const pageHtml = await fetch(`${base}/`).then((r) => r.text());
+      for (const m of [
+        'id="m5-bcfimport"', 'id="bcfimport-file"', 'id="btn-bcf-import"', 'id="btn-bcf-import-clear"',
+        'id="bcfimport-summary"', 'id="bcfimport-list"', 'id="link-bcfimport-csv"', 'id="bcfimport-honesty"', 'id="bcfimport-meta"',
+        "/api/export/bcf-import.csv", "zip store-only", "tanpa snapshot PNG", "DocumentReference", "federasi IFC",
+        "Komentar dibaca datar", "tanpa threading", "Bukan BCF API server/cloud sync", "tidak menulis balik",
+      ]) {
+        assert.ok(pageHtml.includes(m), `page missing ${m}`);
+      }
+      const appJs = await fetch(`${base}/app.js`).then((r) => r.text());
+      for (const m of ["loadBcfImportCard", "importBcfFile", "clearBcfImports", "/api/bcf/import", "/api/bcf/imports", "btn-bcf-import", "bcfimport-file"]) {
+        assert.ok(appJs.includes(m), `app.js missing ${m}`);
+      }
+      const coreRes = await fetch(`${base}/core/bcf-import.js`);
+      assert.equal(coreRes.status, 200);
+      assert.ok((await coreRes.text()).includes("export function importBcf"));
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  } finally {
+    await rm(rt.dataDir, { recursive: true, force: true });
+  }
 });

@@ -1,3 +1,8 @@
+## Unreleased — run reviewer HOME-6 kesepuluh: gate penuh main 0f69efa (deterministic 62/62 VERIFY_OK) + probe NURBS/SubD lite — 2027-01-01 19:15 WIB / 12:15 UTC reviewer HOME-6
+
+- deterministic/scripts/verify.sh: 62/62 pass (66,4 dtk), scripts syntax OK, web SELM Deterministic 1.43.0, EVIDENCE_OK version=1.43.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52.
+- Docs-only (README heading NURBS increment 1–4 + audit §125); tidak ada perubahan kode; cargo 17/17 tidak dijalankan lokal; rilis v1.44.0-deterministic (increment 5) belum ada.
+
 ## Unreleased — verifikasi PR #126 NURBS/SubD lite increment 4 hardening + koreksi docs reference-parity — 2027-01-01 19:05 WIB / 12:05 UTC reviewer HOME-6
 
 - PR #126 test(nurbs): increment 4 hardening round-trip + bukti §7 lengkap (root 261/261) merge e89e85f terverifikasi PASS; diff 7 file +125/−16 docs + tes saja (tests/nurbs-subd.test.js +95, tanpa kode produksi).

@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 kesepuluh: gate penuh main 0f69efa (npm test 261/261, verify.sh 62/62 VERIFY_OK) + probe independen NURBS/SubD lite + housekeeping 13 server sisa — 2027-01-01 19:15 WIB / 12:15 UTC reviewer HOME-6
+
+- Tidak ada PR merged baru sejak §124 (PR #126 sudah PASS); main `0f69efa`; 0 PR/issue terbuka; rilis latest `v1.43.0-deterministic`.
+- Gate penuh: root npm test 261/261 pass (106,2 dtk); deterministic/scripts/verify.sh VERIFY_OK (62/62, EVIDENCE_OK version=1.43.0); release-assets --check count=52; cli.js --version SELM Deterministic 1.43.0.
+- Probe independen: hash NURBS terkunci cocok (curve_ref cd9333d934d5, arc_ref 441f68242a9f, cube 2d2409f0e6f6, patch e73adc712b40, quad 3d46edfcd565), invalid hash 000000000000, CSV header cocok, artifactSummary kosong 48e97ea64168; live server / 69.730 B urutan kartu stepimport<nurbs<pdfjs, POST /api/nurbs/eval 200 (nurbs_0001), POST invalid 400, CSV 122 B, /api/state hanya ringkasan nurbsLite, DELETE cleared:1.
+- Housekeeping: 13 proses web sisa probe dimatikan (0 tersisa); README baris 47 heading increment 1–3 → increment 1–4; /data 82% → 69%.
+- Jujur: docs-only (tanpa kode produksi); drift aset pendamping CHANGELOG v1.43.0 (792.617 B vs main 814.827 B) non-blocking; increment 5 bump 1.44.0 + rilis v1.44.0-deterministic belum ada. Audit §125.
+
 ## Unreleased — verifikasi PR #126 NURBS/SubD lite increment 4 hardening + koreksi docs reference-parity — 2027-01-01 19:05 WIB / 12:05 UTC reviewer HOME-6
 
 - PR #126 test(nurbs): increment 4 hardening round-trip + bukti §7 lengkap (root 261/261) merge e89e85f terverifikasi PASS; diff 7 file +125/−16 docs + tes saja (tests/nurbs-subd.test.js +95, tanpa kode produksi).

@@ -132,6 +132,48 @@ test("plan-recognition: wall centerline pairing, single default thickness, limit
   ]));
   assert.equal(farPair.walls.length, 2);
   assert.ok(farPair.walls.every((w) => w.source === "single" && w.thickness === 150));
+  const angled = recognizePlan(dxf([
+    { type: "LINE", layer: "A-WALL", a: [0, 0], b: [3000, 4000] },
+    { type: "LINE", layer: "A-WALL", a: [-120, 90], b: [2880, 4090] },
+  ]));
+  assert.equal(angled.walls.length, 1);
+  assert.equal(angled.walls[0].source, "pair");
+  assert.equal(angled.walls[0].thickness, 150);
+  assert.equal(angled.walls[0].length, 5000);
+  assert.deepEqual(angled.walls[0].start, [-60, 45]);
+  assert.deepEqual(angled.walls[0].end, [2940, 4045]);
+  assert.deepEqual(angled.walls[0].bounds, [-60, 45, 2940, 4045]);
+  assert.equal(angled.summary.hash, "2079dca8725e");
+  const nonParallel = recognizePlan(dxf([
+    { type: "LINE", layer: "A-WALL", a: [0, 0], b: [3000, 0] },
+    { type: "LINE", layer: "A-WALL", a: [0, 150], b: [3000, 450] },
+  ]));
+  assert.equal(nonParallel.walls.length, 2);
+  assert.deepEqual(nonParallel.walls.map((w) => w.source), ["single", "single"]);
+  assert.deepEqual(nonParallel.walls.map((w) => w.length), [3000, 3014.962686]);
+  const lowOverlap = recognizePlan(dxf([
+    { type: "LINE", layer: "A-WALL", a: [0, 0], b: [3000, 0] },
+    { type: "LINE", layer: "A-WALL", a: [2700, 150], b: [3700, 150] },
+  ]));
+  assert.equal(lowOverlap.walls.length, 2);
+  assert.ok(lowOverlap.walls.every((w) => w.source === "single"));
+  const fullOverlap = recognizePlan(dxf([
+    { type: "LINE", layer: "A-WALL", a: [0, 0], b: [3000, 0] },
+    { type: "LINE", layer: "A-WALL", a: [2000, 150], b: [3000, 150] },
+  ]));
+  assert.equal(fullOverlap.walls.length, 1);
+  assert.equal(fullOverlap.walls[0].source, "pair");
+  assert.equal(fullOverlap.walls[0].thickness, 150);
+  const snapped = recognizePlan(dxf([
+    { type: "LINE", layer: "A-WALL", a: [0.6, 0.4], b: [999.6, 0.4] },
+    { type: "LINE", layer: "A-WALL", a: [0.4, 150.4], b: [1000.4, 150.4] },
+  ]));
+  assert.equal(snapped.walls.length, 1);
+  assert.deepEqual(snapped.walls[0].start, [0.5, 75]);
+  assert.deepEqual(snapped.walls[0].end, [1000, 75]);
+  assert.equal(snapped.walls[0].length, 999.5);
+  assert.equal(snapped.walls[0].thickness, 150);
+  assert.equal(snapped.summary.hash, "4d829b564e71");
   const freshRun = fresh(RECT_DXF);
   assert.deepEqual(freshRun.summary, r.summary);
   assert.deepEqual(freshRun.walls, r.walls);
@@ -184,6 +226,39 @@ test("plan-recognition: rooms from closed centerline loops, partition split, exp
   assert.equal(openL.walls.length, 2);
   assert.equal(openL.rooms.length, 0);
   assert.equal(openL.summary.areaM2, 0);
+  const nestedExplicit = recognizePlan(dxf([
+    { type: "LWPOLYLINE", layer: "A-ROOM", closed: true, pts: [[0, 0], [4000, 0], [4000, 4000], [0, 4000]] },
+    { type: "LWPOLYLINE", layer: "A-ROOM", closed: true, pts: [[1500, 1500], [2500, 1500], [2500, 2500], [1500, 2500]] },
+  ]));
+  assert.equal(nestedExplicit.rooms.length, 1);
+  assert.equal(nestedExplicit.summary.rooms, 1);
+  assert.equal(nestedExplicit.summary.roomEntities, 2);
+  assert.equal(nestedExplicit.rooms[0].areaM2, 16);
+  assert.deepEqual(nestedExplicit.rooms[0].bounds, [0, 0, 4000, 4000]);
+  assert.equal(nestedExplicit.summary.areaM2, 16);
+  assert.equal(nestedExplicit.summary.hash, "2eb873789e8e");
+  const nestedLoop = recognizePlan(dxf([
+    { type: "LINE", layer: "A-WALL", a: [0, 0], b: [4000, 0] },
+    { type: "LINE", layer: "A-WALL", a: [4000, 0], b: [4000, 4000] },
+    { type: "LINE", layer: "A-WALL", a: [4000, 4000], b: [0, 4000] },
+    { type: "LINE", layer: "A-WALL", a: [0, 4000], b: [0, 0] },
+    { type: "LINE", layer: "A-WALL", a: [1500, 1500], b: [2500, 1500] },
+    { type: "LINE", layer: "A-WALL", a: [2500, 1500], b: [2500, 2500] },
+    { type: "LINE", layer: "A-WALL", a: [2500, 2500], b: [1500, 2500] },
+    { type: "LINE", layer: "A-WALL", a: [1500, 2500], b: [1500, 1500] },
+  ]));
+  assert.equal(nestedLoop.walls.length, 8);
+  assert.equal(nestedLoop.rooms.length, 1);
+  assert.equal(nestedLoop.rooms[0].source, "loop");
+  assert.equal(nestedLoop.rooms[0].areaM2, 16);
+  assert.equal(nestedLoop.summary.hash, "5bdb545e6f12");
+  const repeatedClosed = recognizePlan(dxf([
+    { type: "LWPOLYLINE", layer: "A-ROOM", closed: false, pts: [[0, 0], [2000, 0], [2000, 1000], [0, 1000], [0, 0]] },
+  ]));
+  assert.equal(repeatedClosed.rooms.length, 1);
+  assert.equal(repeatedClosed.rooms[0].areaM2, 2);
+  assert.equal(repeatedClosed.rooms[0].perimeter, 6000);
+  assert.equal(repeatedClosed.summary.hash, "6f5fae04b5c7");
 });
 
 test("plan-recognition: CSV export, artifact validation, truncation limits", () => {
@@ -227,6 +302,16 @@ test("plan-recognition: CSV export, artifact validation, truncation limits", () 
   assert.equal(truncR.rooms.length, 1);
   assert.equal(truncR.summary.truncated, true);
   assert.match(truncR.summary.hash, /^[0-9a-f]{12}$/);
+  assert.equal(validateRecognitionArtifact(part, { maxWalls: 2 }).ok, false);
+  assert.equal(validateRecognitionArtifact(part, { maxRooms: 1 }).ok, false);
+  assert.equal(validateRecognitionArtifact(part, { maxThickness: 100 }).ok, false);
+  assert.equal(validateRecognitionArtifact(part, { defaultThickness: 200 }).ok, false);
+  assert.equal(validateRecognitionArtifact({ ...part, walls: [...part.walls].reverse() }).ok, false);
+  const reversedCsv = recognitionToCSV({ walls: [...part.walls].reverse(), rooms: [...part.rooms].reverse() });
+  assert.equal(reversedCsv, csv);
+  const maxEntities = recognizePlan(PART_DXF, { maxEntities: 2 });
+  assert.equal(maxEntities.ok, false);
+  assert.ok(maxEntities.issues[0].includes("too many entities"));
 });
 
 test("plan-recognition: artifact summary, CSV determinism across processes, validation edge cases, tool/API/runtime wiring", async () => {
@@ -236,6 +321,10 @@ test("plan-recognition: artifact summary, CSV determinism across processes, vali
   assert.match(sum.hash, /^[0-9a-f]{12}$/);
   const freshRun = fresh(PART_DXF);
   assert.equal(recognitionToCSV(freshRun), recognitionToCSV(part));
+  assert.deepEqual(freshRun, part);
+  const freshRect = fresh(RECT_DXF);
+  assert.deepEqual(freshRect, recognizePlan(RECT_DXF));
+  assert.equal(recognitionToCSV(freshRect), recognitionToCSV(recognizePlan(RECT_DXF)));
   const empty = recognizePlan(dxf([]));
   assert.equal(validateRecognitionArtifact(empty).ok, true);
   assert.equal(recognitionSummary(empty).hash, empty.summary.hash);
@@ -316,6 +405,29 @@ test("plan-recognition: artifact summary, CSV determinism across processes, vali
       assert.ok(csvText.includes("room,room_0001,A-WALL,4,,,38.66125,25550,"));
       assert.equal(csvText, recognitionToCSV(rt.planRecognition()));
 
+      const postB64 = await fetch(`${base}/api/plan/recognize`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ bytesBase64: Buffer.from(PART_DXF, "utf8").toString("base64") }),
+      });
+      assert.equal(postB64.status, 200);
+      const postedB64 = await postB64.json();
+      assert.equal(postedB64.ok, true);
+      assert.equal(postedB64.summary.hash, "4cda388caf33");
+      const postLimit = await fetch(`${base}/api/plan/recognize`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: PART_DXF, maxWalls: 2 }),
+      });
+      assert.equal(postLimit.status, 200);
+      const postedLimit = await postLimit.json();
+      assert.equal(postedLimit.ok, true);
+      assert.equal(postedLimit.summary.truncated, true);
+      assert.equal(postedLimit.walls.length, 2);
+      const postRestore = await fetch(`${base}/api/plan/recognize`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: PART_DXF }),
+      });
+      assert.equal(postRestore.status, 200);
+
       const state = await fetch(`${base}/api/state`).then((r) => r.json());
       assert.equal(state.artifacts["plan-recognition"], undefined);
       assert.deepEqual(state.planRecognition, { walls: 5, rooms: 2, areaM2: 77.3225, hash: "4cda388caf33" });
@@ -354,6 +466,14 @@ test("plan-recognition: artifact summary, CSV determinism across processes, vali
       assert.equal(toolBadFmtRec.ok, false);
       const toolMissing = await rt.runTool("selm.plan.recognize", {});
       assert.equal(toolMissing.ok, false);
+      const toolB64 = await rt.runTool("selm.plan.recognize", { bytesBase64: Buffer.from(RECT_DXF, "utf8").toString("base64") });
+      assert.equal(toolB64.ok, true);
+      assert.equal(toolB64.summary.hash, "a46a5d653a3e");
+      const toolMaxEnt = await rt.runTool("selm.plan.recognize", { text: PART_DXF, maxEntities: 2 });
+      assert.equal(toolMaxEnt.ok, false);
+      assert.ok(toolMaxEnt.issues[0].includes("too many entities"));
+      const toolRestore = await rt.runTool("selm.plan.recognize", { text: PART_DXF });
+      assert.equal(toolRestore.ok, true);
 
       const del = await fetch(`${base}/api/plan/recognition`, { method: "DELETE" });
       assert.equal(del.status, 200);
@@ -374,6 +494,20 @@ test("plan-recognition: artifact summary, CSV determinism across processes, vali
       const toolAfterClear = await rt.runTool("selm.plan.recognition");
       assert.equal(toolAfterClear.ok, true);
       assert.equal(toolAfterClear.artifact, null);
+      const toolCsvEmpty = await rt.runTool("selm.plan.recognition", { format: "csv" });
+      assert.equal(toolCsvEmpty.ok, true);
+      assert.equal(toolCsvEmpty.csv, "kind,id,layer,points,length_mm,thickness_mm,area_m2,perimeter_mm,bounds_min,bounds_max");
+
+      await rt.runTool("selm.plan.recognize", { text: PART_DXF });
+      rt.project.artifacts["plan-recognition"].summary.hash = "000000000000";
+      const tampered = await fetch(`${base}/api/plan/recognition`).then((r) => r.json());
+      assert.equal(tampered.ok, false);
+      assert.ok(tampered.validation.issues.includes("summary hash mismatch"));
+      const toolTampered = await rt.runTool("selm.plan.recognition");
+      assert.equal(toolTampered.ok, false);
+      assert.ok(toolTampered.validation.issues.includes("summary hash mismatch"));
+      const delTampered = await fetch(`${base}/api/plan/recognition`, { method: "DELETE" }).then((r) => r.json());
+      assert.equal(delTampered.cleared, 1);
 
       const pageHtml = await fetch(`${base}/`).then((r) => r.text());
       for (const m of [

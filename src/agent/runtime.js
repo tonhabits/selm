@@ -206,6 +206,21 @@ export class SelmRuntime {
     return { cleared: prev.length, topics: [] };
   }
 
+  stepImports() {
+    const list = this.project.artifacts["step-import"];
+    return Array.isArray(list) ? list : [];
+  }
+
+  setStepImports(products) {
+    return this.setArtifact("step-import", Array.isArray(products) ? products : []);
+  }
+
+  clearStepImports() {
+    const prev = this.stepImports();
+    this.setArtifact("step-import", []);
+    return { cleared: prev.length, products: [] };
+  }
+
   reviewAuditEvents() {
     const list = this.project.artifacts["review-audit"];
     return Array.isArray(list) ? list : [];

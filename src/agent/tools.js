@@ -46,6 +46,7 @@ import { bimSummary, bimToIFC, ifcToDesign } from "../core/bim-native.js";
 import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.js";
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
+import { STEP_IMPORT_DEFAULTS, STEP_IMPORT_HONESTY_NOTES, importStep, stepImportSummary, stepImportToCSV, validateStepImport } from "../core/step-import.js";
 import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
@@ -575,6 +576,81 @@ export function buildTools(runtime) {
       return { ok: true, format: "summary", objects: res.objects, vertices: res.vertices, triangles: res.triangles, bytesLength: res.bytesLength, hash: res.hash };
     }
     return { ok: true, format: "3mf", bytes: Buffer.from(res.bytes).toString("base64"), objects: res.objects, vertices: res.vertices, triangles: res.triangles, bytesLength: res.bytesLength, hash: res.hash, filename: TF3_DEFAULTS.FILENAME, defaults: { ...TF3_DEFAULTS } };
+  });
+
+  add("selm.step.import", "Import STEP AP214 lite faceted B-rep text (or base64 UTF-8 bytes) into project.artifacts[\"step-import\"]; subset FACETED_BREP/CLOSED_SHELL/ADVANCED_FACE/POLY_LOOP/CARTESIAN_POINT, unit mm wajib, tanpa NURBS/IGES/assembly/warna/material. format=summary|csv.", {
+    type: "object",
+    properties: {
+      text: { type: "string" },
+      bytesBase64: { type: "string" },
+      format: { type: "string", enum: ["summary", "csv"] },
+      maxBytes: { type: "number" },
+      maxEntities: { type: "number" },
+      maxProducts: { type: "number" },
+      maxSolids: { type: "number" },
+      maxFaces: { type: "number" },
+    },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    let text = null;
+    if (typeof args.text === "string" && args.text.trim()) {
+      text = args.text;
+    } else if (typeof args.bytesBase64 === "string" && args.bytesBase64.trim()) {
+      const bytes = Buffer.from(args.bytesBase64.trim(), "base64");
+      if (!bytes.length) return { ok: false, error: "bytesBase64 is empty", issues: ["bytesBase64 is empty"] };
+      text = bytes.toString("utf8");
+    } else {
+      return { ok: false, error: "text or bytesBase64 is required", issues: ["text or bytesBase64 is required"] };
+    }
+    const opts = {};
+    for (const key of ["maxBytes", "maxEntities", "maxProducts", "maxSolids", "maxFaces"]) {
+      if (args[key] !== undefined && args[key] !== null && args[key] !== "") opts[key] = num(args[key], STEP_IMPORT_DEFAULTS[key]);
+    }
+    const result = importStep(text, opts);
+    if (!result.ok) {
+      const issues = result.issues.length ? result.issues : ["STEP import failed"];
+      return { ok: false, error: issues.join("; "), issues, summary: result.summary };
+    }
+    const validation = validateStepImport(result, opts);
+    if (!validation.ok) {
+      return { ok: false, error: validation.issues.join("; "), issues: validation.issues, summary: result.summary, validation };
+    }
+    runtime.setStepImports(result.products);
+    const base = {
+      ok: true, format, summary: result.summary, products: result.products, validation,
+      defaults: { ...STEP_IMPORT_DEFAULTS }, honestyNotes: STEP_IMPORT_HONESTY_NOTES.slice(),
+    };
+    if (format === "csv") return { ...base, csv: stepImportToCSV(result.products) };
+    return base;
+  });
+
+  add("selm.step.imports", "List imported STEP faceted B-rep products stored in project.artifacts[\"step-import\"] as summary JSON or CSV (format=summary|csv).", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const products = runtime.stepImports();
+    const summary = stepImportSummary(products);
+    const validation = validateStepImport({ ok: true, products, summary: { ...summary, truncated: false }, issues: [] });
+    const ok = summary.ok && validation.ok;
+    if (format === "csv") {
+      return { ok, format: "csv", csv: stepImportToCSV(products), summary, validation, defaults: { ...STEP_IMPORT_DEFAULTS }, honestyNotes: STEP_IMPORT_HONESTY_NOTES.slice() };
+    }
+    return { ...summary, ok, format: "summary", summary, products, validation, defaults: { ...STEP_IMPORT_DEFAULTS }, honestyNotes: STEP_IMPORT_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.step.imports.clear", "Clear imported STEP faceted B-rep products from project.artifacts[\"step-import\"].", {
+    type: "object", properties: {},
+  }, async () => {
+    const res = runtime.clearStepImports();
+    const summary = stepImportSummary(res.products);
+    return { ok: true, cleared: res.cleared, products: res.products, summary, defaults: { ...STEP_IMPORT_DEFAULTS }, honestyNotes: STEP_IMPORT_HONESTY_NOTES.slice() };
   });
 
   add("selm.pdf.export", "Export the design as a deterministic PDF 1.4 drawing set (wireframe schematic) in root JS, or return a summary; format=pdf returns base64 bytes.", {

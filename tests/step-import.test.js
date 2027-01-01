@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
 import { stepFromDesign } from "../src/core/step-3mf.js";
 import {
   STEP_IMPORT_DEFAULTS,
@@ -301,7 +302,7 @@ test("CSV + validate: exact header, quoting, row per solid, invalid shape/vertex
   assert.ok(validateStepImport(badTrunc).issues.includes("truncated must be a boolean"));
 });
 
-test("edge/validation: non-STEP, BCF text, unsupported/missing unit, oversized, invalid entity/duplicate, skipped face issue", () => {
+test("edge/validation + wiring: non-STEP/BCF/unit/entity errors, tool/API/CSV/runtime, HTTP 200/400, state summary", async () => {
   const notStep = importStep("not step");
   assert.equal(notStep.ok, false);
   assert.deepEqual(notStep.products, []);
@@ -355,4 +356,146 @@ test("edge/validation: non-STEP, BCF text, unsupported/missing unit, oversized, 
   const invalidValidation = validateStepImport(notStep);
   assert.equal(invalidValidation.ok, false);
   assert.ok(invalidValidation.issues.some((i) => i.includes("ISO-10303-21")));
+
+  const rt = new SelmRuntime({ name: "STEP Import Wiring", dataDir: await mkdtemp(join(tmpdir(), "selm-step-import-wiring-")), sketchupUrl: "http://127.0.0.1:1" });
+  try {
+    const text = minimalStep();
+    const base64 = Buffer.from(text, "utf8").toString("base64");
+    const emptySummary = stepImportSummary([]);
+    const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    const base = `http://127.0.0.1:${port}`;
+    try {
+      const initial = await fetch(`${base}/api/step/imports`).then((r) => r.json());
+      assert.equal(initial.ok, true);
+      assert.equal(initial.summary.ok, true);
+      assert.equal(initial.summary.products, 0);
+      assert.equal(initial.summary.hash, emptySummary.hash);
+      assert.deepEqual(initial.products, []);
+      assert.equal(initial.validation.ok, true);
+      const emptyCsv = await fetch(`${base}/api/export/step-import.csv`);
+      assert.equal(emptyCsv.status, 200);
+      assert.ok((emptyCsv.headers.get("content-type") || "").startsWith("text/csv"));
+      assert.match(emptyCsv.headers.get("content-disposition") || "", /attachment; filename="selm-step-import\.csv"/);
+      assert.equal(await emptyCsv.text(), "product_id,product_name,solid_index,vertices,faces,bounds_min,bounds_max");
+
+      const badPost = await fetch(`${base}/api/step/import`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: "not step" }),
+      });
+      assert.equal(badPost.status, 400);
+      const badData = await badPost.json();
+      assert.equal(badData.ok, false);
+      assert.ok(Array.isArray(badData.issues) && badData.issues.length >= 1);
+      assert.equal(badData.summary.ok, false);
+      assert.equal(rt.project.artifacts["step-import"], undefined);
+      const badJson = await fetch(`${base}/api/step/import`, { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
+      assert.equal(badJson.status, 400);
+      const missing = await fetch(`${base}/api/step/import`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}) });
+      assert.equal(missing.status, 400);
+
+      const post = await fetch(`${base}/api/step/import`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      assert.equal(post.status, 200);
+      const posted = await post.json();
+      assert.equal(posted.ok, true);
+      assert.equal(posted.summary.products, 1);
+      assert.equal(posted.summary.solids, 1);
+      assert.equal(posted.summary.faces, 1);
+      assert.equal(posted.summary.vertices, 3);
+      assert.equal(posted.summary.hash, importStep(text).summary.hash);
+      assert.equal(posted.products.length, 1);
+      assert.equal(posted.validation.ok, true);
+      assert.equal(rt.project.artifacts["step-import"].length, 1);
+      assert.equal(rt.stepImports().length, 1);
+      assert.equal(rt.reviewAuditEvents().length, 0);
+      assert.equal(rt.project.artifacts["review-audit"], undefined);
+
+      const listed = await fetch(`${base}/api/step/imports`).then((r) => r.json());
+      assert.equal(listed.ok, true);
+      assert.equal(listed.summary.products, 1);
+      assert.equal(listed.products.length, 1);
+      assert.equal(listed.validation.ok, true);
+      const csvRes = await fetch(`${base}/api/export/step-import.csv`);
+      const csvText = await csvRes.text();
+      assert.equal(csvText, stepImportToCSV(listed.products));
+      assert.equal(csvText.split("\n").length, 2);
+      assert.equal(csvText.split("\n")[0], "product_id,product_name,solid_index,vertices,faces,bounds_min,bounds_max");
+
+      const state = await fetch(`${base}/api/state`).then((r) => r.json());
+      assert.equal(state.artifacts["step-import"], undefined);
+      assert.equal(state.stepImports.ok, true);
+      assert.equal(state.stepImports.products, 1);
+      assert.equal(state.stepImports.solids, 1);
+      assert.equal(state.stepImports.faces, 1);
+      assert.equal(state.stepImports.vertices, 3);
+      assert.equal(state.stepImports.hash, posted.summary.hash);
+      assert.equal(Array.isArray(state.stepImports.products), false);
+      assert.ok(!JSON.stringify(state.stepImports).includes("[["));
+      assert.ok(!JSON.stringify(state.artifacts).includes("step-import"));
+
+      const toolSummary = await rt.runTool("selm.step.import", { text });
+      assert.equal(toolSummary.ok, true);
+      assert.equal(toolSummary.format, "summary");
+      assert.equal(toolSummary.products.length, 1);
+      assert.equal(toolSummary.summary.products, 1);
+      assert.equal(toolSummary.validation.ok, true);
+      assert.deepEqual(toolSummary.defaults, STEP_IMPORT_DEFAULTS);
+      assert.equal(toolSummary.honestyNotes.length, 3);
+      const toolCsv = await rt.runTool("selm.step.import", { bytesBase64: base64, format: "csv" });
+      assert.equal(toolCsv.ok, true);
+      assert.equal(toolCsv.format, "csv");
+      assert.equal(toolCsv.csv.split("\n").length, 2);
+      assert.equal(toolCsv.summary.products, 1);
+      const badTool = await rt.runTool("selm.step.import", { text, format: "xml" });
+      assert.equal(badTool.ok, false);
+      const badBytesTool = await rt.runTool("selm.step.import", { bytesBase64: Buffer.from("not step").toString("base64") });
+      assert.equal(badBytesTool.ok, false);
+      assert.ok(badBytesTool.issues.length >= 1);
+      assert.equal(rt.stepImports().length, 1);
+      const noInputTool = await rt.runTool("selm.step.import", {});
+      assert.equal(noInputTool.ok, false);
+      const listTool = await rt.runTool("selm.step.imports");
+      assert.equal(listTool.ok, true);
+      assert.equal(listTool.format, "summary");
+      assert.equal(listTool.summary.products, 1);
+      assert.equal(listTool.products.length, 1);
+      assert.equal(listTool.validation.ok, true);
+      assert.deepEqual(listTool.defaults, STEP_IMPORT_DEFAULTS);
+      assert.equal(listTool.honestyNotes.length, 3);
+      const listCsvTool = await rt.runTool("selm.step.imports", { format: "csv" });
+      assert.equal(listCsvTool.ok, true);
+      assert.equal(listCsvTool.format, "csv");
+      assert.equal(listCsvTool.csv.split("\n").length, 2);
+      const listBadTool = await rt.runTool("selm.step.imports", { format: "xml" });
+      assert.equal(listBadTool.ok, false);
+      const clearTool = await rt.runTool("selm.step.imports.clear");
+      assert.equal(clearTool.ok, true);
+      assert.equal(clearTool.cleared, 1);
+      assert.deepEqual(clearTool.products, []);
+      assert.equal(clearTool.summary.products, 0);
+      assert.deepEqual(rt.project.artifacts["step-import"], []);
+
+      const postAgain = await fetch(`${base}/api/step/import`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ bytesBase64: base64 }),
+      }).then((r) => r.json());
+      assert.equal(postAgain.ok, true);
+      const del = await fetch(`${base}/api/step/imports`, { method: "DELETE" });
+      assert.equal(del.status, 200);
+      const delData = await del.json();
+      assert.equal(delData.ok, true);
+      assert.equal(delData.cleared, 1);
+      assert.equal(delData.summary.products, 0);
+      assert.equal(delData.summary.hash, emptySummary.hash);
+      assert.equal(rt.stepImports().length, 0);
+      const delEmpty = await fetch(`${base}/api/step/imports`, { method: "DELETE" }).then((r) => r.json());
+      assert.equal(delEmpty.cleared, 0);
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  } finally {
+    await rm(rt.dataDir, { recursive: true, force: true });
+  }
 });

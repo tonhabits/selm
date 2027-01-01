@@ -1,3 +1,9 @@
+## Unreleased — verifikasi PR #141 bump 1.45.0 + docs rilis wall/room recognition lite PASS (VERIFY_OK) — 2027-01-02 09:40 WIB / 02:40 UTC reviewer HOME-6
+
+- PR #141 chore(release): bump 1.45.0 + docs rilis wall/room recognition lite merge 018cc72 (isi fe78906) terverifikasi PASS: 29 file (versi 1.45.0 seragam package/Cargo/CLI/MCP/web/recovery/GUI/tests, launcher manifest latest 1.45.0 + entry baru, docs/release-notes/v1.45.0.md 39 baris, README/COMPETITORS/QUALITY/roadmap/spec, deterministic docs/benchmarks).
+- Gate: CLI --version SELM Deterministic 1.45.0; tests/launcher.test.js 8/8 (16,1 dtk); deterministic tests 62/62 (74,2 dtk); verify.sh RC=0 VERIFY_OK (web SELM Deterministic 1.45.0, EVIDENCE_OK version=1.45.0 renders=10 gui=22 dwg=31/37); release-assets --check RELEASE_ASSETS_OK count=52.
+- Pending 5b: notes masih release candidate; manifest releasedAt 1.45.0 placeholder 2027-01-01T00:00:00Z; rilis v1.45.0-deterministic belum terbit (latest v1.44.0). Audit §155.
+
 ## 1.45.0 — wall/room recognition lite + bump versi 1.45.0 (increment 5a, target rilis v1.45.0-deterministic) — 2027-01-02
 
 - **Produk utama CAD/BIM lokal-first deterministik**: bump versi seragam 1.44.0 → 1.45.0 di `deterministic/package.json`, `Cargo.toml`/`Cargo.lock` (6 crate `selm-*`), CLI/MCP/web/recovery/GUI, `launcher/manifest.json` (latest 1.45.0 + entry baru `v1.45.0-deterministic`, `releasedAt` placeholder `2027-01-01T00:00:00Z`, assets `selm-1.45.0-linux-x86_64.tar.gz`/`selm-1.45.0-windows-x86_64.zip`), `docs/launcher-docs.json`, `tests/launcher.test.js`, `deterministic/tests/deterministic.test.js`, `rust-validation.json`/`.md`, `gen-rust-validation.py`, `export-all.mjs`.

@@ -1,3 +1,7 @@
+## Unreleased — rilis `v1.40.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip (increment 3b)
+
+- Rilis https://github.com/tonhabits/selm/releases/tag/v1.40.0-deterministic (tag/commit `60378ad`, published **2027-01-01T01:09:55Z**, workflow `53067127385` success Linux + Windows): **60 aset** (8 inti + 52 pendamping), 4/4 `.sha256` lolos (tar.gz 7.458.757 B `26c043f85243…`, zip 7.071.663 B `1cd2b20cdb23…`, `selm-rs` 5.616.736 B `a643cbfe53b3…`, `selm-gui` 10.685.736 B `09615df18e87…`), tar 11 entri `selm-rs 1.40.0` glibc 2.35, zip 9 entri tanpa import VCRUNTIME140, smoke GUI arsip xvfb `SMOKE_GUI_OK` (window `SELM Deterministic — Rust CAD/BIM`, alive ≥8 dtk, clean exit rc=0, screenshot 73.799 B).
+- 52/52 pendamping digest == main `60378ad` 0 mismatch; body rilis disinkronkan via workflow `sync-release-assets.yml` (`update_body=true`) == `docs/release-notes/v1.40.0.md` exact; `launcher/manifest.json` `releasedAt` `2027-01-01T01:09:55Z`.
 ## Unreleased — run reviewer HOME-6 di `60378ad`: 0 PR merged baru, rilis `v1.40.0-deterministic` terbit + verifikasi 60 aset / 4-of-4 sha / `SMOKE_GUI_OK` — 2027-01-01 11:0x WIB
 
 - PR merged baru sejak §68 (`60378ad`): **tidak ada** (terakhir tetap PR #93 `bab5ed3`); 0 PR/issue terbuka. `git fetch` + `reset --hard origin/main` → `HEAD == origin/main == 60378ad`.

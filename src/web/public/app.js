@@ -1559,6 +1559,7 @@ function initInspector() {
     if (e.target.closest?.("#btn-rule-check")) { loadRuleCheckCard(true); return; }
     if (e.target.closest?.("#btn-diff-baseline")) { setDiffBaseline(); return; }
     if (e.target.closest?.("#btn-diff-run")) { loadDiffCard(true); return; }
+    if (e.target.closest?.("#btn-climate-run")) { loadClimateCard(true); return; }
     if (e.target.closest?.("#btn-roofframe-run")) { loadRoofFrameCard(true); return; }
     if (e.target.closest?.("#btn-roofframe-add")) { addRoofFraming(); return; }
     const btn = e.target.closest?.(".btn-stress-test");
@@ -2395,6 +2396,8 @@ function renderBasis() {
   loadRuleCheckCard(false);
   loadDiffCard(false);
   loadRoofFrameCard(false);
+  loadClimateCard(false);
+  $("climate-sample")?.addEventListener("change", () => loadClimateCard(false));
   const tempHost = $("m5-basis-temp");
   if (tempHost) {
     api("/api/temp-works").then((tw) => {
@@ -2994,6 +2997,39 @@ async function loadRoofFrameCard(report) {
     if (report) toast(`Roof framing: ${s.trusses ?? 0} truss · ${s.members ?? 0} anggota · hash ${s.hash}`, "ok");
   } catch (err) {
     host.innerHTML = `<div class="hint stress-fail">Roof framing: ${esc(err.message)}</div>`;
+  }
+}
+
+async function loadClimateCard(report) {
+  const host = $("climate-summary");
+  if (!host) return;
+  const sel = $("climate-sample");
+  const sample = sel?.value || "jakarta";
+  try {
+    const [data, csvRes] = await Promise.all([
+      api(`/api/climate?sample=${encodeURIComponent(sample)}`),
+      fetch(`/api/export/climate.csv?sample=${encodeURIComponent(sample)}`),
+    ]);
+    const s = data.summary || {};
+    const sol = s.solar || {};
+    const csv = csvRes.ok ? await csvRes.text() : "";
+    const rows = csv.split("\n").slice(1).filter(Boolean).map((line) => {
+      const c = line.split(",");
+      return `<div class="b-item">${esc(c[0])} · ${esc(c[1])} °C · RH ${esc(c[2])} % · GHI ${esc(c[3])} · comfort ${esc(c[4])} %</div>`;
+    }).join("");
+    const table = $("climate-table");
+    if (table) table.innerHTML = rows || `<div class="b-item">Data bulanan tidak tersedia.</div>`;
+    const link = $("link-climate-csv");
+    if (link) link.href = `/api/export/climate.csv?sample=${encodeURIComponent(sample)}`;
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.sample || sample)}</b> · mean ${esc(s.annualMeanTempC ?? "—")} °C · RH ${esc(s.annualMeanRh ?? "—")} % · GHI ${esc(s.annualGhiM2 ?? "—")} kWh/m²·thn · comfort ${esc(s.comfortPct ?? "—")} %</div>
+      <div class="b-item">Solar relatif N ${esc(sol.N ?? "—")} · E ${esc(sol.E ?? "—")} · S ${esc(sol.S ?? "—")} · W ${esc(sol.W ?? "—")} · roof ${esc(sol.roof ?? "—")} · hash ${esc(s.hash || "—")}</div>
+    </div>`;
+    const meta = $("climate-meta");
+    if (meta) meta.textContent = `${s.sample || sample} · comfort ${s.comfortPct ?? 0}%`;
+    if (report) toast(`Climate ${s.sample || sample}: comfort ${s.comfortPct ?? 0}% · hash ${s.hash || "—"}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Climate: ${esc(err.message)}</div>`;
   }
 }
 

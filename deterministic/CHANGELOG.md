@@ -1,3 +1,7 @@
+## Unreleased — audit konsistensi tabel ringkasan eksekutif COMPETITORS vs section detail + sinkron fitur 1.39/1.40/IDS v2 — 2027-01-01 12:4x WIB reviewer HOME-6
+
+- Perbaikan docs/COMPETITORS.md: baris Vectorworks (certified IFC2x3 CV2.0 & IFC4 RV1.2, 4x3 bukan certified), Ladybug (cloud simulation tidak lagi ditawarkan; climate lite ✅ 1.40.0), xeokit & That Open (viewer BCF viewpoints/pengukuran 3D lite ✅ 1.39.0), Qonic (IDS lite v2 core ✅ inc.1 1.41.0-dev, root 236/236; spec 4D schedule linking siap). Section §2.32/§2.33/§2.34/§2.35 disinkronkan. Ditambah audit addendum; tidak ada perubahan harga/temuan blocking.
+
 ## Unreleased — verifikasi spec gap P2 `docs/ids-4d-schedule-lite.md` (PR #95) + run reviewer steady-state di main `2ee5e9f` PASS — 2027-01-01 08:5x WIB reviewer HOME-6
 
 - Run reviewer: 0 PR merged baru (PR #95 docs-only sudah merged `4140dfd`; 0 PR/issue terbuka; latest release `v1.40.0-deterministic`); root `npm test` 231/231 pass; `deterministic/scripts/verify.sh` VERIFY_OK (deterministic 62/62, `EVIDENCE_OK version=1.40.0 renders=10 gui=22 dwg=31/37`); `RELEASE_ASSETS_OK count=52`; tanpa penanda konflik.

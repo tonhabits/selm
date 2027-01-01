@@ -115,12 +115,20 @@ jobs:
           chmod +x "$STAGE/bin/selm"
           cp deterministic/README.md deterministic/CHANGELOG.md "$STAGE/"
           cp deterministic/docs/rust-app.md deterministic/docs/architecture.md "$STAGE/docs/"
+          cp deterministic/packaging/selm-deterministic.desktop "$STAGE/selm-deterministic.desktop"
+          cp docs/assets/selm-icon.svg "$STAGE/selm-deterministic.svg"
+          cp docs/assets/selm-icon.png "$STAGE/selm-deterministic.png"
+          cp docs/assets/selm-icon.ico "$STAGE/selm-deterministic.ico"
+          mkdir -p "$STAGE/share/applications" "$STAGE/share/icons/hicolor/scalable/apps"
+          cp deterministic/packaging/selm-deterministic.desktop "$STAGE/share/applications/"
+          cp docs/assets/selm-icon.svg "$STAGE/share/icons/hicolor/scalable/apps/selm-deterministic.svg"
           cat > "$STAGE/README-RELEASE.md" <<EOF
           # SELM ${VERSION} — Linux x86_64
 
+          - \`selm-gui\` — native Rust GUI (egui/eframe, self-contained, ikon jendela ter-embed; dobel-klik langsung jalan; sudah smoke test xvfb: jendela hidup ≥ 8 dtk + screenshot)
           - \`selm-rs\` — native Rust CLI (export, plot PDF, takeoff, nano, verify, demo)
-          - \`selm-gui\` — native Rust GUI (egui/eframe, self-contained; sudah smoke test xvfb: jendela hidup ≥ 8 dtk + screenshot)
           - \`bin/selm\` — delegasi ke \`selm-rs\` (kompatibilitas perintah native)
+          - \`selm-deterministic.desktop\` + \`selm-deterministic.svg\`/\`.png\`/\`.ico\` — entri menu Linux + ikon aplikasi (opsional: salin ke \`~/.local/share/applications\` dan \`~/.local/share/icons/hicolor/scalable/apps\`, lalu \`update-desktop-database ~/.local/share/applications\`; pasang \`selm-gui\` di \`~/.local/bin\` atau PATH)
 
           Verifikasi: \`./selm-rs --version\` → \`selm-rs ${VERSION}\`.
 
@@ -132,7 +140,7 @@ jobs:
           (cd dist && sha256sum "${NAME}.tar.gz" > "${NAME}.tar.gz.sha256")
           TMP="$(mktemp -d)"
           tar -xzf "dist/${NAME}.tar.gz" -C "$TMP"
-          for f in selm-rs selm-gui bin/selm README-RELEASE.md README.md CHANGELOG.md docs/architecture.md docs/rust-app.md; do
+          for f in selm-rs selm-gui bin/selm selm-deterministic.desktop selm-deterministic.svg selm-deterministic.png selm-deterministic.ico share/applications/selm-deterministic.desktop share/icons/hicolor/scalable/apps/selm-deterministic.svg README-RELEASE.md README.md CHANGELOG.md docs/architecture.md docs/rust-app.md; do
             test -e "$TMP/$NAME/$f" || { echo "missing in archive: $f" >&2; exit 1; }
           done
           "$TMP/$NAME/bin/selm" --version | grep -q "selm-rs ${VERSION}"
@@ -162,12 +170,15 @@ jobs:
           sed -i 's/^          //' "$STAGE/bin/selm.ps1"
           cp deterministic/README.md deterministic/CHANGELOG.md "$STAGE/"
           cp deterministic/docs/rust-app.md deterministic/docs/architecture.md "$STAGE/docs/"
+          cp docs/assets/selm-icon.ico "$STAGE/selm-deterministic.ico"
+          cp docs/assets/selm-icon.png "$STAGE/selm-deterministic.png"
           cat > "$STAGE/README-RELEASE.md" <<EOF
           # SELM ${VERSION} — Windows x86_64
 
+          - \`selm-gui.exe\` — native Rust GUI (egui/eframe, self-contained, CRT statis, GUI subsystem tanpa jendela konsol, ikon jendela ter-embed; dobel-klik langsung jalan; tidak butuh VC++ Redistributable / VCRUNTIME140.dll)
           - \`selm-rs.exe\` — native Rust CLI (export, plot PDF, takeoff, nano, verify, demo)
-          - \`selm-gui.exe\` — native Rust GUI (egui/eframe, self-contained, CRT statis; tidak butuh VC++ Redistributable / VCRUNTIME140.dll)
           - \`bin/selm.cmd\` / \`bin/selm.ps1\` — delegasi ke \`selm-rs.exe\` (kompatibilitas perintah native)
+          - \`selm-deterministic.ico\` / \`selm-deterministic.png\` — ikon aplikasi (juga ter-embed di jendela \`selm-gui.exe\`)
 
           Verifikasi (PowerShell): \`.\\selm-rs.exe --version\` → \`selm-rs ${VERSION}\`.
 
@@ -186,7 +197,7 @@ jobs:
           with zipfile.ZipFile(out) as z:
               names = z.namelist()
               assert names and all("\\" not in n for n in names), "zip entries must use forward slashes"
-              required = {"selm-rs.exe", "selm-gui.exe", "bin/selm.cmd", "bin/selm.ps1", "README-RELEASE.md", "README.md", "CHANGELOG.md", "docs/architecture.md", "docs/rust-app.md"}
+              required = {"selm-rs.exe", "selm-gui.exe", "bin/selm.cmd", "bin/selm.ps1", "selm-deterministic.ico", "selm-deterministic.png", "README-RELEASE.md", "README.md", "CHANGELOG.md", "docs/architecture.md", "docs/rust-app.md"}
               present = {n.split("/", 1)[1] for n in names if n.startswith(name + "/")}
               missing = required - present
               assert not missing, f"missing in Windows zip: {sorted(missing)}"

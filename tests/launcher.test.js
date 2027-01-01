@@ -331,6 +331,15 @@ test("launcher state, web actions and CLI work against a temp SELM_HOME", async 
     assert.ok(cliDocs.includes("Launcher"));
     const cliData = JSON.parse(execFileSync(process.execPath, ["deterministic/src/cli.js", "launcher", "data", "status", "--home", dir], { encoding: "utf8", timeout: 30000 }));
     assert.equal(cliData.projects, 1);
+    const guiMain = readFileSync("deterministic/rust/crates/selm-gui/src/main.rs", "utf8");
+    assert.ok(guiMain.startsWith("#![cfg_attr(not(debug_assertions), windows_subsystem = \"windows\")]"));
+    assert.ok(guiMain.includes("with_icon(") && guiMain.includes("selm-icon-128.rgba") && guiMain.includes("selm-gui error log:"));
+    assert.ok(existsSync("deterministic/rust/crates/selm-gui/assets/selm-icon-128.rgba"));
+    assert.ok(existsSync("docs/assets/selm-icon.png") && existsSync("docs/assets/selm-icon.ico") && existsSync("docs/assets/selm-icon.svg"));
+    const desk = readFileSync("deterministic/packaging/selm-deterministic.desktop", "utf8");
+    assert.ok(desk.includes("Terminal=false") && desk.includes("Icon=selm-deterministic") && desk.includes("Exec=selm-gui"));
+    const wf = readFileSync(".github/workflows/release-archives.yml", "utf8");
+    assert.ok(wf.includes("selm-deterministic.desktop") && wf.includes("selm-deterministic.ico") && wf.includes("share/icons/hicolor/scalable/apps/selm-deterministic.svg"));
   } finally {
     server.close();
     if (prevHome === undefined) delete process.env.SELM_HOME; else process.env.SELM_HOME = prevHome;

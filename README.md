@@ -1,5 +1,7 @@
 # SELM
 
+<p align="center"><img src="docs/assets/selm-icon.png" width="128" alt="Ikon aplikasi SELM Deterministic"></p>
+
 **Spatial Engineering & Layout Machine** — companion lokal untuk SketchUp + AutoCAD yang membangun geometri secara **deterministik (non-generative, no slop)**, menjalankan otomasi agentik paralel, dan dilengkapi mesin neural mini (`SELM-Nano`) yang menghasilkan DSL geometri tervalidasi.
 
 > Repo ini adalah fondasi yang bisa langsung dijalankan di laptop ini (i5-6300HQ, 8 GB RAM, GTX 960M 4 GB) tanpa GPU cloud dan tanpa API key.
@@ -19,6 +21,8 @@
 <video controls muted loop playsinline width="720" src="docs/assets/selm-turntable.mp4"></video>
 
 *Klip pendek **turntable orbit** (`docs/assets/selm-turntable.mp4`, 169 KB, MP4 — render PBR Rust deterministik dari demo house; fallback tautan: [selm-turntable.mp4](docs/assets/selm-turntable.mp4)).*
+
+*Ikon aplikasi: [`docs/assets/selm-icon.png`](docs/assets/selm-icon.png) (512×512), [`docs/assets/selm-icon.ico`](docs/assets/selm-icon.ico) (16–256 px), [`docs/assets/selm-icon.svg`](docs/assets/selm-icon.svg) — ter-embed sebagai ikon jendela `selm-gui`, dipakai di README, dan disertakan dalam arsip rilis Linux/Windows bersama entri `.desktop`.*
 
 ## Kenapa "no slop"?
 

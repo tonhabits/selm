@@ -1,3 +1,8 @@
+## Sedang dikerjakan (1.42.0-dev) — impor BCF/komentar lite + audit trail review lokal
+
+- [ ] Spec siap implementasi: `docs/bcf-import-audit.md` (builder HOME-5 2027-01-01, target **v1.42.0**, root 241 → **251/251**, 10 tes, 5 increment): `src/core/bcf-import.js` (impor BCF 2.1 lite store-only + komentar datar + CSV + validate) + `src/core/review-audit.js` (audit trail lokal hash chain 12 hex + CSV + validate), tool/API/UI `#m5-bcfimport` + `#m5-reviewaudit`, hook review/BCF, bump/rilis `v1.42.0-deterministic`.
+- Jujur: impor BCF lite store-only tanpa bitmap/snapshot/DocumentReference/federasi IFC/BCF API; komentar datar tanpa threading; audit trail lokal deterministik (stempel konstan + seq) bukan CDE/hukum/tanda tangan digital.
+
 ## Selesai di 1.41.0 (IDS lite v2 + 4D schedule linking lite + bump versi)
 - [x] `src/core/ids-lite.js` (IDS_DEFAULTS hashLen 12/maxRules 64, IDS_HONESTY_NOTES 3 poin, IDS_RULES I01–I10, idsSpecs, idsApplicable, idsCheck, idsSummary hash 12 hex, idsToCSV, validateIds) + `src/core/schedule-link.js` (SCHEDULE_LINK_DEFAULTS hashLen 12/maxLinks 500/defaultLagDays 0, SCHEDULE_LINK_HONESTY_NOTES 3 poin, normalizeLinks, scheduleLinkSummary hash 12 hex, applyScheduleLinks lag/clamp/no-mutasi/skipped, scheduleLinkToCSV, validateScheduleLinks).
 - [x] Plumbing tool/API/UI: `selm.ids.check/rules` + `selm.schedule.link/links/links.clear`, API `/api/ids-check` + CSV + `/api/ids-rules` + `/api/schedule/links` + CSV, kartu Basis `#m5-ids` + kartu Programme `#m5-schedulelink`; `tests/ids-lite.test.js` 5/5 + `tests/schedule-link.test.js` 5/5 -> root **241/241** (176,4 dtk).
@@ -43,7 +48,7 @@
 
 ## Berikutnya (belum dikerjakan)
 
-- Rilis v1.41.0-deterministic 60 aset + 4/4 .sha256 + smoke GUI arsip (increment 5b), siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses.
+- Implementasi spec impor BCF/komentar lite + audit trail review lokal (target v1.42.0, root 241 → 251/251), siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses.
 
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 

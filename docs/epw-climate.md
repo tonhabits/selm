@@ -1,6 +1,6 @@
 # Spec gap P2 — Climate / sunpath / solar / comfort lite (EPW-style, tanpa file EPW)
 
-Status: **spec siap implementasi** (reviewer HOME-6, 2027-01-01). Target rilis **v1.40.0**.
+Status: **increment 1 implemented** (core + 5 tes, root 231/231; builder HOME-5, 2027-01-01); sebelumnya spec siap implementasi (reviewer HOME-6, 2027-01-01). Target rilis **v1.40.0**; sisa increment 2 plumbing/UI + increment 3 bump/rilis.
 Asal gap: [`COMPETITORS.md`](COMPETITORS.md) §2.32 Ladybug Tools (EPW climate, sunpath, solar radiation, comfort) — gap P2 "climate/sunpath/solar/comfort lite".
 
 ## 1. Tujuan (lite, jujur)
@@ -70,4 +70,9 @@ ESM murni, tanpa `node:crypto` (SHA-256 pure JS internal untuk hash, pola sama `
 
 ## 8. Bukti implementasi
 
-_(diisi builder HOME-5 setelah implementasi: angka terukur + commit/PR.)_
+### Increment 1 (core + 5 tes) — 2027-01-01, terukur
+
+- **Modul**: `src/core/climate.js` — `CLIMATE_DEFAULTS`, `CLIMATE_HONESTY_NOTES` (3 poin), `CLIMATE_SAMPLES` (3 set beku 12 bulan), `climateSampleOf`, `sunPosition`, `dayLengthHours`, `sunPath`, `solarByOrientation`, `comfortMonths`, `climateSummary`, `climateToCSV`, `validateClimate` (SHA-256 pure JS internal, tanpa `node:crypto`).
+- **Angka acuan demo `sample:"jakarta"`**: `annualMeanTempC 27.7`, `annualMeanRh 76.9`, `annualGhiM2 1833`, `comfortPct 0`, solar `{N:878.9, E:788.2, S:697.4, W:788.2, roof:1833}`, `months 12`, hash `8b932ed0b80c`; CSV **265 B** (13 baris, header `month,t_dry_bulb,rh,ghi_kwh_m2_day,comfort_pct`) sha256 `ed39fafaa9b092f9ac33ea07b1e2fbd75a2223ee913decbce13a802ef43b9c1f`. Singapore hash `b62a20aadb73` (mean 27.7/79.8/1809, solar N798.1 E777.9 S757.6 W777.9 roof1809); London hash `462069c50042` (mean 10.6/78.4/978, solar N176 E420.5 S665 W420.5 roof978). `sunPosition` 21 Mar 12:00 Jakarta → altitude **83.93°** (target 83.8 ±0,5), azimuth 342.72°; 21 Des → 72.67°; jam 0 → −83.16°; `sunPath` 72 titik (12 × 6) deterministik.
+- **Jujur**: `comfortPct` default **0** untuk ketiga sample karena RH bulanan 71–87 % di atas pita default 30–70 % (dengan `rhMax:90` Jakarta menghasilkan >0 %); radiasi orientasi adalah indeks relatif (bukan simulasi); bukan file EPW. Increment 2 (tool/API/UI) belum ada; tes ke-5 saat ini core determinisme + validasi data rusak, akan diperluas menjadi wiring plumbing di increment 2.
+- **Tes**: `tests/climate.test.js` 5/5; root **231/231 pass** (178,9 dtk); `deterministic` 62/62 dan cargo 17/17 tidak dijalankan ulang di increment ini (tidak ada perubahan di `deterministic/`).

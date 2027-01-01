@@ -1,3 +1,9 @@
+## Unreleased — verifikasi PR #127 bump 1.44.0 + run reviewer HOME-6 keduabelas (gate penuh main b081495) — 2027-01-01 20:13 WIB / 13:13 UTC reviewer HOME-6
+
+- PR #127 bump 1.44.0 merged 394b596 (31 file +151/−51); gate penuh di b081495: deterministic 62/62 pass (64,7 dtk), scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; root npm test 261/261 pass (110,2 dtk).
+- Probe: Cargo.toml/Cargo.lock 6 crate selm-* 1.44.0; cli.js --version SELM Deterministic 1.44.0; release-assets --check RELEASE_ASSETS_OK count=52; tests/launcher.test.js 8/8 pass; manifest latest 1.44.0 + entry v1.44.0-deterministic (releasedAt placeholder); tag/rilis v1.44.0-deterministic belum terbit (404).
+- Temuan: tidak ada temuan produk; non-blocking releasedAt placeholder + drift aset pendamping CHANGELOG v1.43.0. Docs-only (audit §128); cargo 17/17 tidak dijalankan lokal; increment 5b (tag + rilis 60 aset + 4/4 .sha256 + smoke GUI arsip) menyusul.
+
 ## Unreleased — audit arsip rilis v1.42.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-01 19:50 WIB / 12:50 UTC reviewer HOME-6
 
 - Audit rilis lama v1.42.0-deterministic: unduh nyata 4 aset inti + 4 .sha256, sha256sum -c 4/4 OK, ukuran + digest cocok metadata dan release notes (tar 7.473.817 B 39e5b6ca…, zip 7.085.076 B 2fde8f67…, selm-rs 5.616.736 B f101f27f…, selm-gui 10.685.736 B 871f6e35…); tar 11 entri selm-rs 1.42.0 glibc maks GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.518 B; workflow 53097758923 success; body rilis 11.367 B == docs/release-notes/v1.42.0.md main; manifest releasedAt 06:00:29Z.

@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
+import { bcfFromDesign } from "../src/core/bcf.js";
+import { zipStore } from "../src/core/step-3mf.js";
 import { sha256Hex, stableStringify } from "../src/core/ids-lite.js";
 import {
   REVIEW_AUDIT_DEFAULTS, REVIEW_AUDIT_KINDS, REVIEW_AUDIT_HONESTY_NOTES,
@@ -252,7 +259,7 @@ test("review-audit: auditToCSV header persis, satu baris per event, quoting aman
   assert.equal(summary.chainOk, true);
 });
 
-test("review-audit: edge/validasi — opts hashLen/genesis/author/stamp, maxEvents boundary, summary chain rusak, normalize kanonik", () => {
+test("review-audit: edge/validasi — opts hashLen/genesis/author/stamp, maxEvents boundary, summary chain rusak, normalize kanonik, wiring tool/API/UI + hook review/BCF", async () => {
   const opts8 = { hashLen: 8, genesis: "abcdef01" };
   let short = [];
   short = appendAuditEvent(short, { kind: "sheet-status", target: "A-101" }, opts8);
@@ -300,4 +307,240 @@ test("review-audit: edge/validasi — opts hashLen/genesis/author/stamp, maxEven
   assert.equal(validateReviewAudit([{ ...limited[0], stamp: "" }]).ok, false);
   assert.equal(validateReviewAudit([]).ok, true);
   assert.equal(auditSummary([]).ok, true);
+
+  const dataDir = await mkdtemp(join(tmpdir(), "selm-revaudit-"));
+  const rt = new SelmRuntime({ name: "Review Audit Wiring", dataDir, sketchupUrl: "http://127.0.0.1:1" });
+  try {
+    await rt.runTool("selm.house.layout", { w: 10000, d: 8000, bedrooms: 2, bathrooms: 1 });
+    await rt.runTool("selm.clash.check");
+    const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    const base = `http://127.0.0.1:${port}`;
+    const postJson = (p, body) => fetch(`${base}${p}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    try {
+      const initial = await fetch(`${base}/api/review/audit`).then((r) => r.json());
+      assert.equal(initial.ok, true);
+      assert.equal(initial.summary.events, 0);
+      assert.equal(initial.summary.hash, "000000000000");
+      assert.equal(initial.summary.chainOk, true);
+      assert.deepEqual(initial.events, []);
+      assert.equal(initial.validation.ok, true);
+      const emptyCsv = await fetch(`${base}/api/export/review-audit.csv`);
+      assert.equal(emptyCsv.status, 200);
+      assert.ok((emptyCsv.headers.get("content-type") || "").startsWith("text/csv"));
+      assert.match(emptyCsv.headers.get("content-disposition") || "", /attachment; filename="selm-review-audit\.csv"/);
+      assert.equal(await emptyCsv.text(), "seq,id,kind,target,author,note,hash_prev,hash");
+      const initState = await fetch(`${base}/api/state`).then((r) => r.json());
+      assert.equal(initState.artifacts["review-audit"], undefined);
+      assert.equal(initState.reviewAudit.events, 0);
+      assert.equal(initState.reviewAudit.hash, "000000000000");
+
+      const p1 = await postJson("/api/sheets/review", { id: "A-101", status: "agreed", note: "checked" });
+      assert.equal(p1.status, 200);
+      const j1 = await p1.json();
+      assert.equal(j1.ok, true);
+      assert.equal(j1.review["A-101"].status, "agreed");
+      assert.equal(j1.review["A-101"].note, "checked");
+      assert.equal(j1.audit.events, 2);
+      let auditEvents = rt.project.artifacts["review-audit"];
+      assert.equal(auditEvents.length, 2);
+      assert.equal(auditEvents[0].kind, "sheet-status");
+      assert.equal(auditEvents[0].target, "A-101");
+      assert.equal(auditEvents[0].note, "agreed");
+      assert.equal(auditEvents[0].id, "aud_0001");
+      assert.equal(auditEvents[1].kind, "sheet-note");
+      assert.equal(auditEvents[1].target, "A-101");
+      assert.equal(auditEvents[1].note, "checked");
+      assert.equal(auditEvents[1].id, "aud_0002");
+      assert.equal(auditEvents[1].hashPrev, auditEvents[0].hash);
+      assert.equal(validateReviewAudit(auditEvents).ok, true);
+
+      const pSame = await postJson("/api/sheets/review", { id: "A-101", status: "agreed", note: "checked" });
+      assert.equal(pSame.status, 200);
+      assert.equal(rt.project.artifacts["review-audit"].length, 2);
+      const pNote = await postJson("/api/sheets/review", { id: "A-101", status: "agreed", note: "cek ulang" });
+      assert.equal(pNote.status, 200);
+      auditEvents = rt.project.artifacts["review-audit"];
+      assert.equal(auditEvents.length, 3);
+      assert.equal(auditEvents[2].kind, "sheet-note");
+      assert.equal(auditEvents[2].note, "cek ulang");
+      const pStatus = await postJson("/api/sheets/review", { id: "A-101", status: "cleared" });
+      assert.equal(pStatus.status, 200);
+      auditEvents = rt.project.artifacts["review-audit"];
+      assert.equal(auditEvents.length, 4);
+      assert.equal(auditEvents[3].kind, "sheet-status");
+      assert.equal(auditEvents[3].note, "cleared");
+      assert.equal(rt.project.sheetReview["A-101"].status, "cleared");
+      assert.equal(rt.project.sheetReview["A-101"].note, "cek ulang");
+      const badId = await postJson("/api/sheets/review", { id: "Z-999", status: "agreed" });
+      assert.equal(badId.status, 400);
+      const badStatus = await postJson("/api/sheets/review", { id: "A-101", status: "nope" });
+      assert.equal(badStatus.status, 400);
+      assert.equal(rt.project.artifacts["review-audit"].length, 4);
+      const resetRes = await postJson("/api/sheets/review/reset", {});
+      assert.equal(resetRes.status, 200);
+      assert.equal(rt.project.artifacts["review-audit"].length, 4);
+
+      const listed = await fetch(`${base}/api/review/audit`).then((r) => r.json());
+      assert.equal(listed.ok, true);
+      assert.equal(listed.summary.events, 4);
+      assert.equal(listed.summary.chainOk, true);
+      assert.equal(listed.summary.hash, auditEvents[3].hash);
+      assert.deepEqual(listed.events, auditEvents);
+      assert.equal(listed.validation.ok, true);
+      const csvRes = await fetch(`${base}/api/export/review-audit.csv`);
+      const csvText = await csvRes.text();
+      assert.equal(csvText, auditToCSV(auditEvents));
+      assert.equal(csvText.split("\n").length, 5);
+      const state = await fetch(`${base}/api/state`).then((r) => r.json());
+      assert.equal(state.artifacts["review-audit"], undefined);
+      assert.equal(state.reviewAudit.events, 4);
+      assert.equal(state.reviewAudit.hash, auditEvents[3].hash);
+      assert.equal(state.reviewAudit.kinds["sheet-status"], 2);
+      assert.equal(state.reviewAudit.kinds["sheet-note"], 2);
+      assert.ok(!JSON.stringify(state).includes("hashPrev"));
+
+      const toolSum = await rt.runTool("selm.review.audit");
+      assert.equal(toolSum.ok, true);
+      assert.equal(toolSum.format, "summary");
+      assert.equal(toolSum.summary.events, 4);
+      assert.equal(toolSum.events.length, 4);
+      assert.equal(toolSum.hash, auditEvents[3].hash);
+      assert.equal(toolSum.validation.ok, true);
+      assert.deepEqual(toolSum.defaults, REVIEW_AUDIT_DEFAULTS);
+      assert.equal(toolSum.honestyNotes.length, 3);
+      const toolCsv = await rt.runTool("selm.review.audit", { format: "csv" });
+      assert.equal(toolCsv.ok, true);
+      assert.equal(toolCsv.format, "csv");
+      assert.equal(toolCsv.csv, auditToCSV(auditEvents));
+      const toolBad = await rt.runTool("selm.review.audit", { format: "xml" });
+      assert.equal(toolBad.ok, false);
+      const clearTool = await rt.runTool("selm.review.audit.clear");
+      assert.equal(clearTool.ok, true);
+      assert.equal(clearTool.cleared, 4);
+      assert.deepEqual(clearTool.events, []);
+      assert.equal(clearTool.summary.events, 0);
+      assert.equal(clearTool.summary.hash, "000000000000");
+      assert.deepEqual(rt.project.artifacts["review-audit"], []);
+
+      const p2 = await postJson("/api/sheets/review", { id: "A-102", status: "cleared" });
+      assert.equal(p2.status, 200);
+      assert.equal(rt.project.artifacts["review-audit"].length, 1);
+      assert.equal(rt.project.artifacts["review-audit"][0].kind, "sheet-status");
+      assert.equal(rt.project.artifacts["review-audit"][0].target, "A-102");
+      assert.equal(rt.project.artifacts["review-audit"][0].note, "cleared");
+
+      const bcfBytes = bcfFromDesign(rt.project.design, { source: "clashes" });
+      const bcfImport = await postJson("/api/bcf/import", { bytesBase64: Buffer.from(bcfBytes).toString("base64") });
+      assert.equal(bcfImport.status, 200);
+      const bcfData = await bcfImport.json();
+      assert.equal(bcfData.ok, true);
+      assert.equal(bcfData.summary.topics, 31);
+      auditEvents = rt.project.artifacts["review-audit"];
+      assert.equal(auditEvents.length, 32);
+      const topicEvents = auditEvents.slice(1);
+      assert.ok(topicEvents.every((e) => e.kind === "bcf-import"));
+      assert.deepEqual(topicEvents.map((e) => e.target), bcfData.topics.map((t) => t.guid));
+      assert.ok(topicEvents.every((e, i) => e.note === bcfData.topics[i].title));
+      assert.equal(validateReviewAudit(auditEvents).ok, true);
+
+      const cguid = "11111111-2222-4333-8444-555555555555";
+      const markup = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        "<Markup>",
+        `  <Topic Guid="${cguid}" TopicType="Issue" TopicStatus="Open">`,
+        "    <Title>Topik audit</Title>",
+        "    <Priority>High</Priority>",
+        "    <CreationDate>1970-01-01T00:00:00</CreationDate>",
+        "    <CreationAuthor>selm@local</CreationAuthor>",
+        "    <Description>uji audit</Description>",
+        "    <Comments>",
+        '      <Comment Guid="c-0001"><Date>1970-01-01T00:00:01</Date><Author>a@local</Author><Comment>satu</Comment></Comment>',
+        '      <Comment Guid="c-0002"><Date>1970-01-01T00:00:02</Date><Author>b@local</Author><Comment>dua</Comment></Comment>',
+        "    </Comments>",
+        "  </Topic>",
+        "</Markup>",
+        "",
+      ].join("\n");
+      const smallZip = zipStore([
+        { name: "bcf.version", data: "2.1\n" },
+        { name: `${cguid}/markup.bcf`, data: markup },
+      ]);
+      const smallB64 = Buffer.from(smallZip).toString("base64");
+      const smallImport = await postJson("/api/bcf/import", { bytesBase64: smallB64 });
+      assert.equal(smallImport.status, 200);
+      const smallData = await smallImport.json();
+      assert.equal(smallData.summary.topics, 1);
+      assert.equal(smallData.summary.comments, 2);
+      auditEvents = rt.project.artifacts["review-audit"];
+      assert.equal(auditEvents.length, 35);
+      const bcfEvents = auditEvents.slice(32);
+      assert.deepEqual(bcfEvents.map((e) => e.kind), ["bcf-import", "bcf-import", "bcf-import"]);
+      assert.deepEqual(bcfEvents.map((e) => e.target), [cguid, cguid, cguid]);
+      assert.equal(bcfEvents[0].note, "Topik audit");
+      assert.equal(bcfEvents[1].note, "c-0001: satu");
+      assert.equal(bcfEvents[2].note, "c-0002: dua");
+      assert.equal(validateReviewAudit(auditEvents).ok, true);
+
+      const toolImport = await rt.runTool("selm.bcf.import", { bytesBase64: smallB64, format: "csv" });
+      assert.equal(toolImport.ok, true);
+      assert.equal(toolImport.auditAppended, 3);
+      assert.equal(toolImport.auditSkipped, 0);
+      assert.equal(toolImport.audit.events, 38);
+      assert.equal(rt.project.artifacts["review-audit"].length, 38);
+      const badImport = await rt.runTool("selm.bcf.import", { bytesBase64: Buffer.from("not a zip").toString("base64") });
+      assert.equal(badImport.ok, false);
+      assert.equal(rt.project.artifacts["review-audit"].length, 38);
+      const clearImports = await rt.runTool("selm.bcf.imports.clear");
+      assert.equal(clearImports.ok, true);
+      assert.equal(rt.project.artifacts["review-audit"].length, 38);
+
+      let near = [];
+      for (let i = 1; i <= 998; i++) near = appendAuditEvent(near, { kind: "resolve", target: `T-${i}` });
+      rt.setReviewAuditEvents(near);
+      const capped = await postJson("/api/bcf/import", { bytesBase64: smallB64 });
+      assert.equal(capped.status, 200);
+      const cappedData = await capped.json();
+      assert.equal(cappedData.ok, true);
+      const afterCap = rt.project.artifacts["review-audit"];
+      assert.equal(afterCap.length, 1000);
+      assert.equal(validateReviewAudit(afterCap).ok, true);
+      const cappedTool = await rt.runTool("selm.bcf.import", { bytesBase64: smallB64 });
+      assert.equal(cappedTool.ok, true);
+      assert.equal(cappedTool.auditAppended, 0);
+      assert.equal(cappedTool.auditSkipped, 3);
+      assert.equal(rt.project.artifacts["review-audit"].length, 1000);
+
+      const del = await fetch(`${base}/api/review/audit`, { method: "DELETE" });
+      assert.equal(del.status, 200);
+      const delData = await del.json();
+      assert.equal(delData.ok, true);
+      assert.equal(delData.cleared, 1000);
+      assert.equal(delData.summary.events, 0);
+      assert.equal(delData.summary.hash, "000000000000");
+      assert.equal(rt.reviewAuditEvents().length, 0);
+      const delEmpty = await fetch(`${base}/api/review/audit`, { method: "DELETE" }).then((r) => r.json());
+      assert.equal(delEmpty.cleared, 0);
+
+      const pageHtml = await fetch(`${base}/`).then((r) => r.text());
+      for (const m of [
+        'id="m5-reviewaudit"', 'id="reviewaudit-summary"', 'id="reviewaudit-list"', 'id="btn-reviewaudit-refresh"',
+        'id="link-reviewaudit-csv"', 'id="reviewaudit-honesty"', 'id="reviewaudit-meta"', "/api/export/review-audit.csv",
+        "bukan CDE/cloud", "bukan audit trail hukum", "tanpa identitas pengguna nyata",
+        "Tanpa timestamp jam dinding", "tanda tangan digital", "stempel konstan + urutan seq",
+      ]) {
+        assert.ok(pageHtml.includes(m), `page missing ${m}`);
+      }
+      const appJs = await fetch(`${base}/app.js`).then((r) => r.text());
+      for (const m of ["loadReviewAuditCard", "/api/review/audit", "btn-reviewaudit-refresh", "reviewaudit-list"]) {
+        assert.ok(appJs.includes(m), `app.js missing ${m}`);
+      }
+      const coreRes = await fetch(`${base}/core/review-audit.js`);
+      assert.equal(coreRes.status, 200);
+      assert.ok((await coreRes.text()).includes("export function validateReviewAudit"));
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  } finally {
+    await rm(dataDir, { recursive: true, force: true });
+  }
 });

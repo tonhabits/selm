@@ -21,6 +21,7 @@ import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV
 import { findClashes, clashSummary, clashToCSV, clashBoxes } from "../core/clash.js";
 import { bcfFromDesign, bcfSummary } from "../core/bcf.js";
 import { bcfImportSummary, bcfImportToCSV, validateBcfImport } from "../core/bcf-import.js";
+import { auditSummary, auditToCSV, validateReviewAudit } from "../core/review-audit.js";
 import { VIEWPOINT_DEFAULTS, viewpointFromDesign, viewpointsSummary, validateViewpoints, measureDistance, measureAngle, measuresSummary, measuresToCSV, validateMeasures } from "../core/viewpoint-measure.js";
 import { ruleChecks, rulesSummary, ruleCheckToCSV } from "../core/rule-check.js";
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV } from "../core/diff-designs.js";
@@ -214,6 +215,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const stateArtifacts = { ...runtime.project.artifacts };
         delete stateArtifacts["schedule-links"];
         delete stateArtifacts["bcf-import"];
+        delete stateArtifacts["review-audit"];
         return sendJson(res, 200, {
           project: runtime.project.name,
           summary: designSummary(runtime.project.design),
@@ -222,6 +224,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           schedule,
           scheduleLinks: scheduleLinkSummary(schedule, runtime.scheduleLinks()),
           bcfImports: bcfImportSummary(runtime.bcfImports()),
+          reviewAudit: auditSummary(runtime.reviewAuditEvents()),
           baseline: runtime.project.baseline || null,
           sheetReview: normalizeReview(runtime.project.sheetReview),
           sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
@@ -1058,13 +1061,39 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
       if (req.method === "POST" && path === "/api/sheets/review") {
         const body = JSON.parse((await readBody(req)) || "{}");
         try {
+          const prev = normalizeReview(runtime.project.sheetReview)[body.id];
           const review = setSheetReview(runtime.project.sheetReview, body.id, { status: body.status, note: body.note });
           runtime.project.sheetReview = review;
+          const next = review[body.id];
+          if (next && (!prev || next.status !== prev.status)) {
+            runtime.appendReviewAudit({ kind: "sheet-status", target: body.id, note: next.status });
+          }
+          if (next && (!prev || next.note !== prev.note)) {
+            runtime.appendReviewAudit({ kind: "sheet-note", target: body.id, note: next.note });
+          }
           runtime.emit({ type: "sheet:review", id: body.id, status: body.status });
-          return sendJson(res, 200, { ok: true, review, summary: reviewSummary(review) });
+          return sendJson(res, 200, { ok: true, review, summary: reviewSummary(review), audit: auditSummary(runtime.reviewAuditEvents()) });
         } catch (e) {
           return sendJson(res, 400, { ok: false, error: String(e.message || e) });
         }
+      }
+
+      if (req.method === "GET" && path === "/api/review/audit") {
+        const events = runtime.reviewAuditEvents();
+        const summary = auditSummary(events);
+        const validation = validateReviewAudit(events);
+        return sendJson(res, 200, { ok: summary.ok && validation.ok, summary, events, validation });
+      }
+
+      if (req.method === "DELETE" && path === "/api/review/audit") {
+        const clearedRes = runtime.clearReviewAudit();
+        return sendJson(res, 200, { ok: true, cleared: clearedRes.cleared, summary: auditSummary(clearedRes.events) });
+      }
+
+      if (req.method === "GET" && path === "/api/export/review-audit.csv") {
+        const csv = auditToCSV(runtime.reviewAuditEvents());
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-review-audit.csv"', "cache-control": "no-store" });
+        return res.end(csv);
       }
 
       if (req.method === "POST" && path === "/api/sheets/review/reset") {

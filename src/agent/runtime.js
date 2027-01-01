@@ -4,6 +4,7 @@ import { createDesign, designSummary, serializeDesign, deserializeDesign } from 
 import { verifyDesign } from "../core/verify.js";
 import { buildSchedule, DEFAULT_RATES } from "../core/schedule.js";
 import { normalizeLinks, applyScheduleLinks, scheduleLinkSummary, validateScheduleLinks } from "../core/schedule-link.js";
+import { REVIEW_AUDIT_DEFAULTS, appendAuditEvent, auditSummary } from "../core/review-audit.js";
 import { DEFAULT_PARAMS } from "../core/parametric.js";
 import { buildTools } from "./tools.js";
 import { loadNanoModel } from "../nano/store.js";
@@ -203,6 +204,50 @@ export class SelmRuntime {
     const prev = this.bcfImports();
     this.setArtifact("bcf-import", []);
     return { cleared: prev.length, topics: [] };
+  }
+
+  reviewAuditEvents() {
+    const list = this.project.artifacts["review-audit"];
+    return Array.isArray(list) ? list : [];
+  }
+
+  setReviewAuditEvents(events) {
+    return this.setArtifact("review-audit", Array.isArray(events) ? events : []);
+  }
+
+  clearReviewAudit() {
+    const prev = this.reviewAuditEvents();
+    this.setArtifact("review-audit", []);
+    return { cleared: prev.length, events: [] };
+  }
+
+  appendReviewAuditMany(events, opts = {}) {
+    const o = opts && typeof opts === "object" ? opts : {};
+    const max = Number.isFinite(Number(o.maxEvents)) ? Math.max(0, Math.floor(Number(o.maxEvents))) : REVIEW_AUDIT_DEFAULTS.maxEvents;
+    let current = this.reviewAuditEvents();
+    let appended = 0;
+    let skipped = 0;
+    for (const ev of Array.isArray(events) ? events : []) {
+      if (current.length >= max) {
+        skipped++;
+        continue;
+      }
+      current = appendAuditEvent(current, ev, o);
+      appended++;
+    }
+    if (appended) this.setReviewAuditEvents(current);
+    return { appended, skipped, events: current, summary: auditSummary(current, o) };
+  }
+
+  appendReviewAudit(event, opts = {}) {
+    const res = this.appendReviewAuditMany([event], opts);
+    return {
+      appended: res.appended === 1,
+      skipped: res.skipped,
+      event: res.appended === 1 ? res.events[res.events.length - 1] : null,
+      events: res.events,
+      summary: res.summary,
+    };
   }
 
   captureBaseline() {

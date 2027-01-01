@@ -577,6 +577,22 @@
                       </div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-reviewaudit">
+                    <div class="panel-title">Audit trail review lokal <span id="reviewaudit-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="reviewaudit-summary" class="hint">—</div>
+                      <div id="reviewaudit-list"></div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-reviewaudit-refresh">Muat audit</button>
+                        <a class="btn ghost small" id="link-reviewaudit-csv" href="/api/export/review-audit.csv" download>selm-review-audit.csv</a>
+                      </div>
+                      <div id="reviewaudit-honesty" class="hint">
+                        <div>1. Audit trail lokal deterministik — bukan CDE/cloud dan bukan audit trail hukum.</div>
+                        <div>2. Hanya mencatat aksi review SELM (status/note sheet, impor BCF, komentar, resolve) tanpa identitas pengguna nyata.</div>
+                        <div>3. Tanpa timestamp jam dinding dan tanpa tanda tangan digital: stempel konstan + urutan seq, author string.</div>
+                      </div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-viewer">
                     <div class="panel-title">Viewer BCF &amp; ukur 3D <span id="viewer-meta"></span></div>
                     <div class="m5-basis-list">

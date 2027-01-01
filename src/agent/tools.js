@@ -52,6 +52,7 @@ import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV
 import { CLASH_DEFAULTS, findClashes, clashSummary, clashToCSV, validateClash } from "../core/clash.js";
 import { BCF_DEFAULTS, BCF_HONESTY_NOTES, bcfFromDesign, bcfSummary, validateBcf } from "../core/bcf.js";
 import { BCF_IMPORT_DEFAULTS, BCF_IMPORT_HONESTY_NOTES, importBcf, bcfImportSummary, bcfImportToCSV, validateBcfImport } from "../core/bcf-import.js";
+import { REVIEW_AUDIT_DEFAULTS, REVIEW_AUDIT_HONESTY_NOTES, auditSummary, auditToCSV, validateReviewAudit } from "../core/review-audit.js";
 import { VIEWPOINT_DEFAULTS, VIEWPOINT_HONESTY_NOTES, viewpointFromDesign, viewpointsSummary, validateViewpoints, measureDistance, measureAngle, measuresSummary, validateMeasures } from "../core/viewpoint-measure.js";
 import { RULE_DEFAULTS, RULE_HONESTY_NOTES, ruleChecks, rulesSummary, ruleCheckToCSV, validateRuleCheck } from "../core/rule-check.js";
 import { IDS_DEFAULTS, IDS_HONESTY_NOTES, IDS_RULES, idsCheck, idsSummary, idsToCSV, validateIds } from "../core/ids-lite.js";
@@ -765,8 +766,17 @@ export function buildTools(runtime) {
       return { ok: false, error: validation.issues.join("; "), issues: validation.issues, summary: result.summary, validation };
     }
     runtime.setBcfImports(result.topics);
+    const auditEvents = [];
+    for (const t of result.topics) {
+      auditEvents.push({ kind: "bcf-import", target: t.guid, note: t.title || "" });
+      for (const c of Array.isArray(t.comments) ? t.comments : []) {
+        auditEvents.push({ kind: "bcf-import", target: t.guid, note: `${c.guid}: ${c.text}` });
+      }
+    }
+    const auditRes = runtime.appendReviewAuditMany(auditEvents);
     const base = {
       ok: true, format, summary: result.summary, topics: result.topics, validation,
+      audit: auditRes.summary, auditAppended: auditRes.appended, auditSkipped: auditRes.skipped,
       defaults: { ...BCF_IMPORT_DEFAULTS }, honestyNotes: BCF_IMPORT_HONESTY_NOTES.slice(),
     };
     if (format === "csv") return { ...base, csv: bcfImportToCSV(result.topics) };
@@ -797,6 +807,31 @@ export function buildTools(runtime) {
     const res = runtime.clearBcfImports();
     const summary = bcfImportSummary(res.topics);
     return { ok: true, cleared: res.cleared, topics: res.topics, summary, defaults: { ...BCF_IMPORT_DEFAULTS }, honestyNotes: BCF_IMPORT_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.review.audit", "List the local deterministic review audit trail from project.artifacts[\"review-audit\"] as summary JSON or CSV (format=summary|csv); hash chain 12 hex, constant stamp + seq, no wall clock.", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const events = runtime.reviewAuditEvents();
+    const summary = auditSummary(events);
+    const validation = validateReviewAudit(events);
+    const ok = summary.ok && validation.ok;
+    if (format === "csv") {
+      return { ok, format: "csv", csv: auditToCSV(events), summary, validation, defaults: { ...REVIEW_AUDIT_DEFAULTS }, honestyNotes: REVIEW_AUDIT_HONESTY_NOTES.slice() };
+    }
+    return { ...summary, ok, format: "summary", summary, events, validation, defaults: { ...REVIEW_AUDIT_DEFAULTS }, honestyNotes: REVIEW_AUDIT_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.review.audit.clear", "Clear the local deterministic review audit trail from project.artifacts[\"review-audit\"].", {
+    type: "object", properties: {},
+  }, async () => {
+    const res = runtime.clearReviewAudit();
+    return { ok: true, cleared: res.cleared, events: res.events, summary: auditSummary(res.events), defaults: { ...REVIEW_AUDIT_DEFAULTS }, honestyNotes: REVIEW_AUDIT_HONESTY_NOTES.slice() };
   });
 
   add("selm.viewpoint.save", "Save a deterministic orthogonal viewpoint (az/el/zoom) for the current design into project artifacts; optional elements/title/key.", {

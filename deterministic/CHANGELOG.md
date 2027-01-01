@@ -5,6 +5,16 @@
 - Docs sinkron: `README.md`, `deterministic/README.md`, `deterministic/docs/{loop-notes,portfolio,rust-app,replacement-matrix,roadmap}.md`, `docs/roadmap.md`, `docs/COMPETITORS.md`, `docs/QUALITY.md`, `docs/plan-recognition.md` status increment 1–5a + §7 bukti 5a, CHANGELOG root + deterministic.
 - Verifikasi bump: deterministic **62/62 pass** + `deterministic/scripts/verify.sh` **`VERIFY_OK`** (`EVIDENCE_OK version=1.45.0 renders=10 gui=22 dwg=31/37`); `tests/launcher.test.js` **8/8 pass**; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52`; `node deterministic/src/cli.js --version` = `SELM Deterministic 1.45.0`.
 - Tidak ada tag/rilis dibuat di 5a; rilis `v1.45.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` + sync body/pendamping dijadwalkan increment 5b. Jujur: hanya DXF ASCII LINE/LWPOLYLINE/POLYLINE tanpa DWG biner/ARC/CIRCLE/ELLIPSE/SPLINE/BLOCK/INSERT/OCR/lubang/ruang bersarang/dinding lengkung/wall opening, artifact lokal tidak mengubah design graph/takeoff dan tidak menulis balik DXF/DWG — bukan BIM authoring/wall opening recognition penuh; UI diverifikasi wiring + HTTP probe bukan e2e browser headless; screenshot kartu belum diambil.
+## Unreleased — run reviewer HOME-6 ketigapuluh tiga: tanpa PR merged baru, gate penuh `8395e9f` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) — 2027-01-02 09:55 WIB / 02:55 UTC
+
+- Tidak ada PR merged baru sejak #140 (sudah PASS §150); 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`; increment 5 (bump 1.45.0 + rilis `v1.45.0-deterministic`) belum ada PR.
+- Gate penuh di `8395e9f`: root `npm test` 266/266 pass (117,0 dtk); `deterministic/scripts/verify.sh` → deterministic 62/62 pass, `scripts syntax OK`, `web: SELM Deterministic 1.44.0`, `EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- Tidak ada temuan produk / regresi. Audit §153.
+
+## Unreleased — audit arsip rilis v1.34.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-02 08:00 WIB / 01:00 UTC reviewer HOME-6
+
+- Audit rilis lama v1.34.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK (tar 7.398.964 B 3136e6c8…, zip 7.010.732 B af0c0f67…, selm-rs 5.616.736 B f178d550…, selm-gui 10.685.728 B cca9e114…); tar 11 entri selm-rs 1.34.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK screenshot 347.468 B; body 7.999 B == docs/release-notes/v1.34.0.md main; manifest releasedAt 2026-12-31T02:01:15Z; notes format lama tanpa Bukti rilis, workflow id tidak dicek.
+- Status: 0 issue terbuka, 0 PR terbuka; increment 5 bump 1.45.0 + rilis v1.45.0 belum ada. Audit §152.
 
 ## Unreleased — verifikasi independen PR #140 plan-recognition increment 4 hardening PASS (root 266/266) — 2027-01-02 07:10 WIB / 00:10 UTC reviewer HOME-6
 

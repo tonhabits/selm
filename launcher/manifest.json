@@ -6,7 +6,7 @@
       "version": "1.42.0",
       "tag": "v1.42.0-deterministic",
       "channel": "stable",
-      "releasedAt": "2027-01-01T00:00:00Z",
+      "releasedAt": "2027-01-01T06:00:29Z",
       "notes": "## SELM 1.42.0\n\n- **Impor BCF/komentar lite + audit trail review lokal**: `src/core/bcf-import.js` (BCF_IMPORT_DEFAULTS, BCF_IMPORT_HONESTY_NOTES, readZipStore store-only + CRC32/EOCD, decodeXmlEntities, parseBcfMarkup, importBcf, bcfImportSummary, bcfImportToCSV, validateBcfImport) + `src/core/review-audit.js` (REVIEW_AUDIT_DEFAULTS, REVIEW_AUDIT_HONESTY_NOTES, normalizeAuditEvents, appendAuditEvent, auditSummary, auditToCSV, validateReviewAudit; hash chain 12 hex, genesis 000000000000); tool `selm.bcf.import/imports/imports.clear` + `selm.review.audit/clear`, API `/api/bcf/import` + `/api/bcf/imports` + `/api/export/bcf-import.csv` + `/api/review/audit` + `/api/export/review-audit.csv`, kartu `#m5-bcfimport` + `#m5-reviewaudit`, hook review/BCF; `tests/bcf-import.test.js` 5/5 + `tests/review-audit.test.js` 5/5 (root 251/251). Demo house: impor BCF 31 topik / 31 viewpoint / 63 entri / 53.654 B hash `1a971467aec3`; audit 33 event hash `deabfd2cb994`. Jujur: impor BCF lite store-only tanpa bitmap/DocumentReference/federasi IFC, komentar datar tanpa threading; audit trail lokal deterministik bukan CDE/cloud/hukum/tanda tangan digital.",
       "assets": {
         "linux-x86_64": "selm-1.42.0-linux-x86_64.tar.gz",

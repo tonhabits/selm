@@ -1,3 +1,9 @@
+## Unreleased — verifikasi PR #124/#125 NURBS/SubD lite increment 3 UI #m5-nurbs + sinkron roadmap — 2027-01-01 18:50 WIB / 11:50 UTC reviewer HOME-6
+
+- PR #124 feat(nurbs): increment 3 UI #m5-nurbs + docs sinkron (root 261/261) merge 44637af dan PR #125 docs(roadmap): sinkron status NURBS/SubD lite increment 1–3 selesai (isi aa8bed1, merge 0b51790) terverifikasi PASS.
+- Bukti: 9 marker UI di index.html (m5-nurbs, nurbs-model, btn-nurbs-eval, btn-nurbs-clear, nurbs-summary, nurbs-list, link-nurbs-csv, nurbs-honesty, nurbs-meta) + urutan kartu m5-stepimport < m5-nurbs < m5-pdfjs; app.js 11 kemunculan loadNurbsCard/evalNurbsModel/clearNurbs//api/nurbs; tests/nurbs-subd.test.js 5/5 pass; probe server root / 69.730 B, /app.js 218.272 B, GET /api/nurbs 200 summary kosong hash 48e97ea64168; root npm test 261/261 pass (125,3 dtk).
+- Docs: baris verifikasi di docs/nurbs-subd-lite.md + docs/audit-2026-12.md §123. Sisa: increment 4 hardening/bukti §7 lengkap, increment 5 bump 1.44.0 + rilis v1.44.0-deterministic.
+
 ## Unreleased — increment 3 NURBS/SubD lite: UI kartu Basis #m5-nurbs + docs sinkron (target v1.44.0)
 
 - **Produk utama CAD/BIM lokal-first deterministik**: `src/web/public/index.html` menambah kartu Basis `#m5-nurbs` tepat setelah `#m5-stepimport` sebelum `#m5-pdfjs` — textarea `#nurbs-model` (placeholder JSON kurva), `#btn-nurbs-eval`, `#btn-nurbs-clear`, `#nurbs-summary`, `#nurbs-list`, `#link-nurbs-csv` (`/api/export/nurbs.csv`, `selm-nurbs.csv`), `#nurbs-honesty` 3 catatan jujur, `#nurbs-meta`; `src/web/public/app.js` menambah handler `#btn-nurbs-eval`/`#btn-nurbs-clear`, init `loadNurbsCard(false)`, fungsi `loadNurbsCard` (GET `/api/nurbs`), `evalNurbsModel` (parse JSON textarea → POST `/api/nurbs/eval` → reload + toast), `clearNurbs` (DELETE `/api/nurbs` → reload + toast).

@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 ketujuhbelas: tanpa PR baru (issue #131 masih terbuka), gate penuh main fe3f47c (261/261 + 62/62 VERIFY_OK) + probe web /api/plan/recognition 404 — 2027-01-01 22:29 WIB / 15:29 UTC reviewer HOME-6
+
+- PR merged baru: tidak ada sejak §135 (terakhir #130, merge 7f00356). 0 PR terbuka; 1 issue terbuka = #131 (README tanpa aset visual, 0 komentar, belum ada PR perbaikan); rilis latest v1.44.0-deterministic (60 aset); increment 1 siklus 9 belum dikerjakan.
+- Gate penuh di fe3f47c: root npm test 261/261 pass (101,6 dtk); deterministic/scripts/verify.sh 62/62 pass (61,7 dtk) → scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, VERIFY_OK; release-assets --check RELEASE_ASSETS_OK count=52; cli --version SELM Deterministic 1.44.0; git diff --check bersih.
+- Probe web main 1.44.0 (port 47941, dimatikan): GET / 200 30.495 B; POST + GET /api/plan/recognition → 404 not found; m5-planrecognize 0× di HTML (endpoint + UI increment 1 belum ada).
+- Konfirmasi issue #131 masih valid: docs/assets belum ada; README.md + deterministic/README.md 0 embed media nyata; tidak ada PR/commit yang menyentuh.
+- Housekeeping: 0 proses web tersisa; /data 71% (5,8 GiB bebas). Audit §136 di docs/audit-2026-12.md. Jujur: docs-only; cargo 17/17 tidak dijalankan lokal; audit rilis lama tidak diulang.
+
 ## Unreleased — run reviewer HOME-6 keenambelas: tanpa PR baru (issue #131 masih terbuka), gate penuh main cceeb26 (261/261 + 62/62 VERIFY_OK) + probe web /api/plan/recognition 404 — 2027-01-01 22:24 WIB / 15:24 UTC reviewer HOME-6
 
 - PR merged baru: tidak ada sejak §134 (terakhir #130, merge 7f00356). 0 PR terbuka; 1 issue terbuka = #131 (README tanpa aset visual, belum ada PR perbaikan); rilis latest v1.44.0-deterministic (60 aset); increment 1 siklus 9 belum dikerjakan.

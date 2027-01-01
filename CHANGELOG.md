@@ -1,3 +1,8 @@
+## Unreleased — verifikasi PR #128/#129 bukti rilis v1.44.0 + finalisasi notes/manifest/body — 2027-01-01 21:20 WIB / 14:20 UTC reviewer HOME-6
+
+- PR #128 (bukti rilis 1.44.0, merge 7a1238d) + PR #129 (sync pendamping 52/52 0 mismatch + rilis lama 60 aset, merge d817bf3) terverifikasi PASS; docs-only tanpa kode produksi.
+- Probe independen main 8cc45e9: notes status released + Bukti rilis cocok audit §129 (60 aset, 4 ukuran/digest, workflow 53144477736, tag b630b4a, tar 11, zip 9, selm-rs 1.44.0, GLIBC_2.35, VCRUNTIME140 0); manifest releasedAt 2027-01-01T13:22:38Z; body 9.106 B == notes 9.105 B + newline (sha a46f7df3…); digest 52 pendamping vs main 51/52 (hanya CHANGELOG.md drift pasca-sync, non-blocking); docs sinkron (spec 1–5b selesai, roadmap Selesai di 1.44.0, COMPETITORS/refpar/README 1.44.0). Audit §131.
+
 ## 1.44.0 — rilis `v1.44.0-deterministic` NURBS/SubD lite 60 aset + 4/4 `.sha256` + smoke GUI arsip (increment 5b) — 2027-01-01
 - Sync `sync-release-assets.yml` (`tag=v1.44.0-deterministic`, `ref=main`, `update_body=true`) run `53147884507` success: 52/52 aset pendamping 0 mismatch, body exact 8.887 B, `CHANGELOG.md` 825.875 B digest `ef6b1b6ba9b0…` == main; upload manual `CHANGELOG.md` ke 7 rilis lama v1.43.0–v1.37.0, semua tetap 60 aset.
 

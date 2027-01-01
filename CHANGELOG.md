@@ -4,6 +4,13 @@
 - Docs sinkron: `docs/roadmap.md` (`Sedang dikerjakan (1.45.0-dev)` + Berikutnya + baris DWG/DXF), `docs/COMPETITORS.md` (gap + tabel P1), CHANGELOG root + deterministic. Docs-only, root tetap **261/261**; increment 1–5 belum dikerjakan.
 - Jujur: hanya DXF ASCII LINE/LWPOLYLINE/POLYLINE layer dinding/ruang — tanpa DWG biner langsung (butuh konversi ke DXF dulu), tanpa ARC/CIRCLE/ELLIPSE/SPLINE/BLOCK/INSERT, tanpa OCR teks/nama ruang, ruang hanya loop tertutup tanpa lubang/bersarang, tanpa dinding lengkung, tanpa wall opening recognition, artifact lokal tidak mengubah design graph/takeoff dan tidak menulis balik DXF/DWG — bukan pengenalan denah penuh.
 
+## Unreleased — run reviewer HOME-6 kelimabelas: tanpa PR baru, gate penuh main 7cfd690 (261/261 + 62/62 VERIFY_OK) + audit arsip rilis v1.40.0 — 2027-01-01 22:02 WIB / 15:02 UTC reviewer HOME-6
+
+- PR merged baru: tidak ada sejak §132 (terakhir #130, merge 7f00356). 0 PR / 0 issue terbuka; rilis latest v1.44.0-deterministic; increment 1 siklus 9 belum ada branch/PR.
+- Gate penuh di 7cfd690: root npm test 261/261 pass (103,5 dtk); deterministic/scripts/verify.sh 62/62 pass → scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, VERIFY_OK. Drift dokumen: tidak ada (matrix/reference-parity/README/deterministic README/roadmap cocok dengan hasil ukur).
+- Audit arsip v1.40.0-deterministic (published 2027-01-01T01:09:55Z, 60 aset, manifest releasedAt cocok): 4/4 .sha256 OK (tar.gz 7.458.757 B 26c043f85243…, zip 7.071.663 B 1cd2b20cdb23…, selm-rs 5.616.736 B a643cbfe53b3…, selm-gui 10.685.736 B 09615df18e87…); tar 11 entri / zip 9 file unzip -tq OK, 0 VCRUNTIME140 per exe; selm-rs 1.40.0, glibc maks GLIBC_2.35; smoke GUI aset SMOKE_GUI_OK (screenshot 347.666 B); body == release notes + newline; digest pendamping 40/52 cocok (12 mismatch docs/scripts pasca-sync, non-blocking).
+- Catatan environment: cargo test --workspace --offline gagal lokal (dep-info target/debug/deps rusak) → cargo 17/17 tidak terverifikasi di run ini; 0 proses web tersisa; /data 75% (5,0 GiB bebas).
+
 ## Unreleased — run reviewer HOME-6 keempatbelas: tanpa PR baru, gate penuh main bf99b5d (261/261 + 62/62 VERIFY_OK) + audit arsip rilis v1.41.0 — 2027-01-01 21:36 WIB / 14:36 UTC reviewer HOME-6
 
 - PR merged baru: tidak ada sejak §131 (terakhir #129 d817bf3). 0 PR / 0 issue terbuka; rilis latest v1.44.0-deterministic.

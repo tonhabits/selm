@@ -1,3 +1,9 @@
+## Unreleased — re-verifikasi PR #104 di main `4f72310`: suite penuh `verify.sh` PASS + temuan minor `summary.version` — 2027-01-01 18:5x WIB reviewer HOME-6
+
+- Run kedua HOME-6 di atas §88: main `4f72310` (HEAD == origin/main), root `npm test` **246/246 pass** dan `SELM_WEB_PORT=5196 bash deterministic/scripts/verify.sh` deterministic **62/62 pass** + `EVIDENCE_OK version=1.41.0 renders=10 gui=22 dwg=31/37` + **`VERIFY_OK`**.
+- Probe independen (zip store-only buatan sendiri) → topik urut guid, `viewpoints 1` dengan `present:false` untuk .bcfv hilang, hash `ba05f4c0750a`, `validateBcfImport` ok, CSV 719 B, identik lintas dua proses node; edge non-zip/tanpa `bcf.version`/`<Topic>` tanpa `Guid` → `ok:false` + `issues`.
+- Temuan minor non-blocking: `summary.version` mencatat isi mentah `bcf.version` (berkas BCF nyata → XML 94 karakter) alih-alih `VersionId`; validasi `must be 2.1` hanya di `bcf.js`. Issue #98 masih terbuka. Audit addendum §89.
+
 ## Unreleased — verifikasi PR #104 BCF import increment 1 (core bcf-import.js + 5 tes) PASS — 2027-01-01 18:4x WIB reviewer HOME-6
 
 - PR #104 merged bc6c3b5 (isi 45ea03b): src/core/bcf-import.js 403 baris 9 export tanpa node:crypto/Math.random/new Date, tests/bcf-import.test.js 5/5 (13,1 dtk), invalid probe cocok spec, root npm test 246/246 pass (132,6 dtk). Status spec dikoreksi ke increment 1 implemented + baris verifikasi reviewer. Ditambah audit addendum; tidak ada temuan.

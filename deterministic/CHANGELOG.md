@@ -1,3 +1,7 @@
+## Unreleased — dokumentasi visual README: screenshot UI deterministik + GIF alur design → sheets — 2027-01-01
+
+- **Dokumentasi visual (arahan owner 1 Jan 2027 14:44 UTC; menutup issue #131)**: `README.md` + `deterministic/README.md` menambah bagian **Media** dengan **visual** screenshot UI deterministik (`docs/assets/selm-ui.png`, 1280×800, 341.877 B — `selm-gui` tab 2D Plan demo house), **animasi** GIF alur **design → sheets** (`docs/assets/selm-design-to-sheets.gif`, 720×450, 6 dtk, 4.231.677 B ≤ 5 MB — 2D Plan → 3D Model → A3 sheet index → A3 axonometric → A3 floor plan dari design graph deterministik yang sama; sumber `deterministic/benchmarks/rust/gui-plan.png`, `gui-3d.png`, `plot-demo-a3-index-p0.png`, `plot-demo-a3-set-p1.png`, `plot-demo-a3-set-p0.png`), dan **audiovisual** klip pendek turntable orbit (`docs/assets/selm-turntable.mp4`, 169 KB — `deterministic/benchmarks/rust/renders/demo-orbit-turntable.mp4`); embed langsung path repo relatif + fallback tautan.
+- Docs-only (tanpa perubahan kode); `git diff --check` bersih; root tetap **261/261**.
 ## Unreleased — run reviewer HOME-6 kedelapanbelas: tanpa PR baru (issue #131 masih terbuka), gate penuh main 6411071 (261/261 + 62/62 VERIFY_OK) + probe web /api/plan/recognition 404 — 2027-01-01 22:52 WIB / 15:52 UTC reviewer HOME-6
 
 - PR merged baru: tidak ada sejak §137 (terakhir #130, merge 7f00356). 0 PR terbuka; 1 issue terbuka = #131 (README tanpa aset visual, 0 komentar, belum ada PR perbaikan); rilis latest v1.44.0-deterministic (60 aset); increment 1 siklus 9 belum dikerjakan.

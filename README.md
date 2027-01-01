@@ -6,6 +6,20 @@
 
 > **SELM Deterministic 1.0.0** — edisi mandiri cross-platform (Linux + Windows) ada di folder [`deterministic/`](deterministic/README.md): headless recovery AutoCAD + SketchUp (DWG/DXF/SKP/GLB/OBJ/STL/IFC/DAE), 4D Gantt, 5D cashflow, quantity takeoff, versioning/diff, web UI 7 tab, CLI, MCP, dan benchmark 752 High St (9 apartemen). Tidak butuh AutoCAD/SketchUp terpasang. Rilis: tag `v1.0.0-deterministic`.
 
+## Media
+
+![Screenshot UI deterministik SELM — 2D Plan demo house](docs/assets/selm-ui.png)
+
+*Screenshot UI deterministik (`selm-gui` Rust, tab 2D Plan — demo house 38 elemen, 12 layer, 84 solids; aset `deterministic/benchmarks/rust/gui-plan.png`, disalin ke `docs/assets/selm-ui.png`).*
+
+![Alur design → sheets deterministik SELM (GIF)](docs/assets/selm-design-to-sheets.gif)
+
+*Animasi alur **design → sheets** (GIF 6 dtk, 720×450, ±4,2 MB): 2D Plan → 3D Model → A3 sheet index → A3 axonometric → A3 floor plan — semuanya dari design graph deterministik yang sama (tangkapan `selm-gui` + plot PDF A3 Rust; tanpa GPU/cloud).*
+
+<video controls muted loop playsinline width="720" src="docs/assets/selm-turntable.mp4"></video>
+
+*Klip pendek **turntable orbit** (`docs/assets/selm-turntable.mp4`, 169 KB, MP4 — render PBR Rust deterministik dari demo house; fallback tautan: [selm-turntable.mp4](docs/assets/selm-turntable.mp4)).*
+
 ## Kenapa "no slop"?
 
 Semua output geometri berasal dari **kernel parametrik deterministik** (dinding, ruang, kolom, balok, tangga, atap, jalan, layout rumah) yang dihitung dengan matematika eksak dalam milimeter. Model neural tidak pernah "mengarang" bentuk 3D: ia hanya menghasilkan **DSL** yang dikompilasi, divalidasi, dan diverifikasi. Jika DSL tidak valid, output ditolak.

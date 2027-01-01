@@ -1,3 +1,11 @@
+## SELM Deterministic 1.41.0 — IDS lite v2 + 4D schedule linking lite + bump versi
+
+- **Produk utama CAD/BIM lokal-first deterministik**: `src/core/ids-lite.js` (IDS_DEFAULTS hashLen 12/maxRules 64, IDS_HONESTY_NOTES 3 poin, IDS_RULES I01–I10 facets range/presence/property/enum/layer, idsSpecs, idsApplicable, idsCheck, idsSummary hash 12 hex SHA-256 pure JS, idsToCSV, validateIds) + `src/core/schedule-link.js` (SCHEDULE_LINK_DEFAULTS hashLen 12/maxLinks 500/defaultLagDays 0, SCHEDULE_LINK_HONESTY_NOTES 3 poin, normalizeLinks, scheduleLinkSummary hash 12 hex, applyScheduleLinks lag/clamp/no-mutasi/skipped, scheduleLinkToCSV, validateScheduleLinks).
+- **Plumbing**: tool `selm.ids.check/rules` + `selm.schedule.link/links/links.clear`, API `GET /api/ids-check` + `/api/ids-check.csv` + `/api/ids-rules` + `GET/POST/DELETE /api/schedule/links` + `/api/export/schedule-links.csv`, kartu Basis `#m5-ids` + kartu Programme `#m5-schedulelink`; `/api/state` tanpa payload IDS/link mentah (hanya ringkasan `scheduleLinks`).
+- **Tes**: `tests/ids-lite.test.js` 5/5 + `tests/schedule-link.test.js` 5/5 -> root **241/241** (176,4 dtk); deterministic 62/62 pass (163,2 dtk, dijalankan ulang setelah bump string versi); cargo 17/17 tidak dijalankan ulang (tidak ada perubahan logika Rust selain string versi).
+- **Bump 1.41.0**: seragam di package/Cargo/CLI/MCP/web/recovery/GUI/launcher manifest + entry baru/launcher-docs/tests/rust-validation + `docs/release-notes/v1.41.0.md` + CHANGELOG/docs sinkron; rilis `v1.41.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip menyusul increment 5b.
+- **Jujur**: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan (bukan SNI/IBC/NFPA); 4D link manual/tabel deterministik, bukan CPM/resource leveling, tidak mengubah biaya/volume, bukan animasi/simulasi 4D hosted; UI diverifikasi wiring + runtime/HTTP probe bukan e2e browser headless.
+
 # SELM-3 Loop — 2026-12-28
 
 - Repo: tonhabits/selm, branch main, merge commit 15fa1dc (PR #1).

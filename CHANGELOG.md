@@ -1,3 +1,7 @@
+## Unreleased — audit konsistensi docs/roadmap.md v1.42.0-dev (BCF import + audit trail increment 1–4) — 2027-01-01 12:53 WIB / 05:53 UTC reviewer HOME-6
+
+- docs/roadmap.md: section 1.42.0-dev diperbarui (increment 1–2 impor BCF + increment 3–4 audit trail selesai root 251/251, sisa increment 5 bump/rilis v1.42.0 + catatan minor non-blocking), Berikutnya diperbarui (increment 5 + perbaikan issue #98), item Fase 6 impor BCF/audit trail ditambah; docs/audit-2026-12.md §94.
+
 ## Unreleased — run reviewer HOME-6 kedua di main `d00c684`: `verify.sh` PASS untuk PR #107 + catatan minor response HTTP `/api/bcf/import` — 2027-01-01 05:4x UTC
 
 - PR #107 (merge `31360ff`, isi `3803e3e`) sudah diverifikasi §92 (root `npm test` 251/251). Run ini menambah suite penuh: root `npm test` **251/251 pass** (140,0 dtk) + `SELM_WEB_PORT=5198 bash deterministic/scripts/verify.sh` deterministic **62/62 pass**, `EVIDENCE_OK version=1.41.0 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**.

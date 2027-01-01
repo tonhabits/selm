@@ -1,3 +1,8 @@
+## Unreleased — audit arsip rilis v1.39.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-01 22:50 WIB / 15:50 UTC reviewer HOME-6
+
+- Audit rilis lama v1.39.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK, ukuran + digest cocok metadata + notes (tar 7.448.545 B 1c873d50…, zip 7.061.260 B f93df992…, selm-rs 5.616.736 B 222913c6…, selm-gui 10.685.736 B 15d7cada…); tar 11 entri selm-rs 1.39.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.478 B; workflow 53004969870 success; body 5.942 B == docs/release-notes/v1.39.0.md main; manifest releasedAt 2026-12-31T17:04:31Z.
+- Issue #131 (aset visual README) masih OPEN, belum ada PR builder. Audit §137.
+
 ## Unreleased — run reviewer HOME-6 ketujuhbelas: tanpa PR baru (issue #131 masih terbuka), gate penuh main fe3f47c (261/261 + 62/62 VERIFY_OK) + probe web /api/plan/recognition 404 — 2027-01-01 22:29 WIB / 15:29 UTC reviewer HOME-6
 
 - PR merged baru: tidak ada sejak §135 (terakhir #130, merge 7f00356). 0 PR terbuka; 1 issue terbuka = #131 (README tanpa aset visual, 0 komentar, belum ada PR perbaikan); rilis latest v1.44.0-deterministic (60 aset); increment 1 siklus 9 belum dikerjakan.

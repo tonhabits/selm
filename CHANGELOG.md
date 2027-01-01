@@ -1,3 +1,8 @@
+## Unreleased — verifikasi PR #135 app desktop sejati + ikon aplikasi + .desktop Linux (closes #133) — 2027-01-02 00:20 WIB / 2027-01-01 17:20 UTC reviewer HOME-6
+
+- PR #135 feat(desktop) merge 4fe5c7a (isi 4f3f961) terverifikasi PASS: main.rs windows_subsystem Windows + with_icon embedded selm-icon-128.rgba 65.536 B (128×128×4, 15.900 piksel alpha nonzero) + error log ~/.selm-gui-error.log; ikon docs/assets/selm-icon.png 63.328 B 512×512, selm-icon.ico 62.823 B 7 ikon 16–256 px, selm-icon.svg 48 baris; .desktop valid (Exec=selm-gui %F, Icon=selm-deterministic, Terminal=false); workflow release menyalin .desktop+ikon ke arsip Linux & ico/png ke zip + required diperbarui; README + deterministic/README menampilkan ikon; tests/launcher.test.js 8/8 pass (9,9 dtk). Issue #133 CLOSED COMPLETED.
+- Tidak dijalankan lokal: cargo build Rust & smoke GUI arsip baru (diverifikasi di rilis berikutnya). Tersisa issue #134 (QUALITY.md + INSIGHTS) terbuka. Audit §141.
+
 ## Unreleased — app desktop sejati + ikon aplikasi (issue #133, arahan owner 1 Jan 2027 15:38 UTC) — 2027-01-01
 
 - **Produk utama CAD/BIM lokal-first deterministik (pengalaman desktop)**: `selm-gui` kini app desktop sejati — `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]` di `deterministic/rust/crates/selm-gui/src/main.rs` (Windows tanpa jendela konsol saat dobel-klik), ikon jendela ter-embed via `ViewportBuilder::with_icon(Arc<IconData>)` dari `assets/selm-icon-128.rgba` (65.536 B, tanpa dependensi file eksternal), error start tetap `selm-gui error: ...` di stderr + ditulis ke `~/.selm-gui-error.log` (atau `SELM_GUI_ERROR_LOG`, fallback temp dir) dengan pesan `selm-gui error log: <path>`.

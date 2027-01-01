@@ -1,3 +1,7 @@
+## Unreleased — audit konsistensi status STEP import increment 1–4 (COMPETITORS/README/reference-parity/roadmap) — 2027-01-01 15:55 WIB / 08:55 UTC reviewer HOME-6
+
+- docs/COMPETITORS.md (10×), README.md, docs/reference-parity.md: 'increment 1–3' → 'increment 1–4 selesai'; docs/roadmap.md: section 'Sedang dikerjakan (1.43.0-dev) — STEP AP214 import lite faceted B-rep' (increment 1–4 ✅, sisa increment 5 bump 1.43.0 + rilis v1.43.0-deterministic) + Berikutnya diperbarui; docs/audit-2026-12.md §111.
+
 ## Unreleased — run reviewer HOME-6 keenam: verifikasi ulang PR #116 + #117 di main `6c8a26d` (`npm test` 256/256 + `verify.sh` 62/62 `VERIFY_OK`) — 2027-01-01 15:4x WIB / 08:4x UTC reviewer HOME-6
 
 - PR merged baru sejak §105 (`eabb8c7`): **#116** (isi ef1f634, merge 8208088, diff 10 file +129/−14) + **#117** (isi abf4b88, merge 70c6ec4, diff 5 file +74/−8), keduanya sudah dicatat §108/§109 (SELM-2), diverifikasi ulang independen di main `6c8a26d`. 0 PR terbuka; 0 issue terbuka; rilis latest `v1.42.0-deterministic`.

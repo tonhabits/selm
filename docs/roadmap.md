@@ -1,3 +1,12 @@
+## Sedang dikerjakan (1.43.0-dev) — STEP AP214 import lite faceted B-rep
+
+- [x] **Increment 1 — core** ([`step-import.md`](step-import.md)): `src/core/step-import.js` (parser entity + `importStep` + summary/CSV/validate, hash 12 hex) + `tests/step-import.test.js` 5/5 → root 251 → **256/256**.
+- [x] **Increment 2 — plumbing**: runtime `project.artifacts["step-import"]`, tool `selm.step.import/imports/imports.clear`, API `POST /api/step/import` + `GET/DELETE /api/step/imports` + `/api/export/step-import.csv`; root 256/256.
+- [x] **Increment 3 — UI `#m5-stepimport`** di tab Basis (input `.step`/`.stp`, honesty notes, `loadStepImportCard`/`importStepFile`/`clearStepImports`) + docs sinkron; root 256/256.
+- [x] **Increment 4 — hardening + bukti §7**: determinisme lintas proses seluruh summary, urutan produk vs entity PRODUCT, truncation `maxProducts`/`maxSolids`/`maxFaces`, fallback `product_<n>`, validasi tool/API; root 256/256.
+- [ ] **Increment 5 — bump 1.43.0 + rilis `v1.43.0-deterministic`** (60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`) + sinkron README/COMPETITORS/roadmap; rilis berikutnya juga memuat fix #98 + #111 + #112 (sudah di main pasca v1.42.0).
+- Jujur: subset faceted B-rep saja tanpa NURBS/analitik/IGES/assembly/warna/material; unit mm wajib; artifact lokal tidak mengubah design graph/takeoff; bukan STEP AP214 penuh.
+
 ## Selesai di 1.42.0 (impor BCF/komentar lite + audit trail review lokal + bump versi)
 - [x] **Increment 1–2 — impor BCF/komentar lite** ([`bcf-import-audit.md`](bcf-import-audit.md)): `src/core/bcf-import.js` (impor BCF 2.1 lite zip store-only: `BCF_IMPORT_DEFAULTS`, `BCF_IMPORT_HONESTY_NOTES` 3 poin, `readZipStore`, `decodeXmlEntities`, `parseBcfMarkup`, `importBcf`, `bcfImportSummary`, `bcfImportToCSV`, `validateBcfImport`; komentar datar + viewpoint + CSV + validasi) + plumbing tool `selm.bcf.import/imports/imports.clear`, API `POST /api/bcf/import` + `GET/DELETE /api/bcf/imports` + `GET /api/export/bcf-import.csv`, UI `#m5-bcfimport`; `tests/bcf-import.test.js` 5/5 → root 241 → **246/246**.
 - [x] **Increment 3–4 — audit trail review lokal**: `src/core/review-audit.js` (`REVIEW_AUDIT_DEFAULTS`, `REVIEW_AUDIT_HONESTY_NOTES` 3 poin, `normalizeAuditEvents`, `appendAuditEvent`, `auditSummary`, `auditToCSV`, `validateReviewAudit`; hash chain 12 hex, genesis `000000000000`, stempel konstan + `seq`) + plumbing hook `POST /api/sheets/review` + impor BCF, tool `selm.review.audit/clear`, API `GET/DELETE /api/review/audit` + `/api/export/review-audit.csv`, UI `#m5-reviewaudit`; `tests/review-audit.test.js` 5/5 → root **251/251** (150,8 dtk); `verify.sh` `VERIFY_OK` 1.41.0 (62/62) di main `d00c684`.
@@ -51,7 +60,7 @@
 
 ## Berikutnya (belum dikerjakan)
 
-- Implementasi spec **STEP AP214 import lite** ([`step-import.md`](step-import.md), target v1.43.0, root 251 → 256/256, 5 increment: core `src/core/step-import.js` + 5 tes, plumbing tool/API/CSV, UI `#m5-stepimport`, hardening/docs, bump 1.43.0 + rilis `v1.43.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip); siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses.
+- **Increment 5 spec STEP AP214 import lite** ([`step-import.md`](step-import.md), increment 1–4 selesai, root **256/256**): bump 1.43.0 + `docs/release-notes/v1.43.0.md` + rilis `v1.43.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip; siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses.
 
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 

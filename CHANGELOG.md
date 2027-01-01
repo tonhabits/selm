@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #110 fix issue #98: generateSheets deterministik lintas hari + README 10 lembar PASS — 2027-01-01 13:45 WIB / 06:45 UTC reviewer HOME-6
+
+- PR #110 merged e7e359c (isi 1cc3ea2), diff 7 file +52/−6; SHEET_DATE_DEFAULT 1970-01-01 + opts.date tanpa new Date(); probe stub Date 2027-01-01 vs 2027-01-02 → 10 lembar, HTML identik sha256 8dbf0e81a8c3 (162.365 B), semua 10 SVG identik (svg0 f082f39dfd14 7.170 B), opts.date mengubah tanggal; takeoff+dsl+pdf-js 15/15; root 251/251 (187,3 dtk); README 10 lembar; issue #98 CLOSED. Ditambah baris verifikasi di docs/sheet-review.md + audit §99. Catatan: fix di main pasca v1.42.0 — rilis berikutnya wajib memuat fix ini.
+
 ## Unreleased — perbaikan issue #98: `generateSheets` deterministik lintas hari (`SHEET_DATE_DEFAULT` 1970-01-01 + `opts.date`) + README 10 lembar
 
 - **Produk utama CAD/BIM lokal-first deterministik**: `src/core/sheets.js` tidak lagi memanggil `new Date()`; mengekspor `SHEET_DATE_DEFAULT = "1970-01-01"` dan `generateSheets(design, schedule, takeoff = null, opts = {})` memakai `opts.date` (string non-kosong) atau default konstan tersebut di title block `SELM deterministic · no-slop · <date>` — output SVG/HTML byte-deterministik lintas hari dan lintas proses; endpoint `GET /api/export/sheets.html` + `GET /api/export/sheet-<id>.svg` + tool `selm.sheets.generate` ikut deterministik.

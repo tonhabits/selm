@@ -1548,6 +1548,8 @@ function initInspector() {
     if (e.target.closest?.("#btn-tf3-build")) { loadStep3mfCard(true); return; }
     if (e.target.closest?.("#btn-step-import")) { importStepFile(); return; }
     if (e.target.closest?.("#btn-step-import-clear")) { clearStepImports(); return; }
+    if (e.target.closest?.("#btn-nurbs-eval")) { evalNurbsModel(); return; }
+    if (e.target.closest?.("#btn-nurbs-clear")) { clearNurbs(); return; }
     if (e.target.closest?.("#btn-pdf-build")) { loadPdfJsCard(true); return; }
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
@@ -2452,6 +2454,7 @@ function renderBasis() {
   loadSkpCard(false);
   loadStep3mfCard(false);
   loadStepImportCard(false);
+  loadNurbsCard(false);
   loadPdfJsCard(false);
   loadSteelConnCard(false);
   loadClashCard(false);
@@ -2782,6 +2785,61 @@ async function clearStepImports() {
     toast(`Impor STEP dibersihkan (${data.cleared ?? 0} produk)`, "ok");
   } catch (err) {
     toast(`Impor STEP: ${err.message}`, "err");
+  }
+}
+
+async function loadNurbsCard(report) {
+  const host = $("nurbs-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/nurbs");
+    if (!data || !data.ok) throw new Error((data && data.error) || "NURBS gagal");
+    state.nurbsData = data;
+    const s = data.summary || {};
+    const entries = Array.isArray(data.entries) ? data.entries : [];
+    const valid = data.validation?.ok ? "OK" : "GAGAL";
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.models ?? 0)}</b> model · ${esc(s.curves ?? 0)} kurva · ${esc(s.surfaces ?? 0)} surface · ${esc(s.subd ?? 0)} subd · hash ${esc(s.hash || "—")} · validasi ${valid}</div>
+      <div class="b-item">NURBS/SubD lite: kurva/surface NURBS dasar (de Boor homogen, knot clamped) + Catmull-Clark 1 level quad mesh; artifact lokal tidak mengubah design graph/takeoff, tanpa trimming/boolean/fillet/.3dm/IGES/viewer 3D.</div>
+    </div>`;
+    const list = $("nurbs-list");
+    if (list) {
+      list.innerHTML = entries.length
+        ? entries.map((en) => `<div class="b-item"><b>${esc(en.id)}</b> ${esc(en.kind)} ${esc(en.name || "")} · ${esc(en.summary?.points ?? 0)} titik · hash ${esc(en.summary?.hash || "")}</div>`).join("")
+        : '<div class="hint">Belum ada model NURBS/SubD dievaluasi.</div>';
+    }
+    const meta = $("nurbs-meta");
+    if (meta) meta.textContent = `${s.models ?? 0} model · ${s.hash || "—"}`;
+    if (report) toast(`NURBS/SubD: ${s.models ?? 0} model · hash ${s.hash}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">NURBS/SubD: ${esc(err.message)}</div>`;
+  }
+}
+
+async function evalNurbsModel() {
+  const input = $("nurbs-model");
+  const raw = (input?.value || "").trim();
+  if (!raw) { toast("Isi JSON model NURBS/SubD dulu", "err"); return; }
+  let model;
+  try { model = JSON.parse(raw); } catch (err) { toast(`JSON model tidak valid: ${err.message}`, "err"); return; }
+  try {
+    const data = await api("/api/nurbs/eval", { method: "POST", body: JSON.stringify({ model }) });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Evaluasi NURBS gagal");
+    await loadNurbsCard(false);
+    toast(`NURBS/SubD: ${data.summary?.models ?? 0} model · hash ${data.summary?.hash}`, "ok");
+  } catch (err) {
+    toast(`NURBS/SubD: ${err.message}`, "err");
+  }
+}
+
+async function clearNurbs() {
+  try {
+    const data = await api("/api/nurbs", { method: "DELETE" });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Clear NURBS gagal");
+    await loadNurbsCard(false);
+    toast(`NURBS/SubD dibersihkan (${data.cleared ?? 0} model)`, "ok");
+  } catch (err) {
+    toast(`NURBS/SubD: ${err.message}`, "err");
   }
 }
 

@@ -497,6 +497,29 @@ test("nurbs-lite: CSV + validate artifact + edge/limit + wiring runtime/tool/API
       assert.equal(rt.nurbsLite().length, 0);
       const delEmpty = await fetch(`${base}/api/nurbs`, { method: "DELETE" }).then((r) => r.json());
       assert.equal(delEmpty.cleared, 0);
+
+      const pageHtml = await fetch(`${base}/`).then((r) => r.text());
+      for (const m of [
+        'id="m5-nurbs"', 'id="nurbs-model"', 'id="btn-nurbs-eval"', 'id="btn-nurbs-clear"',
+        'id="nurbs-summary"', 'id="nurbs-list"', 'id="link-nurbs-csv"', 'id="nurbs-honesty"', 'id="nurbs-meta"',
+        "/api/export/nurbs.csv", "selm-nurbs.csv",
+        "Hanya evaluasi NURBS kurva/surface dasar", "Catmull-Clark 1 level untuk quad mesh",
+        "Tanpa impor/ekspor .3dm, IGES, atau NURBS STEP", "tanpa viewer 3D/GPU",
+        "artifact lokal (nurbs-lite)", "tidak mengubah design graph/takeoff/render",
+      ]) {
+        assert.ok(pageHtml.includes(m), `page missing ${m}`);
+      }
+      const stepPos = pageHtml.indexOf('id="m5-stepimport"');
+      const nurbsPos = pageHtml.indexOf('id="m5-nurbs"');
+      const pdfPos = pageHtml.indexOf('id="m5-pdfjs"');
+      assert.ok(stepPos >= 0 && nurbsPos > stepPos && pdfPos > nurbsPos, "kartu NURBS/SubD setelah Impor STEP sebelum PDF JS");
+      const appJs = await fetch(`${base}/app.js`).then((r) => r.text());
+      for (const m of ["loadNurbsCard", "evalNurbsModel", "clearNurbs", "/api/nurbs", "/api/nurbs/eval", "btn-nurbs-eval", "btn-nurbs-clear", "nurbs-model"]) {
+        assert.ok(appJs.includes(m), `app.js missing ${m}`);
+      }
+      const coreRes = await fetch(`${base}/core/nurbs-lite.js`);
+      assert.equal(coreRes.status, 200);
+      assert.ok((await coreRes.text()).includes("export function evaluateNurbs"));
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }

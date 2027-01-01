@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #112 fix minor BCF import (normalisasi summary.version + HTTP POST audit) PASS — 2027-01-01 14:15 WIB / 07:15 UTC reviewer HOME-6
+
+- PR #112 merged 4159d62 (isi 521396f), diff 8 file +83/−8; normalizeBcfVersion (VersionId/DetailedVersion/strip/cap 32) → summary.version "2.1"; POST /api/bcf/import menyertakan audit/auditAppended/auditSkipped (probe 1 topik+1 komentar: audit events 2 hash f020efc64f05 chainOk true, appended 2); bcf-import + review-audit tests 10/10; root 251/251 (98,9 dtk). Menutup catatan minor §89 dan §93. docs/audit-2026-12.md §101. Tidak ada temuan.
+
 ## Unreleased — perbaikan minor impor BCF: HTTP `POST /api/bcf/import` menyertakan `audit`/`auditAppended`/`auditSkipped` + normalisasi `summary.version` (`normalizeBcfVersion`, maks 32 char)
 
 - **Produk utama CAD/BIM lokal-first deterministik**: `src/core/bcf-import.js` mengekspor `BCF_VERSION_MAX_LEN = 32` + `normalizeBcfVersion(raw)` (ambil `<Version VersionId="...">` → `<DetailedVersion>` → teks XML di-strip tag → token pertama teks polos, maks 32 char); `importBcf` memakai normalisasi sehingga `summary.version` tidak lagi berisi teks mentah `bcf.version` (mis. XML 111+ char); `validateBcfImport` menolak `summary.version` bukan string non-kosong ≤32 char atau mengandung `<`/`>`/newline (`summary version invalid`).

@@ -1,3 +1,7 @@
+## Unreleased — SELM IDS lite v2 increment 1 (core + 5 tes, target v1.41.0)
+
+- `src/core/ids-lite.js`: `IDS_DEFAULTS` (`hashLen 12`, `maxRules 64`), `IDS_HONESTY_NOTES` 3 poin, `IDS_RULES` 10 aturan beku I01–I10 (facets range/presence/property/enum/layer; I05 riser/lebar tangga, I10 dimensi aset), `idsSpecs`, `idsApplicable`, `idsCheck`, `idsSummary` (hash 12 hex SHA-256 pure JS), `idsToCSV`, `validateIds`; `tests/ids-lite.test.js` 5/5 → root **236/236**.
+- Angka acuan demo house 27 elemen: total 120 / passed 120 / failed 0 / skipped 0, hash `d5b882025b57`; CSV 727 B 11 baris sha256 `8baa634518e5…`; kosong hash `c1a97a0b11ab`. Jujur: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan (bukan SNI/IBC/NFPA); plumbing tool/API/UI `#m5-ids` menyusul increment 2, schedule-link core increment 3, bump/rilis v1.41.0 increment 5.
 ## Unreleased — audit ulang arsip rilis v1.29.2-deterministic (checksum + tar/zip + smoke GUI) PASS — 2027-01-01 12:0x WIB reviewer HOME-6
 
 - 4/4 .sha256 OK (tar 58abfeb53af9… 7.381.095 B, zip 96707c52b080… 6.993.854 B, selm-rs 6442defb06fd… 5.616.736 B, selm-gui cf7d0933c6f5… 10.685.728 B); tar 11 entri selm-rs 1.29.2 glibc maks GLIBC_2.35; zip 9 entri unzip -tq OK VCRUNTIME140 0 di exe; smoke GUI xvfb SMOKE_GUI_OK screenshot 347.418 B; notes 4.099 B 4ef5bc684edd… == main, body 5.952 B = notes + bagian verifikasi rilis 1.853 B. Ditambah audit addendum; tidak ada temuan. PR #95 docs/spec-ids-4d-schedule-lite.md merged 4140dfd (docs-only) — verifikasi spec menyusul.

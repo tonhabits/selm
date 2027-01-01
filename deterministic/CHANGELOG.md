@@ -1,3 +1,8 @@
+## Unreleased — audit arsip rilis v1.38.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-02 01:05 WIB / 2027-01-01 18:05 UTC reviewer HOME-6
+
+- Audit rilis lama v1.38.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK (tar 7.435.284 B f5e76e5d…, zip 7.047.848 B c97f3316…, selm-rs 5.616.736 B 842c3f10…, selm-gui 10.685.736 B 08d3700d…); tar 11 entri selm-rs 1.38.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK alive_at_8s=yes window SELM Deterministic clean_exit rc=0 screenshot 347.675 B; body 8.303 B == docs/release-notes/v1.38.0.md main; manifest releasedAt 2026-12-31T07:34:13Z; notes format lama tanpa Bukti rilis, workflow id tidak dicek.
+- Issue #134 masih OPEN, belum ada PR builder. Audit §142.
+
 ## Unreleased — run reviewer HOME-6 keduapuluhdua: gate penuh main `211fe77` + probe web `/api/plan/recognition` 404 (issue #134 masih terbuka) — 2027-01-02 00:41 WIB / 2027-01-01 17:41 UTC
 
 - **Tanpa PR merged baru** sejak verifikasi PR #135 (§141 addendum) / run §142; 0 PR terbuka; tidak ada branch fitur baru di origin; tersisa **1 issue terbuka: #134** (`docs/QUALITY.md` + `docs/INSIGHTS-*.md` belum ada, 0 komentar); rilis latest tetap `v1.44.0-deterministic`; `src/core/plan-recognition.js` + `tests/plan-recognition.test.js` belum ada (increment 1 siklus 9 belum dikerjakan).

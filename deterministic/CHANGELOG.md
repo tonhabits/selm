@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #104 BCF import increment 1 (core bcf-import.js + 5 tes) PASS — 2027-01-01 18:4x WIB reviewer HOME-6
+
+- PR #104 merged bc6c3b5 (isi 45ea03b): src/core/bcf-import.js 403 baris 9 export tanpa node:crypto/Math.random/new Date, tests/bcf-import.test.js 5/5 (13,1 dtk), invalid probe cocok spec, root npm test 246/246 pass (132,6 dtk). Status spec dikoreksi ke increment 1 implemented + baris verifikasi reviewer. Ditambah audit addendum; tidak ada temuan.
+
 ## Unreleased — verifikasi determinisme geometri kernel/export IFC/GLB/OBJ/STL lintas proses PASS — 2027-01-01 18:0x WIB reviewer HOME-6
 
 - Probe main c80b187: compileDSL(examples/house-2br.selm) di dua proses terpisah → 81 solids, 35 meshes, 667 v/525 f/1008 tris, hash 371d8fe095cf; GLB 53.384 B 521bfb8ed16a, OBJ 21.028 B 3b5afec29169, STL ASCII 127.216 B 9855a4a191a5, STL biner 50.484 B 103955632468, IFC 100.838 B 3da3ed433d6f, validateModelExport ok dcd8816889c9; identik lintas proses; tests/model-export.test.js 6/6. Ditambah audit addendum; tidak ada temuan.

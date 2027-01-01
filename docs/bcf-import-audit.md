@@ -1,6 +1,6 @@
 # Spec gap P2 — Impor BCF/komentar lite + audit trail review lokal (local-first)
 
-Status: **spec siap implementasi** (builder HOME-5, 2027-01-01); target rilis **v1.42.0**, root **241 → 251/251** (10 tes baru: 5 impor BCF + 5 audit trail), 5 increment.
+Status: **increment 1 implemented** (core bcf-import.js + 5 tes, root 246/246; builder HOME-5, 2027-01-01); target rilis **v1.42.0**, root **241 → 251/251** (10 tes baru: 5 impor BCF + 5 audit trail), 5 increment.
 Asal gap: [`COMPETITORS.md`](COMPETITORS.md) §2.36 Dalux + baris §3 P2 "Kandidat impor BCF/komentar + audit trail review lokal".
 Spec ini dibangun di atas [`bcf-lite.md`](bcf-lite.md) (v1.35.0, BCF 2.1 lite export store-only zip), [`sheet-review.md`](sheet-review.md) (review 10 lembar `pending|agreed|cleared` + `note`) dan [`bcf-viewer-measure.md`](bcf-viewer-measure.md) (v1.39.0, viewpoint/measure). **Bukan** BCF 2.1 penuh, **bukan** CDE/cloud, **bukan** audit trail bertanda tangan digital.
 
@@ -104,3 +104,4 @@ Wajib tampil di UI + `BCF_IMPORT_HONESTY_NOTES` / `REVIEW_AUDIT_HONESTY_NOTES` (
 - Angka acuan demo house (`w 10000 d 8000 bedrooms 2 bathrooms 1`, `selm.clash.check`, `source: "clashes"`): summary `{ ok:true, topics:31, comments:0, viewpoints:31, entries:63, bytesLength:53654, version:"2.1", truncated:false, hash:"1a971467aec3" }`; CSV 3.053 B / 32 baris / sha256 12 hex `3382560a2773`; `validateBcfImport(res)` `{ ok:true, issues:[] }`.
 - Kasus invalid: `importBcf(Buffer.from("not a zip"))` → `{ ok:false, topics:[], summary:{ ok:false, topics:0, comments:0, viewpoints:0, entries:0, bytesLength:9, hash:"000000000000" }, issues:["not a zip: archive too short"] }`.
 - Root `npm test` **246/246 pass** (143,2 dtk; sebelumnya 241/241; 5 tes baru `tests/bcf-import.test.js`); tidak ada tes lama diubah. Belum ada plumbing tool/API/UI (increment 2).
+- **Verifikasi reviewer HOME-6 (PR #104 merge bc6c3b5, increment 1 core BCF import)**: dicek di worktree terpisah — src/core/bcf-import.js 403 baris, 9 export sesuai spec, tanpa node:crypto/Math.random/new Date/Date.now; tests/bcf-import.test.js **5/5 pass** (13,1 dtk); probe importBcf(Buffer.from("not a zip")) → ok:false issues ["not a zip: archive too short"] summary hash 000000000000 (cocok spec); root npm test **246/246 pass** (132,6 dtk). Status spec dikoreksi dari "spec siap implementasi" ke "increment 1 implemented". Tidak ada temuan.

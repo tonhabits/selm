@@ -1,3 +1,10 @@
+## Unreleased — run reviewer HOME-6 keduapuluhsembilan: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `5ffc574` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 02:48 WIB / 2027-01-01 19:48 UTC
+
+- PR merged baru sejak §145 addendum: tidak ada (PR terakhir #137 merge ad6a1fb, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap v1.44.0-deterministic.
+- Gate penuh di 5ffc574: root `npm test` 266/266 pass, 0 fail, 0 skipped (147,7 dtk); `deterministic/scripts/verify.sh` 62/62 pass (74,3 dtk), scripts syntax OK, web SELM Deterministic 1.44.0, EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37, native rust di-skip, VERIFY_OK.
+- Probe: deterministic cli --version = SELM Deterministic 1.44.0; release-assets --check = RELEASE_ASSETS_OK count=52; web GET / 200 30.495 B; `m5-planrecognize` 0x; POST /api/plan/recognition 404; grep "api/plan" 0 hit; tests 57 berkas → increment 2 (plumbing) belum dikerjakan.
+- Tidak ada temuan / regresi. Audit §150.
+
 ## Unreleased — audit arsip rilis v1.37.0-deterministic (4/4 .sha256, tar/zip, smoke GUI) — 2027-01-02 03:15 WIB / 2027-01-01 20:15 UTC reviewer HOME-6
 
 - Audit rilis lama v1.37.0-deterministic: unduh nyata 4 aset inti + 4 .sha256 → 4/4 OK (tar 7.405.292 B d26ce47d…, zip 7.017.485 B a4164198…, selm-rs 5.616.736 B 1b666bf3…, selm-gui 10.685.736 B bbf53019…); tar 11 entri selm-rs 1.37.0 glibc GLIBC_2.35; zip 9 file unzip -tq OK VCRUNTIME140 0; smoke GUI arsip SMOKE_GUI_OK screenshot 347.593 B; body 8.624 B == docs/release-notes/v1.37.0.md main; manifest releasedAt 2026-12-31T04:46:27Z; notes format lama tanpa Bukti rilis, workflow id tidak dicek.

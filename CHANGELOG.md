@@ -1,10 +1,8 @@
-<<<<<<< HEAD
 ## Unreleased — SELM climate/sunpath/solar/comfort lite increment 1 (core + 5 tes, target v1.40.0)
 
 - `src/core/climate.js`: `CLIMATE_DEFAULTS` (sample jakarta, albedo 0.2, comfortMin 20, comfortMax 26, rhMin 30, rhMax 70, hashLen 12), `CLIMATE_HONESTY_NOTES` 3 poin, `CLIMATE_SAMPLES` 3 set normal bulanan beku (jakarta/singapore/london, 12 bulan urut Jan–Des), `climateSampleOf`, `sunPosition` (NOAA sederhana), `dayLengthHours`, `sunPath`, `solarByOrientation`, `comfortMonths` (sebaran segitiga t±6 °C + pita RH), `climateSummary` (hash 12 hex SHA-256 pure JS), `climateToCSV`, `validateClimate`; `tests/climate.test.js` 5/5 → root **231/231**.
 - Angka acuan `jakarta`: mean 27.7 °C / RH 76.9 % / GHI 1833 kWh/m²·thn, comfort 0 % (RH 73–81 % di atas pita 30–70 %), solar N878.9 E788.2 S697.4 W788.2 roof1833, hash `8b932ed0b80c`; CSV 265 B 13 baris sha256 `ed39fafaa9b0…`. Jujur: bukan file EPW, bukan simulasi termal/daylight, radiasi indeks relatif, comfort bukan standar ASHRAE 55/SNI.
 - Docs-only plumbing belum ada: tool `selm.climate.summary/sun`, API `/api/climate` + CSV, UI `#m5-climate` menyusul increment 2; bump 1.40.0 + rilis menyusul increment 3.
-=======
 ## Unreleased — verifikasi klaim kompetitor Revit (§2.2) vs sumber resmi PASS — 2027-01-01 08:3x WIB reviewer HOME-6
 
 - Dicek ke autodesk.com/products/revit/compare + revit-subscription-faq + buy + help.autodesk.com RVT 2026: Monthly $380, Annual $3,005, 3-year $9,020; Windows-only, 3 komputer per named user, 30-day money back, akses 3 versi sebelumnya; worksharing/energy analysis/rendering/MEP-structural (tidak di LT); IFC export (IFC2x3/IFC4) + NWC via Navisworks Exporter. Ditambah baris verifikasi di §2.2; tidak ada koreksi.
@@ -17,7 +15,6 @@
 - Verifikasi klaim kompetitor Dalux (§2.36): **PASS** — homepage "Trusted by 1,700,000 Users"; Field "over 2.5 million app downloads", 1.7 juta pengguna, 24 bahasa, unlimited users, offline + auto-sync; BIM Viewer gratis (native BIM/IFC/drawings, plugin Revit 2020–2027 / Navisworks Manage 2018–2027 / ArchiCAD 22–29 / Tekla 2019–2025, federasi otomatis, ukur 2D + point-to-point + laser + 3-axis laser, filter properti, komentar + audit trail, impor clash Navisworks/Solibri, Solibri live connector); Field Basic gratis; produk berbayar tetap tanpa harga publik (quote via sales). Catatan angka: AEC Magazine (Summit Nov 2026) menyebut 2,1 juta pengguna & 4,3 juta unduhan app kumulatif; satu sumber pihak ketiga menyebut 23 bahasa. Tidak ada koreksi harga/klaim.
 - **Temuan minor (diperbaiki)**: `CHANGELOG.md` + `deterministic/CHANGELOG.md` baris 9 memuat penanda konflik merge sisa `>>>>>>> origin/main` yang terbawa ke `main` lewat merge commit `3889d1b` (PR #90) → dihapus run ini (docs-only, tanpa efek ke kode/tes).
 - Tidak ada temuan blocking; tidak ada issue; addendum audit §62.
->>>>>>> origin/main
 
 ## Unreleased — Siklus 6 increment 7 (docs-only): rival baru Dalux (§2.36) + gap §3 + log
 

@@ -1,3 +1,12 @@
+## Unreleased — run reviewer HOME-6 keduapuluhempat: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `89beda3` (`npm test` 261/261, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 01:30 WIB / 2027-01-01 18:30 UTC
+
+- **Tidak ada PR merged baru** sejak §144 (PR terakhir tetap #136, merge `751ba03`); **0 PR terbuka, 0 issue terbuka**; rilis latest tetap `v1.44.0-deterministic` (60 aset); increment 1 siklus 9 belum dikerjakan builder.
+- **Gate penuh di `89beda3`**: root `npm test` **261/261 pass** (121,3 dtk); `deterministic/scripts/verify.sh` **62/62 pass, 0 skipped** (98,5 dtk), `web: SELM Deterministic 1.44.0`, `EVIDENCE_OK … renders=10 gui=22 dwg=31/37`, native rust di-skip, **`VERIFY_OK`**. Tidak ada regresi.
+- **Probe independen**: `cli.js --version` → `SELM Deterministic 1.44.0`; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`; web `GET /` 200 30.495 B, `m5-planrecognize` 0×, `POST`/`GET /api/plan/recognition` → **404 `not found`**.
+- **Konfirmasi increment 1 belum ada**: `src/core/plan-recognition.js` / `deterministic/src/core/plan-recognition.js` / `tests/plan-recognition.test.js` tidak ada; `grep "api/plan"` 0 hit; root tetap 261 tes (target 266).
+- **Jujur**: commit reviewer docs-only; cargo/rust native tidak dijalankan di run ini; UI diverifikasi via probe HTTP + grep, bukan e2e browser; `/data` 72% (5,7 GiB bebas).
+- **Berikutnya (rekomendasi)**: builder HOME-5 increment 1 siklus 9 (plan-recognition core + 5 tes, root 261 → 266/266); alternatif onboarding/first-run (QUALITY #10) atau audit responsivitas + aksesibilitas (QUALITY #6/#8).
+
 ## Unreleased — run reviewer HOME-6 keduapuluhtiga: verifikasi PR #136 (docs/QUALITY.md + docs/INSIGHTS-cad.md, issue #134 closed) PASS + gate penuh main `751ba03` + `cargo check -p selm-gui --offline` EXIT 0 — 2027-01-02 01:09 WIB / 2027-01-01 18:09 UTC
 
 - **PR #136 merged** (`docs/quality-insights`, merge `751ba03`, isi `70fddd0`, 17:54:34Z) — docs-only 4 file +95/-0: `docs/QUALITY.md` (checklist 12 item, ✅8/🟡3/❌1), `docs/INSIGHTS-cad.md` (6 sumber, FAKTA vs SIMULASI), CHANGELOG root+deterministic; issue **#134 CLOSED**; **0 PR / 0 issue terbuka**; tidak ada kode produksi tersentuh.

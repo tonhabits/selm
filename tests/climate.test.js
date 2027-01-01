@@ -1,5 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
 import {
   CLIMATE_SAMPLES, CLIMATE_DEFAULTS, CLIMATE_HONESTY_NOTES,
   climateSampleOf, sunPosition, dayLengthHours, sunPath,
@@ -98,7 +104,7 @@ test("climate: solarByOrientation + comfortMonths + CSV 13 baris + hash 12 hex",
   assert.equal(sum.solar.roof, solar.roof);
 });
 
-test("climate: summary deterministik, hash stabil, validasi menangkap data rusak", () => {
+test("climate: summary deterministik, validasi, tool/API/UI wiring", async () => {
   const a = climateSummary({ sample: "singapore" });
   const b = climateSummary({ sample: "singapore" });
   assert.deepEqual(a, b);
@@ -114,4 +120,83 @@ test("climate: summary deterministik, hash stabil, validasi menangkap data rusak
   const short = validateClimate({ sample: { ...s, months: s.months.slice(0, 11) } });
   assert.equal(short.ok, false);
   assert.equal(short.months, 11);
+
+  const idx = readFileSync(new URL("../src/web/public/index.html", import.meta.url), "utf8");
+  const app = readFileSync(new URL("../src/web/public/app.js", import.meta.url), "utf8");
+  const server = readFileSync(new URL("../src/web/server.js", import.meta.url), "utf8");
+  const tools = readFileSync(new URL("../src/agent/tools.js", import.meta.url), "utf8");
+  for (const needle of ['id="m5-climate"', 'id="climate-sample"', 'id="climate-summary"', 'id="climate-table"', 'id="climate-honesty"', 'id="link-climate-csv"']) {
+    assert.ok(idx.includes(needle), `index.html missing ${needle}`);
+  }
+  for (const needle of ["loadClimateCard", "/api/climate", "/api/export/climate.csv", "climate-sample"]) {
+    assert.ok(app.includes(needle), `app.js missing ${needle}`);
+  }
+  for (const needle of ["/api/climate", "/api/climate/sunpath", "/api/export/climate.csv", "selm-climate.csv"]) {
+    assert.ok(server.includes(needle), `server.js missing ${needle}`);
+  }
+  for (const needle of ["selm.climate.summary", "selm.climate.sun"]) {
+    assert.ok(tools.includes(needle), `tools.js missing ${needle}`);
+  }
+
+  const dataDir = await mkdtemp(join(tmpdir(), "selm-climate-"));
+  try {
+    const rt = new SelmRuntime({ name: "Climate Wiring", dataDir, sketchupUrl: "http://127.0.0.1:1" });
+    const sum = await rt.runTool("selm.climate.summary", { sample: "jakarta" });
+    assert.equal(sum.ok, true);
+    assert.equal(sum.summary.hash, "8b932ed0b80c");
+    assert.equal(sum.summary.solar.roof, 1833);
+    const badTool = await rt.runTool("selm.climate.summary", { sample: "nope" });
+    assert.equal(badTool.ok, false);
+    assert.equal(badTool.error, "unknown sample");
+    const sun = await rt.runTool("selm.climate.sun", { sample: "jakarta", day: 80, hour: 12 });
+    assert.equal(sun.ok, true);
+    assert.equal(sun.position.altitude, 83.93);
+    assert.equal(sun.position.azimuth, 342.72);
+    assert.equal((await rt.runTool("selm.climate.sun", { sample: "nope" })).ok, false);
+    assert.equal(JSON.stringify(rt.project).includes("annualMeanTempC"), false);
+
+    const { server: srv, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    try {
+      const base = `http://127.0.0.1:${port}`;
+      const okRes = await fetch(`${base}/api/climate?sample=jakarta`);
+      assert.equal(okRes.status, 200);
+      const okJson = await okRes.json();
+      assert.equal(okJson.ok, true);
+      assert.equal(okJson.summary.hash, "8b932ed0b80c");
+      assert.equal(okJson.summary.months, 12);
+      const badRes = await fetch(`${base}/api/climate?sample=nowhere`);
+      assert.equal(badRes.status, 400);
+      assert.equal((await badRes.json()).ok, false);
+      const pathRes = await fetch(`${base}/api/climate/sunpath?sample=london`);
+      assert.equal(pathRes.status, 200);
+      const pathJson = await pathRes.json();
+      assert.equal(pathJson.ok, true);
+      assert.equal(pathJson.count, 72);
+      assert.equal(pathJson.points.length, 72);
+      assert.ok(pathJson.points.some((p) => p.below === true));
+      assert.equal((await fetch(`${base}/api/climate/sunpath?sample=nowhere`)).status, 400);
+      const csvRes = await fetch(`${base}/api/export/climate.csv?sample=jakarta`);
+      assert.equal(csvRes.status, 200);
+      assert.ok(csvRes.headers.get("content-type").includes("text/csv"));
+      assert.ok(csvRes.headers.get("content-disposition").includes("selm-climate.csv"));
+      const csvText = await csvRes.text();
+      const lines = csvText.split("\n");
+      assert.equal(lines.length, 13);
+      assert.equal(lines[0], "month,t_dry_bulb,rh,ghi_kwh_m2_day,comfort_pct");
+      assert.equal(lines[1], "1,26.8,81,4.2,0.0");
+      assert.equal((await fetch(`${base}/api/export/climate.csv?sample=nowhere`)).status, 400);
+      const coreRes = await fetch(`${base}/core/climate.js`);
+      assert.equal(coreRes.status, 200);
+      assert.ok(coreRes.headers.get("content-type").includes("javascript"));
+      const stateRes = await fetch(`${base}/api/state`);
+      assert.equal(stateRes.status, 200);
+      assert.equal((await stateRes.text()).includes("annualMeanTempC"), false);
+      const page = await (await fetch(base)).text();
+      for (const needle of ['id="m5-climate"', 'id="climate-table"', 'id="link-climate-csv"']) assert.ok(page.includes(needle), `page missing ${needle}`);
+    } finally {
+      await new Promise((resolve) => srv.close(resolve));
+    }
+  } finally {
+    await rm(dataDir, { recursive: true, force: true });
+  }
 });

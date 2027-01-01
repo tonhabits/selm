@@ -24,6 +24,7 @@ import { VIEWPOINT_DEFAULTS, viewpointFromDesign, viewpointsSummary, validateVie
 import { ruleChecks, rulesSummary, ruleCheckToCSV } from "../core/rule-check.js";
 import { DIFF_DEFAULTS, diffDesigns, designDiffSummary, diffDesignsCSV } from "../core/diff-designs.js";
 import { TRUSS_DEFAULTS, roofFramingSummary, roofFramingToCSV, makeRoofFraming, roofSpecOf, trussPositions } from "../core/roof-framing.js";
+import { CLIMATE_DEFAULTS, climateSampleOf, climateSummary, sunPath, climateToCSV } from "../core/climate.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -761,6 +762,30 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const measures = Array.isArray(runtime.project.artifacts?.measures) ? runtime.project.artifacts.measures : [];
         const csv = measuresToCSV(measures);
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-measures.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/climate") {
+        const key = url.searchParams.get("sample") || CLIMATE_DEFAULTS.sample;
+        const sample = climateSampleOf(key);
+        if (!sample) return sendJson(res, 400, { ok: false, error: "unknown sample" });
+        return sendJson(res, 200, { ok: true, summary: climateSummary({ sample }) });
+      }
+
+      if (req.method === "GET" && path === "/api/climate/sunpath") {
+        const key = url.searchParams.get("sample") || CLIMATE_DEFAULTS.sample;
+        const sample = climateSampleOf(key);
+        if (!sample) return sendJson(res, 400, { ok: false, error: "unknown sample" });
+        const points = sunPath({ sample }).points;
+        return sendJson(res, 200, { ok: true, points, count: points.length });
+      }
+
+      if (req.method === "GET" && path === "/api/export/climate.csv") {
+        const key = url.searchParams.get("sample") || CLIMATE_DEFAULTS.sample;
+        const sample = climateSampleOf(key);
+        if (!sample) return sendJson(res, 400, { ok: false, error: "unknown sample" });
+        const csv = climateToCSV({ sample });
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-climate.csv"', "cache-control": "no-store" });
         return res.end(csv);
       }
 

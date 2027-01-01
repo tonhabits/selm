@@ -593,6 +593,27 @@
                       <div class="hint">Hanya kuda-kuda gable 2D dari params atap yang ada; bukan kuda-kuda hip/mansard/flat atau optimasi material.</div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-climate">
+                    <div class="panel-title">Climate / sunpath <span id="climate-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="climate-summary" class="hint">—</div>
+                      <select id="climate-sample" class="input small">
+                        <option value="jakarta">Jakarta</option>
+                        <option value="singapore">Singapore</option>
+                        <option value="london">London</option>
+                      </select>
+                      <div id="climate-table"></div>
+                      <div class="insp-actions">
+                        <button class="btn primary small" id="btn-climate-run">Hitung climate</button>
+                        <a class="btn ghost small" id="link-climate-csv" href="/api/export/climate.csv?sample=jakarta" download>selm-climate.csv</a>
+                      </div>
+                      <div id="climate-honesty" class="hint">
+                        <div>1. Bukan file EPW — hanya 3 set normal bulanan bawaan; tidak ada impor EPW/AMY/METP.</div>
+                        <div>2. Bukan simulasi termal/daylight — tidak ada EnergyPlus/Radiance/CFD, tanpa massa termal, tanpa peredupan/ATR.</div>
+                        <div>3. Radiasi per orientasi adalah indeks relatif, comfort memakai pita suhu tetap 20–26 °C / RH 30–70 %, bukan standar kenyamanan (ASHRAE 55 / SNI) yang bisa dipertanggungjawabkan.</div>
+                      </div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-blender">
                     <div class="panel-title">Blender <span id="blender-meta"></span></div>
                     <div class="m5-basis-list">

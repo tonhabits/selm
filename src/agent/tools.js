@@ -18,6 +18,7 @@ import { buildTakeoff, buildBOM, takeoffToCSV, bomToCSV } from "../core/takeoff.
 import { buildCashFlow, buildGantt, cashflowToCSV } from "../core/cashflow.js";
 import { generateSheets } from "../core/sheets.js";
 import { analyzeDesignSunlight } from "../core/sunlight.js";
+import { CLIMATE_DEFAULTS, CLIMATE_HONESTY_NOTES, climateSampleOf, climateSummary, sunPosition } from "../core/climate.js";
 import { renderPlanSVG, renderAxonSVG, renderConcept, animationHTML } from "../core/render.js";
 import { designToDXF, parseDXF, designFromDXF } from "../core/dxf.js";
 import { solidsBounds } from "../core/solids.js";
@@ -822,6 +823,29 @@ export function buildTools(runtime) {
       defaults: { ...RULE_DEFAULTS },
       honestyNotes: RULE_HONESTY_NOTES.slice(),
     };
+  });
+
+  add("selm.climate.summary", "Summarize deterministic monthly climate normals lite (3 built-in samples: jakarta/singapore/london) — mean temp/RH/GHI, comfort %, relative solar orientation index, hash.", {
+    type: "object",
+    properties: { sample: { type: "string" } },
+  }, async (args = {}) => {
+    const key = args.sample === undefined || args.sample === null ? CLIMATE_DEFAULTS.sample : String(args.sample);
+    const s = climateSampleOf(key);
+    if (!s) return { ok: false, error: "unknown sample" };
+    const summary = climateSummary({ sample: s });
+    return { ok: true, summary, defaults: { ...CLIMATE_DEFAULTS }, honestyNotes: CLIMATE_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.climate.sun", "Return deterministic NOAA-style sun position (altitude/azimuth degrees) for a built-in climate sample at day/hour.", {
+    type: "object",
+    properties: { sample: { type: "string" }, day: { type: "number" }, hour: { type: "number" } },
+  }, async (args = {}) => {
+    const key = args.sample === undefined || args.sample === null ? CLIMATE_DEFAULTS.sample : String(args.sample);
+    const s = climateSampleOf(key);
+    if (!s) return { ok: false, error: "unknown sample" };
+    const day = Number.isFinite(Number(args.day)) ? Number(args.day) : 80;
+    const hour = Number.isFinite(Number(args.hour)) ? Number(args.hour) : 12;
+    return { ok: true, sample: s.key, day, hour, position: sunPosition({ day, hour, lat: s.lat, lon: s.lon, tz: s.tz }) };
   });
 
   add("selm.roof.framing", "Summarize deterministic roof framing lite (gable trusses: positions, 4 timber members each, length/volume/mass, hash) for the current design; { csv: true } returns a member CSV.", {

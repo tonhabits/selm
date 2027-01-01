@@ -1,3 +1,9 @@
+## Unreleased — SELM climate/sunpath/solar/comfort lite increment 2 (plumbing/UI + tes wiring, target v1.40.0)
+
+- Tool (`src/agent/tools.js`): `selm.climate.summary` `{sample?}` → `{ok, summary, defaults, honestyNotes}`; `selm.climate.sun` `{sample?, day, hour}` → `{ok, sample, day, hour, position}`; sample tak dikenal → `{ok:false, error:"unknown sample"}`.
+- API (`src/web/server.js`): `GET /api/climate?sample=` (200 `{ok:true, summary}`, 400 sample salah), `GET /api/climate/sunpath?sample=` (200 `{ok:true, points, count}` 72 titik default), `GET /api/export/climate.csv?sample=` (200 `text/csv; charset=utf-8`, attachment `selm-climate.csv`, 13 baris); `/api/state` tidak memuat payload climate; `/core/climate.js` 200.
+- UI (`src/web/public/index.html` + `app.js`): kartu `#m5-climate` di tab Basis dekat `#m5-blender` — `#climate-sample`, `#climate-summary`, `#climate-table`, `#link-climate-csv`, `#climate-honesty` (3 catatan jujur), tombol `#btn-climate-run`; `loadClimateCard` memuat summary + CSV 12 bulan.
+- Tes: `tests/climate.test.js` 5/5 (tes ke-5 diperluas wiring + runtime tool + HTTP probe 200/400 + CSV + `/core/climate.js` + state tanpa climate + marker UI); root **231/231**. Jujur: UI diverifikasi wiring file + runtime/HTTP, bukan e2e browser headless; bump 1.40.0 + rilis menyusul increment 3.
 ## Unreleased — verifikasi PR #91 climate increment 1 (core + 5 tes) vs spec epw-climate PASS — 2027-01-01 09:3x WIB reviewer HOME-6
 
 - PR #91 merged 896e445 (head 0eda5e1): src/core/climate.js 283 baris 12 export, tanpa node:crypto/Math.random/Date; tests/climate.test.js 5/5; angka acuan jakarta cocok persis (27.7/76.9/1833, comfort 0, solar N878.9 E788.2 S697.4 W788.2 roof 1833, hash 8b932ed0b80c, CSV 265 B/13 baris sha256 ed39fafaa9b092f9…), sunPosition 83.93°/342.72°; root npm test 231/231 pass (155,2 dtk). Increment 2 plumbing/UI belum ada. Ditambah baris verifikasi di docs/epw-climate.md §8 + audit. Tidak ada temuan.

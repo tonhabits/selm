@@ -1,3 +1,8 @@
+## Unreleased — rilis `v1.40.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip (increment 3b)
+
+- Rilis https://github.com/tonhabits/selm/releases/tag/v1.40.0-deterministic (tag/commit `60378ad`, published **2027-01-01T01:09:55Z**, workflow `53067127385` success Linux + Windows): **60 aset** (8 inti + 52 pendamping), 4/4 `.sha256` lolos (tar.gz 7.458.757 B `26c043f85243…`, zip 7.071.663 B `1cd2b20cdb23…`, `selm-rs` 5.616.736 B `a643cbfe53b3…`, `selm-gui` 10.685.736 B `09615df18e87…`), tar 11 entri `selm-rs 1.40.0` glibc 2.35, zip 9 entri tanpa import VCRUNTIME140, smoke GUI arsip xvfb `SMOKE_GUI_OK` (window `SELM Deterministic — Rust CAD/BIM`, alive ≥8 dtk, clean exit rc=0, screenshot 73.799 B).
+- 52/52 pendamping digest == main `60378ad` 0 mismatch; body rilis disinkronkan via workflow `sync-release-assets.yml` (`update_body=true`) == `docs/release-notes/v1.40.0.md` exact; `launcher/manifest.json` `releasedAt` `2027-01-01T01:09:55Z`.
+
 ## Unreleased — verifikasi PR #93 bump 1.40.0 + docs rilis (increment 3a) PASS — 2027-01-01 10:3x WIB reviewer HOME-6
 
 - PR #93 merged bab5ed3: deterministic/package.json + rust/Cargo.toml = 1.40.0; release-assets --check RELEASE_ASSETS_OK count=52; verify.sh VERIFY_OK (deterministic 62/62, 77,6 dtk, scripts syntax OK, web SELM Deterministic 1.40.0, EVIDENCE_OK version=1.40.0 renders=10 gui=22 dwg=31/37). Rilis v1.40.0-deterministic belum terbit (sisa increment 3b). Ditambah baris verifikasi di docs/epw-climate.md §8 + audit. Tidak ada temuan.

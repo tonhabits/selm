@@ -48,6 +48,7 @@ import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.j
 import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { STEP_IMPORT_DEFAULTS, STEP_IMPORT_HONESTY_NOTES, importStep, stepImportSummary, stepImportToCSV, validateStepImport } from "../core/step-import.js";
 import { NURBS_DEFAULTS, NURBS_HONESTY_NOTES, evaluateNurbs, nurbsToCSV, validateNurbsArtifact, nurbsArtifactSummary } from "../core/nurbs-lite.js";
+import { PLAN_RECOGNITION_DEFAULTS, PLAN_RECOGNITION_HONESTY_NOTES, recognizePlan, recognitionSummary, recognitionToCSV, validateRecognitionArtifact } from "../core/plan-recognition.js";
 import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
@@ -741,6 +742,76 @@ export function buildTools(runtime) {
     return {
       ok: true, cleared: res.cleared, entries: res.entries, summary, validation,
       defaults: { ...NURBS_DEFAULTS }, honestyNotes: NURBS_HONESTY_NOTES.slice(),
+    };
+  });
+
+  add("selm.plan.recognize", "Recognize walls/rooms from DXF ASCII plan (LINE/LWPOLYLINE/POLYLINE layer dinding/ruang) into project.artifacts[\"plan-recognition\"]; lite deterministic, tanpa DWG biner/ARC/CIRCLE/BLOCK/OCR/lubang/dinding lengkung.", {
+    type: "object",
+    properties: {
+      text: { type: "string" },
+      bytesBase64: { type: "string" },
+      format: { type: "string", enum: ["summary", "csv"] },
+      maxEntities: { type: "number" },
+      maxWalls: { type: "number" },
+      maxRooms: { type: "number" },
+      snapTolerance: { type: "number" },
+      minWallLength: { type: "number" },
+      defaultThickness: { type: "number" },
+      maxThickness: { type: "number" },
+      minRoomAreaM2: { type: "number" },
+    },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const opts = {};
+    for (const key of ["maxEntities", "maxWalls", "maxRooms", "snapTolerance", "minWallLength", "defaultThickness", "maxThickness", "minRoomAreaM2"]) {
+      if (args[key] !== undefined && args[key] !== null && args[key] !== "") opts[key] = num(args[key], PLAN_RECOGNITION_DEFAULTS[key]);
+    }
+    const input = typeof args.text === "string" ? { text: args.text } : (typeof args.bytesBase64 === "string" ? { bytesBase64: args.bytesBase64 } : {});
+    const result = recognizePlan(input, opts);
+    if (!result.ok) {
+      return { ok: false, error: result.issues.join("; "), issues: result.issues, summary: result.summary, defaults: { ...PLAN_RECOGNITION_DEFAULTS }, honestyNotes: PLAN_RECOGNITION_HONESTY_NOTES.slice() };
+    }
+    const artifact = { ok: true, walls: result.walls, rooms: result.rooms, summary: result.summary, issues: [] };
+    const validation = validateRecognitionArtifact(artifact, opts);
+    if (!validation.ok) {
+      return { ok: false, error: validation.issues.join("; "), issues: validation.issues, summary: result.summary, validation, defaults: { ...PLAN_RECOGNITION_DEFAULTS }, honestyNotes: PLAN_RECOGNITION_HONESTY_NOTES.slice() };
+    }
+    runtime.setPlanRecognition(artifact);
+    const summary = recognitionSummary(artifact, opts);
+    const base = { ok: true, artifact, summary, validation, walls: artifact.walls, rooms: artifact.rooms, defaults: { ...PLAN_RECOGNITION_DEFAULTS }, honestyNotes: PLAN_RECOGNITION_HONESTY_NOTES.slice() };
+    if (format === "csv") return { ...base, format: "csv", csv: recognitionToCSV(artifact) };
+    return { ...base, format: "summary" };
+  });
+
+  add("selm.plan.recognition", "Read the stored plan-recognition artifact in project.artifacts[\"plan-recognition\"] as summary JSON or CSV (format=summary|csv).", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const artifact = runtime.planRecognition();
+    const summary = recognitionSummary(artifact);
+    const validation = artifact ? validateRecognitionArtifact(artifact) : { ok: true, issues: [] };
+    const ok = validation.ok;
+    if (format === "csv") {
+      return { ok, format: "csv", csv: recognitionToCSV(artifact), artifact, summary, validation, defaults: { ...PLAN_RECOGNITION_DEFAULTS }, honestyNotes: PLAN_RECOGNITION_HONESTY_NOTES.slice() };
+    }
+    return { ok, format: "summary", artifact, summary, validation, defaults: { ...PLAN_RECOGNITION_DEFAULTS }, honestyNotes: PLAN_RECOGNITION_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.plan.recognition.clear", "Clear the stored plan-recognition artifact from project.artifacts[\"plan-recognition\"].", {
+    type: "object", properties: {},
+  }, async () => {
+    const res = runtime.clearPlanRecognition();
+    const summary = recognitionSummary(null);
+    return {
+      ok: true, cleared: res.cleared, artifact: null, summary, validation: { ok: true, issues: [] },
+      defaults: { ...PLAN_RECOGNITION_DEFAULTS }, honestyNotes: PLAN_RECOGNITION_HONESTY_NOTES.slice(),
     };
   });
 

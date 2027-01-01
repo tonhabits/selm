@@ -17,6 +17,7 @@ import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.j
 import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { stepImportSummary, stepImportToCSV, validateStepImport } from "../core/step-import.js";
 import { nurbsArtifactSummary, nurbsToCSV, validateNurbsArtifact } from "../core/nurbs-lite.js";
+import { recognitionSummary, recognitionToCSV, validateRecognitionArtifact } from "../core/plan-recognition.js";
 import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
@@ -220,6 +221,8 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         delete stateArtifacts["review-audit"];
         delete stateArtifacts["step-import"];
         delete stateArtifacts["nurbs-lite"];
+        delete stateArtifacts["plan-recognition"];
+        const planRecSummary = recognitionSummary(runtime.planRecognition());
         return sendJson(res, 200, {
           project: runtime.project.name,
           summary: designSummary(runtime.project.design),
@@ -231,6 +234,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           reviewAudit: auditSummary(runtime.reviewAuditEvents()),
           stepImports: stepImportSummary(runtime.stepImports()),
           nurbsLite: nurbsArtifactSummary(runtime.nurbsLite()),
+          planRecognition: { walls: planRecSummary.walls, rooms: planRecSummary.rooms, areaM2: planRecSummary.areaM2, hash: planRecSummary.hash },
           baseline: runtime.project.baseline || null,
           sheetReview: normalizeReview(runtime.project.sheetReview),
           sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
@@ -362,6 +366,50 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
       if (req.method === "GET" && path === "/api/export/nurbs.csv") {
         const csv = nurbsToCSV(runtime.nurbsLite());
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-nurbs.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/plan/recognition") {
+        const artifact = runtime.planRecognition();
+        const summary = recognitionSummary(artifact);
+        const validation = artifact ? validateRecognitionArtifact(artifact) : { ok: true, issues: [] };
+        return sendJson(res, 200, { ok: validation.ok, artifact, summary, validation });
+      }
+
+      if (req.method === "POST" && path === "/api/plan/recognize") {
+        let raw;
+        try {
+          raw = await readBodyLimited(req, 8 * 1024 * 1024);
+        } catch (e) {
+          if (e.code === "TOO_LARGE") return sendJson(res, 413, { ok: false, error: "Body too large (max 8 MB)" });
+          throw e;
+        }
+        let body;
+        try {
+          body = JSON.parse(raw || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        let result;
+        try {
+          result = await runtime.runTool("selm.plan.recognize", body || {});
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+        if (!result.ok) {
+          return sendJson(res, 400, { ok: false, error: result.error || "Plan recognition failed", issues: result.issues || [], summary: result.summary });
+        }
+        return sendJson(res, 200, { ok: true, summary: result.summary, walls: result.walls, rooms: result.rooms, validation: result.validation });
+      }
+
+      if (req.method === "DELETE" && path === "/api/plan/recognition") {
+        const clearedRes = runtime.clearPlanRecognition();
+        return sendJson(res, 200, { ok: true, cleared: clearedRes.cleared, summary: recognitionSummary(null) });
+      }
+
+      if (req.method === "GET" && path === "/api/export/plan-recognition.csv") {
+        const csv = recognitionToCSV(runtime.planRecognition());
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-plan-recognition.csv"', "cache-control": "no-store" });
         return res.end(csv);
       }
 

@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
 import {
   PLAN_RECOGNITION_DEFAULTS,
   PLAN_RECOGNITION_HONESTY_NOTES,
@@ -224,7 +229,7 @@ test("plan-recognition: CSV export, artifact validation, truncation limits", () 
   assert.match(truncR.summary.hash, /^[0-9a-f]{12}$/);
 });
 
-test("plan-recognition: artifact summary, CSV determinism across processes, validation edge cases", () => {
+test("plan-recognition: artifact summary, CSV determinism across processes, validation edge cases, tool/API/runtime wiring", async () => {
   const part = recognizePlan(PART_DXF);
   const sum = recognitionSummary(part);
   assert.deepEqual(sum, part.summary);
@@ -249,4 +254,134 @@ test("plan-recognition: artifact summary, CSV determinism across processes, vali
   const maxPts = recognizePlan(PART_DXF, { maxPoints: 4 });
   assert.equal(maxPts.ok, false);
   assert.ok(maxPts.issues[0].includes("too many points"));
+
+  const rt = new SelmRuntime({ name: "Plan Recognition Wiring", dataDir: await mkdtemp(join(tmpdir(), "selm-plan-rec-")), sketchupUrl: "http://127.0.0.1:1" });
+  try {
+    const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    const base = `http://127.0.0.1:${port}`;
+    try {
+      const initial = await fetch(`${base}/api/plan/recognition`).then((r) => r.json());
+      assert.equal(initial.ok, true);
+      assert.equal(initial.artifact, null);
+      assert.equal(initial.summary.walls, 0);
+      assert.equal(initial.summary.rooms, 0);
+      assert.equal(initial.validation.ok, true);
+      const emptyCsv = await fetch(`${base}/api/export/plan-recognition.csv`);
+      assert.equal(emptyCsv.status, 200);
+      assert.ok((emptyCsv.headers.get("content-type") || "").startsWith("text/csv"));
+      assert.match(emptyCsv.headers.get("content-disposition") || "", /attachment; filename="selm-plan-recognition\.csv"/);
+      assert.equal(await emptyCsv.text(), "kind,id,layer,points,length_mm,thickness_mm,area_m2,perimeter_mm,bounds_min,bounds_max");
+
+      const badPost = await fetch(`${base}/api/plan/recognize`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: "hello" }),
+      });
+      assert.equal(badPost.status, 400);
+      const badData = await badPost.json();
+      assert.equal(badData.ok, false);
+      assert.ok(Array.isArray(badData.issues) && badData.issues.includes("not a DXF"));
+      assert.equal(badData.summary.ok, false);
+      assert.equal(rt.project.artifacts["plan-recognition"], undefined);
+      const badJson = await fetch(`${base}/api/plan/recognize`, { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
+      assert.equal(badJson.status, 400);
+      const missing = await fetch(`${base}/api/plan/recognize`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}) });
+      assert.equal(missing.status, 400);
+
+      const post = await fetch(`${base}/api/plan/recognize`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: PART_DXF }),
+      });
+      assert.equal(post.status, 200);
+      const posted = await post.json();
+      assert.equal(posted.ok, true);
+      assert.equal(posted.summary.hash, "4cda388caf33");
+      assert.equal(posted.walls.length, 5);
+      assert.equal(posted.rooms.length, 2);
+      assert.equal(posted.validation.ok, true);
+      assert.equal(rt.project.artifacts["plan-recognition"].summary.hash, "4cda388caf33");
+      assert.equal(rt.planRecognition().walls.length, 5);
+
+      const listed = await fetch(`${base}/api/plan/recognition`).then((r) => r.json());
+      assert.equal(listed.ok, true);
+      assert.equal(listed.artifact.walls.length, 5);
+      assert.equal(listed.artifact.rooms.length, 2);
+      assert.equal(listed.summary.hash, "4cda388caf33");
+      assert.equal(listed.validation.ok, true);
+
+      const csvRes = await fetch(`${base}/api/export/plan-recognition.csv`);
+      assert.equal(csvRes.status, 200);
+      assert.match(csvRes.headers.get("content-disposition") || "", /attachment; filename="selm-plan-recognition\.csv"/);
+      const csvText = await csvRes.text();
+      assert.equal(csvText.split("\n").length, 8);
+      assert.ok(csvText.includes("room,room_0001,A-WALL,4,,,38.66125,25550,"));
+      assert.equal(csvText, recognitionToCSV(rt.planRecognition()));
+
+      const state = await fetch(`${base}/api/state`).then((r) => r.json());
+      assert.equal(state.artifacts["plan-recognition"], undefined);
+      assert.deepEqual(state.planRecognition, { walls: 5, rooms: 2, areaM2: 77.3225, hash: "4cda388caf33" });
+      assert.ok(!JSON.stringify(state.planRecognition).includes("wall_0001"));
+      assert.ok(!JSON.stringify(state.artifacts).includes("plan-recognition"));
+
+      const toolRec = await rt.runTool("selm.plan.recognition");
+      assert.equal(toolRec.ok, true);
+      assert.equal(toolRec.artifact.walls.length, 5);
+      assert.equal(toolRec.summary.hash, "4cda388caf33");
+      const toolCsv = await rt.runTool("selm.plan.recognition", { format: "csv" });
+      assert.equal(toolCsv.ok, true);
+      assert.equal(toolCsv.format, "csv");
+      assert.ok(toolCsv.csv.includes("wall,wall_0001,A-WALL,2,"));
+      const toolBadFmt = await rt.runTool("selm.plan.recognition", { format: "xml" });
+      assert.equal(toolBadFmt.ok, false);
+
+      const toolRect = await rt.runTool("selm.plan.recognize", { text: RECT_DXF });
+      assert.equal(toolRect.ok, true);
+      assert.equal(toolRect.summary.hash, "a46a5d653a3e");
+      assert.equal(toolRect.walls.length, 4);
+      assert.equal(toolRect.rooms.length, 1);
+      assert.equal(rt.planRecognition().summary.hash, "a46a5d653a3e");
+      const toolRectCsv = await rt.runTool("selm.plan.recognize", { text: RECT_DXF, format: "csv" });
+      assert.equal(toolRectCsv.ok, true);
+      assert.equal(toolRectCsv.format, "csv");
+      assert.ok(toolRectCsv.csv.includes("room,room_0001,A-WALL,4,,,77.3225,35400,"));
+      const toolTrunc = await rt.runTool("selm.plan.recognize", { text: PART_DXF, maxWalls: 2 });
+      assert.equal(toolTrunc.ok, true);
+      assert.equal(toolTrunc.summary.truncated, true);
+      assert.equal(rt.planRecognition().walls.length, 2);
+      const toolFail = await rt.runTool("selm.plan.recognize", { text: "hello" });
+      assert.equal(toolFail.ok, false);
+      assert.ok(toolFail.issues.includes("not a DXF"));
+      const toolBadFmtRec = await rt.runTool("selm.plan.recognize", { text: RECT_DXF, format: "xml" });
+      assert.equal(toolBadFmtRec.ok, false);
+      const toolMissing = await rt.runTool("selm.plan.recognize", {});
+      assert.equal(toolMissing.ok, false);
+
+      const del = await fetch(`${base}/api/plan/recognition`, { method: "DELETE" });
+      assert.equal(del.status, 200);
+      const delData = await del.json();
+      assert.equal(delData.ok, true);
+      assert.equal(delData.cleared, 1);
+      assert.equal(delData.summary.walls, 0);
+      assert.equal(rt.planRecognition(), null);
+      const delEmpty = await fetch(`${base}/api/plan/recognition`, { method: "DELETE" }).then((r) => r.json());
+      assert.equal(delEmpty.cleared, 0);
+
+      await rt.runTool("selm.plan.recognize", { text: RECT_DXF });
+      const toolClear = await rt.runTool("selm.plan.recognition.clear");
+      assert.equal(toolClear.ok, true);
+      assert.equal(toolClear.cleared, 1);
+      assert.equal(toolClear.summary.walls, 0);
+      assert.equal(rt.planRecognition(), null);
+      const toolAfterClear = await rt.runTool("selm.plan.recognition");
+      assert.equal(toolAfterClear.ok, true);
+      assert.equal(toolAfterClear.artifact, null);
+
+      const coreRes = await fetch(`${base}/core/plan-recognition.js`);
+      assert.equal(coreRes.status, 200);
+      assert.ok((await coreRes.text()).includes("export function recognizePlan"));
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  } finally {
+    await rm(rt.dataDir, { recursive: true, force: true });
+  }
 });

@@ -1,3 +1,9 @@
+## Unreleased — run reviewer HOME-6 kedua di main `d00c684`: `verify.sh` PASS untuk PR #107 + catatan minor response HTTP `/api/bcf/import` — 2027-01-01 05:4x UTC
+
+- PR #107 (merge `31360ff`, isi `3803e3e`) sudah diverifikasi §92 (root `npm test` 251/251). Run ini menambah suite penuh: root `npm test` **251/251 pass** (140,0 dtk) + `SELM_WEB_PORT=5198 bash deterministic/scripts/verify.sh` deterministic **62/62 pass**, `EVIDENCE_OK version=1.41.0 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**.
+- Probe independen: 2 event hook review (hash `d7f32cf6fd5a`), CSV 197 B header `seq,id,kind,target,author,note,hash_prev,hash`, impor BCF 1 topik 1 komentar → 2 event `bcf-import` (total 4 event hash `5489477b65e5`), `/api/state` hanya `reviewAudit` ringkasan, `DELETE` → genesis; `selm.review.audit` + `.clear` ok; identik lintas dua proses node.
+- Catatan minor baru (non-blocking): response HTTP `POST /api/bcf/import` belum menyertakan `audit`/`auditAppended`/`auditSkipped` (hanya response tool). Temuan lama §89 (`summary.version` = isi mentah `bcf.version`, 111 karakter) masih terbuka. Audit addendum §93.
+
 ## Unreleased — verifikasi PR #107 review-audit increment 4 (plumbing audit trail review lokal) PASS — 2027-01-01 12:38 WIB / 05:38 UTC reviewer HOME-6
 
 - PR #107 merged 31360ff (isi 3803e3e), diff 9 file +422/−3; 7 marker UI #m5-reviewaudit + loadReviewAuditCard; tests review-audit + sheet-review 9/9 (11,3 dtk); root npm test 251/251 pass (145,4 dtk); probe API: hook review status/note → hash 5289bbd31d63 → 81f9d79e8fab persis spec, no-change 0 event, invalid 400 tanpa event, reset tidak menghapus audit, impor BCF 43 topik → 43 event hash 9ed8de4f2c44, CSV 5.476 B sha256 9f77b0c714db, DELETE cleared, /api/state hanya ringkasan. Ditambah baris verifikasi di docs/bcf-import-audit.md + audit. Tidak ada temuan.

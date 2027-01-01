@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #122 NURBS/SubD lite increment 1 (core + 5 tes, root 261/261) PASS — 2027-01-01 17:35 WIB / 10:35 UTC reviewer HOME-6
+
+- PR #122 merged 3be0e6e (isi e04053d), diff 7 file +974/−15 (src/core/nurbs-lite.js 617 baris, tests/nurbs-subd.test.js 330 baris); 11 export sesuai spec tanpa node:crypto/Math.random/new Date; tests 5/5; probe angka acuan cocok (Bezier 2187.5/3750/4687.5, arc 707.106781, surface 2500/7500, cube CC 26/24 bounds 0..1000 vertex sudut 222.222222/777.777778, patch 15/8); hash terkunci cocok persis cd9333d934d5/441f68242a9f/cdf6e4492198/2d2409f0e6f6/e73adc712b40; root 261/261 (146,0 dtk). Baris verifikasi di docs/nurbs-subd-lite.md + audit §119. Tidak ada temuan.
+
 ## Unreleased — run reviewer HOME-6: PR #121/#122 terverifikasi + gate main 3be0e6e (npm test 261/261, verify.sh 62/62 VERIFY_OK) — 2027-01-01 17:25 WIB / 10:25 UTC
 
 - **PR merged baru sejak verifikasi terakhir**: **#121** spec NURBS/SubD lite (isi c8ea6ae, merge cf10877, 09:32:03Z) + **#122** core `src/core/nurbs-lite.js` 617 baris + `tests/nurbs-subd.test.js` 330 baris (isi e04053d + efcf093, merge 3be0e6e, 09:59:49Z); 0 PR terbuka; 0 issue terbuka; rilis latest tetap `v1.43.0-deterministic` 60 aset.

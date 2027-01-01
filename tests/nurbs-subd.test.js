@@ -98,6 +98,20 @@ function freshSummary(model, opts = {}) {
   return JSON.parse(out.stdout.trim());
 }
 
+function freshCsv(entries) {
+  const out = spawnSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      'import { pathToFileURL } from "node:url"; const { nurbsToCSV } = await import(pathToFileURL(process.cwd() + "/src/core/nurbs-lite.js").href); let s = ""; for await (const chunk of process.stdin) s += chunk; process.stdout.write(nurbsToCSV(JSON.parse(s)));',
+    ],
+    { input: JSON.stringify(entries), encoding: "utf8", cwd: process.cwd() }
+  );
+  assert.equal(out.status, 0, out.stderr);
+  return out.stdout;
+}
+
 test("nurbs-lite: defaults, honesty notes, validasi model", () => {
   assert.equal(NURBS_DEFAULTS.hashLen, 12);
   assert.equal(NURBS_DEFAULTS.maxDegree, 5);
@@ -151,6 +165,14 @@ test("nurbs-lite: defaults, honesty notes, validasi model", () => {
   assert.equal(validateNurbsModel(curveRef, { maxControlPoints: 2 }).ok, false);
   assert.equal(validateNurbsModel(curveRef, { maxKnots: 4 }).ok, false);
 
+  assert.equal(validateNurbsModel({ ...curveRef, knots: [0, 0, 0, 0, 0, 0] }).ok, false);
+  assert.equal(validateNurbsModel({ ...curveRef, controlPoints: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], knots: [0, 0, 0, 0, 0, 0] }).ok, false);
+  assert.equal(validateNurbsModel({ ...cube, vertices: cube.vertices.map((p, i) => (i === 0 ? [NaN, 0, 0] : p)) }).ok, false);
+  assert.equal(validateNurbsModel(surfaceRef, { maxControlPoints: 8 }).ok, false);
+  assert.equal(validateNurbsModel(surfaceRef, { maxKnots: 5 }).ok, false);
+  assert.equal(validateNurbsModel({ ...cube, levels: 0 }).ok, false);
+  assert.equal(validateNurbsModel({ ...curveRef, name: "x".repeat(500) }).ok, true);
+
   const bad = evaluateNurbs({ kind: "curve", degree: 9 });
   assert.equal(bad.ok, false);
   assert.equal(bad.summary.hash, "0".repeat(12));
@@ -190,6 +212,27 @@ test("nurbs-lite: kurva Bezier + rational arc, sampling, determinisme lintas pro
   assert.equal(arc.summary.samples, 16);
   assert.equal(arc.summary.hash, "441f68242a9f");
   assert.deepEqual(arc.summary.bounds, [[0, 0, 0], [1000, 1000, 0]]);
+
+  const linear = { kind: "curve", name: "linear", degree: 1, controlPoints: [[0, 0, 0], [1000, 0, 0]], weights: [1, 1], knots: [0, 0, 1, 1] };
+  assert.deepEqual(evalCurve(linear, 0), [0, 0, 0]);
+  assert.deepEqual(evalCurve(linear, 0.5), [500, 0, 0]);
+  assert.deepEqual(evalCurve(linear, 1), [1000, 0, 0]);
+  const rl = evaluateNurbs(linear, { count: 2 });
+  assert.equal(rl.summary.hash, "c031a85d9949");
+  assert.deepEqual(rl.summary.bounds, [[0, 0, 0], [1000, 0, 0]]);
+  assert.deepEqual(freshSummary(linear, { count: 2 }).summary, rl.summary);
+  const cubic = { kind: "curve", name: "cubic", degree: 3, controlPoints: [[0, 0, 0], [1000, 0, 0], [2000, 0, 0], [3000, 0, 0]], weights: [1, 1, 1, 1], knots: [0, 0, 0, 0, 1, 1, 1, 1] };
+  assert.deepEqual(evalCurve(cubic, 0.5), [1500, 0, 0]);
+  const rc = evaluateNurbs(cubic, { count: 2 });
+  assert.equal(rc.summary.hash, "6025659a5512");
+  assert.deepEqual(freshSummary(cubic, { count: 2 }).summary, rc.summary);
+  const domain = { ...curveRef, name: "dom", knots: [0, 0, 0, 2, 2, 2] };
+  assert.deepEqual(evalCurve(domain, 1), [3750, 1250, 0]);
+  const rd = evaluateNurbs(domain, { count: 5 });
+  assert.equal(rd.summary.hash, "8f719f25017f");
+  assert.deepEqual(sampleCurve(curveRef).length, 16);
+  assert.equal(sampleCurve(curveRef).length, NURBS_DEFAULTS.samples);
+  assert.deepEqual(sampleCurve(linear, 2), [[0, 0, 0], [1000, 0, 0]]);
 
   assert.throws(() => evalCurve(curveRef, -0.1), /t out of range/);
   assert.throws(() => evalCurve(curveRef, 1.1), /t out of range/);
@@ -237,6 +280,24 @@ test("nurbs-lite: surface tensor-product 3x3, sampling grid, bobot rasional, det
   assert.notDeepEqual(evalSurface(weighted, 0.25, 0.25), [2500, 2500, 0]);
   assert.notEqual(rw.summary.hash, r1.summary.hash);
 
+  const bilinear = { kind: "surface", name: "bilin", degreeU: 1, degreeV: 1, controlPoints: [[[0, 0, 0], [0, 1000, 0]], [[1000, 0, 0], [1000, 1000, 0]]], weights: [[1, 1], [1, 1]], knotsU: [0, 0, 1, 1], knotsV: [0, 0, 1, 1] };
+  assert.deepEqual(evalSurface(bilinear, 0.25, 0.75), [250, 750, 0]);
+  assert.deepEqual(evalSurface(bilinear, 0.5, 0.5), [500, 500, 0]);
+  const rbl = evaluateNurbs(bilinear, { samplesU: 2, samplesV: 2 });
+  assert.equal(rbl.summary.hash, "c03761a94b23");
+  assert.deepEqual(rbl.summary.bounds, [[0, 0, 0], [1000, 1000, 0]]);
+  assert.deepEqual(freshSummary(bilinear, { samplesU: 2, samplesV: 2 }).summary, rbl.summary);
+  const bilinearW = { ...bilinear, name: "bilin_w", weights: [[1, 2], [3, 4]] };
+  assert.deepEqual(evalSurface(bilinearW, 0.25, 0.75), [416.666667, 833.333333, 0]);
+  const rdef = evaluateNurbs(surfaceRef);
+  assert.equal(rdef.summary.samplesU, 8);
+  assert.equal(rdef.summary.samplesV, 8);
+  assert.equal(rdef.summary.points, 64);
+  assert.equal(rdef.grid.length, 8);
+  assert.ok(rdef.grid.every((row) => row.length === 8));
+  assert.equal(evaluateNurbs(surfaceRef, { samplesU: 3, samplesV: 3, maxControlPoints: 8 }).ok, false);
+  assert.equal(evaluateNurbs(surfaceRef, { samplesU: 3, samplesV: 3, maxKnots: 5 }).ok, false);
+
   assert.throws(() => evalSurface(surfaceRef, -0.01, 0.5), /u out of range/);
   assert.throws(() => evalSurface(surfaceRef, 0.5, 1.01), /v out of range/);
   assert.throws(() => evalSurface(surfaceRef, NaN, 0.5), /finite numbers/);
@@ -283,6 +344,23 @@ test("nurbs-lite: SubD Catmull-Clark cube 26/24 + patch terbuka 15/8, determinis
   assert.equal(mesh.vertices.length, 15);
   assert.equal(mesh.faces.length, 8);
 
+  const rpFresh = freshSummary(patch, {});
+  assert.deepEqual(rpFresh.summary, rp.summary);
+  assert.deepEqual(rpFresh.points, rp.points);
+  const single = { kind: "subd", name: "quad", vertices: [[0, 0, 0], [1000, 0, 0], [1000, 1000, 0], [0, 1000, 0]], faces: [[0, 1, 2, 3]] };
+  const rq = evaluateNurbs(single);
+  assert.equal(rq.ok, true);
+  assert.equal(rq.summary.vertices, 9);
+  assert.equal(rq.summary.faces, 4);
+  assert.equal(rq.summary.hash, "3d46edfcd565");
+  assert.deepEqual(rq.summary.bounds, [[0, 0, 0], [1000, 1000, 0]]);
+  assert.deepEqual(rq.points[0], [125, 125, 0]);
+  assert.deepEqual(rq.points[4], [500, 0, 0]);
+  assert.deepEqual(rq.points[8], [500, 500, 0]);
+  assert.deepEqual(freshSummary(single, {}).summary, rq.summary);
+  assert.equal(evaluateNurbs(single, { maxFaces: 0 }).ok, false);
+  assert.equal(evaluateNurbs(single, { maxFaces: 1 }).ok, true);
+
   assert.throws(() => subdivideQuadMesh(cube, { levels: 2 }), /levels must be 1/);
   assert.throws(() => subdivideQuadMesh({ ...cube, faces: [[0, 1, 2]] }), /invalid subd mesh/);
   assert.equal(evaluateNurbs({ ...cube, levels: 2 }).ok, false);
@@ -310,6 +388,8 @@ test("nurbs-lite: CSV + validate artifact + edge/limit + wiring runtime/tool/API
   assert.ok(quoted.includes('nurbs_0001,curve,"a,""b""",2,3,5,,0|0|0,5000|5000|0'));
   assert.equal(nurbsToCSV([]), "id,kind,name,degree,control_points,points,faces,bounds_min,bounds_max\n");
   assert.equal(nurbsToCSV(null), "id,kind,name,degree,control_points,points,faces,bounds_min,bounds_max\n");
+  assert.equal(freshCsv(entries), csv);
+  assert.equal(freshCsv([]), "id,kind,name,degree,control_points,points,faces,bounds_min,bounds_max\n");
 
   assert.equal(validateNurbsArtifact(null).ok, false);
   assert.ok(validateNurbsArtifact([entries[0], entries[0]]).issues.some((i) => i.includes("duplicate id")));
@@ -320,6 +400,10 @@ test("nurbs-lite: CSV + validate artifact + edge/limit + wiring runtime/tool/API
   assert.ok(validateNurbsArtifact([{ ...entries[0], summary: { ...entries[0].summary, bounds: [[1, 1, 1], [2, 2, 2]] } }]).issues.some((i) => i.includes("bounds mismatch")));
   assert.ok(validateNurbsArtifact([{ ...entries[2], mesh: { ...entries[2].mesh, faces: [[0, 1, 2]] } }]).issues.some((i) => i.includes("faces mismatch") || i.includes("quad")));
   assert.ok(validateNurbsArtifact([{ ...entries[2], mesh: { ...entries[2].mesh, faces: entries[2].mesh.faces.map((f, i) => (i === 0 ? [0, 1, 2] : f)) } }]).issues.some((i) => i.includes("quad")));
+  assert.ok(validateNurbsArtifact([{ ...entries[1], points: entries[1].points.slice(0, 2) }]).issues.some((i) => i.includes("samples mismatch")));
+  assert.ok(validateNurbsArtifact([{ ...entries[2], points: entries[2].points.slice(0, 2) }]).issues.some((i) => i.includes("vertices mismatch")));
+  assert.ok(validateNurbsArtifact([{ ...entries[2], mesh: { ...entries[2].mesh, vertices: entries[2].mesh.vertices.slice(0, 2) } }]).issues.some((i) => i.includes("mesh vertices mismatch")));
+  assert.ok(validateNurbsArtifact([{ ...entries[1], summary: { ...entries[1].summary, samplesU: 2 } }]).issues.some((i) => i.includes("samples mismatch")));
   const tooMany = Array.from({ length: 101 }, (_, i) => ({ ...entries[0], id: `nurbs_${String(i + 1).padStart(4, "0")}` }));
   assert.ok(validateNurbsArtifact(tooMany).issues.some((i) => i.includes("maxModels")));
   assert.equal(validateNurbsArtifact(entries, { maxModels: 2 }).ok, false);
@@ -365,6 +449,14 @@ test("nurbs-lite: CSV + validate artifact + edge/limit + wiring runtime/tool/API
       assert.ok(Array.isArray(badData.issues) && badData.issues.length >= 1);
       assert.equal(badData.summary.ok, false);
       assert.equal(rt.project.artifacts["nurbs-lite"], undefined);
+      const limitPost = await fetch(`${base}/api/nurbs/eval`, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ model: cube, maxFaces: 2 }),
+      });
+      assert.equal(limitPost.status, 400);
+      const limitData = await limitPost.json();
+      assert.equal(limitData.ok, false);
+      assert.ok(limitData.issues.some((i) => i.includes("maxFaces")));
       const badJson = await fetch(`${base}/api/nurbs/eval`, { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
       assert.equal(badJson.status, 400);
       const missing = await fetch(`${base}/api/nurbs/eval`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({}) });
@@ -448,6 +540,9 @@ test("nurbs-lite: CSV + validate artifact + edge/limit + wiring runtime/tool/API
       assert.equal(toolEval.validation.ok, true);
       assert.deepEqual(toolEval.defaults, NURBS_DEFAULTS);
       assert.equal(toolEval.honestyNotes.length, 3);
+      const mixedBad = await rt.runTool("selm.nurbs.eval", { models: [curveRef, { kind: "curve", degree: 9 }], count: 5 });
+      assert.equal(mixedBad.ok, false);
+      assert.ok(mixedBad.issues.some((i) => i.includes("model 1:")));
       const badTool = await rt.runTool("selm.nurbs.eval", { model: { kind: "subd", vertices: [[0, 0, 0]], faces: [] } });
       assert.equal(badTool.ok, false);
       assert.ok(badTool.issues.length >= 1);

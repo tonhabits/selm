@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.40.0",
+  "latest": "1.41.0",
   "versions": [
+    {
+      "version": "1.41.0",
+      "tag": "v1.41.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2027-01-01T00:00:00Z",
+      "notes": "## SELM 1.41.0\n\n- **IDS lite v2 + 4D schedule linking lite**: `src/core/ids-lite.js` (IDS_DEFAULTS, IDS_HONESTY_NOTES, IDS_RULES I01-I10, idsSpecs, idsApplicable, idsCheck, idsSummary hash 12 hex, idsToCSV, validateIds) + `src/core/schedule-link.js` (SCHEDULE_LINK_DEFAULTS, SCHEDULE_LINK_HONESTY_NOTES, normalizeLinks, scheduleLinkSummary hash 12 hex, applyScheduleLinks, scheduleLinkToCSV, validateScheduleLinks); tool `selm.ids.check/rules` + `selm.schedule.link/links/links.clear`, API `/api/ids-check` + CSV + `/api/ids-rules` + `/api/schedule/links` + CSV, kartu `#m5-ids` (tab Basis) + `#m5-schedulelink` (tab Programme); `tests/ids-lite.test.js` 5/5 + `tests/schedule-link.test.js` 5/5 (root 241/241). Demo house: IDS 120/120 lolos hash `d5b882025b57`, CSV 727 B; schedule link 2 link -> linkedElements 3/unlinkedElements 24, hash `0e06c165312a` (dasar) / `f1eb2da37ceb` (setelah override), CSV 181 B. Jujur: IDS subset v2 tanpa parser XML IDS/facets resmi, bukan validator kode bangunan; 4D link manual deterministik, bukan CPM/resource leveling/animasi 4D hosted.",
+      "assets": {
+        "linux-x86_64": "selm-1.41.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.41.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.40.0",
       "tag": "v1.40.0-deterministic",

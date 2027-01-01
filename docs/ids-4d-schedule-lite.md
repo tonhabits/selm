@@ -1,6 +1,6 @@
 # Spec gap P2 — IDS validation lebih lengkap + 4D schedule linking lite (local-first)
 
-Status: **increment 1-4 implemented** (IDS lite v2 core + plumbing tool/API/UI; schedule-link core + plumbing tool/API/UI `#m5-schedulelink`, 5 tes, root 241/241; builder HOME-5, 2027-01-01); sebelumnya spec siap implementasi. Target rilis **v1.41.0**; sisa increment 5 bump/rilis.
+Status: **increment 1-5a implemented** (IDS lite v2 core + plumbing tool/API/UI; schedule-link core + plumbing tool/API/UI `#m5-schedulelink`; bump versi 1.41.0 + docs rilis; 5 tes, root 241/241; builder HOME-5, 2027-01-01). Target rilis **v1.41.0**; sisa increment 5b rilis `v1.41.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip.
 Asal gap: [`COMPETITORS.md`](COMPETITORS.md) §2.35 Qonic (Coordination: IDS validation; Planning: 4D sequencing/schedule linking) — baris P2 "IDS validation lebih lengkap + 4D schedule linking lite di UI lokal".
 Spec ini dibangun di atas [`rule-check.md`](rule-check.md) (v1.36.0, IDS subset 6 aturan) dan [`schedule-import.md`](schedule-import.md) (v1.15.0, impor MSPDI/CSV/XLSX + external activities). **Bukan** IDS XML penuh, **bukan** 4D simulation/animasi hosted.
 
@@ -88,7 +88,7 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 2. **Increment 2 (selesai 2027-01-01):** plumbing IDS (tool/API/UI `#m5-ids` + perluas tes ke-5 jadi wiring); root tetap 236/236.
 3. **Increment 3 (selesai 2027-01-01):** `src/core/schedule-link.js` + `tests/schedule-link.test.js` 5/5 (root 236 → 241/241); docs spec §7 bukti; CHANGELOG.
 4. **Increment 4 (selesai 2027-01-01):** plumbing 4D linking (tool/API/UI `#m5-schedulelink` + perluas tes ke-5 jadi wiring); root tetap 241/241.
-5. **Increment 5:** bump versi 1.41.0 + docs rilis + rilis `v1.41.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` (mengikuti proses rilis berlaku).
+5. **Increment 5 (sebagian selesai 2027-01-01: bump 1.41.0 + docs rilis; rilis 5b menyusul):** bump versi 1.41.0 + docs rilis + rilis `v1.41.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` (mengikuti proses rilis berlaku).
 
 ## 6. Kriteria penerimaan
 
@@ -129,7 +129,14 @@ Wajib tampil di UI + `IDS_HONESTY_NOTES` / `SCHEDULE_LINK_HONESTY_NOTES`.
 - **API** (`src/web/server.js`): `GET /api/schedule/links` → 200 `{ok, summary, links, validation, defaults, honestyNotes}`; `POST /api/schedule/links` → 200 `{ok:true, link, links, summary, applied, skipped, validation, ...}`, body invalid → 400 `{ok:false, error}`; `DELETE /api/schedule/links` (tanpa id → hapus semua `{ok, cleared, links, summary}`; `?id=` atau body `{id}` → hapus satu, id tak dikenal → 400); `GET /api/export/schedule-links.csv` → 200 `text/csv; charset=utf-8` attachment `selm-schedule-links.csv`; `/api/state` tanpa artifact/payload link mentah, hanya `scheduleLinks` ringkasan `scheduleLinkSummary` (2 link → hash `0e06c165312a` pada schedule dasar; setelah override aktif hash mengikuti elemen tertaut, mis. `f1eb2da37ceb`).
 - **UI** (`src/web/public/index.html`, `app.js`): kartu `#m5-schedulelink` di tab Programme dekat `#programme-import` dengan `#schedulelink-summary`, `#schedulelink-list`, form `#schedulelink-activity`/`#schedulelink-elements`/`#schedulelink-start`/`#schedulelink-end`/`#schedulelink-lag`, tombol `#btn-schedulelink-add`, `#btn-schedulelink-clear`, tautan `#link-schedulelink-csv` (`/api/export/schedule-links.csv`), `#schedulelink-honesty` 3 catatan jujur, `#schedulelink-meta`; `loadScheduleLinkCard` dipanggil dari `loadScheduleData`, tombol hapus per-link `[data-schedulelink-delete]`.
 - **Tes**: `tests/schedule-link.test.js` 5/5 (tes ke-5 diperluas: wiring marker UI/app/core, runtime tool summary/csv/invalid/link/clear, HTTP probe GET/POST 200 + 400 + DELETE id/all + CSV + `/api/state` tanpa payload link) → root **241/241** (dijalankan penuh); deterministic 62/62 dan cargo 17/17 tidak dijalankan ulang (tidak ada perubahan `deterministic/`/Rust).
-- **Jujur**: 4D link manual/tabel deterministik, bukan CPM/resource leveling, tidak mengubah biaya/volume, bukan animasi/simulasi 4D hosted; UI diverifikasi wiring marker + runtime/HTTP probe, bukan e2e browser headless; increment 5 bump/rilis v1.41.0 belum.
+- **Jujur**: 4D link manual/tabel deterministik, bukan CPM/resource leveling, tidak mengubah biaya/volume, bukan animasi/simulasi 4D hosted; UI diverifikasi wiring marker + runtime/HTTP probe, bukan e2e browser headless; bump 1.41.0 + docs rilis selesai (increment 5a); rilis v1.41.0-deterministic menyusul increment 5b.
+
+### Increment 5a (bump versi 1.41.0 + docs rilis) — 2027-01-01, terukur
+
+- **Bump 1.41.0 seragam**: `deterministic/package.json` (version + description), `deterministic/rust/Cargo.toml` + `Cargo.lock` 6 crate `selm-*`, CLI/MCP/web/recovery/GUI (`deterministic/src/cli.js`, `mcp/server.js`, `web/server.js`, `recovery/index.js`, `rust/crates/selm-gui/src/main.rs`), `deterministic/scripts/export-all.mjs`, `gen-rust-validation.py`, `deterministic/benchmarks/rust/rust-validation.json`/`.md`, `launcher/manifest.json` latest `1.41.0` + entry baru (assets `selm-1.41.0-*`, `releasedAt` placeholder `2027-01-01T00:00:00Z` menunggu 5b), `docs/launcher-docs.json`, `tests/launcher.test.js`, `deterministic/tests/deterministic.test.js`.
+- **Docs rilis**: `docs/release-notes/v1.41.0.md` (status release candidate; fitur IDS lite v2 + 4D schedule linking lite, angka acuan, batas jujur, verifikasi, rilis 5b menyusul); `README.md` + `deterministic/README.md` + `deterministic/docs/roadmap.md`/`portfolio.md`/`rust-app.md`/`loop-notes.md`/`replacement-matrix.md` + `docs/roadmap.md`/`replace-all-matrix.md`/`reference-parity.md` + CHANGELOG root+deterministic sinkron.
+- **Verifikasi**: `tests/launcher.test.js` 8/8; `deterministic/tests/deterministic.test.js` 20/20; `verify-evidence.py` `EVIDENCE_OK version=1.41.0 renders=10 gui=22 dwg=31/37`; `release-assets.mjs --check` `RELEASE_ASSETS_OK count=52` (allowlist kini menunjuk `release-notes-v1.41.0.md`); root `npm test` 241/241 dari increment 4 (tidak diubah logika aplikasi; hanya string versi + docs); deterministic 62/62 pass (163,2 dtk, dijalankan ulang setelah bump string versi); cargo 17/17 tidak dijalankan ulang (tidak ada perubahan logika Rust selain string versi).
+- **Belum**: rilis `v1.41.0-deterministic` (tag/rilis 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`) menyusul increment 5b; rilis v1.40.0 tetap 60 aset dan sinkron.
 
 ## 8. Verifikasi spec (reviewer HOME-6, 2027-01-01 08:5x WIB)
 

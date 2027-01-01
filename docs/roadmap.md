@@ -1,7 +1,8 @@
-## Sedang dikerjakan (1.42.0-dev) — impor BCF/komentar lite + audit trail review lokal
-
-- [ ] Spec siap implementasi: `docs/bcf-import-audit.md` (builder HOME-5 2027-01-01, target **v1.42.0**, root 241 → **251/251**, 10 tes, 5 increment): `src/core/bcf-import.js` (impor BCF 2.1 lite store-only + komentar datar + CSV + validate) + `src/core/review-audit.js` (audit trail lokal hash chain 12 hex + CSV + validate), tool/API/UI `#m5-bcfimport` + `#m5-reviewaudit`, hook review/BCF, bump/rilis `v1.42.0-deterministic`.
-- Jujur: impor BCF lite store-only tanpa bitmap/snapshot/DocumentReference/federasi IFC/BCF API; komentar datar tanpa threading; audit trail lokal deterministik (stempel konstan + seq) bukan CDE/hukum/tanda tangan digital.
+## Selesai di 1.42.0 (impor BCF/komentar lite + audit trail review lokal + bump versi)
+- [x] `src/core/bcf-import.js` (impor BCF 2.1 lite zip store-only: `BCF_IMPORT_DEFAULTS`, `BCF_IMPORT_HONESTY_NOTES` 3 poin, `readZipStore`, `decodeXmlEntities`, `parseBcfMarkup`, `importBcf`, `bcfImportSummary`, `bcfImportToCSV`, `validateBcfImport`; komentar datar + viewpoint + CSV + validasi) + `src/core/review-audit.js` (audit trail lokal deterministik: `REVIEW_AUDIT_DEFAULTS`, `REVIEW_AUDIT_HONESTY_NOTES` 3 poin, `normalizeAuditEvents`, `appendAuditEvent`, `auditSummary`, `auditToCSV`, `validateReviewAudit`; hash chain 12 hex, genesis `000000000000`, stempel konstan + seq).
+- [x] Plumbing tool/API/UI: `selm.bcf.import/imports/imports.clear` + `selm.review.audit/clear`, API `POST /api/bcf/import` + `GET/DELETE /api/bcf/imports` + `GET /api/export/bcf-import.csv` + `GET/DELETE /api/review/audit` + `GET /api/export/review-audit.csv`, kartu Basis `#m5-bcfimport` + `#m5-reviewaudit`, hook `POST /api/sheets/review` + impor BCF; `tests/bcf-import.test.js` 5/5 + `tests/review-audit.test.js` 5/5 -> root **251/251** (150,8 dtk).
+- [x] **Version bump 1.42.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.42.0 + entry baru, launcher-docs, tests/launcher, deterministic.test, rust-validation) + `docs/release-notes/v1.42.0.md` + CHANGELOG/docs sinkron; rilis `v1.42.0-deterministic` 60 aset + 4 `.sha256` + smoke GUI **menyusul di increment 5b**.
+- Jujur: impor BCF lite store-only tanpa snapshot PNG/bitmap/DocumentReference/federasi IFC/BCF API, komentar datar tanpa threading/status workflow BCF penuh, bukan BCF API server/cloud sync dan tidak menulis balik `.bcf`; audit trail lokal deterministik bukan CDE/cloud/audit trail hukum/tanda tangan digital, tanpa timestamp jam dinding/identitas pengguna nyata; UI diverifikasi wiring + runtime/HTTP probe bukan e2e browser headless. Spec: `docs/bcf-import-audit.md`.
 
 ## Selesai di 1.41.0 (IDS lite v2 + 4D schedule linking lite + bump versi)
 - [x] `src/core/ids-lite.js` (IDS_DEFAULTS hashLen 12/maxRules 64, IDS_HONESTY_NOTES 3 poin, IDS_RULES I01–I10, idsSpecs, idsApplicable, idsCheck, idsSummary hash 12 hex, idsToCSV, validateIds) + `src/core/schedule-link.js` (SCHEDULE_LINK_DEFAULTS hashLen 12/maxLinks 500/defaultLagDays 0, SCHEDULE_LINK_HONESTY_NOTES 3 poin, normalizeLinks, scheduleLinkSummary hash 12 hex, applyScheduleLinks lag/clamp/no-mutasi/skipped, scheduleLinkToCSV, validateScheduleLinks).
@@ -48,7 +49,7 @@
 
 ## Berikutnya (belum dikerjakan)
 
-- Implementasi spec impor BCF/komentar lite + audit trail review lokal (target v1.42.0, root 241 → 251/251), siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses.
+- Rilis v1.42.0-deterministic 60 aset + 4/4 .sha256 + smoke GUI arsip (increment 5b), siklus kompetitor berikutnya, audit independen rilis, atau release body otomatis sebagai follow-up proses.
 
 ## Selesai di 1.36.0 (Rule check lite / IDS subset + rilis)
 

@@ -1,3 +1,9 @@
+## Unreleased — verifikasi PR #138 plan-recognition increment 2 plumbing tool/API/CSV/runtime PASS (root 266/266) — 2027-01-02 04:45 WIB / 2027-01-01 21:45 UTC reviewer HOME-6
+
+- PR #138 feat(plan-recognition) plumbing merge 2ec5b30 (isi 8866858) terverifikasi PASS: diff 7 file +286/−1 (runtime +15, tools +71, server +48, tests +136/−1, spec +1, CHANGELOG); tests/plan-recognition.test.js 5/5 pass (4,0 dtk); root npm test 266/266 pass (115,7 dtk).
+- Probe tool: selm.plan.recognize rect → 4 wall 1 room 77.3225 m² hash a46a5d653a3e; part → 5/2 hash 4cda388caf33; list csv 459 B; invalid ok false; maxWalls:2 truncated true; clear cleared 1. Probe HTTP: GET kosong 200 hash 95e0679fad40; POST invalid 400; POST rect 200 hash a46a5d653a3e; CSV 346 B text/csv attachment selm-plan-recognition.csv; /api/state hanya planRecognition ringkasan (artifacts {}); DELETE cleared 1.
+- Catatan docs: roadmap/COMPETITORS masih increment 1 selesai (belum sinkron increment 2) — untuk builder saat increment 3. Audit §146.
+
 ## Unreleased — feat(plan-recognition): plumbing tool/API/CSV/artifact runtime (increment 2 siklus 9) — 2027-01-02 02:50 WIB / 2027-01-01 19:50 UTC
 
 - **Runtime:** `planRecognition()`, `setPlanRecognition(artifact)`, `clearPlanRecognition()` pada `project.artifacts["plan-recognition"]` (satu artifact terakhir); `/api/state` menghapus artifact mentah dan hanya mengirim `planRecognition: { walls, rooms, areaM2, hash }`.

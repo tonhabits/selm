@@ -35,7 +35,7 @@ const SHA256_K = [
 
 const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
 
-function sha256Hex(text) {
+export function sha256Hex(text) {
   const bytes = new TextEncoder().encode(String(text));
   const bitLen = bytes.length * 8;
   const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
@@ -72,7 +72,7 @@ function sha256Hex(text) {
   return [h0, h1, h2, h3, h4, h5, h6, h7].map((v) => v.toString(16).padStart(8, "0")).join("");
 }
 
-function stableStringify(value) {
+export function stableStringify(value) {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return "[" + value.map((v) => stableStringify(v)).join(",") + "]";
   const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();

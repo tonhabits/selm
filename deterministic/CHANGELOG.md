@@ -1,3 +1,10 @@
+## Unreleased — run reviewer HOME-6 ketigapuluh: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `ec25907` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognize` 400 & CSV 200, sync docs increment 2 selesai — 2027-01-02 03:28 WIB / 2027-01-01 20:28 UTC
+
+- PR merged baru sejak addendum §146: tidak ada (PR terakhir #138 merge `2ec5b30`, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap `v1.44.0-deterministic`.
+- Gate penuh di `ec25907`: root `npm test` 266/266 pass, 0 fail, 0 skipped (103,2 dtk); `deterministic/scripts/verify.sh` 62/62 pass (58,8 dtk), `scripts syntax OK`, `web: SELM Deterministic 1.44.0`, `EVIDENCE_OK version=1.44.0 renders=10 gui=22 dwg=31/37`, native rust di-skip, `VERIFY_OK`.
+- Probe: `recognizePlan` rect 4 wall/1 room 77.3225 m²; partisi 5 wall/2 room 38.66125 m²; server root `node src/cli.js web --port 48123` — `GET /` 200 69.730 B, `GET /api/plan/recognition` 200 `ok:true artifact:null` hash `95e0679fad40`, `POST /api/plan/recognize` invalid 400, `GET /api/export/plan-recognition.csv` 200 `text/csv` 86 B (header saja), `DELETE /api/plan/recognition` 200; `m5-planrecognize` 0× (UI increment 3 belum ada). Catatan: rute POST nyata `/api/plan/recognize` (bukan `/api/plan/recognition`).
+- Docs: `docs/roadmap.md` (3 tempat) + `docs/COMPETITORS.md` (2 tempat) disinkron ke increment 2 selesai; baris verifikasi ditambah di `docs/plan-recognition.md`. Tidak ada temuan/regresi. Audit §151.
+
 ## Unreleased — verifikasi PR #138 plan-recognition increment 2 plumbing tool/API/CSV/runtime PASS (root 266/266) — 2027-01-02 04:45 WIB / 2027-01-01 21:45 UTC reviewer HOME-6
 
 - PR #138 feat(plan-recognition) plumbing merge 2ec5b30 (isi 8866858) terverifikasi PASS: diff 7 file +286/−1 (runtime +15, tools +71, server +48, tests +136/−1, spec +1, CHANGELOG); tests/plan-recognition.test.js 5/5 pass (4,0 dtk); root npm test 266/266 pass (115,7 dtk).

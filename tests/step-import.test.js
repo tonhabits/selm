@@ -492,6 +492,29 @@ test("edge/validation + wiring: non-STEP/BCF/unit/entity errors, tool/API/CSV/ru
       assert.equal(rt.stepImports().length, 0);
       const delEmpty = await fetch(`${base}/api/step/imports`, { method: "DELETE" }).then((r) => r.json());
       assert.equal(delEmpty.cleared, 0);
+
+      const pageHtml = await fetch(`${base}/`).then((r) => r.text());
+      for (const m of [
+        'id="m5-stepimport"', 'id="stepimport-file"', 'id="btn-step-import"', 'id="btn-step-import-clear"',
+        'id="stepimport-summary"', 'id="stepimport-list"', 'id="link-stepimport-csv"', 'id="stepimport-honesty"', 'id="stepimport-meta"',
+        'accept=".step,.stp,text/plain"', "/api/export/step-import.csv", "selm-step-import.csv",
+        "Hanya subset STEP faceted B-rep", "FACETED_BREP/CLOSED_SHELL/ADVANCED_FACE/POLY_LOOP/CARTESIAN_POINT",
+        "tanpa NURBS/B-rep analitik, IGES, atau assembly transform", "Unit panjang wajib milimeter (.MILLI.)",
+        "artifact lokal (step-import)", "tidak menulis balik STEP",
+      ]) {
+        assert.ok(pageHtml.includes(m), `page missing ${m}`);
+      }
+      const step3mfPos = pageHtml.indexOf('id="m5-step3mf"');
+      const stepImportPos = pageHtml.indexOf('id="m5-stepimport"');
+      const pdfPos = pageHtml.indexOf('id="m5-pdfjs"');
+      assert.ok(step3mfPos >= 0 && stepImportPos > step3mfPos && pdfPos > stepImportPos, "kartu Impor STEP setelah STEP + 3MF sebelum PDF JS");
+      const appJs = await fetch(`${base}/app.js`).then((r) => r.text());
+      for (const m of ["loadStepImportCard", "importStepFile", "clearStepImports", "/api/step/import", "/api/step/imports", "btn-step-import", "stepimport-file"]) {
+        assert.ok(appJs.includes(m), `app.js missing ${m}`);
+      }
+      const coreRes = await fetch(`${base}/core/step-import.js`);
+      assert.equal(coreRes.status, 200);
+      assert.ok((await coreRes.text()).includes("export function importStep"));
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }

@@ -1,3 +1,11 @@
+## Unreleased — feat(plan-recognition): plumbing tool/API/CSV/artifact runtime (increment 2 siklus 9) — 2027-01-02 02:50 WIB / 2027-01-01 19:50 UTC
+
+- **Runtime:** `planRecognition()`, `setPlanRecognition(artifact)`, `clearPlanRecognition()` pada `project.artifacts["plan-recognition"]` (satu artifact terakhir); `/api/state` menghapus artifact mentah dan hanya mengirim `planRecognition: { walls, rooms, areaM2, hash }`.
+- **Tool:** `selm.plan.recognize` (`text? | bytesBase64?`, `format: summary|csv`, limit `maxEntities`/`maxWalls`/`maxRooms`/`snapTolerance`/`minWallLength`/`defaultThickness`/`maxThickness`/`minRoomAreaM2`; validasi artifact lalu simpan), `selm.plan.recognition` (`format: summary|csv`), `selm.plan.recognition.clear`.
+- **API:** `POST /api/plan/recognize` (body limit 8 MB, 200 `{ok,summary,walls,rooms,validation}` / 400 `{ok:false,error,issues,summary}`), `GET /api/plan/recognition` (`{ok,artifact,summary,validation}`), `DELETE /api/plan/recognition` (`{ok,cleared,summary}`), `GET /api/export/plan-recognition.csv` (`text/csv; charset=utf-8`, attachment `selm-plan-recognition.csv`).
+- **Bukti:** `node --test tests/plan-recognition.test.js` **5/5 pass** (5,5 dtk) — tes ke-5 diperluas dengan wiring runtime/tool/HTTP/CSV/artifact/state; root `npm test` **266/266 pass, 0 fail, 0 skipped** (143,5 dtk). Spec `docs/plan-recognition.md` §7 diperbarui.
+- **Jujur:** UI `#m5-planrecognize` belum ada (increment 3); batas DXF ASCII lite tidak berubah (tanpa DWG biner/ARC/CIRCLE/BLOCK/OCR/lubang/dinding lengkung); artifact lokal tidak mengubah design graph/takeoff.
+
 ## Unreleased — run reviewer HOME-6 keduapuluhsembilan: tanpa PR merged baru (0 PR/0 issue terbuka), gate penuh main `5ffc574` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`) + probe web `/api/plan/recognition` 404 — 2027-01-02 02:48 WIB / 2027-01-01 19:48 UTC
 
 - PR merged baru sejak §145 addendum: tidak ada (PR terakhir #137 merge ad6a1fb, sudah PASS). 0 PR / 0 issue terbuka; rilis latest tetap v1.44.0-deterministic.

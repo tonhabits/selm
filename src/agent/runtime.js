@@ -236,6 +236,21 @@ export class SelmRuntime {
     return { cleared: prev.length, entries: [] };
   }
 
+  planRecognition() {
+    const a = this.project.artifacts["plan-recognition"];
+    return a && typeof a === "object" && !Array.isArray(a) ? a : null;
+  }
+
+  setPlanRecognition(artifact) {
+    return this.setArtifact("plan-recognition", artifact && typeof artifact === "object" && !Array.isArray(artifact) ? artifact : null);
+  }
+
+  clearPlanRecognition() {
+    const prev = this.planRecognition();
+    this.setArtifact("plan-recognition", null);
+    return { cleared: prev ? 1 : 0, artifact: null };
+  }
+
   reviewAuditEvents() {
     const list = this.project.artifacts["review-audit"];
     return Array.isArray(list) ? list : [];

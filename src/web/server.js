@@ -16,6 +16,7 @@ import { dwgFromDesign, designFromDwg, DWG_DEFAULTS } from "../core/dwg-native.j
 import { skpFromDesign, designFromSkp, SKP_DEFAULTS } from "../core/skp-import.js";
 import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF3_DEFAULTS } from "../core/step-3mf.js";
 import { stepImportSummary, stepImportToCSV, validateStepImport } from "../core/step-import.js";
+import { nurbsArtifactSummary, nurbsToCSV, validateNurbsArtifact } from "../core/nurbs-lite.js";
 import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
@@ -218,6 +219,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         delete stateArtifacts["bcf-import"];
         delete stateArtifacts["review-audit"];
         delete stateArtifacts["step-import"];
+        delete stateArtifacts["nurbs-lite"];
         return sendJson(res, 200, {
           project: runtime.project.name,
           summary: designSummary(runtime.project.design),
@@ -228,6 +230,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           bcfImports: bcfImportSummary(runtime.bcfImports()),
           reviewAudit: auditSummary(runtime.reviewAuditEvents()),
           stepImports: stepImportSummary(runtime.stepImports()),
+          nurbsLite: nurbsArtifactSummary(runtime.nurbsLite()),
           baseline: runtime.project.baseline || null,
           sheetReview: normalizeReview(runtime.project.sheetReview),
           sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
@@ -315,6 +318,50 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
       if (req.method === "GET" && path === "/api/export/step-import.csv") {
         const csv = stepImportToCSV(runtime.stepImports());
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-step-import.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/nurbs") {
+        const entries = runtime.nurbsLite();
+        const summary = nurbsArtifactSummary(entries);
+        const validation = validateNurbsArtifact(entries);
+        return sendJson(res, 200, { ok: validation.ok, entries, summary, validation });
+      }
+
+      if (req.method === "POST" && path === "/api/nurbs/eval") {
+        let raw;
+        try {
+          raw = await readBodyLimited(req, 2 * 1024 * 1024);
+        } catch (e) {
+          if (e.code === "TOO_LARGE") return sendJson(res, 413, { ok: false, error: "Body too large (max 2 MB)" });
+          throw e;
+        }
+        let body;
+        try {
+          body = JSON.parse(raw || "{}");
+        } catch {
+          return sendJson(res, 400, { ok: false, error: "Invalid JSON body" });
+        }
+        let result;
+        try {
+          result = await runtime.runTool("selm.nurbs.eval", body || {});
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+        if (!result.ok) {
+          return sendJson(res, 400, { ok: false, error: result.error || "NURBS eval failed", issues: result.issues || [], summary: result.summary });
+        }
+        return sendJson(res, 200, { ok: true, entries: result.entries, summary: result.summary, validation: result.validation });
+      }
+
+      if (req.method === "DELETE" && path === "/api/nurbs") {
+        const clearedRes = runtime.clearNurbsLite();
+        return sendJson(res, 200, { ok: true, cleared: clearedRes.cleared, summary: nurbsArtifactSummary(clearedRes.entries) });
+      }
+
+      if (req.method === "GET" && path === "/api/export/nurbs.csv") {
+        const csv = nurbsToCSV(runtime.nurbsLite());
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-nurbs.csv"', "cache-control": "no-store" });
         return res.end(csv);
       }
 

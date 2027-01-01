@@ -539,6 +539,22 @@ export function nurbsToCSV(entries, opts = {}) {
   return lines.join("\n") + "\n";
 }
 
+export function nurbsArtifactSummary(entries, opts = {}) {
+  const list = Array.isArray(entries) ? entries : [];
+  const o = resolveOpts(opts);
+  const counts = {
+    models: list.length,
+    curves: list.filter((e) => e?.kind === "curve").length,
+    surfaces: list.filter((e) => e?.kind === "surface").length,
+    subd: list.filter((e) => e?.kind === "subd").length,
+  };
+  const payload = {
+    ...counts,
+    entries: list.map((e) => ({ id: e?.id ?? "", kind: e?.kind ?? "", name: e?.name ?? "", hash: e?.summary?.hash ?? "" })),
+  };
+  return { ...counts, hash: sha256Hex(stableStringify(payload)).slice(0, o.hashLen) };
+}
+
 function hashPayloadForEntry(entry) {
   const s = entry.summary || {};
   if (entry.kind === "curve") {

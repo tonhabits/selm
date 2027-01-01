@@ -221,6 +221,21 @@ export class SelmRuntime {
     return { cleared: prev.length, products: [] };
   }
 
+  nurbsLite() {
+    const list = this.project.artifacts["nurbs-lite"];
+    return Array.isArray(list) ? list : [];
+  }
+
+  setNurbsLite(entries) {
+    return this.setArtifact("nurbs-lite", Array.isArray(entries) ? entries : []);
+  }
+
+  clearNurbsLite() {
+    const prev = this.nurbsLite();
+    this.setArtifact("nurbs-lite", []);
+    return { cleared: prev.length, entries: [] };
+  }
+
   reviewAuditEvents() {
     const list = this.project.artifacts["review-audit"];
     return Array.isArray(list) ? list : [];

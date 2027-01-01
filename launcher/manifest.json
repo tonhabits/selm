@@ -6,7 +6,7 @@
       "version": "1.45.0",
       "tag": "v1.45.0-deterministic",
       "channel": "stable",
-      "releasedAt": "2027-01-01T00:00:00Z",
+      "releasedAt": "2027-01-01T23:27:34Z",
       "notes": "## SELM 1.45.0\n\n- **Wall/room recognition lite (DXF ASCII → centerline dinding + loop ruang)**: `src/core/plan-recognition.js` (`PLAN_RECOGNITION_DEFAULTS`, `PLAN_RECOGNITION_HONESTY_NOTES`, `recognizePlan`, `recognitionSummary`, `recognitionToCSV`, `validateRecognitionArtifact`) + runtime/tool `selm.plan.recognize/recognition/recognition.clear` + API `POST /api/plan/recognize` + `GET/DELETE /api/plan/recognition` + CSV + kartu Basis `#m5-planrecognize`; angka acuan denah 10000×8000 tebal 150 → 4 wall 9850×7850 + 1 room 77.3225 m² hash `a46a5d653a3e`, partisi x=5000 → 5 wall + 2 room 38.66125 m² hash `4cda388caf33`, polyline A-ROOM 2000×1000 → 2 m²; ruang bersarang ditolak; `tests/plan-recognition.test.js` 5/5, root 266/266. Jujur: hanya DXF ASCII LINE/LWPOLYLINE/POLYLINE tanpa DWG biner/ARC/CIRCLE/BLOCK/OCR/lubang/dinding lengkung, artifact lokal tidak mengubah design graph/takeoff.",
       "assets": {
         "linux-x86_64": "selm-1.45.0-linux-x86_64.tar.gz",

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #117 STEP import increment 4 (hardening round-trip + bukti §7 lengkap) PASS — 2027-01-01 15:45 WIB / 08:45 UTC reviewer HOME-6
+
+- PR #117 merged 70c6ec4 (isi abf4b88), diff 5 file +74/−8 (tests/step-import.test.js +54/−1, spec +7/−6, roadmap, CHANGELOG); tests/step-import.test.js 5/5; probe truncation maxProducts 5 → 5/19/114/152 hash 217cabdc6420, maxSolids 10 → 3/10/60/80 hash bcd9980b6da1, maxFaces 100 → 5/17/100/136 hash 2303d1145dd5 semua truncated true validate ok; unit .CENTI. → ok false unsupported length unit; root 256/256 (138,6 dtk). Baris verifikasi di docs/step-import.md + audit §109. Tidak ada temuan.
+
 ## Unreleased — increment 4 STEP AP214 import lite: hardening round-trip + bukti §7 lengkap (target v1.43.0)
 
 - **Produk utama CAD/BIM lokal-first deterministik**: hardening tes STEP import tanpa mengubah kode produksi — `tests/step-import.test.js` tetap 5 tes, **5/5 pass** (9,9 dtk): determinisme lintas proses kini membandingkan seluruh `summary` proses segar (`products/solids/faces/vertices/entities/bytesLength/schema/unit/truncated/hash`), 22 `products[].id/name` dicocokkan berurutan dengan 22 entity `PRODUCT` hasil `parseStepEntities` (id unik 22, 42 solid), batas pada demo house nyata (`maxProducts:5` → 5/truncated, `maxSolids:10` → 10/truncated/faces <262, `maxFaces:100` → 100/truncated), fallback multi-orphan `product_1`/`product_2`, tool `selm.step.import` `maxFaces:1` truncated + validation ok, `maxEntities:2` → ok false, HTTP `POST /api/step/import` unit `.INCH.` → 400 `unsupported length unit`.

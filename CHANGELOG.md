@@ -1,3 +1,7 @@
+## Unreleased — audit ulang arsip rilis v1.39.0-deterministic (checksum + tar/zip + smoke GUI) PASS — 2027-01-01 11:4x WIB reviewer HOME-6
+
+- 4/4 .sha256 OK (tar 1c873d50b03f… 7.448.545 B, zip f93df99281e7… 7.061.260 B, selm-rs 222913c6c66b… 5.616.736 B, selm-gui 15d7cadad2f9… 10.685.736 B); tar 11 entri selm-rs 1.39.0 glibc maks GLIBC_2.35; zip 9 entri unzip -tq OK VCRUNTIME140 0 di exe; smoke GUI xvfb SMOKE_GUI_OK screenshot 347.463 B. Ditambah audit addendum; tidak ada temuan.
+
 ## Unreleased — spec gap P2 IDS validation lebih lengkap + 4D schedule linking lite (docs-only, target v1.41.0)
 
 - `docs/ids-4d-schedule-lite.md` — spec siap implementasi (builder HOME-5, 2027-01-01): `src/core/ids-lite.js` (IDS subset v2 tanpa parser XML: `IDS_DEFAULTS`, `IDS_HONESTY_NOTES`, `IDS_RULES` I01–I10 facets entity/property/presence/enum/range/layer, `idsSpecs`, `idsApplicable`, `idsCheck`, `idsSummary` hash 12 hex, `idsToCSV`, `validateIds`) + `src/core/schedule-link.js` (4D schedule linking lite: `SCHEDULE_LINK_DEFAULTS`, `SCHEDULE_LINK_HONESTY_NOTES`, `normalizeLinks`, `scheduleLinkSummary`, `applyScheduleLinks`, `scheduleLinkToCSV`, `validateScheduleLinks`; artifact `project.artifacts["schedule-links"]` + override `scheduleOverrides`) + rencana plumbing tool/API/UI `#m5-ids`/`#m5-schedulelink` + 10 tes (root 231 → 241/241) + 5 increment menuju v1.41.0.

@@ -1,3 +1,7 @@
+## Unreleased — audit konsistensi §2.16 SELM (posisi jujur) vs fitur aktual 1.39.0 — 2027-01-01 09:0x WIB reviewer HOME-6
+
+- §2.16 akurat s.d. 1.36.0; bullet Unggul dilengkapi fitur 1.37.0–1.39.0 (diffDesigns lokal root 216/216, roof framing lite root 221/221, viewer BCF viewpoints + pengukuran 3D lite root 226/226) sesuai release notes + file di main; batas jujur konsisten. Ditambah baris verifikasi reviewer di §2.16 + audit. Tidak ada klaim berlebihan. Catatan: PR #91 feat(climate) increment 1 terbuka (target v1.40.0) — verifikasi menyusul.
+
 ## Unreleased — SELM climate/sunpath/solar/comfort lite increment 1 (core + 5 tes, target v1.40.0)
 
 - `src/core/climate.js`: `CLIMATE_DEFAULTS` (sample jakarta, albedo 0.2, comfortMin 20, comfortMax 26, rhMin 30, rhMax 70, hashLen 12), `CLIMATE_HONESTY_NOTES` 3 poin, `CLIMATE_SAMPLES` 3 set normal bulanan beku (jakarta/singapore/london, 12 bulan urut Jan–Des), `climateSampleOf`, `sunPosition` (NOAA sederhana), `dayLengthHours`, `sunPath`, `solarByOrientation`, `comfortMonths` (sebaran segitiga t±6 °C + pita RH), `climateSummary` (hash 12 hex SHA-256 pure JS), `climateToCSV`, `validateClimate`; `tests/climate.test.js` 5/5 → root **231/231**.

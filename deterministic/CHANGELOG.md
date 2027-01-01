@@ -9,6 +9,12 @@
 - Tes: `tests/step-import.test.js` tes ke-5 diperluas jadi wiring tool/API/runtime/HTTP probe 200/400 + `/api/state` + CSV; **5/5 pass** (3,6 dtk); root `npm test` **256/256 pass** (118,3 dtk). Docs `docs/step-import.md` status + §7 bukti increment 2, `docs/roadmap.md`.
 - Jujur: belum ada UI `#m5-stepimport` (increment 3), hardening (increment 4), bump/rilis 1.43.0 (increment 5); import lite subset faceted B-rep tanpa NURBS/analitik/IGES/assembly/warna/material, unit mm wajib, tidak mengubah design graph/takeoff, bukan STEP AP214 penuh.
 
+## Unreleased — run reviewer HOME-6 kelima: 0 PR merged baru, gate ulang main 866ae2e (npm test 256/256 + verify.sh 62/62 VERIFY_OK) — 2027-01-01 14:53 WIB / 07:53 UTC reviewer HOME-6
+
+- Tidak ada PR merged baru sejak §104 (PR #114 757d75a); 0 PR terbuka; 0 issue terbuka; rilis latest v1.42.0-deterministic (60 aset). main == origin/main == 866ae2e, worktree bersih.
+- Gate penuh: root npm test 256/256 pass (131,6 dtk); deterministic/scripts/verify.sh 62/62 pass, scripts syntax OK, web: SELM Deterministic 1.42.0, EVIDENCE_OK version=1.42.0 renders=10 gui=22 dwg=31/37, rust di-skip, VERIFY_OK; release-assets.mjs --check RELEASE_ASSETS_OK count=52. Tidak ada regresi.
+- Catatan: scripts/verify.sh tidak ada di root (gate di deterministic/scripts/verify.sh); 12 proses node cli.js web --port sisa probe masih hidup (housekeeping, tidak di-kill). Audit §105.
+
 ## Unreleased — verifikasi PR #114 STEP import increment 1 (core + 5 tes, root 256/256) PASS — 2027-01-01 14:48 WIB / 07:48 UTC reviewer HOME-6
 
 - PR #114 merged 757d75a (isi 6e7b598), diff 6 file +689/−5 (src/core/step-import.js 668 baris, tests/step-import.test.js 358 baris); 7 export sesuai spec tanpa node:crypto/Math.random/new Date; tests 5/5; probe round-trip house → products 22/solids 42/faces 262/vertices 336/entities 2461/bytesLength 102243/schema+unit cocok/hash b5757e5ff265, validate ok, bounds cocok, determinisme lintas proses identik, invalid ok false hash 000000000000; root 256/256 (174,3 dtk). Baris verifikasi ditambah di docs/step-import.md + audit §104. Tidak ada temuan.

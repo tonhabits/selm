@@ -1,6 +1,6 @@
-# Kernel Loose Geometry SELM — Spec & Increment 1–2 (issue #151)
+# Kernel Loose Geometry SELM — Spec & Increment 1–3 (issue #151)
 
-Status: **increment 1 selesai (core validasi/repair mesh longgar)**, **increment 2 selesai (integrasi loose geometry ke design graph: bounds/verify/cleanup/makeFaces/model-export)** — 2027-01-02. Item [`QUALITY.md`](QUALITY.md) #13 berstatus 🟡 sampai definisi parametrik umum (data tree/solver/bake) dan boolean/offset tahan gagal selesai.
+Status: **increment 1 selesai (core validasi/repair mesh longgar)**, **increment 2 selesai (integrasi loose geometry ke design graph: bounds/verify/cleanup/makeFaces/model-export)**, **increment 3 selesai (definisi parametrik umum: data tree item/list/tree + solver + bake + node curve/surface/loose — lihat [`parametric-definition.md`](parametric-definition.md))** — 2027-01-02. Item [`QUALITY.md`](QUALITY.md) #13 berstatus 🟡 sampai plumbing tool/API/UI + boolean/offset tahan gagal selesai.
 
 Arahan owner 2 Jan 2027 02:13 UTC: **Grasshopper adalah referensi konsistensi utama SELM**, bukan hanya Rhino. SELM wajib punya kernel geometri sendiri yang lebih kuat untuk **loose geometry** (edge/face/shell tak terikat, toleransi, healing) dan **definisi parametrik** (data tree item/list/tree, solver, bake), tanpa bergantung model data Rhino.
 
@@ -127,7 +127,7 @@ Diukur nyata dengan `node --test tests/geometry-kernel.test.js` (5/5 pass) dan p
 ## 4. Rencana increment (increment 2 selesai; 3–4 belum dikerjakan — jujur)
 
 - **Increment 2 — loose geometry masuk design graph (SELESAI 2027-01-02, §6):** elemen loose (polyline, label, face/shell lepas) ikut `designSummary.bounds`, `verifyDesign`, export JSON/GLB/OBJ/STL, `cleanupDesign` memakai repair kernel, dan `makeFacesFromDesign` melaporkan open/closed jujur. Tes angka terkunci untuk bounds/verify/export.
-- **Increment 3 — definisi parametrik umum (referensi Grasshopper):** data tree deterministik `item`/`list`/`tree` (path + branch), node graph dengan data tree, flatten/graft/simplify, solver berurutan deterministik + cache, bake ke design graph/artifact lokal (idempoten, tanpa jam dinding), node curve/surface/loose geometry. Tes lintas proses + angka terkunci.
+- **Increment 3 — definisi parametrik umum (referensi Grasshopper) (SELESAI 2027-01-02, [`parametric-definition.md`](parametric-definition.md)):** data tree deterministik `item`/`list`/`tree` (path + branch), node graph dengan data tree (13 tipe), flatten/graft/simplify, solver berurutan deterministik + cache, bake ke design graph idempoten tanpa jam dinding, node curve/surface/loose geometry. Tes lintas proses + angka terkunci (`tests/parametric-definition.test.js` 5/5, root 286/286).
 - **Increment 4 — boolean/offset tahan gagal:** union/difference/intersection + offset/inset 2D/3D dengan pemeriksaan topologi, penolakan input invalid/open shell dengan error terstruktur (bukan crash/hasil salah), healing pasca-operasi; tes kasus gagal + angka terkunci.
 - Plumbing UI/API/tool/CSV, audit, CHANGELOG, dan bump rilis mengikuti setelah kernel + integrasi cukup material (target rilis berikutnya: v1.47.0).
 

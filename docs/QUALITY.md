@@ -36,7 +36,7 @@ Legenda: ✅ selesai & berbukti · 🟡 sebagian/ada tetapi belum memenuhi stand
 
 ## 3. Target material siklus berikutnya (urut prioritas produk utama)
 
-1. **Rilis v1.46.0 (increment 4 onboarding)** — bump 1.46.0 + `docs/release-notes/v1.46.0.md` + rilis `v1.46.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip + sync + rilis lama CHANGELOG manual. (Item #10 onboarding ✅ 2027-01-02; wall/room recognition lite ✅ 1.45.0.)
+1. **Rilis v1.46.0 (increment 4 onboarding)** — **4a bump 1.46.0 + `docs/release-notes/v1.46.0.md` selesai 2027-01-02** (verify.sh `VERIFY_OK` `EVIDENCE_OK version=1.46.0`, launcher 8/8, `RELEASE_ASSETS_OK count=52`); sisa **4b** rilis `v1.46.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip + sync + rilis lama CHANGELOG manual. (Item #10 onboarding ✅ 2027-01-02; wall/room recognition lite ✅ 1.45.0.)
 2. **Responsivitas UI terukur** (item #6) — ukur latency aksi utama (plan/3D/sheets) + target <100 ms/aksi, perbaiki bottleneck.
 3. **Aksesibilitas** (item #8) — audit kontras/colorblind penuh, reduced motion, keyboard penuh, target sentuh; bukti screenshot/tes (onboarding sudah menyumbang `:focus-visible`/aria/44 px/reduced motion).
 4. **Launcher UX desktop** (item #9 polish) — packaging launcher + screenshot/bukti.

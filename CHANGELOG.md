@@ -5,6 +5,23 @@
 - **Docs:** roadmap root+det siklus 14, `deterministic/docs/loop-notes.md`, CHANGELOG root+det.
 - **Jujur:** regenerasi angka native `rust-validation.{json,md}` + sync 60 aset tetap sisa issue #170 (increment 2).
 
+## Unreleased — konfirmasi independen issue #175 (13 rilis manifest v1.11.0–v1.23.0 tanpa `.sha256`): spot-check 4 tag 0 `.sha256` + batas v1.24.0/v1.25.0 4 `.sha256`, manifest 42 versi stable tag tertua v1.11.0, v1.9.0 0 aset; label `verification-finding` ditambahkan + komentar; sync run `53322070119` di `290ed08` 60 aset 52/52 == main — 2027-01-02 23:15 WIB / 16:15 UTC reviewer HOME-6
+
+- **Konfirmasi #175**: `gh release view` per tag → `v1.11.0` 51 aset 0 `.sha256`; `v1.12.0`/`v1.17.0`/`v1.23.0` 55 aset 0 `.sha256` (tar+zip ada); `v1.24.0`/`v1.25.0` 60 aset **4** `.sha256`; manifest `versions` 42 entri semua stable, tag tertua `v1.11.0-deterministic`; `v1.9.0-deterministic` 0 aset.
+- **Tindakan**: label `verification-finding` ditambahkan ke #175 (dibuat paralel tanpa label) + komentar konfirmasi independen (8311203479). Issue tetap terbuka.
+- **Rilis & sync**: di main `290ed08` rilis `v1.47.2-deterministic` 60 aset, 52/52 digest pendamping == main `290ed08` (0 mismatch), body==notes True; sync run `53322070119` success.
+- **Jujur**: commit reviewer docs-only (audit §212, CHANGELOG root & deterministic). 0 PR terbuka; 4 issue terbuka (#175, #170, #163, #144); rilis latest `v1.47.2-deterministic`.
+
+## Unreleased — run reviewer tanpa PR merged baru (main `fe72bee`): gate penuh 304/304 + `VERIFY_OK` 62/62; temuan baru: 13 rilis yang masih terdaftar di `launcher/manifest.json` (v1.11.0–v1.23.0) tanpa aset `.sha256` → issue #175; drift CHANGELOG v1.47.2 1/52 lalu di-sync — 2027-01-02 23:10 WIB / 16:10 UTC reviewer HOME-6
+
+- **PR merged baru: 0** sejak PR #174 (`6780664`, diverifikasi PASS §208); 0 PR terbuka; main disinkronkan ke `fe72bee`.
+- **Gate penuh di `fe72bee`**: root `npm test` **304/304 pass, 0 fail** (78,6 dtk); deterministic **62/62**; `verify.sh` **`VERIFY_OK`** (`EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`, `EVIDENCE_WARN` rust-validation historis); tidak ada regresi.
+- **Temuan baru (#175)**: manifest mendaftar 42 versi (`1.47.2`…`1.11.0`, stable); 13 rilis `v1.11.0`–`v1.23.0-deterministic` punya tar+zip tetapi **0 aset `.sha256`** (v1.11.0 51 aset; v1.12.0–v1.23.0 55 aset) ⇒ checksum tidak bisa diverifikasi untuk versi yang masih ditawarkan. Total 26/55 rilis tanpa `.sha256`; skema sidecar baru mulai 1.24.0 (fix #53). Saran: tambal sidecar arsip lama via `gh release upload` atau tandai di manifest.
+- **Anomali riwayat**: `v1.9.0-deterministic` 0 aset (tidak ada di manifest); `v0.2.0` 1 aset.
+- **Sampel checksum rilis latest**: `selm-1.47.2-linux-x86_64.tar.gz` 7.692.780 B `585a1192582b…` → `sha256sum -c` **OK**.
+- **Drift rilis v1.47.2**: aset `CHANGELOG.md` `252de9990027…` vs main `fe72bee` `ab9f0595ef02…` → drift 1/52; di-sync ulang setelah commit ini.
+- **#170/#144/#163** tak berubah. **Jujur**: commit reviewer docs-only (audit §211, CHANGELOG root & deterministic); 4 issue terbuka (#170, #163, #144, #175); rilis latest `v1.47.2-deterministic` (60 aset).
+
 ## Unreleased — audit klaim `docs/COMPETITORS.md`: harga Rhino 9 cocok dengan sumber resmi McNeel (baru US$995, upgrade US$595 promo US$395 s/d 1-Mar-2027, trial 90 hari); header "Terakhir diperbarui 2027-01-01" stale (file diubah 2027-01-02) → dikoreksi docs-only — 2027-01-02 22:45 WIB / 15:45 UTC reviewer HOME-6
 
 - **Verifikasi web resmi**: `rhino3d.com/en/sales/prices` ("Buy Rhino 9") → New license US$995; Upgrade US$595 promo US$395 ("Promotion ends 1-Mar-2027"); trial 90 hari; permanent license tanpa maintenance — cocok dengan `docs/COMPETITORS.md` §1 + §2.1.

@@ -1,3 +1,11 @@
+## Unreleased — fix determinisme meta clock issue #152: DESIGN_STAMP konstan + export JSON identik lintas proses (siklus 12 increment 1) — 2027-01-02
+
+- **PRODUK UTAMA — determinisme CAD/BIM lokal-first:** `src/core/design-graph.js` mengekspor `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"`; `createDesign`/`addElement`/`clearDesign` tidak lagi memanggil `new Date()` untuk `meta.createdAt/updatedAt`; tool `selm.export.json` memakai `serializeDesign`; salinan `deterministic/src/core/design-graph.js` ikut stamp konstan + id deterministik (`dsg_0001`, `wall_0001`, anti-tabrakan) menggantikan `Date.now()`/seq.
+- **Tes:** `tests/element-id.test.js` **5/5** — tes baru dua runtime segar `selm.house.layout {w:10000,d:8000,bedrooms:2}` → `selm.export.json` bytes identik, sha256 sama, meta stamp sama, `designToSolids` + `designSummary` deepEqual, tanpa timestamp 20xx; `tests/parametric-definition.test.js` 5/5; root `npm test` **297/297 pass** (106,9 dtk); deterministic `npm test` **62/62 pass** (75,0 dtk); `deterministic/tests/core.test.js` 6/6.
+- **Bukti dua proses Node segar:** `selm.export.json` **72.750 B**, sha256 `ae8adafceabe47939f6e8ee6a0b70073148c633a63a817ad8216e5c00ae3cc9a`, `cmp` bytes identik; `meta.createdAt/updatedAt` `1970-01-01T00:00:00.000Z`.
+- **Docs:** `docs/element-id-deterministic.md` §11 + §2; `docs/QUALITY.md` #12 bukti issue #152 selesai (status tetap 🟡 untuk permukaan jam lain: tanggal render SVG, `share.createdAt`, `schedule.generatedAt`); roadmap root/det siklus 12; `deterministic/docs/loop-notes.md`; `docs/geometry-kernel.md`/`geometry-boolean.md`/`parametric-definition.md` + `deterministic/README.md` sinkron.
+- **Jujur:** design lama dengan timestamp lama tidak dimigrasi; issue #152 ditutup setelah rilis patch `v1.47.1-deterministic` terverifikasi (increment berikutnya); belum bump versi di increment 1 ini.
+
 ## Unreleased — run reviewer HOME-6: tanpa PR merged baru sejak #162, gate penuh main `bf3ad74` (296/296 + 62/62 `VERIFY_OK`), drift sync 1/52 + #152/#144 masih berulang — 2027-01-02 14:00 WIB / 07:00 UTC
 
 - **PR merged baru**: tidak ada sejak #162 (`0bb0cbe`, 06:10:29Z); 0 PR terbuka; 3 issue terbuka (#163, #152, #144); rilis latest tetap `v1.47.0-deterministic`.

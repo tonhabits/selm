@@ -13,7 +13,7 @@ Arahan owner 2 Jan 2027 02:13 UTC: Grasshopper adalah referensi konsistensi utam
 
 1. Definisi parametrik SELM = data tree item/list/tree + solver berurutan + bake idempoten pure JS deterministik; **bukan** runtime GH2/Grasshopper dan tidak mengeksekusi komponen Grasshopper asli.
 2. Node curve/surface/loose hanya geometri longgar (polyline/mesh/label) lewat kernel SELM; **surface = mesh grid quad terbuka** (bukan NURBS/B-rep tertutup), tanpa boolean/offset.
-3. Bake menambah elemen ke design graph dengan id deterministik + `bakeKey` idempoten tanpa jam dinding; belum mengubah skema meta/export bytes (issue #152 terpisah).
+3. Bake menambah elemen ke design graph dengan id deterministik + `bakeKey` idempoten tanpa jam dinding; skema meta/export bytes deterministik sejak issue #152 selesai 2027-01-02 (`DESIGN_STAMP` `1970-01-01T00:00:00.000Z`).
 
 ## 3. Data tree deterministik
 
@@ -89,8 +89,8 @@ Graph demo 6 node / 6 edge: `origin` (vector 0,0,0) → `grid` (rows 2, cols 3, 
 
 - **Bukan runtime Grasshopper/GH2:** tidak membaca/menulis file `.gh`/GH2, tidak mengeksekusi komponen Grasshopper asli; hanya model data tree + solver + bake deterministik milik SELM.
 - **Surface** hanya mesh grid quad terbuka (belum NURBS/B-rep tertutup/trim); **curve** hanya polyline 2D (bukan NURBS curve); **loose** membungkus mesh/polyline/label.
-- **Plumbing definisi parametrik tersedia sejak increment 5:** tool `selm.parametric.solve`/`selm.parametric.bake` (default contoh; bake idempoten ke design graph), API `GET /api/parametric-definition/example`, `POST /api/parametric-definition/solve|bake`, kartu UI `#m5-kernel` (Muat contoh/Solve/Bake ke design + 4 honesty notes), artifact lokal `geometry-kernel` kompak; lihat [`geometry-kernel.md`](geometry-kernel.md) §7. Boolean/offset lite ada di modul terpisah [`geometry-boolean.md`](geometry-boolean.md) (increment 4, PR #158 merge `4d69056`; perbaikan weld tolerance issue #159 di increment 5) tetapi belum terintegrasi ke solver/node definisi parametrik; meta clock `meta.createdAt/updatedAt` masih issue #152.
-- Rencana berikutnya: (a) rilis v1.47.0 (release notes + verify.sh + 60 aset + smoke GUI arsip + sync); (b) integrasi boolean/offset lite ke solver/node; (c) issue #152 determinisme meta/export bytes.
+- **Plumbing definisi parametrik tersedia sejak increment 5:** tool `selm.parametric.solve`/`selm.parametric.bake` (default contoh; bake idempoten ke design graph), API `GET /api/parametric-definition/example`, `POST /api/parametric-definition/solve|bake`, kartu UI `#m5-kernel` (Muat contoh/Solve/Bake ke design + 4 honesty notes), artifact lokal `geometry-kernel` kompak; lihat [`geometry-kernel.md`](geometry-kernel.md) §7. Boolean/offset lite ada di modul terpisah [`geometry-boolean.md`](geometry-boolean.md) (increment 4, PR #158 merge `4d69056`; perbaikan weld tolerance issue #159 di increment 5) tetapi belum terintegrasi ke solver/node definisi parametrik; meta clock `meta.createdAt/updatedAt` sudah deterministik (issue #152 selesai 2027-01-02).
+- Rencana berikutnya: (a) integrasi boolean/offset lite ke solver/node (backlog #163); (b) bump/rilis patch untuk perbaikan issue #152 (stamp konstan, export JSON deterministik).
 
 ## 8. Catatan pemakaian (probe reviewer HOME-6, 2027-01-02 12:20 WIB / 05:20 UTC — main `76ad8dc`)
 

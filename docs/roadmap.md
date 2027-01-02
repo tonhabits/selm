@@ -1,3 +1,7 @@
+## Siklus 12 — determinisme meta clock (issue #152, target v1.47.1)
+
+- [x] **Increment 1 — stamp konstan meta design + export JSON deterministik (2027-01-02):**  (, create/add/clear tanpa ),  memakai ; edisi  ikut stamp konstan + id deterministik (/);  **5/5** (tes baru bytes export JSON identik); probe dua proses segar  72.750 B sha256  bytes identik, meta stamp ; docs  §11, QUALITY #12 bukti (tetap 🟡 untuk permukaan jam lain), CHANGELOG root+det. **Sisa:** bump versi patch + rilis  (increment 2+), issue #152 ditutup setelah rilis terverifikasi.
+
 ## Siklus 11 — kernel loose geometry + definisi parametrik (referensi utama Grasshopper, issue #151, target v1.47.0)
 
 - **Spec (increment 0, 2027-01-02):** [`geometry-kernel.md`](geometry-kernel.md) — baseline audit issue #151, data model loose mesh `{vertices, faces}`, default beku (`hashLen 12`, `toleranceMm 1e-6`, `weldToleranceMm 1`, `minFaceAreaMm2 1e-6`, `maxVertices/maxFaces 200000`, `stamp 1970-01-01T00:00:00`), 12 issue code, ringkasan topologi (edge boundary/non-manifold, shell closed/open, bounds hanya vertex dirujuk, volume hanya closed, hash 12 hex), aturan repair aman + idempoten, rencana increment 1–4, angka acuan terkunci. Riset Grasshopper/Rhino nyata + sumber di [`INSIGHTS-cad.md`](INSIGHTS-cad.md) S7/S8, keputusan 9; item [`QUALITY.md`](QUALITY.md) #13.

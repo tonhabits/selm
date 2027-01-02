@@ -4,7 +4,7 @@ import {
   compileDSL, designToDSL,
 } from "../core/dsl.js";
 import {
-  createDesign, addElement, addElements, designSummary, designToSolids, clearDesign,
+  createDesign, addElement, addElements, designSummary, designToSolids, clearDesign, serializeDesign,
 } from "../core/design-graph.js";
 import { verifyDesign } from "../core/verify.js";
 import { cleanupDesign, makeFacesFromDesign, selectElements } from "../core/cleanup.js";
@@ -402,7 +402,7 @@ export function buildTools(runtime) {
   });
 
   add("selm.export.json", "Export the design graph JSON.", { type: "object", properties: { path: { type: "string" } } }, async (args = {}) => {
-    const json = JSON.stringify(runtime.project.design, null, 2);
+    const json = serializeDesign(runtime.project.design);
     const slug = (runtime.project.name || "selm").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "selm";
     const path = args.path || join(runtime.dataDir, "exports", `${slug}.json`);
     await mkdir(dirname(path), { recursive: true });

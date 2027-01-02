@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { SelmRuntime } from "../src/agent/runtime.js";
-import { createDesign, addElement } from "../src/core/design-graph.js";
+import { createDesign, addElement, designToSolids, designSummary, DESIGN_STAMP } from "../src/core/design-graph.js";
 import { bimToIFC } from "../src/core/bim-native.js";
 import { dwgFromDesign, designFromDwg } from "../src/core/dwg-native.js";
 import { skpFromDesign, designFromSkp } from "../src/core/skp-import.js";
@@ -38,6 +38,9 @@ test("createDesign gives a deterministic design id and sequential element ids", 
   assert.equal(a.id, "dsg_0001");
   assert.equal(b.id, "dsg_0001");
   assert.ok(!/\d{6,}/.test(a.id), "design id must not carry a timestamp");
+  assert.equal(DESIGN_STAMP, "1970-01-01T00:00:00.000Z");
+  assert.equal(a.meta.createdAt, DESIGN_STAMP);
+  assert.equal(a.meta.updatedAt, DESIGN_STAMP);
 
   const first = addElement(a, { type: "wall", name: "W1" });
   const second = addElement(a, { type: "wall", name: "W2" });
@@ -108,4 +111,29 @@ test("IFC/DWG/SKP export hash and bytesLength are identical across two fresh run
     assert.equal(backB.design.elements.length, 27, `${name} round-trip keeps 27 elements`);
     assert.deepEqual(backA.solids ?? backA.stats?.solids, backB.solids ?? backB.stats?.solids);
   }
+});
+test("two fresh runtimes export identical selm.export.json bytes and stable meta stamp", async () => {
+  const a = await houseRuntime("Export JSON");
+  const b = await houseRuntime("Export JSON");
+  const dirA = await mkdtemp(join(tmpdir(), "selm-json-a-"));
+  const dirB = await mkdtemp(join(tmpdir(), "selm-json-b-"));
+  const pathA = join(dirA, "design.json");
+  const pathB = join(dirB, "design.json");
+  const rA = await a.runTool("selm.export.json", { path: pathA });
+  const rB = await b.runTool("selm.export.json", { path: pathB });
+  assert.equal(rA.ok, true);
+  assert.equal(rB.ok, true);
+  assert.equal(rA.bytes, rB.bytes);
+  const bufA = await readFile(pathA);
+  const bufB = await readFile(pathB);
+  assert.equal(bufA.length, bufB.length);
+  assert.equal(sha12(bufA), sha12(bufB), "export JSON hash must be portable across fresh runtimes");
+  const textA = bufA.toString("utf8");
+  assert.equal(textA, bufB.toString("utf8"));
+  assert.ok(!/20\d\d-\d\d-\d\dT\d\d:/.test(textA), "export must not embed wall-clock timestamps");
+  const parsed = JSON.parse(textA);
+  assert.equal(parsed.meta.createdAt, DESIGN_STAMP);
+  assert.equal(parsed.meta.updatedAt, DESIGN_STAMP);
+  assert.deepEqual(designToSolids(a.project.design), designToSolids(b.project.design));
+  assert.deepEqual(designSummary(a.project.design), designSummary(b.project.design));
 });

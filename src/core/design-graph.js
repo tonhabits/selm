@@ -5,6 +5,8 @@ import { DEFAULT_MATERIALS } from "./materials.js";
 // prefix and what the design already holds, so two fresh processes building the
 // same design produce identical ids (and therefore identical export bytes).
 // SPEC: docs/element-id-deterministic.md
+export const DESIGN_STAMP = "1970-01-01T00:00:00.000Z";
+
 const pad4 = (n) => String(n).padStart(4, "0");
 
 function nextId(design, prefix = "el") {
@@ -15,7 +17,7 @@ function nextId(design, prefix = "el") {
 }
 
 export function createDesign({ name = "Untitled", units = "mm" } = {}) {
-  const now = new Date().toISOString();
+  const now = DESIGN_STAMP;
   return {
     id: "dsg_0001",
     name,
@@ -46,7 +48,7 @@ export function addElement(design, element) {
   if (!el.solids) el.solids = [];
   design.elements.push(el);
   design.version++;
-  design.meta.updatedAt = new Date().toISOString();
+  design.meta.updatedAt = DESIGN_STAMP;
   return el;
 }
 
@@ -64,7 +66,7 @@ export function removeElement(design, id) {
 export function clearDesign(design) {
   design.elements = [];
   design.version++;
-  design.meta.updatedAt = new Date().toISOString();
+  design.meta.updatedAt = DESIGN_STAMP;
   return design;
 }
 

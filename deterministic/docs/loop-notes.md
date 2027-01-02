@@ -1,3 +1,8 @@
+## Siklus 12 (1.47.1-dev) — determinisme meta clock (issue #152)
+
+- **Produk utama CAD/BIM lokal-first deterministik:**  di  + ;  memakai ; edisi deterministic ikut id deterministik /; tes baru bytes export JSON identik di  (5/5); dua proses segar  72.750 B sha256  bytes identik.
+- **Jujur:** design lama tetap membawa timestamp lama (tidak dimigrasi); permukaan jam dinding lain (tanggal render SVG, , ) belum diaudit; bump/rilis patch 1.47.1 menyusul.
+
 ## SELM Deterministic 1.47.0 — kernel loose geometry + definisi parametrik + boolean/offset + plumbing user-facing (bump versi)
 
 - **Produk utama CAD/BIM lokal-first deterministik (arahan Grasshopper 2 Jan 2027 02:13 UTC, issue #151):** siklus 11 increment 1–5 selesai — `src/core/geometry-kernel.js` (validasi/repair mesh longgar deterministik, 12 issue code, shell closed/open/manifold, bounds hanya vertex dirujuk, weld toleransi), `src/core/loose-geometry.js` (label/polyline/mesh di design graph: bounds/verify/cleanup/makeFaces/model-export/render), `src/core/parametric-definition.js` (data tree item/list/tree, 13 node termasuk curve/surface/loose, solver deterministik + cache, bake idempoten), `src/core/geometry-boolean.js` (union/difference/intersection kotak sejajar sumbu + offset poligon cembung/kotak, error terstruktur), plumbing user-facing (runtime artifact `geometry-kernel` kompak, 9 tool, API HTTP + `selm-loose.csv`, kartu UI `#m5-kernel` + 4 honesty notes).

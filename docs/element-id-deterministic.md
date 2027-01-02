@@ -42,7 +42,7 @@ di docs 1.28.0/1.29.0.
 | `src/core/design-graph.js` | `nextId(prefix, design)` deterministik: `el` → `<prefix>_0001`, `<prefix>_0002`, … ; `createDesign` memakai `dsg_0001` |
 | `addElement(design, element)` | id dari pemanggil dihormati; kalau kosong → id urut deterministik; **anti-tabrakan**: lewati nomor yang sudah dipakai (`while (design.elements.some(e => e.id === id)) n++`) |
 | `createDesign()` | id design deterministik (`dsg_0001`) — bukan cap waktu |
-| `design.meta.createdAt/updatedAt` | **tidak diubah** (tetap ISO waktu nyata; tidak ikut di hash ekspor IFC/DWG/SKP — sudah dicek: ketiga ekspor tidak menulis `meta`) |
+| `design.meta.createdAt/updatedAt` | ~~tidak diubah (tetap ISO waktu nyata)~~ **diubah 2027-01-02 (issue #152): stamp konstan `1970-01-01T00:00:00.000Z`** agar bytes `selm.export.json` deterministik — lihat §11 |
 | `idsFromDesign(design)` | helper opsional untuk tes: `design.elements.map(e => e.id)`; tidak wajib kalau tes bisa membaca langsung |
 
 Keluar dari lingkup (jujur, jangan diklaim): stabilitas id **antar design berbeda** (design berbeda boleh memakai
@@ -148,3 +148,11 @@ kecil, satu turn). Reviewer HOME-6 akan memverifikasi di commit main: root 176/1
 - **Rilis v1.29.2**: 4 `.sha256` lolos `sha256sum -c *.sha256` dari folder unduhan (tar.gz `58abfeb5…` 7.381.095 B, zip `96707c52…` 6.993.854 B, `selm-rs` `6442defb…` 5.616.736 B, `selm-gui` `cf7d0933…` 10.685.728 B); workflow log self-check `tar.gz: OK`, `selm-gui: OK`, `selm-rs: OK`, `SMOKE_GUI_OK`, `zip entries: 9 self-contained CRT OK`; aset `release-notes-v1.29.2.md` (4.099 B `4ef5bc68…`) dan `smoke-gui.sh` (`35643b1a…`) identik repo; tar.gz 11 entri versi 1.29.2 glibc 2.35 binary identik aset native; `smoke-gui.sh` ekstrak → **SMOKE_GUI_OK** (screenshot 347.589 B); zip 9 entri `/`, `unzip -t` OK, tanpa `VCRUNTIME140.dll`/byte.
 - **Rilis v1.29.1** (dilengkapi): **60 aset**, 4 `.sha256` lolos `sha256sum -c *.sha256` (tar.gz `6b687dc9…` 7.378.477 B, zip `ba89ba83…` 6.992.867 B, `selm-rs` `417ab6c3…`, `selm-gui` `fd06662f…`); `bin/selm --version` → 1.29.1; aset `release-notes-v1.29.1.md` (2.254 B `eca690e5…`) + `smoke-gui.sh` identik repo; workflow `52761910875` self-check OK + `SMOKE_GUI_OK` + CRT OK.
 - **Hasil: PASS**, tidak ada temuan fungsional; angka docs §9 cocok persis. Catatan: builder sedang mengerjakan v1.30.0 (STEP/3MF) di worktree bersama — verifikasi ini dijalankan di worktree bersih terpisah `b13591d`.
+
+## 11. Meta stamp konstan — issue #152 (2027-01-02, siklus 12 increment 1)
+
+- **Masalah:** `createDesign()`/`addElement()`/`clearDesign()` menulis `meta.createdAt/updatedAt = new Date().toISOString()`; `selm.export.json` menyertakan meta → dua run identik 72.749 B tetapi bytes berbeda (reviewer #152).
+- **Perbaikan:** `src/core/design-graph.js` mengekspor `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"`; `createDesign` memakai stamp itu untuk `createdAt`/`updatedAt`; `addElement`/`clearDesign` mengisi `updatedAt` dengan stamp yang sama (tanpa jam dinding). Tool `selm.export.json` memakai `serializeDesign`. Salinan edisi deterministic `deterministic/src/core/design-graph.js` juga diberi stamp konstan + id deterministik (`dsg_0001`, `wall_0001`, …) agar edisi deterministic tidak lagi memakai `Date.now()`.
+- **Tes:** `tests/element-id.test.js` **5/5** — tes baru "two fresh runtimes export identical selm.export.json bytes and stable meta stamp": dua runtime segar `selm.house.layout {w:10000,d:8000,bedrooms:2}` → export JSON bytes identik, sha256 sama, meta stamp sama, `designToSolids` + `designSummary` deepEqual, tidak ada timestamp 20xx di teks.
+- **Bukti dua proses Node segar:** `selm.export.json` **72.750 B**, sha256 `ae8adafceabe47939f6e8ee6a0b70073148c633a63a817ad8216e5c00ae3cc9a`, `cmp` bytes identik; `meta.createdAt/updatedAt` = `1970-01-01T00:00:00.000Z`.
+- **Jujur / batas:** design lama yang sudah tersimpan dengan timestamp lama tetap memuat timestamp tersebut (tidak dimigrasi); permukaan jam dinding lain di luar `selm.export.json` (tanggal render SVG, `share.createdAt`, `schedule.generatedAt`) belum diaudit di increment ini. Bukan perubahan skema data (`meta` tetap ada dengan field sama).

@@ -1,3 +1,6 @@
+## Sedang dikerjakan (siklus 12, target 1.47.1) — determinisme meta clock (issue #152)
+- [x] **Increment 1** stamp konstan  + id deterministik di ,  via , tes  5/5; root  dua proses segar 72.750 B sha256  identik; sisa bump/rilis 1.47.1.
+
 ## Sedang dikerjakan (1.47.0-dev) — kernel loose geometry + definisi parametrik + boolean/offset + plumbing user-facing (issue #151)
 - [x] **Increment 1** `src/core/geometry-kernel.js` validate/repair loose mesh deterministik + `tests/geometry-kernel.test.js` 5/5 (root 276/276, PR #155 merge `47bdf3a`); angka terkunci `10de0109c859`/`98a6dd511e0c` → `10de0109c859`.
 - [x] **Increment 2** `src/core/loose-geometry.js` + wiring design graph bounds/verify/cleanup/makeFaces/model-export/render + 5 tes (root 281/281, PR #156 merge `d3b29df`).

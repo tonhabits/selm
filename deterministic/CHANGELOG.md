@@ -1,3 +1,9 @@
+## Unreleased — reviewer HOME-6: konfirmasi ulang §203 (deterministic 62/62 + `VERIFY_OK` di `3db4fd3`) + temuan fix determinisme #165 belum masuk artefak rilis `v1.47.1-deterministic` (tag `49f8d25`) → patch `v1.47.2-deterministic` wajib — 2027-01-02 20:35 WIB / 13:35 UTC
+
+- **Gate di `3db4fd3`**: deterministic **62/62**, `verify.sh` **`VERIFY_OK`**; probe dua proses Node segar: `snapshotDesign` id `snap_a91d7cc1eff7`, feedback id `fb_0_6d6c354d`, runtime `createdAt` — semua stamp, `equal true`.
+- **Temuan**: tag `v1.47.1-deterministic` → `49f8d25`; `3db4fd3` bukan ancestor (15 commit di belakang) ⇒ rilis 1.47.1 belum memuat fix #171/#172; `deterministic/src/core/launcher.js` tetap satu-satunya `new Date()` (honesty note).
+- **Jujur:** commit reviewer docs-only (audit §204 + CHANGELOG root & deterministic); #170/#144/#163 tetap terbuka.
+
 ## Unreleased — verifikasi PR #172 (increment 2 issue #165: sheet-review/runtime/orchestrator/diff/feedback) PASS + gate penuh `3db4fd3` 304/304 + `VERIFY_OK`, probe dua proses segar identik → issue #165 DITUTUP; sync `53298810350` 60 aset / 52-52 digest == main / body==notes — 2027-01-02 20:15 WIB / 13:15 UTC reviewer HOME-6
 
 - **PR merged baru: 1** — PR **#172** `fix(core): determinisme sisa jam dinding issue #165 increment 2 — sheet-review/runtime/orchestrator/diff/feedback` merge **`3db4fd3`** (isi `5329089`, 2027-01-02T12:40:15Z), 17 file +162/−43 (sheet-review, runtime root+det, orchestrator root+det, app.js, diff.js, feedback.js, tests/clock-determinism.test.js +90 → 7 tes, docs + CHANGELOG). PASS; `gh pr list --state open` → 0.

@@ -1,3 +1,10 @@
+## Unreleased — uji negatif guard historical `verify-evidence.py` (false/absen → EVIDENCE_FAIL RC=1) + probe `gen-rust-validation.py` (judul v1.47.2 + generatedAt baru + autopilot lokal 1.11.0 dari angka 2026-12-29) → komentar #170, issue tetap terbuka — 2027-01-02 21:10 WIB / 14:10 UTC reviewer HOME-6
+
+- **Uji negatif `verify-evidence.py` di main `5c944ae`**: baseline → `EVIDENCE_WARN` + `EVIDENCE_OK version=1.47.2` RC=0; `historical: false` → `EVIDENCE_FAIL - … tanpa historical=true` RC=1; `historical` dihapus → RC=1. Guard bekerja.
+- **Probe `gen-rust-validation.py`**: RC=0 → json `version "1.47.2"`, `generatedAt 2027-01-02T14:06:48Z`, `historical: true`, `autopilot.updatedAt 2026-12-29T15:05:20Z`, `autopilot.web.edition "SELM Deterministic 1.11.0"` (file lokal mesin); md judul menjadi `(v1.47.2)` padahal baris 3 + angka tetap data 2026-12-29. Risiko: file tampak segar berlabel versi rilis tanpa rebuild native.
+- **Tindakan**: komentar #170 (8308663946) — saran: judul historis dipertahankan + tanpa `generatedAt` baru bila data historis, tolak blok `autopilot` lokal, regenerasi native lalu sync 60. Issue #170 tetap terbuka.
+- **Jujur**: commit reviewer docs-only (audit §206, CHANGELOG root & deterministic). 0 PR terbuka; 3 issue terbuka (#170, #163, #144); tag v1.47.2 belum ada.
+
 ## Unreleased — reviewer HOME-6: verifikasi PR #173 (bump 1.47.2 + release notes determinisme #165) PASS — gate `702a7bf` 304/304 + `VERIFY_OK` (version=1.47.2), determinisme utuh (`99313e93c4e8`), #170 jadi jujur `historical: true`; temuan manifest `latest 1.47.2` menunjuk rilis yang belum ada + drift CHANGELOG v1.47.1 1/52 terkunci guard #167 — 2027-01-02 21:05 WIB / 14:05 UTC
 
 - **PR merged baru: 1** — PR **#173** merge `702a7bf` (isi `32ab9c4`), 29 file +147/−48: bump seragam 1.47.2, `docs/release-notes/v1.47.2.md` (RC), manifest latest 1.47.2 + placeholder, `rust-validation` `historical: true`. PASS; 0 PR terbuka.

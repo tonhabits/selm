@@ -1,3 +1,10 @@
+## Unreleased — probe tepi kernel loose geometry + catatan pemakaian (satuan mm, overflow bounds, belum di-wire) — 2027-01-02 09:56 WIB / 02:56 UTC reviewer HOME-6
+
+- Gate ulang independen di `47bdf3a`: `tests/geometry-kernel.test.js` 5/5, root **276/276 pass, 0 fail, 0 skipped** (165,1 dtk), `deterministic/scripts/verify.sh` **62/62** `VERIFY_OK`.
+- Probe tepi di luar 5 tes: indeks face negatif/pecahan → `face-index-out-of-range` (0 face valid); indeks berulang → `degenerate-face`; opsi invalid dinormalisasi (hash tetap `10de0109c859`); `hashLen` clamp 1..64; input non-objek → `invalid-mesh`.
+- Observasi minor non-blocking dicatat di `docs/geometry-kernel.md` §5: satuan mm wajib (default weld 1 mm → mesh skala 1 satuan dapat `duplicate-vertex`), tanpa guard overflow (`1e308` → bounds `Infinity`), modul belum di-wire ke design graph/CLI/API/tool.
+- Verifikasi ulang sync #154: body rilis == notes main, 52/52 digest == main `47bdf3a`, `RELEASE_ASSETS_OK count=52`. Commit reviewer docs-only; audit §173.
+
 ## Unreleased — verifikasi PR #155 kernel loose geometry increment 1 (validasi/repair mesh longgar) + sync #154 selesai (#154 ditutup) — 2027-01-02 09:52 WIB / 02:52 UTC reviewer HOME-6
 
 - Verifikasi PR #155 (`feat(core): kernel loose geometry increment 1`, merge `47bdf3a`, isi `cd1afe4`): 9 file +729 (`src/core/geometry-kernel.js` 448, `tests/geometry-kernel.test.js` 244/5 tes, `docs/geometry-kernel.md` 138, INSIGHTS +3, QUALITY +3/−1 #13 🟡, roadmap +9, CHANGELOG root/det +7). Tes fokus 5/5 (0,9 dtk), root **276/276** (183,0 dtk), verify.sh 62/62 `VERIFY_OK` (`web: SELM Deterministic 1.46.0`, `EVIDENCE_OK version=1.46.0`, 195,8 dtk); probe independen cocok hash terkunci (closed `10de0109c859`, open `23b0e85a9640`, non-manifold `8dd348c8a9b5`, dirty `98a6dd511e0c` bounds 1000³, repair dirty → `10de0109c859` idempoten, empty `d485a11fd819`, invalid `000000000000`). Minor non-blocking: hash bergantung urutan vertex/face; integrasi design graph/parametrik/boolean increment 2–4 (#151 tetap terbuka). Sync #154 terverifikasi: body rilis == notes main 9.556 char, 52/52 digest == main 47bdf3a, 60 aset → #154 ditutup. Audit §172.

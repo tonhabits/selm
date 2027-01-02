@@ -1,3 +1,9 @@
+## Unreleased — bump 1.47.2 + release notes determinisme #165 (siklus 13 increment 3) — 2027-01-02
+
+- **Bump 1.47.2:** seragam di `package.json`, `Cargo.toml`/`Cargo.lock` 6 crate `selm-*`, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.47.2 + entry placeholder, `docs/launcher-docs.json`, `tests/launcher.test.js`, `tests/deterministic.test.js`, `scripts/export-all.mjs`; `docs/release-notes/v1.47.2.md` + README/portfolio/rust-app/replacement-matrix/roadmap sinkron.
+- **Evidence Rust jujur (issue #170 parsial):** `benchmarks/rust/rust-validation.{json,md}` ditandai `historical: true` data run 2026-12-29 (v1.10.0); `scripts/gen-rust-validation.py` ambil versi dari `package.json` + regex judul; `scripts/verify-evidence.py` `EVIDENCE_WARN` untuk data historis. Regenerasi native tetap issue #170.
+- **Verifikasi:** launcher 8/8, deterministic 62/62, `verify.sh` `VERIFY_OK` (`EVIDENCE_OK version=1.47.2`), `RELEASE_ASSETS_OK count=52`; rilis `v1.47.2-deterministic` menyusul increment 4.
+
 ## Unreleased — reviewer HOME-6: konfirmasi ulang §203 (deterministic 62/62 + `VERIFY_OK` di `3db4fd3`) + temuan fix determinisme #165 belum masuk artefak rilis `v1.47.1-deterministic` (tag `49f8d25`) → patch `v1.47.2-deterministic` wajib — 2027-01-02 20:35 WIB / 13:35 UTC
 
 - **Gate di `3db4fd3`**: deterministic **62/62**, `verify.sh` **`VERIFY_OK`**; probe dua proses Node segar: `snapshotDesign` id `snap_a91d7cc1eff7`, feedback id `fb_0_6d6c354d`, runtime `createdAt` — semua stamp, `equal true`.

@@ -1,3 +1,9 @@
+## 1.47.2 — determinisme output & metadata runtime (produk utama, issue #165)
+
+- **Diperbaiki:** `DESIGN_STAMP` untuk `schedule.generatedAt`/`takeoff.generatedAt` (root+det), `share.createdAt`, tanggal SVG plan (root+det), `sheet-review.updatedAt`, runtime root+det `project.createdAt`/event `ts`/`capturedAt`/`savedAt`, orchestrator root+det `startedAt`/`endedAt` interval logis `[0,1]` ms, snapshot diff deterministik (`id` hash + `seq`, label/at stamp), feedback deterministic (`createdAt` default stamp, id hash, `updatedAt` stamp), copy client stamp.
+- **Tes:** `tests/clock-determinism.test.js` 7/7; root 304/304; deterministic 62/62; `verify.sh` `VERIFY_OK` (`EVIDENCE_OK version=1.47.2`).
+- **Jujur:** timestamp/`switchedAt` launcher = metadata instalasi lokal (tetap jam dinding); design lama tidak dimigrasi; `rust-validation.{json,md}` historis 2026-12-29 (`historical: true`, issue #170); rilis `v1.47.2-deterministic` menyusul.
+
 # Matriks Penggantian Referensi — SELM Deterministic 1.3.0
 
 Dokumen ini memetakan **apa yang benar-benar sudah digantikan** oleh aplikasi Rust

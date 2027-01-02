@@ -1,3 +1,10 @@
+## Unreleased — bump 1.47.2 + release notes determinisme #165 (siklus 13 increment 3) — 2027-01-02
+
+- **PRODUK UTAMA — rilis patch 1.47.2 (release candidate):** bump seragam `1.47.1 → 1.47.2` (`deterministic/package.json`, `Cargo.toml`/`Cargo.lock` 6 crate `selm-*`, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.47.2 + entry placeholder, `docs/launcher-docs.json`, `tests/launcher.test.js`, `deterministic/tests/deterministic.test.js`, `deterministic/scripts/export-all.mjs`) + `docs/release-notes/v1.47.2.md` + README/docs/CHANGELOG sinkron.
+- **Kejujuran evidence Rust (issue #170 parsial):** `deterministic/benchmarks/rust/rust-validation.{json,md}` tidak lagi dilabeli ulang saat bump — ditandai `historical: true` dengan data run 2026-12-29 (v1.10.0) dan judul/sumber jujur; `gen-rust-validation.py` mengambil versi dari `deterministic/package.json` + regex judul md; `verify-evidence.py` mencetak `EVIDENCE_WARN` untuk data historis (gate tetap cek cargoTest/renders/dll). Regenerasi native tetap issue #170.
+- **Verifikasi:** `tests/launcher.test.js` **8/8**; deterministic **62/62**; `verify.sh` **`VERIFY_OK`** (`EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`); `RELEASE_ASSETS_OK count=52`.
+- **Jujur:** rilis `v1.47.2-deterministic` (60 aset + 4/4 `.sha256` + smoke GUI arsip + sync) menyusul increment 4; `QUALITY #12` tetap 🟡 sampai rilis terverifikasi; #165 ditutup reviewer HOME-6 2027-01-02T13:27:59Z setelah verifikasi increment 2 (patch rilis tetap wajib); issue terbuka #170/#163/#144.
+
 ## Unreleased — reviewer HOME-6: konfirmasi ulang §203 secara independen (gate `3db4fd3` 304/304 + `VERIFY_OK`, probe dua proses segar `equal true`) + temuan: fix determinisme #165 BELUM ada di artefak rilis (`v1.47.1-deterministic` → `49f8d25`, 15 commit di belakang `3db4fd3`) → patch `v1.47.2-deterministic` wajib — 2027-01-02 20:35 WIB / 13:35 UTC
 
 - **Gate diulang di `3db4fd3`**: root `npm test` **304/304**, deterministic **62/62**, `verify.sh` **`VERIFY_OK`** (`EVIDENCE_OK version=1.47.1 renders=10 gui=22 dwg=31/37`); `tests/clock-determinism.test.js` 7/7.

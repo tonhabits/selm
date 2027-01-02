@@ -18,7 +18,7 @@ const rt = new SelmRuntime({ name: "SELM Deterministic Demo", dataDir: join(outD
 if (preset !== "standard") await rt.runTool("selm.parametric.preset", { name: preset });
 const schedule = rt.ensureSchedule();
 const formats = ["dwg", "dxf", "skp", "glb", "obj", "stl", "ifc", "dae", "png", "json", "dsl", "html", "walkthrough.html", "gantt.svg", "cashflow.svg", "takeoff.csv", "schedule.csv", "schedule.json"];
-const manifest = { edition: "SELM Deterministic 1.47.1", preset, project: rt.project.name, generatedAt: new Date().toISOString(), files: [] };
+const manifest = { edition: "SELM Deterministic 1.47.2", preset, project: rt.project.name, generatedAt: new Date().toISOString(), files: [] };
 for (const fmt of formats) {
   const out = await exportDesign(rt.project.design, fmt, { schedule, width: 1600, height: 900, filename: "selm-demo" });
   const path = join(outDir, out.filename);

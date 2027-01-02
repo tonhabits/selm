@@ -35,7 +35,11 @@ for doc in ["README.md", "docs/rust-app.md", "docs/portfolio.md", "docs/roadmap.
     check(version in text, f"{doc} does not mention version {version}")
 
 val = json.loads((BENCH / "rust-validation.json").read_text())
-check(val.get("version") == version, f"rust-validation.json version {val.get('version')} != {version}")
+val_version = val.get("version")
+if val_version != version:
+    check(val.get("historical") is True, f"rust-validation.json version {val_version} != {version} tanpa historical=true")
+    if val.get("historical") is True:
+        print(f"EVIDENCE_WARN rust-validation.json version {val_version} != {version} (data run historis; regenerate dengan gen-rust-validation.py pada build native)")
 check(val.get("cargoTest", {}).get("ok") is True, "cargoTest not ok in rust-validation.json")
 renders = val.get("renders", {})
 check(len(renders) >= 6, f"expected >= 6 renders, got {len(renders)}")

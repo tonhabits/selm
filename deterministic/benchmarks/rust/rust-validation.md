@@ -1,6 +1,6 @@
-# SELM Deterministic — Rust Engine Validation (v1.47.1)
+# SELM Deterministic — Rust Engine Validation (v1.10.0, historical run 2026-12-29)
 
-Engine: `selm-rs` / `selm-gui` release build (Rust 1.99.0, `--release`, stripped). All numbers below are from the release binaries in this run.
+Engine: `selm-rs` / `selm-gui` release build (Rust 1.99.0, `--release`, stripped). All numbers below are from the 2026-12-29 validation run (v1.10.0); this file is kept as historical evidence until regenerated with `deterministic/scripts/gen-rust-validation.py` on a native build.
 
 ## Test suite
 

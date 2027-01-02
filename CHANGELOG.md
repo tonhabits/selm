@@ -1,3 +1,10 @@
+## Unreleased — rilis `v1.47.2-deterministic` + QUALITY #12 ✅ (siklus 13 increment 4) — 2027-01-02
+
+- **Rilis `v1.47.2-deterministic` terverifikasi:** tag target `dabb443ceeb1558917098d8f844db59d69109797721e3eab384c849e95e32c07`, published **2027-01-02T14:18:44Z**; workflow `release-archives.yml` run `53309502157` success (ubuntu-22.04 + windows-latest + companion 52 file) → **60 aset** (8 inti + 52 pendamping); **4/4 `.sha256` lolos** (tar 7.692.780 B `585a1192582b…`, zip 7.302.989 B `3681c45aa3d2…`, `selm-rs` 5.616.752 B `739f55d3dfd8…`, `selm-gui` 10.752.888 B `40b432e8a923…`); tar 23 entri / zip 11 file; `selm-rs --version` / `bin/selm --version` → `selm-rs 1.47.2`; glibc maks `GLIBC_2.35`; PE `selm-gui.exe` subsystem 2 (GUI), `selm-rs.exe` subsystem 3 (CUI), 0 `VCRUNTIME140`; **smoke GUI arsip `SMOKE_GUI_OK`** (window `SELM Deterministic`, alive_at_8s=yes, clean_exit rc=0, screenshot 347.440 B).
+- **Sync final:** `sync-release-assets.yml` (`tag=v1.47.2-deterministic`, `ref=main`, `update_body=true`) → 52/52 digest pendamping == main, body == `docs/release-notes/v1.47.2.md` released, total tetap 60 aset.
+- **Docs/status:** `docs/release-notes/v1.47.2.md` released + bukti rilis; `launcher/manifest.json` `releasedAt` `2027-01-02T14:18:44Z`; `docs/QUALITY.md` #12 ✅ 2027-01-02 + log rilis; roadmap root+det increment 4; deterministic README/portfolio/rust-app/replacement-matrix/loop-notes; CHANGELOG root+det.
+- **Jujur:** timestamp/`switchedAt` launcher adalah metadata instalasi lokal (tetap jam dinding); design lama tidak dimigrasi; `rust-validation.{json,md}` historis 2026-12-29 (#170); issue #165 ditutup reviewer HOME-6 2027-01-02T13:27:59Z; issue terbuka #170/#163/#144.
+
 ## Unreleased — reviewer HOME-6: run tanpa PR baru — gate `dabb443` 304/304 + `VERIFY_OK` (`EVIDENCE_OK version=1.47.2`), determinisme bebas zona waktu (Kiritimati 7/7, Sao_Paulo 20/20); tetap: manifest `latest 1.47.2` belum punya rilis + drift CHANGELOG v1.47.1 1/52 — 2027-01-02 21:20 WIB / 14:20 UTC
 
 - **PR merged baru: 0** (terbaru tetap #173 `702a7bf`, sudah diverifikasi §205); `gh pr list --state open` → `[]`; main `dabb443`.

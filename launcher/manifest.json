@@ -6,7 +6,7 @@
       "version": "1.47.2",
       "tag": "v1.47.2-deterministic",
       "channel": "stable",
-      "releasedAt": "2027-01-02T00:00:00Z",
+      "releasedAt": "2027-01-02T14:18:44Z",
       "notes": "## SELM 1.47.2\n\n- **Determinisme output & metadata runtime (issue #165)**: `DESIGN_STAMP = \"1970-01-01T00:00:00.000Z\"` untuk `generatedAt` schedule/takeoff, `share.createdAt`, tanggal SVG plan, `sheet-review.updatedAt`, runtime `project.createdAt`/event `ts`/`capturedAt`/`savedAt`, orchestrator `startedAt`/`endedAt` interval logis `[0,1]` ms, snapshot diff deterministik, feedback inbox deterministik, serta copy client. `tests/clock-determinism.test.js` 7/7; root **304/304**; deterministic **62/62**. Jujur: timestamp/`switchedAt` launcher adalah metadata instalasi lokal (tetap jam dinding); design lama tidak dimigrasi; `rust-validation` masih data historis 2026-12-29 (issue #170).",
       "assets": {
         "linux-x86_64": "selm-1.47.2-linux-x86_64.tar.gz",

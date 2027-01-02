@@ -1,3 +1,8 @@
+## Unreleased — rilis `v1.47.2-deterministic` + QUALITY #12 ✅ (siklus 13 increment 4) — 2027-01-02
+
+- **Rilis `v1.47.2-deterministic`:** tag target `dabb443`, published **2027-01-02T14:18:44Z**, workflow `53309502157` success → **60 aset**, **4/4 `.sha256` lolos**, tar 23/zip 11, `selm-rs --version` 1.47.2, `SMOKE_GUI_OK` (screenshot 347.440 B), manifest `releasedAt` `2027-01-02T14:18:44Z`, sync final 52/52 body==notes; `docs/QUALITY.md` #12 ✅ 2027-01-02; docs rilis sinkron.
+- **Jujur:** launcher timestamp metadata instalasi lokal tetap jam dinding; design lama tidak dimigrasi; `rust-validation` historis 2026-12-29 (#170); #165 ditutup reviewer; sisa #170/#163/#144.
+
 ## Unreleased — reviewer HOME-6: gate `dabb443` deterministic 62/62 + `VERIFY_OK`; determinisme bebas zona waktu (`TZ=Pacific/Kiritimati` clock 7/7, `TZ=America/Sao_Paulo` deterministic 20/20); rilis `v1.47.2-deterministic` tetap belum ada — 2027-01-02 21:20 WIB / 14:20 UTC
 
 - **Gate**: deterministic **62/62**, `verify.sh` **`VERIFY_OK`**, `EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`, `RELEASE_ASSETS_OK count=52`; root `npm test` 304/304.

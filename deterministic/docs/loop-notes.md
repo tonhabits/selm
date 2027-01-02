@@ -306,3 +306,8 @@
 - Bump seragam 1.47.2 (package, Cargo 6 crate, CLI/MCP/web/recovery/GUI, launcher manifest latest 1.47.2 + entry placeholder, launcher-docs, tests launcher/deterministic, export-all) + `docs/release-notes/v1.47.2.md` + README/portfolio/rust-app/replacement-matrix/roadmap/CHANGELOG sinkron.
 - `rust-validation.{json,md}` tidak dilabeli ulang saat bump: ditandai `historical: true` data run 2026-12-29 (v1.10.0), `gen-rust-validation.py` ambil versi dari package.json + regex judul, `verify-evidence.py` WARN untuk data historis (issue #170 tetap terbuka untuk regenerasi native).
 - Verifikasi bump: launcher 8/8, deterministic 62/62, `verify.sh` `VERIFY_OK` (`EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`), `RELEASE_ASSETS_OK count=52`; sisa rilis `v1.47.2-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip + sync + tutup #165.
+
+## Siklus 13 increment 4 — rilis v1.47.2-deterministic + QUALITY #12 ✅ (2027-01-02)
+
+- Rilis `v1.47.2-deterministic` terbit **2027-01-02T14:18:44Z** (tag target `dabb443`, workflow `53309502157` success): **60 aset** (8 inti + 52 pendamping), **4/4 `.sha256` lolos** (tar 7.692.780 B `585a1192582b…`, zip 7.302.989 B `3681c45aa3d2…`, `selm-rs` 5.616.752 B `739f55d3dfd8…`, `selm-gui` 10.752.888 B `40b432e8a923…`), tar 23/zip 11, `selm-rs --version` 1.47.2, glibc 2.35, PE GUI=2/CUI=3, 0 VCRUNTIME140, `SMOKE_GUI_OK` (screenshot 347.440 B), manifest `releasedAt` `2027-01-02T14:18:44Z`, release notes released, sync final 52/52 body==notes; QUALITY #12 ✅.
+- Jujur: timestamp/`switchedAt` launcher metadata instalasi lokal tetap jam dinding; design lama tidak dimigrasi; `rust-validation` historis 2026-12-29 (#170); #165 ditutup reviewer; sisa #170/#163/#144.

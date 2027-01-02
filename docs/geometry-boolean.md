@@ -1,6 +1,6 @@
 # Boolean & Offset Tahan Gagal SELM — Increment 4 + perbaikan #159 (issue #151)
 
-Status: **increment 4 selesai (core boolean/offset lite deterministik + error terstruktur)** — 2027-01-02; **perbaikan temuan #159 (weld tolerance boolean + delta null)** dan **plumbing tool/API/UI (increment 5)** selesai 2027-01-02. Bump **1.47.0** + release notes selesai (increment 6a); item [`QUALITY.md`](QUALITY.md) #13 tetap 🟡 sampai rilis **v1.47.0** terverifikasi (increment 6b); issue #151 tetap terbuka.
+Status: **increment 4 selesai (core boolean/offset lite deterministik + error terstruktur)** — 2027-01-02; **perbaikan temuan #159 (weld tolerance boolean + delta null)** dan **plumbing tool/API/UI (increment 5)** selesai 2027-01-02. Bump **1.47.0** + release notes selesai (increment 6a); **rilis `v1.47.0-deterministic` terverifikasi 2027-01-02 (increment 6b)** — item [`QUALITY.md`](QUALITY.md) #13 ✅; issue #151 ditutup dengan generalisasi boolean/offset dicatat sebagai backlog terpisah. Batas tetap: hanya axis-aligned box + poligon cembung 2D + kotak 3D.
 
 Melanjutkan [`geometry-kernel.md`](geometry-kernel.md) (increment 1–2) dan [`parametric-definition.md`](parametric-definition.md) (increment 3). Arahan owner 2 Jan 2027 02:13 UTC: kernel geometri SELM sendiri lebih kuat untuk loose geometry + definisi parametrik, termasuk **boolean/offset tahan gagal**.
 

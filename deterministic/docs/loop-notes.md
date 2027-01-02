@@ -1,3 +1,8 @@
+## Siklus 13 (1.47.2-dev) — determinisme sisa jam dinding (issue #165)
+
+- **Produk utama CAD/BIM lokal-first deterministik:** `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"` untuk `generatedAt` schedule root+det dan takeoff det, `createdAt` `buildShareSnapshot` root, tanggal SVG `renderPlanSVG` root+det; `tests/clock-determinism.test.js` 5/5 (dua proses Node segar deterministic hash schedule/takeoff/svg identik; share dua runtime segar identik); root 302/302 (145,4 dtk); deterministic 62/62 (54,2 dtk).
+- **Jujur:** `sheet-review.updatedAt`, runtime `project.createdAt`/events/`capturedAt`/`savedAt`, orchestrator `startedAt/endedAt` belum diubah (increment 2); design lama tidak dimigrasi; bump/rilis patch 1.47.2 menyusul; QUALITY #12 tetap 🟡.
+
 ## SELM Deterministic 1.47.1 — determinisme meta clock (issue #152, bump versi)
 
 - **Produk utama CAD/BIM lokal-first deterministik:** `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"` di `src/core/design-graph.js` + `deterministic/src/core/design-graph.js`; `selm.export.json` via `serializeDesign`; edisi deterministic ikut id deterministik `dsg_0001`/`wall_0001`; tes baru bytes export JSON identik di `tests/element-id.test.js` (5/5); dua proses segar `selm.export.json` 72.750 B sha256 `ae8adafceabe…` bytes identik; root 297/297, deterministic 62/62; PR #164 merge `7dcf070`; reviewer PASS + #152 ditutup.

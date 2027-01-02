@@ -1,4 +1,5 @@
 import { solidVolume } from "./solids.js";
+import { DESIGN_STAMP } from "./design-graph.js";
 
 export const PHASES = [
   { id: "sitework", name: "Sitework", color: "#8b9bb0", start: 0.0, end: 0.2 },
@@ -114,7 +115,7 @@ export function buildSchedule(design, { startDate = "2026-01-05", durationDays =
     costByMaterial,
     costByType,
     rates: mergedRates,
-    generatedAt: new Date().toISOString(),
+    generatedAt: DESIGN_STAMP,
   };
 }
 

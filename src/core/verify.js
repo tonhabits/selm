@@ -1,5 +1,6 @@
 import { polygonArea, round } from "./math.js";
 import { solidsBounds, solidVolume } from "./solids.js";
+import { designBounds, designLooseGeometry } from "./loose-geometry.js";
 import { DEFAULT_MATERIALS } from "./materials.js";
 import { findJoints } from "./steel-connections.js";
 import { TRUSS_DEFAULTS } from "./roof-framing.js";
@@ -94,6 +95,16 @@ export function verifyDesign(design) {
     }
     if (el.material === "concrete") {
       for (const s of el.solids || []) concreteVolume += solidVolume(s);
+    }
+  }
+  const looseInfo = designLooseGeometry(design);
+  for (const info of looseInfo.elements) {
+    if (info.type === "mesh") {
+      const structural = info.issues.some((i) => ["invalid-mesh", "invalid-vertex", "invalid-face", "face-index-out-of-range", "too-many-vertices", "too-many-faces"].includes(i));
+      if (structural) errors.push(`Loose mesh "${info.name || info.id}" has structural issues: ${info.issues.join(", ")}`);
+      else if (info.issues.length) warnings.push(`Loose mesh "${info.name || info.id}" has issues: ${info.issues.join(", ")}`);
+    } else if (!info.valid) {
+      errors.push(`${info.type === "label" ? "Label" : "Polyline"} "${info.name || info.id}" has invalid geometry`);
     }
   }
   const mepElements = elements.filter((el) => el.type === "mep");
@@ -204,12 +215,25 @@ export function verifyDesign(design) {
     }
   }
   const solids = elements.flatMap((e) => e.solids || []);
-  const bounds = solidsBounds(solids);
+  const bounds = designBounds(design);
   const metrics = {
     elements: elements.length,
     counts,
     solids: solids.length,
     triangles: solids.reduce((s, so) => s + so.faces.reduce((t, f) => t + Math.max(0, f.length - 2), 0), 0),
+    loose: {
+      elements: looseInfo.summary.elements,
+      points: looseInfo.summary.points,
+      polylines: looseInfo.summary.polylines,
+      openPolylines: looseInfo.summary.openPolylines,
+      closedPolylines: looseInfo.summary.closedPolylines,
+      meshes: looseInfo.summary.meshes,
+      closedMeshes: looseInfo.summary.closedMeshes,
+      openShells: looseInfo.summary.openShells,
+      nonManifoldEdges: looseInfo.summary.nonManifoldEdges,
+      invalid: looseInfo.summary.invalid,
+      hash: looseInfo.summary.hash,
+    },
     floorAreaM2: round(floorArea / 1e6, 2),
     wallLengthM: round(wallLength / 1000, 2),
     concreteVolumeM3: round(concreteVolume / 1e9, 3),

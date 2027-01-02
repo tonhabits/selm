@@ -1,9 +1,10 @@
 import { polygonArea } from "./math.js";
 import { addElement } from "./design-graph.js";
 import { makeFloor } from "./geometry.js";
+import { LOOSE_ELEMENT_TYPES, polylineIsClosed, repairLooseElement } from "./loose-geometry.js";
 
 export function cleanupDesign(design) {
-  const report = { removedDuplicates: 0, removedInvalid: 0, removedOpenings: 0, purgedLayers: 0, purgedMaterials: 0 };
+  const report = { removedDuplicates: 0, removedInvalid: 0, removedOpenings: 0, purgedLayers: 0, purgedMaterials: 0, looseRepaired: 0, looseHealed: 0, looseIssues: [] };
   const seen = new Set();
   const kept = [];
   for (const el of design.elements) {
@@ -17,6 +18,13 @@ export function cleanupDesign(design) {
     if (el.type === "floor" && el.params?.polygon && polygonArea(el.params.polygon) <= 0) {
       report.removedInvalid++;
       continue;
+    }
+    if (LOOSE_ELEMENT_TYPES.includes(el.type)) {
+      const res = repairLooseElement(el);
+      if (res.removed) { report.removedInvalid++; continue; }
+      if (res.repaired) report.looseRepaired++;
+      if (res.healed) report.looseHealed += res.healed;
+      if (res.issues?.length) report.looseIssues.push({ id: el.id, issues: res.issues });
     }
     const sig = `${el.type}|${JSON.stringify(el.params)}|${el.layer}|${el.material}`;
     if (seen.has(sig) && !["label", "sunlight"].includes(el.type)) { report.removedDuplicates++; continue; }
@@ -37,18 +45,32 @@ export function cleanupDesign(design) {
 }
 
 export function makeFacesFromDesign(design) {
-  const created = [];
-  const polylines = design.elements.filter((e) => e.type === "polyline" && e.params?.points?.length >= 3);
+  const createdIds = [];
+  const issues = [];
+  let open = 0, closed = 0, skippedOpen = 0, skippedInvalid = 0;
+  const polylines = design.elements.filter((e) => e.type === "polyline");
   for (const pl of polylines) {
-    const pts = pl.params.points;
-    const closed = pl.params.closed || (Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1);
-    if (!closed) continue;
-    const area = polygonArea(pts);
-    if (!(area > 0)) continue;
-    const floor = makeFloor({ polygon: pts, thickness: 100, z: 0, material: pl.material || "concrete", layer: pl.layer || "A-FLOOR", name: `Face ${pl.name}` });
-    created.push(addElement(design, floor));
+    const raw = pl.params?.points;
+    if (!Array.isArray(raw) || raw.length < 2) { skippedInvalid++; issues.push(`${pl.id}: invalid-polyline`); continue; }
+    const pts = raw.map((p) => (Array.isArray(p) && p.length >= 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1])) ? [Number(p[0]), Number(p[1])] : null));
+    if (pts.some((p) => !p)) { skippedInvalid++; issues.push(`${pl.id}: invalid-polyline`); continue; }
+    if (!polylineIsClosed(pl)) { open++; skippedOpen++; continue; }
+    closed++;
+    let poly = pts;
+    const first = poly[0], last = poly[poly.length - 1];
+    if (Math.hypot(first[0] - last[0], first[1] - last[1]) <= 1) poly = poly.slice(0, -1);
+    const uniq = [];
+    for (const p of poly) {
+      if (!uniq.length || Math.hypot(p[0] - uniq[uniq.length - 1][0], p[1] - uniq[uniq.length - 1][1]) > 1e-9) uniq.push(p);
+    }
+    const area = polygonArea(uniq);
+    if (uniq.length < 3 || !(area > 0)) { skippedInvalid++; issues.push(`${pl.id}: degenerate-polyline`); continue; }
+    const floor = makeFloor({ polygon: uniq, thickness: 100, z: 0, material: pl.material || "concrete", layer: pl.layer || "A-FLOOR", name: `Face ${pl.name}` });
+    const el = addElement(design, floor);
+    createdIds.push(el.id);
   }
-  return { design, created: created.length };
+  const created = createdIds.length;
+  return { design, created, createdIds, open, closed, skippedOpen, skippedInvalid, issues, report: { created, open, closed, skippedOpen, skippedInvalid, issues } };
 }
 
 export function selectElements(design, query = {}) {

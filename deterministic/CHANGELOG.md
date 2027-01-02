@@ -1,3 +1,8 @@
+## Unreleased — verifikasi PR #176 (hardening generator evidence Rust #170 increment 1) PASS: gate penuh main `d84bb71` 304/304 + `VERIFY_OK` (deterministic 64/64), probe mandiri historis idempoten vs `--native` refresh; rilis v1.47.2 60 aset 0/52 drift — 2027-01-02 23:55 WIB / 16:55 UTC reviewer HOME-6
+
+- Probe mandiri: mode historis `changed keys: []` (version 1.10.0 / generatedAt 2026-12-29 / autopilot utuh); `--native` → version 1.47.2, generatedAt baru, `historical`+`autopilot` dibuang, judul `(v1.47.2)`; path autopilot lokal `~/.capy/...` terhapus, hanya `--autopilot-json`.
+- Risiko sisa: `--native` belum mewajibkan bukti build/benchmark native (saran pengerasan increment 2); `EVIDENCE_WARN` tetap ada sampai regenerasi angka nyata.
+
 ## Unreleased — hardening generator evidence Rust (issue #170, siklus 14 increment 1) — 2027-01-02
 
 - `scripts/gen-rust-validation.py`: mode historis default preservasi `version`/`generatedAt`/judul/autopilot; `--native` untuk run native sungguhan; tanpa pembacaan file lokal autopilot (hanya `--autopilot-json` eksplisit); `--json-path`/`--md-path`.

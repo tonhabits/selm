@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #148 increment 3 onboarding (hardening + bukti visual GIF/screenshot + QUALITY #10 ✅) — 2027-01-02 08:36 WIB / 01:36 UTC reviewer HOME-6
+
+- Verifikasi PR #148 (`feat(onboarding): hardening + bukti visual GIF/screenshot 4 langkah + QUALITY #10 selesai (increment 3)`, merge `9e5ad71`, isi `358322c`): 18 file +61/−16 + 6 aset biner; hardening aria `aria-controls`/`aria-expanded`/`aria-describedby`/`:focus-visible`; aset valid 5 PNG 1440×900 + GIF 960×600 8 frame **396.219 B** (≤5 MB), angka cocok klaim §7, di-embed README + deterministic/README; tes fokus 5/5 (5,6 dtk), root **271/271** (180,5 dtk), verify.sh 62/62 `VERIFY_OK` (`EVIDENCE_OK version=1.45.0`, 199,1 dtk); docs sinkron (QUALITY #10 ✅, roadmap, COMPETITORS, onboarding.md). Tidak ada temuan; sisa increment 4 bump/rilis v1.46.0. Baris verifikasi `docs/onboarding.md`; audit §166.
+
 ## Unreleased — feat(onboarding): hardening + bukti visual (GIF 4 langkah + 5 screenshot) + QUALITY #10 ✅ (increment 3) — 2027-01-02
 
 - **Siklus 10 increment 3 (PRODUK UTAMA — pengalaman user):** hardening UI onboarding — `#btn-onboarding` `type="button"` + `aria-controls="onboarding"` + `aria-expanded` (diperbarui `renderOnboarding`), `#onboarding` `aria-describedby="onboarding-body onboarding-hint"`, `:focus-visible` outline untuk tombol onboarding/empty-state/topbar, target sentuh 44 px, `prefers-reduced-motion`, Esc; tes ke-5 diperluas memeriksa marker aria + `setAttribute("aria-expanded"` + `:focus-visible`.

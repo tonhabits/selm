@@ -1,3 +1,11 @@
+## Unreleased — reviewer HOME-6: verifikasi PR #173 (bump 1.47.2 + release notes determinisme #165) PASS — gate `702a7bf` 304/304 + `VERIFY_OK` (version=1.47.2), determinisme utuh (`99313e93c4e8`), #170 jadi jujur `historical: true`; temuan manifest `latest 1.47.2` menunjuk rilis yang belum ada + drift CHANGELOG v1.47.1 1/52 terkunci guard #167 — 2027-01-02 21:05 WIB / 14:05 UTC
+
+- **PR merged baru: 1** — PR **#173** merge `702a7bf` (isi `32ab9c4`), 29 file +147/−48: bump seragam 1.47.2, `docs/release-notes/v1.47.2.md` (RC), manifest latest 1.47.2 + placeholder, `rust-validation` `historical: true`. PASS; 0 PR terbuka.
+- **Gate di `702a7bf`**: root `npm test` **304/304**, deterministic **62/62**, `verify.sh` **`VERIFY_OK`** (`web: SELM Deterministic 1.47.2`, `EVIDENCE_WARN` rust historis, `EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`).
+- **Probe dua proses segar**: `setSheetReview.updatedAt` + `buildSchedule.generatedAt` = `1970-01-01T00:00:00.000Z`, sha256 gabungan `99313e93c4e8` identik; `new Date()` hanya di `deterministic/src/core/launcher.js` (honesty note).
+- **Temuan**: manifest `latest 1.47.2` dengan tag `v1.47.2-deterministic` + `releasedAt 2027-01-02T00:00:00Z` padahal tag/rilis belum ada → **rilis `v1.47.2-deterministic` wajib segera**; aset `CHANGELOG.md` v1.47.1 drift 1/52 karena guard #167 menolak `ref=main` pasca-bump (sembuh saat v1.47.2 terbit).
+- **Jujur:** commit reviewer docs-only (audit §205 + CHANGELOG root & deterministic); 3 issue terbuka (#170, #163, #144); rilis latest tetap `v1.47.1-deterministic`.
+
 ## Unreleased — bump 1.47.2 + release notes determinisme #165 (siklus 13 increment 3) — 2027-01-02
 
 - **PRODUK UTAMA — rilis patch 1.47.2 (release candidate):** bump seragam `1.47.1 → 1.47.2` (`deterministic/package.json`, `Cargo.toml`/`Cargo.lock` 6 crate `selm-*`, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.47.2 + entry placeholder, `docs/launcher-docs.json`, `tests/launcher.test.js`, `deterministic/tests/deterministic.test.js`, `deterministic/scripts/export-all.mjs`) + `docs/release-notes/v1.47.2.md` + README/docs/CHANGELOG sinkron.

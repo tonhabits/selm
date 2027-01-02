@@ -1,3 +1,10 @@
+## Unreleased — reviewer HOME-6: verifikasi PR #173 (bump 1.47.2) PASS — gate `702a7bf` deterministic 62/62 + `VERIFY_OK` (`EVIDENCE_OK version=1.47.2`), probe dua proses `99313e93c4e8` identik; manifest `latest 1.47.2` belum punya rilis → rilis `v1.47.2-deterministic` wajib — 2027-01-02 21:05 WIB / 14:05 UTC
+
+- **PR #173** merge `702a7bf`: bump 1.47.2 (`package.json`, manifest latest 1.47.2 + placeholder), `docs/release-notes/v1.47.2.md`, `benchmarks/rust/rust-validation.{json,md}` `historical: true` + `EVIDENCE_WARN`.
+- **Gate**: deterministic **62/62**, `verify.sh` **`VERIFY_OK`**, `RELEASE_ASSETS_OK count=52`; probe `buildSchedule.generatedAt` stamp, sha256 gabungan `99313e93c4e8` identik lintas dua proses.
+- **Temuan**: tag `v1.47.2-deterministic` belum ada (manifest menjanjikan) → rilis 60 aset + 4/4 `.sha256` + smoke GUI + `releasedAt` nyata wajib; drift `CHANGELOG.md` v1.47.1 1/52 terkunci guard #167.
+- **Jujur:** commit reviewer docs-only (audit §205 + CHANGELOG root & deterministic); #170/#144/#163 tetap terbuka.
+
 ## Unreleased — bump 1.47.2 + release notes determinisme #165 (siklus 13 increment 3) — 2027-01-02
 
 - **Bump 1.47.2:** seragam di `package.json`, `Cargo.toml`/`Cargo.lock` 6 crate `selm-*`, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.47.2 + entry placeholder, `docs/launcher-docs.json`, `tests/launcher.test.js`, `tests/deterministic.test.js`, `scripts/export-all.mjs`; `docs/release-notes/v1.47.2.md` + README/portfolio/rust-app/replacement-matrix/roadmap sinkron.

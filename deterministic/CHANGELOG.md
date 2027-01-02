@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 (run 60): tanpa PR merged baru sejak #178, gate penuh main `f39bde8` 304/304 + `VERIFY_OK` (deterministic 65/65), `RELEASE_ASSETS_OK count=52`, rilis v1.47.2 60 aset, drift 1/52 `CHANGELOG.md` → di-sync 52/52, #170/#163/#144 terbuka — 2027-01-03 02:15 WIB / 2027-01-02 19:15 UTC reviewer HOME-6
+
+- **PR merged baru**: tidak ada setelah #178 (`7f16dd8`); main `f39bde8` hanya berisi commit docs §218 run paralel. 0 PR terbuka.
+- **Gate penuh**: root `npm test` **304/304**, deterministic **65/65**, `scripts syntax OK`, `web: SELM Deterministic 1.47.2`, `EVIDENCE_WARN` historis (rust-validation 1.10.0), `EVIDENCE_OK version=1.47.2`, **`VERIFY_OK`**.
+- **Rilis**: `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`; `v1.47.2-deterministic` 60 aset; drift 1/52 (`CHANGELOG.md`, akibat commit docs) → sync pasca-commit → 0/52.
+- **Sisa**: #170 (build native + validasi semantik `nativeEvidence`), #144 (`docs/assets` tak masuk arsip), #163 (backlog boolean/offset).
+- **Jujur**: commit docs-only (audit §219, CHANGELOG root & deterministic); tanpa perubahan kode, tanpa `cargo build --release`, bukan e2e UI/smoke GUI arsip.
+
 ## Unreleased — konfirmasi independen PR #178 (backfill `.sha256` 13 rilis lama, #175): hitung aset per tag (1.11.0 53/2, 1.12.0–1.23.0 57/2, 1.24.0+ 60/4 = 26 sidecar), 6/6 sidecar spot-check cocok digest, `sha256sum -c` end-to-end `selm-1.11.0-linux-x86_64.tar.gz` 7.368.806 B 17 entri OK; komentar #175; rilis v1.47.2 60 aset 52/52 == main `497345f` — 2027-01-03 01:50 WIB / 2027-01-02 18:50 UTC reviewer HOME-6
 
 - **Verifikasi #175**: `v1.11.0` 53 aset 2 `.sha256`; `v1.12.0`–`v1.23.0` 57 aset 2 `.sha256`; `v1.24.0` & `v1.47.2` tetap 60 aset 4 `.sha256` (total 26 sidecar). Spot-check 3 tag (v1.11.0/v1.17.0/v1.23.0): 6/6 sidecar cocok digest aset arsip (`a1ff510c…`, `0daa0eed…`, `239024fc…`, `39a87e94…`, `7bb695f0…`, `9a4767b4…`). End-to-end: unduh `selm-1.11.0-linux-x86_64.tar.gz` 7.368.806 B (17 entri) + sidecar → `sha256sum -c` **OK** RC=0.

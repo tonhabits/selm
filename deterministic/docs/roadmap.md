@@ -1,3 +1,12 @@
+## Sedang dikerjakan (1.47.0-dev) — kernel loose geometry + definisi parametrik + boolean/offset + plumbing user-facing (issue #151)
+- [x] **Increment 1** `src/core/geometry-kernel.js` validate/repair loose mesh deterministik + `tests/geometry-kernel.test.js` 5/5 (root 276/276, PR #155 merge `47bdf3a`); angka terkunci `10de0109c859`/`98a6dd511e0c` → `10de0109c859`.
+- [x] **Increment 2** `src/core/loose-geometry.js` + wiring design graph bounds/verify/cleanup/makeFaces/model-export/render + 5 tes (root 281/281, PR #156 merge `d3b29df`).
+- [x] **Increment 3** `src/core/parametric-definition.js` data tree item/list/tree + 13 node + solver + cache + bake idempoten + 5 tes (root 286/286, PR #157 merge `5f20db9`).
+- [x] **Increment 4** `src/core/geometry-boolean.js` union/difference/intersection kotak sejajar sumbu + offset poligon cembung/kotak + error terstruktur + 5 tes (root 291/291, PR #158 merge `4d69056`).
+- [x] **Increment 5** plumbing user-facing runtime artifact `geometry-kernel`, 9 tool, API HTTP + CSV loose, kartu UI `#m5-kernel` + 4 honesty notes + fix #159/§175 + 5 tes (root 296/296, PR #160 merge `76ad8dc`).
+- [x] **Version bump 1.47.0** seragam (package, Cargo.toml/Cargo.lock 6 crate selm-*, CLI/MCP/web/recovery/GUI, manifest latest 1.47.0 + entry baru, launcher-docs, tests/launcher, deterministic.test, rust-validation) + `docs/release-notes/v1.47.0.md` + CHANGELOG/docs sinkron; verifikasi bump launcher **8/8** (21,8 dtk) + deterministic **62/62** (79,8 dtk) + `verify.sh` **`VERIFY_OK`** (110,8 dtk; `EVIDENCE_OK version=1.47.0 renders=10 gui=22 dwg=31/37`) + `RELEASE_ASSETS_OK count=52`.
+- [ ] **Rilis `v1.47.0-deterministic`** (increment 6b): tag/rilis + workflow `release-archives.yml` → 60 aset (8 inti + 52 pendamping) + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` + sync final + rilis lama CHANGELOG manual + update QUALITY #13 ✅.
+
 ## Selesai di 1.46.0 (onboarding/first-run 4 langkah + rilis v1.46.0-deterministic 60 aset)
 - [x] **Core + 5 tes** `src/core/onboarding.js` + `tests/onboarding.test.js` → root **271/271** (PR #146 merge `81368f0`).
 - [x] **Endpoint + UI**: `GET /api/onboarding` read-only + overlay `#onboarding` + tombol `#btn-onboarding` + empty-state `#onboarding-empty` + `styles.css` + wiring `app.js` + tes ke-5 diperluas (PR #147 merge `d2f1322`).

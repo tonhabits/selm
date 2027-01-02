@@ -3,6 +3,13 @@
 - **Rilis `v1.47.2-deterministic`:** tag target `dabb443`, published **2027-01-02T14:18:44Z**, workflow `53309502157` success → **60 aset**, **4/4 `.sha256` lolos**, tar 23/zip 11, `selm-rs --version` 1.47.2, `SMOKE_GUI_OK` (screenshot 347.440 B), manifest `releasedAt` `2027-01-02T14:18:44Z`, sync final 52/52 body==notes; `docs/QUALITY.md` #12 ✅ 2027-01-02; docs rilis sinkron.
 - **Jujur:** launcher timestamp metadata instalasi lokal tetap jam dinding; design lama tidak dimigrasi; `rust-validation` historis 2026-12-29 (#170); #165 ditutup reviewer; sisa #170/#163/#144.
 
+## Unreleased — reviewer HOME-6: gate `dabb443` deterministic 62/62 + `VERIFY_OK`; determinisme bebas zona waktu (`TZ=Pacific/Kiritimati` clock 7/7, `TZ=America/Sao_Paulo` deterministic 20/20); rilis `v1.47.2-deterministic` tetap belum ada — 2027-01-02 21:20 WIB / 14:20 UTC
+
+- **Gate**: deterministic **62/62**, `verify.sh` **`VERIFY_OK`**, `EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`, `RELEASE_ASSETS_OK count=52`; root `npm test` 304/304.
+- **Baru**: determinisme bebas zona waktu terbukti — `TZ=Pacific/Kiritimati` `tests/clock-determinism.test.js` 7/7; dari `deterministic/` `TZ=America/Sao_Paulo node --test tests/deterministic.test.js` 20/20.
+- **Temuan tetap**: tag/rilis `v1.47.2-deterministic` belum ada padahal manifest `latest 1.47.2` + entry placeholder; drift `CHANGELOG.md` v1.47.1 1/52. #170/#163/#144 terbuka; 0 PR terbuka.
+- **Jujur:** commit reviewer docs-only (audit §207 + CHANGELOG root & deterministic).
+
 ## Unreleased — uji negatif guard historical `verify-evidence.py` (false/absen → EVIDENCE_FAIL RC=1) + probe `gen-rust-validation.py` (judul v1.47.2 + generatedAt baru + autopilot lokal 1.11.0 dari angka 2026-12-29) → komentar #170, issue tetap terbuka — 2027-01-02 21:10 WIB / 14:10 UTC reviewer HOME-6
 
 - **Uji negatif `verify-evidence.py` di main `5c944ae`**: baseline → `EVIDENCE_WARN` + `EVIDENCE_OK version=1.47.2` RC=0; `historical: false` → `EVIDENCE_FAIL - … tanpa historical=true` RC=1; `historical` dihapus → RC=1. Guard bekerja.

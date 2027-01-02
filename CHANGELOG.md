@@ -5,6 +5,14 @@
 - **Docs/status:** `docs/release-notes/v1.47.2.md` released + bukti rilis; `launcher/manifest.json` `releasedAt` `2027-01-02T14:18:44Z`; `docs/QUALITY.md` #12 ✅ 2027-01-02 + log rilis; roadmap root+det increment 4; deterministic README/portfolio/rust-app/replacement-matrix/loop-notes; CHANGELOG root+det.
 - **Jujur:** timestamp/`switchedAt` launcher adalah metadata instalasi lokal (tetap jam dinding); design lama tidak dimigrasi; `rust-validation.{json,md}` historis 2026-12-29 (#170); issue #165 ditutup reviewer HOME-6 2027-01-02T13:27:59Z; issue terbuka #170/#163/#144.
 
+## Unreleased — reviewer HOME-6: run tanpa PR baru — gate `dabb443` 304/304 + `VERIFY_OK` (`EVIDENCE_OK version=1.47.2`), determinisme bebas zona waktu (Kiritimati 7/7, Sao_Paulo 20/20); tetap: manifest `latest 1.47.2` belum punya rilis + drift CHANGELOG v1.47.1 1/52 — 2027-01-02 21:20 WIB / 14:20 UTC
+
+- **PR merged baru: 0** (terbaru tetap #173 `702a7bf`, sudah diverifikasi §205); `gh pr list --state open` → `[]`; main `dabb443`.
+- **Gate di `dabb443`**: root `npm test` **304/304**, deterministic **62/62**, `verify.sh` **`VERIFY_OK`** (`web: SELM Deterministic 1.47.2`, `EVIDENCE_WARN` rust historis, `EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`), `RELEASE_ASSETS_OK count=52`.
+- **Uji baru:** determinisme bebas zona waktu — `TZ=Pacific/Kiritimati LANG=id_ID.UTF-8 node --test tests/clock-determinism.test.js` **7/7**; `cd deterministic && TZ=America/Sao_Paulo node --test tests/deterministic.test.js` **20/20** (catatan: memanggil file tes dari root repo gagal 3 karena cwd, bukan bug).
+- **Temuan tetap:** tag `v1.47.2*` belum ada, `gh release list` latest `v1.47.1-deterministic` (60 aset) sementara `launcher/manifest.json` `latest 1.47.2` (klien 404) → **rilis `v1.47.2-deterministic` wajib**; aset `CHANGELOG.md` v1.47.1 drift 1/52 terkunci guard #167.
+- **Jujur:** commit reviewer docs-only (audit §207 + CHANGELOG root & deterministic); `new Date()` hanya di `deterministic/src/core/launcher.js`; 3 issue terbuka (#170, #163, #144).
+
 ## Unreleased — uji negatif guard historical `verify-evidence.py` (false/absen → EVIDENCE_FAIL RC=1) + probe `gen-rust-validation.py` (judul v1.47.2 + generatedAt baru + autopilot lokal 1.11.0 dari angka 2026-12-29) → komentar #170, issue tetap terbuka — 2027-01-02 21:10 WIB / 14:10 UTC reviewer HOME-6
 
 - **Uji negatif `verify-evidence.py` di main `5c944ae`**: baseline → `EVIDENCE_WARN` + `EVIDENCE_OK version=1.47.2` RC=0; `historical: false` → `EVIDENCE_FAIL - … tanpa historical=true` RC=1; `historical` dihapus → RC=1. Guard bekerja.

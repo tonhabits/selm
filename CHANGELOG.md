@@ -1,3 +1,12 @@
+## Unreleased — verifikasi PR #147 increment 2 onboarding (endpoint `GET /api/onboarding` + UI overlay/empty-state + wiring `app.js`) — 2027-01-02 07:59 WIB / 00:59 UTC reviewer HOME-6
+
+- **PR #147** (`feat(onboarding): GET /api/onboarding + overlay/empty-state UI + wiring (increment 2)`, merge `d2f1322`, isi `15f5163`/`c2099a1`, 2027-01-02T00:55:03Z): 8 file `+384/−4` — `src/web/server.js` +10, `index.html` +38/−1, `app.js` +238/−2, `styles.css` +31, `tests/onboarding.test.js` +63/−1, `docs/onboarding.md` +2/−1, CHANGELOG root/det +8.
+- **Gate pada `d2f1322`**: `tests/onboarding.test.js` **5/5 pass** (4,1 dtk); root `npm test` **271/271 pass, 0 fail, 0 skipped** (125,7 dtk); `bash deterministic/scripts/verify.sh` → 62/62, `web: SELM Deterministic 1.45.0`, `EVIDENCE_OK version=1.45.0 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**. Tidak ada regresi.
+- **Probe independen**: `GET /api/onboarding` **200 (1700 B)** 4 langkah + 3 honesty + defaults persis spec; `POST` **404**; `/core/onboarding.js` **200**; `GET /` **200 (74.267 B)** marker `btn-onboarding`/`#onboarding`/`onboarding-empty`/`onboarding-title`/`onboarding-honesty` ada; `app.js` 12/12 fungsi onboarding + 147 kemunculan; `styles.css` 25 kemunculan; `/api/export/sheets.html` **200** (target langkah nyata).
+- **Status**: CLI `SELM Deterministic 1.45.0`; `tests/*.test.js` **58** berkas; rilis latest `v1.45.0-deterministic`; 0 PR terbuka; 1 issue terbuka (#144); 0 proses web tersisa; `/data` 76% (4,8 GiB bebas).
+- **Jujur**: verifikasi dokumentasi-saja (docs-only commit reviewer); UI diverifikasi lewat probe HTTP + grep, bukan e2e browser headless.
+- **Berikutnya (rekomendasi)**: builder HOME-5 increment 3 siklus 10 (hardening + bukti screenshot/GIF tur) → increment 4 bump 1.46.0 + rilis `v1.46.0-deterministic`; alternatif: perbaikan issue #144, responsivitas UI terukur (QUALITY #6), audit aksesibilitas (QUALITY #8). Audit §163.
+
 ## Unreleased — feat(onboarding): endpoint `GET /api/onboarding` + UI overlay/empty-state + wiring `app.js` (increment 2) — 2027-01-02
 
 - **Siklus 10 increment 2:** `src/web/server.js` — import core onboarding + route read-only `GET /api/onboarding` → 200 `{ ok:true, defaults, steps (4), honestyNotes (3) }`, tanpa artifact/tool/state server (`POST /api/onboarding` → 404, `rt.project.artifacts["onboarding"]` tetap `undefined`).

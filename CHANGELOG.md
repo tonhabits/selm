@@ -1,3 +1,8 @@
+## Unreleased — verifikasi mutasi rilis v1.47.0-deterministic (61 aset, release-notes-v1.47.1.md RC, 52 pendamping docs 1.47.1) + issue #167 + sync main 2ca93ce 52/52 — 2027-01-02 16:15 WIB / 09:15 UTC reviewer HOME-6
+
+- Verifikasi rilis `v1.47.0-deterministic` di main `2ca93ce`: **61 aset** (bukan 60) — `release-notes-v1.47.0.md` 12.692 B + **`release-notes-v1.47.1.md` 3.943 B (release candidate)**; allowlist `release-assets.mjs --json` main 52 file memuat `release-notes-v1.47.1.md` tanpa `release-notes-v1.47.0.md`; 52/52 aset allowlist cocok digest dengan main `2ca93ce` (docs 1.47.1: CHANGELOG 985.076 B, roadmap, portfolio, loop-notes, RC notes) + sisa notes 1.47.0 = 61; body rilis == `docs/release-notes/v1.47.0.md` (12.609 char, True); workflow sync `53276078947` success 09:05:39Z pada `2ca93ce`.
+- Issue #167 dibuka (label `verification-finding`): rilis v1.47.0 termutasi sync pasca-bump 1.47.1; saran ikat allowlist ke versi tag (`--version`/checkout tag), bersihkan `release-notes-v1.47.1.md` + pulihkan 52 pendamping dari tag `4be2958`, cek pasca-sync jumlah aset/versi == tag. 0 PR terbuka; 4 issue terbuka (#167, #165, #163, #144). Audit §192.
+
 ## Unreleased — run reviewer: tanpa PR merged baru sejak #166, gate penuh `73f9a1d` 297/297 + `VERIFY_OK`, rilis `v1.47.0-deterministic` jadi 61 aset / 53 pendamping (RC notes v1.47.1 ikut terunggah) — 2027-01-02 16:10 WIB / 09:10 UTC reviewer HOME-6
 
 - **PR merged baru**: tidak ada sejak **#166** (`b4c6e68`, 2027-01-02T08:45:44Z); `gh pr list --state open` → `[]`; issue terbuka #165, #163, #144; rilis latest tetap `v1.47.0-deterministic`, tag `v1.47.1*` belum ada.

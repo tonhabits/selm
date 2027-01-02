@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Refresh benchmarks/rust/rust-validation.{json,md} from the render JSON/PNG evidence.
 
-Preserves the existing validation sections (cargo test, nano parity, exports, glTF, round-trip,
-DWG coverage, GUI) and recomputes the render table, env-map/orbit evidence and autopilot status.
+Historical mode (default) preserves version/generatedAt/title/autopilot so existing evidence is
+never relabeled as a fresh run. Pass --native after a real native validation run to refresh
+version/generatedAt/title; local autopilot files are never read implicitly (use --autopilot-json).
 """
+import argparse
 import json
 import os
 import re
@@ -20,8 +22,6 @@ RENDERS = BENCH / "renders"
 JSON_PATH = BENCH / "rust-validation.json"
 MD_PATH = BENCH / "rust-validation.md"
 VERSION = json.loads((DET / "package.json").read_text())["version"]
-AUTOPILOT_STATUS = Path("/data/home/.capy/autoloop/selm/status.json")
-AUTOPILOT_FALLBACK = Path.home() / ".capy" / "work" / "selm-autopilot" / "status.json"
 
 RENDER_NAMES = [
     "demo-exterior-1280x720",
@@ -55,10 +55,27 @@ def png_stats(path: Path):
     }
 
 
-def main():
-    data = json.loads(JSON_PATH.read_text())
-    data["version"] = VERSION
-    data["generatedAt"] = datetime.now(timezone.utc).isoformat()
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description="Refresh SELM Rust validation evidence")
+    ap.add_argument("--native", action="store_true", help="fresh native validation run: update version, generatedAt, and md title")
+    ap.add_argument("--autopilot-json", help="explicit autopilot status JSON for this run (never read implicitly)")
+    ap.add_argument("--json-path", help="override rust-validation.json path")
+    ap.add_argument("--md-path", help="override rust-validation.md path")
+    return ap.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    json_path = Path(args.json_path) if args.json_path else JSON_PATH
+    md_path = Path(args.md_path) if args.md_path else MD_PATH
+    data = json.loads(json_path.read_text())
+    if args.native:
+        data["version"] = VERSION
+        data["generatedAt"] = datetime.now(timezone.utc).isoformat()
+        data.pop("historical", None)
+        data.pop("note", None)
+    elif data.get("version") != VERSION or data.get("historical") is True:
+        data["historical"] = True
     renders = {}
     for name in RENDER_NAMES:
         png = RENDERS / f"{name}.png"
@@ -142,10 +159,9 @@ def main():
         except Exception:  # noqa: BLE001
             pass
 
-    ap_path = AUTOPILOT_STATUS if AUTOPILOT_STATUS.exists() else AUTOPILOT_FALLBACK
-    if ap_path.exists():
+    if args.autopilot_json:
         try:
-            st = json.loads(ap_path.read_text())
+            st = json.loads(Path(args.autopilot_json).read_text())
             if "verify_rc" in st:
                 data["autopilot"] = {
                     "script": "scripts/instabox-autoloop.sh (systemd user timer selm-autoloop.timer)",
@@ -168,13 +184,17 @@ def main():
                     "diskFreeGb": st.get("diskFreeGb"),
                     "jobsRun": st.get("jobsRun"),
                 }
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001
+            print(f"warning: --autopilot-json unreadable: {e}", file=sys.stderr)
+    elif args.native:
+        data.pop("autopilot", None)
 
-    JSON_PATH.write_text(json.dumps(data, indent=2) + "\n")
+    json_path.write_text(json.dumps(data, indent=2) + "\n")
 
-    md = MD_PATH.read_text()
-    md = re.sub(r"^# SELM Deterministic — Rust Engine Validation \(v[^)]+\)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})", md, count=1, flags=re.M)
+    md = md_path.read_text()
+    if args.native:
+        md = re.sub(r"^# SELM Deterministic — Rust Engine Validation \(v[^)]+\)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})", md, count=1, flags=re.M)
+        md = re.sub(r"^Engine: .*$", "Engine: `selm-rs` / `selm-gui` release build (Rust 1.99.0, `--release`, stripped). All numbers below are from the release binaries in this run.", md, count=1, flags=re.M)
     md = md.replace("solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render.", "solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render, post::stats black/white/mid luminance statistics.")
     header = "| Render | Resolution | SPP | Bounces | Triangles | Materials | Threads | Time | ms/spp | Mean lum | Std lum | Unique colors | Non-blank |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|\n"
     rows = []
@@ -254,6 +274,8 @@ def main():
             )
             md = _re.sub(r"- Local autopilot \(`scripts/selm-autopilot\.mjs`\):.*", ap_line, md)
             md = _re.sub(r"- Local autoloop \(`[^`]+`\):.*", ap_line, md)
+        else:
+            md = _re.sub(r"\n- Local auto(?:loop|pilot) [^\n]*", "", md)
     if "### Critic loop render (1.5.0)" not in md:
         md = md.replace(marker, extra2 + marker, 1)
     import re as _re2
@@ -273,8 +295,9 @@ def main():
         md = md[:start] + extra3.lstrip("\n") + md[end:]
     else:
         md = md.replace(marker, extra3 + marker, 1)
-    MD_PATH.write_text(md)
-    print(f"updated {JSON_PATH.name} and {MD_PATH.name}: {len(renders)} renders, orbit={'orbit' in data}, autopilot={'autopilot' in data}")
+    md_path.write_text(md)
+    mode = "native" if args.native else "historical"
+    print(f"updated {json_path.name} and {md_path.name}: mode={mode} version={data.get('version')} {len(renders)} renders, orbit={'orbit' in data}, autopilot={'autopilot' in data}")
 
 
 if __name__ == "__main__":

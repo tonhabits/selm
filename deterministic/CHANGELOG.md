@@ -1,3 +1,8 @@
+## Unreleased — hardening generator evidence Rust (issue #170, siklus 14 increment 1) — 2027-01-02
+
+- `scripts/gen-rust-validation.py`: mode historis default preservasi `version`/`generatedAt`/judul/autopilot; `--native` untuk run native sungguhan; tanpa pembacaan file lokal autopilot (hanya `--autopilot-json` eksplisit); `--json-path`/`--md-path`.
+- Tes baru `tests/rust-validation-generator.test.js` 2/2; deterministic 64/64; docs/roadmap/loop-notes sinkron; sisa regenerasi angka native + sync 60 aset (#170).
+
 ## Unreleased — konfirmasi independen issue #175 (13 rilis manifest v1.11.0–v1.23.0 tanpa `.sha256`): spot-check 4 tag 0 `.sha256` + batas v1.24.0/v1.25.0 4 `.sha256`, manifest 42 versi stable tag tertua v1.11.0, v1.9.0 0 aset; label `verification-finding` ditambahkan + komentar; sync run `53322070119` di `290ed08` 60 aset 52/52 == main — 2027-01-02 23:15 WIB / 16:15 UTC reviewer HOME-6
 
 - **Konfirmasi #175**: `gh release view` per tag → `v1.11.0` 51 aset 0 `.sha256`; `v1.12.0`/`v1.17.0`/`v1.23.0` 55 aset 0 `.sha256` (tar+zip ada); `v1.24.0`/`v1.25.0` 60 aset **4** `.sha256`; manifest `versions` 42 entri semua stable, tag tertua `v1.11.0-deterministic`; `v1.9.0-deterministic` 0 aset.

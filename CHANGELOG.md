@@ -1,3 +1,10 @@
+## Unreleased — hardening generator evidence Rust (issue #170, siklus 14 increment 1) — 2027-01-02
+
+- **Kejujuran evidence Rust:** `deterministic/scripts/gen-rust-validation.py` kini mode default **historis** (mempertahankan `version`/`generatedAt`/judul/autopilot sehingga data 2026-12-29 tidak dilabeli ulang); `--native` hanya untuk run native sungguhan (update versi/generatedAt/judul + baris "release binaries in this run", buang autopilot lama); tidak lagi membaca file lokal `~/.capy/autoloop/selm/status.json`/`~/.capy/work/selm-autopilot/status.json` — autopilot hanya dari `--autopilot-json` eksplisit; tambah `--json-path`/`--md-path`.
+- **Tes:** `deterministic/tests/rust-validation-generator.test.js` **2/2** (historical preservasi metadata + tanpa path lokal; native refresh metadata + autopilot eksplisit); deterministic **64/64**.
+- **Docs:** roadmap root+det siklus 14, `deterministic/docs/loop-notes.md`, CHANGELOG root+det.
+- **Jujur:** regenerasi angka native `rust-validation.{json,md}` + sync 60 aset tetap sisa issue #170 (increment 2).
+
 ## Unreleased — konfirmasi independen issue #175 (13 rilis manifest v1.11.0–v1.23.0 tanpa `.sha256`): spot-check 4 tag 0 `.sha256` + batas v1.24.0/v1.25.0 4 `.sha256`, manifest 42 versi stable tag tertua v1.11.0, v1.9.0 0 aset; label `verification-finding` ditambahkan + komentar; sync run `53322070119` di `290ed08` 60 aset 52/52 == main — 2027-01-02 23:15 WIB / 16:15 UTC reviewer HOME-6
 
 - **Konfirmasi #175**: `gh release view` per tag → `v1.11.0` 51 aset 0 `.sha256`; `v1.12.0`/`v1.17.0`/`v1.23.0` 55 aset 0 `.sha256` (tar+zip ada); `v1.24.0`/`v1.25.0` 60 aset **4** `.sha256`; manifest `versions` 42 entri semua stable, tag tertua `v1.11.0-deterministic`; `v1.9.0-deterministic` 0 aset.

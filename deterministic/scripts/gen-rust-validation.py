@@ -2,10 +2,12 @@
 """Refresh benchmarks/rust/rust-validation.{json,md} from the render JSON/PNG evidence.
 
 Historical mode (default) preserves version/generatedAt/title/autopilot so existing evidence is
-never relabeled as a fresh run. Pass --native after a real native validation run to refresh
-version/generatedAt/title; local autopilot files are never read implicitly (use --autopilot-json).
+never relabeled as a fresh run. Pass --native together with --native-evidence (cargo test result +
+sha256 of freshly built selm-rs/selm-gui + builtAt) after a real native validation run; local
+autopilot files are never read implicitly (use --autopilot-json).
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -58,10 +60,69 @@ def png_stats(path: Path):
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="Refresh SELM Rust validation evidence")
     ap.add_argument("--native", action="store_true", help="fresh native validation run: update version, generatedAt, and md title")
+    ap.add_argument("--native-evidence", help="JSON proof of the native run: builtAt, selmRsSha256, selmGuiSha256, cargoTest")
+    ap.add_argument("--binary-dir", help="directory containing selm-rs and selm-gui (default deterministic/rust/target/release)")
     ap.add_argument("--autopilot-json", help="explicit autopilot status JSON for this run (never read implicitly)")
     ap.add_argument("--json-path", help="override rust-validation.json path")
     ap.add_argument("--md-path", help="override rust-validation.md path")
     return ap.parse_args(argv)
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def head_commit_epoch() -> int | None:
+    try:
+        out = subprocess.check_output(["git", "-C", str(DET), "log", "-1", "--format=%ct"], text=True, stderr=subprocess.DEVNULL).strip()
+        return int(out) if out else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def load_native_evidence(args):
+    if not args.native_evidence:
+        raise SystemExit("refusing --native: --native-evidence JSON is required (builtAt + selmRsSha256 + selmGuiSha256 + cargoTest)")
+    ev_path = Path(args.native_evidence)
+    if not ev_path.exists():
+        raise SystemExit(f"refusing --native: native evidence file not found: {ev_path}")
+    try:
+        ev = json.loads(ev_path.read_text())
+    except Exception as e:  # noqa: BLE001
+        raise SystemExit(f"refusing --native: native evidence is not valid JSON: {e}")
+    for key in ("builtAt", "selmRsSha256", "selmGuiSha256", "cargoTest"):
+        if key not in ev:
+            raise SystemExit(f"refusing --native: native evidence missing {key}")
+    if not isinstance(ev.get("cargoTest"), dict) or ev["cargoTest"].get("ok") is not True:
+        raise SystemExit("refusing --native: native evidence cargoTest.ok must be true")
+    try:
+        built_dt = datetime.fromisoformat(str(ev["builtAt"]).replace("Z", "+00:00"))
+        if built_dt.tzinfo is None:
+            built_dt = built_dt.replace(tzinfo=timezone.utc)
+    except Exception as e:  # noqa: BLE001
+        raise SystemExit(f"refusing --native: invalid builtAt timestamp: {e}")
+    head_epoch = head_commit_epoch()
+    if head_epoch is not None and built_dt.timestamp() < head_epoch:
+        raise SystemExit(f"refusing --native: build {ev['builtAt']} is older than HEAD commit {datetime.fromtimestamp(head_epoch, timezone.utc).isoformat()}")
+    binary_dir = Path(args.binary_dir) if args.binary_dir else DET / "rust" / "target" / "release"
+    for name, key in (("selm-rs", "selmRsSha256"), ("selm-gui", "selmGuiSha256")):
+        bin_path = binary_dir / name
+        if not bin_path.exists():
+            raise SystemExit(f"refusing --native: release binary missing: {bin_path}")
+        actual = sha256_file(bin_path)
+        if actual != ev[key]:
+            raise SystemExit(f"refusing --native: {name} sha256 {actual} != evidence {ev[key]}")
+    return {
+        "evidenceSha256": sha256_file(ev_path),
+        "builtAt": ev["builtAt"],
+        "selmRsSha256": ev["selmRsSha256"],
+        "selmGuiSha256": ev["selmGuiSha256"],
+        "cargoTest": ev["cargoTest"],
+    }
 
 
 def main(argv=None):
@@ -69,11 +130,14 @@ def main(argv=None):
     json_path = Path(args.json_path) if args.json_path else JSON_PATH
     md_path = Path(args.md_path) if args.md_path else MD_PATH
     data = json.loads(json_path.read_text())
+    native_evidence = load_native_evidence(args) if args.native else None
     if args.native:
         data["version"] = VERSION
         data["generatedAt"] = datetime.now(timezone.utc).isoformat()
         data.pop("historical", None)
         data.pop("note", None)
+        data["cargoTest"] = native_evidence["cargoTest"]
+        data["nativeEvidence"] = native_evidence
     elif data.get("version") != VERSION or data.get("historical") is True:
         data["historical"] = True
     renders = {}

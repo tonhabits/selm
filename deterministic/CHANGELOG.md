@@ -1,3 +1,9 @@
+## Unreleased — guard `--native` wajib bukti build native (issue #170, siklus 14 increment 2) — 2027-01-03
+
+- `scripts/gen-rust-validation.py`: `--native` wajib `--native-evidence` (builtAt + sha256 `selm-rs`/`selm-gui` + `cargoTest.ok`), cek binary ada + sha cocok + build >= HEAD, simpan `nativeEvidence`, ganti `cargoTest`; `--binary-dir`.
+- `scripts/verify-evidence.py`: non-historis wajib `nativeEvidence` valid; historis tetap `EVIDENCE_WARN`.
+- Tes `tests/rust-validation-generator.test.js` 3/3; deterministic 65/65; sisa build native sungguhan + regenerasi + sync 60 aset.
+
 ## Unreleased — probe mandiri `gen-rust-validation.py --native` tanpa build native (14db2b2): `version 1.47.2` + `generatedAt` baru + `historical` dihapus + md "release binaries in this run" padahal `cargoTest`/`nano`/`renders` identik data 2026-12-29 → lolos verify-evidence tanpa WARN; bukti dikomentari di #170; rilis v1.47.2 60 aset 52/52 == main — 2027-01-02 23:45 WIB / 16:45 UTC reviewer HOME-6
 
 - **Probe `--native`** (salinan path override di `/data/home/.capy/work/rv0247/`, berkas repo tidak disentuh): output `mode=native version=1.47.2`; JSON `generatedAt 2027-01-02T17:04:33Z`, `historical`/`note`/`autopilot` dihapus; md `(v1.47.2)` + "All numbers below are from the release binaries in this run." — padahal `cargoTest` (`passed 17`), `nano`, sampel `renders` (`time_ms 108189`) identik data 2026-12-29. `verify-evidence.py` akan lolos tanpa `EVIDENCE_WARN` → `--native` self-attested.

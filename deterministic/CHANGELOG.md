@@ -1,3 +1,10 @@
+## Unreleased — run reviewer HOME-6: tanpa PR merged baru sejak #162, gate penuh main `bf3ad74` (296/296 + 62/62 `VERIFY_OK`), drift sync 1/52 + #152/#144 masih berulang — 2027-01-02 14:00 WIB / 07:00 UTC
+
+- **PR merged baru**: tidak ada sejak #162 (`0bb0cbe`, 06:10:29Z); 0 PR terbuka; 3 issue terbuka (#163, #152, #144); rilis latest tetap `v1.47.0-deterministic`.
+- **Gate penuh di `bf3ad74`**: root `npm test` **296/296 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo** (103,8 dtk); `verify.sh` deterministic **62/62** `VERIFY_OK` (`web: SELM Deterministic 1.47.0`, `EVIDENCE_OK version=1.47.0 renders=10 gui=22 dwg=31/37`); `release-assets --check` `RELEASE_ASSETS_OK count=52`. Tidak ada regresi.
+- **Drift sync**: rilis `v1.47.0-deterministic` vs main `bf3ad74` → body==notes True (12.608 char), 60 aset, 51/52 digest pendamping match, 1 mismatch `CHANGELOG.md` (akibat commit reviewer `bf3ad74`) → di-sync ulang setelah commit ini.
+- **Issue #152 masih berulang** di `bf3ad74`: `selm.house.layout {w:10000,d:8000,bedrooms:2}` → `selm.export.json` dua run segar = 72.753 B, `equal false`, `equalAfterStrip true` (meta jam `06:56:26.964Z/.971Z` vs `.066Z/.067Z`). **Issue #144** tetap terbuka (arsip rilis tanpa `docs/assets/`). Audit §186. Commit reviewer docs-only.
+
 ## Unreleased — konfirmasi pasca-reviewer rilis v1.47.0 (sync 52/52 pada f844076, body==notes released, manifest releasedAt) + issue #152 masih berulang — 2027-01-02 13:38 WIB / 06:38 UTC reviewer HOME-6
 
 - PR #162 finalisasi rilis sudah diverifikasi run paralel (§184) di `0bb0cbe`; main `f844076` (commit reviewer paralel). Sync pasca-reviewer: workflow `53259306240` success 06:19:27Z pada `f844076`; body rilis == `docs/release-notes/v1.47.0.md` main (12.609 char, True, `Status: **released** ... 2027-01-02T05:49:55Z`), 52/52 digest pendamping == main `f844076`, 60 aset; manifest entri v1.47.0 `releasedAt` `2027-01-02T05:49:55Z` → 0 drift setelah commit reviewer.

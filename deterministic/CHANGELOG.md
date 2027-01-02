@@ -1,3 +1,10 @@
+## Unreleased — feat(onboarding): core state machine + 4 langkah + 5 tes (root 266 → 271/271) — 2027-01-02
+
+- **Siklus 10 increment 1:** `src/core/onboarding.js` — `ONBOARDING_DEFAULTS` beku (`version 1`, `storageKey selm.onboarding.v1`, `totalSteps 4`, `maxStep 3`, demo `selm.house.layout { w: 10000, d: 8000, bedrooms: 2 }`, `stamp 1970-01-01T00:00:00`), `ONBOARDING_STEPS` beku 4 langkah (`demo-house`/`view-plan-3d`/`open-sheets`/`review-takeoff`), `ONBOARDING_HONESTY_NOTES` 3 poin, `normalizeOnboardingState`, `onboardingStart/Next/Prev/Dismiss/Complete/Reset`, `onboardingCurrentStep`, `onboardingSummary`, `onboardingShouldShow` — pure JS deterministik tanpa clock/random/cloud.
+- **Tes:** `tests/onboarding.test.js` 5 tes — defaults/steps/honesty; normalisasi/clamp/tanpa mutasi; transisi start/next/prev/dismiss/complete/reset; currentStep/summary/shouldShow semua status; determinisme lintas proses `spawnSync` + imutabilitas. `node --test tests/onboarding.test.js` **5/5 pass** (0,8 dtk); root `npm test` **271/271 pass, 0 fail, 0 skipped** (122,9 dtk; sebelumnya 266).
+- **Docs:** `docs/onboarding.md` §7 bukti increment 1; CHANGELOG root + deterministic.
+- **Jujur:** belum ada endpoint `GET /api/onboarding`, UI overlay/empty-state, `styles.css`, maupun screenshot/GIF (increment 2–3); tur web UI saja (bukan Rust GUI/video/narasi).
+
 ## Unreleased — verifikasi PR #145 spec onboarding/first-run (docs-only) — 2027-01-02 07:30 WIB / 00:30 UTC reviewer HOME-6
 
 - Verifikasi PR #145 (`docs(spec): onboarding/first-run QUALITY #10`, merge `dd0ada5`, isi `f911c4e`): 6 file +101/−4 docs-only; baseline cocok (`src/core/onboarding.js` & `tests/onboarding.test.js` belum ada, index.html `#btn-palette`+`#plan-view`, `selm.house.layout` 27 elemen wall 17/floor 5/label 5 solids 42 floorAreaM2 80, root 266/266, verify.sh 62/62 `VERIFY_OK`, launcher 8/8, rilis v1.45.0 60 aset); catatan editorial minor §3.2 pertanyaan inline `onboardingPrev` sudah dijawab (non-blocking); tidak ada temuan. Baris verifikasi di `docs/onboarding.md`; audit §160.

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi sumber resmi S7/S8 (Grasshopper BakeContext/ShowEdges/BooleanUnion) + catatan drift sync CHANGELOG — 2027-01-02 10:09 WIB / 03:09 UTC reviewer HOME-6
+
+- Verifikasi klaim `docs/INSIGHTS-cad.md` S7/S8 vs sumber resmi: `developer.rhino3d.com/api/gh2/type/grasshopper2.bake.bakecontext` (BakeObject/BakeTree/FindBakedObjects), `docs.mcneel.com/rhino/9/help/en-us/commands/gh2.htm` (Solver, GH2ShowBakeData/GH2WipeBakeData), post resmi McNeel Discourse *Grasshopper 2.0 alpha new features* (Bake Update + _SelBaked/_G2ShowBakeData/_G2WipeBakeData), `showedges.htm` (naked edge = tidak terhubung edge lain; non-manifold = >2 face), `booleanunion.htm` (Troubleshoot text dots naked edge/interseksi buruk) — **cocok**, catatan minor penulisan garis bawah perintah antar sumber resmi. Catatan drift: main `18650dd` body==notes True (9.556 char), pendamping 51/52 match, 1 mismatch `CHANGELOG.md` (930.522 vs 928.332 B) akibat commit reviewer setelah sync `47bdf3a` → perlu sync ulang setelah docs final. Audit §174.
+
 ## Unreleased — probe tepi kernel loose geometry + catatan pemakaian (satuan mm, overflow bounds, belum di-wire) — 2027-01-02 09:56 WIB / 02:56 UTC reviewer HOME-6
 
 - Gate ulang independen di `47bdf3a`: `tests/geometry-kernel.test.js` 5/5, root **276/276 pass, 0 fail, 0 skipped** (165,1 dtk), `deterministic/scripts/verify.sh` **62/62** `VERIFY_OK`.

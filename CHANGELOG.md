@@ -1,3 +1,7 @@
+## Unreleased — koreksi docs stale setelah increment 1–2 onboarding (QUALITY #10 & roadmap) + review lanjutan PR #147 — 2027-01-02 08:05 WIB / 01:05 UTC reviewer HOME-6
+
+- Review lanjutan PR #147 (merge `d2f1322`): statis `app.js`/`server.js`/`index.html`/`styles.css`/`tests/onboarding.test.js` cocok spec §3–§4, tidak ada temuan kode. Ditemukan docs stale: `docs/QUALITY.md` #10 + target siklus masih status increment 0, `docs/roadmap.md` masih "Increment 1–4 belum dikerjakan", dan daftar target QUALITY duplikat 3/3/4 — dikoreksi docs-only (increment 0–2 selesai, sisa increment 3 hardening+bukti & increment 4 bump/rilis v1.46.0; daftar target dirapikan 1–4). Audit §164.
+
 ## Unreleased — verifikasi PR #147 increment 2 onboarding (endpoint `GET /api/onboarding` + UI overlay/empty-state + wiring `app.js`) — 2027-01-02 07:59 WIB / 00:59 UTC reviewer HOME-6
 
 - **PR #147** (`feat(onboarding): GET /api/onboarding + overlay/empty-state UI + wiring (increment 2)`, merge `d2f1322`, isi `15f5163`/`c2099a1`, 2027-01-02T00:55:03Z): 8 file `+384/−4` — `src/web/server.js` +10, `index.html` +38/−1, `app.js` +238/−2, `styles.css` +31, `tests/onboarding.test.js` +63/−1, `docs/onboarding.md` +2/−1, CHANGELOG root/det +8.

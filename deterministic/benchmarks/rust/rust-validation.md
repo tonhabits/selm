@@ -1,4 +1,4 @@
-# SELM Deterministic — Rust Engine Validation (v1.45.0)
+# SELM Deterministic — Rust Engine Validation (v1.46.0)
 
 Engine: `selm-rs` / `selm-gui` release build (Rust 1.99.0, `--release`, stripped). All numbers below are from the release binaries in this run.
 

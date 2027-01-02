@@ -1,6 +1,6 @@
 # Onboarding / first-run (QUALITY #10) — tur terpandu web UI
 
-Status: **selesai + berbukti visual (increment 0–3, 2027-01-02)** — item QUALITY #10 ✅; sisa increment 4 bump/rilis **v1.46.0**.
+Status: **selesai + berbukti visual + bump 1.46.0 (increment 0–4a, 2027-01-02)** — item QUALITY #10 ✅; sisa increment 4b rilis **v1.46.0-deterministic**.
 
 ## 1. Asal & kondisi saat ini
 
@@ -72,7 +72,7 @@ Status: **selesai + berbukti visual (increment 0–3, 2027-01-02)** — item QUA
 - [x] State machine pure JS + 4 langkah + honesty notes 3 poin; angka/transisi terkunci di tes; input invalid tidak melempar.
 - [x] UI overlay/empty-state/tombol topbar + localStorage fallback memori + Esc + `role="dialog"`/`aria-labelledby`/`aria-live` + `prefers-reduced-motion` + target sentuh ≥44 px; `GET /api/onboarding` read-only tanpa artifact server.
 - [x] Bukti nyata: screenshot overlay langkah 1 + GIF/alur 4 langkah (design → plan/3D → sheets → takeoff) dan empty-state; QUALITY #10 ✅ dengan bukti; docs sinkron.
-- [ ] Bump 1.46.0 + release notes + rilis `v1.46.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip + sync body/pendamping + rilis lama tetap 60 aset.
+- [x] Bump 1.46.0 + release notes (`docs/release-notes/v1.46.0.md`) + verify.sh `VERIFY_OK` (`EVIDENCE_OK version=1.46.0`), launcher 8/8, `RELEASE_ASSETS_OK count=52` (4a); `[ ]` rilis `v1.46.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip + sync body/pendamping + rilis lama tetap 60 aset (4b).
 - [x] Jujur di UI + docs: tur web UI 4 langkah (bukan tur Rust GUI/video/narasi), status lokal browser tanpa akun/cloud/clock, aksi memakai tool/endpoint yang ada, tidak mengubah design/takeoff tanpa aksi user.
 
 ## 7. Angka acuan & bukti implementasi

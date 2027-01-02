@@ -1,3 +1,12 @@
+## Unreleased — run reviewer HOME-6 (run 62): tanpa PR merged baru sejak #178 (main `3bd4a85` docs §220), gate penuh 304/304 + `VERIFY_OK` (deterministic 65/65), `RELEASE_ASSETS_OK count=52`, rilis v1.47.2 60 aset 0/52 drift, probe determinisme lintas zona waktu identik — 2027-01-03 02:55 WIB / 2027-01-02 19:55 UTC reviewer HOME-6
+
+- **PR merged baru**: tidak ada setelah #178 (`7f16dd8`); main `3bd4a85` hanya berisi commit docs §220 run paralel. 0 PR terbuka.
+- **Gate penuh**: root `npm test` **304/304**, deterministic **65/65**, `scripts syntax OK`, `web: SELM Deterministic 1.47.2`, `EVIDENCE_WARN` historis (rust-validation 1.10.0), `EVIDENCE_OK version=1.47.2`, **`VERIFY_OK`**.
+- **Rilis**: `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`; `v1.47.2-deterministic` 60 aset; 52/52 digest pendamping == main `3bd4a85` (0 drift) sebelum commit reviewer; pasca-commit drift 1/52 `CHANGELOG.md` → dispatch `sync-release-assets.yml` `ref=main`.
+- **Probe baru**: determinisme lintas zona waktu pada `buildSchedule`/`renderPlanSVG`/`computeTakeoff` di UTC, Asia/Jakarta, America/New_York, Pacific/Kiritimati → sha256 identik (`d4301445c7a15481`, `0601db8e362fbbdc`, `8bdb9d3ff10ed168`), tidak ada temuan.
+- **Sisa**: #170 (build native + validasi semantik `nativeEvidence`), #144 (`docs/assets` tak masuk arsip), #163 (backlog boolean/offset).
+- **Jujur**: commit docs-only (audit §221, CHANGELOG root & deterministic); tanpa perubahan kode, tanpa `cargo build --release`, bukan e2e UI/smoke GUI arsip.
+
 ## Unreleased — operasi reviewer: pulihkan drift pendamping rilis `v1.47.2-deterministic` (1/52 `CHANGELOG.md`) via dispatch `sync-release-assets.yml`; race commit paralel — dispatch `ref=f39bde8` (run 53345524029) menimpa sync `7e3a29c` (run 53345399696), dikoreksi dispatch `ref=main` run `53346184338` success → 60 aset, 52/52 digest == main `7e3a29c`, body==notes — 2027-01-03 02:30 WIB / 2027-01-02 19:30 UTC reviewer HOME-6
 
 - **Drift**: commit reviewer f39bde8 + paralel 7e3a29c menyentuh CHANGELOG → aset pendamping rilis v1.47.2 tertinggal di 497345f (drift 1/52 CHANGELOG.md).

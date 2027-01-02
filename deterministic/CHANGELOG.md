@@ -1,3 +1,10 @@
+## Unreleased — operasi reviewer: pulihkan drift pendamping rilis `v1.47.2-deterministic` (1/52 `CHANGELOG.md`) via dispatch `sync-release-assets.yml`; race commit paralel — dispatch `ref=f39bde8` (run 53345524029) menimpa sync `7e3a29c` (run 53345399696), dikoreksi dispatch `ref=main` run `53346184338` success → 60 aset, 52/52 digest == main `7e3a29c`, body==notes — 2027-01-03 02:30 WIB / 2027-01-02 19:30 UTC reviewer HOME-6
+
+- **Drift**: commit reviewer f39bde8 + paralel 7e3a29c menyentuh CHANGELOG → aset pendamping rilis v1.47.2 tertinggal di 497345f (drift 1/52 CHANGELOG.md).
+- **Dispatch pertama**: `ref=f39bde8` → run 53345524029 success, tetapi main sudah 7e3a29c dan run paralel 53345399696 sudah sync ref=main; run reviewer selesai terakhir dengan ref lebih lama → CHANGELOG kembali ke f39bde8 (drift 1/52 vs 7e3a29c).
+- **Koreksi**: dispatch `ref=main` → run 53346184338 success → diverifikasi 60 aset, 52/52 digest pendamping == main 7e3a29c (0 mismatch), body==notes True. Pelajaran: selalu `ref=main` dan verifikasi ulang setelah run; drift hanya CHANGELOG docs.
+- **Jujur**: commit reviewer docs-only (audit §220, CHANGELOG root & deterministic). 0 PR terbuka; 3 issue terbuka (#170, #163, #144); rilis latest `v1.47.2-deterministic`.
+
 ## Unreleased — run reviewer HOME-6 (run 60): tanpa PR merged baru sejak #178, gate penuh main `f39bde8` 304/304 + `VERIFY_OK` (deterministic 65/65), `RELEASE_ASSETS_OK count=52`, rilis v1.47.2 60 aset, drift 1/52 `CHANGELOG.md` → di-sync 52/52, #170/#163/#144 terbuka — 2027-01-03 02:15 WIB / 2027-01-02 19:15 UTC reviewer HOME-6
 
 - **PR merged baru**: tidak ada setelah #178 (`7f16dd8`); main `f39bde8` hanya berisi commit docs §218 run paralel. 0 PR terbuka.

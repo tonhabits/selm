@@ -1,5 +1,6 @@
 ## Sedang dikerjakan (siklus 13, target 1.47.2) — determinisme sisa jam dinding (issue #165)
-- [x] **Increment 1** `DESIGN_STAMP` untuk `generatedAt` (schedule root+det, takeoff det), `createdAt` share root, tanggal SVG render root+det; `tests/clock-determinism.test.js` 5/5; root 302/302, deterministic 62/62; sisa sheet-review/runtime/orchestrator + bump/rilis 1.47.2.
+- [x] **Increment 1** `DESIGN_STAMP` untuk `generatedAt` (schedule root+det, takeoff det), `createdAt` share root, tanggal SVG render root+det; `tests/clock-determinism.test.js` 5/5; root 302/302, deterministic 62/62.
+- [x] **Increment 2** `sheet-review.updatedAt`, runtime root+det `createdAt`/event `ts`/`capturedAt`/`savedAt`, orchestrator `startedAt`/`endedAt` interval logis `[0,1]` ms, snapshot diff deterministik (id hash + label/at stamp), feedback deterministic (createdAt/id/updatedAt), client copy stamp; `tests/clock-determinism.test.js` 7/7; root 304/304, deterministic 62/62; launcher timestamp metadata instalasi (honesty note); sisa bump/rilis 1.47.2.
 
 ## Sedang dikerjakan (siklus 12, target 1.47.1) — determinisme meta clock (issue #152)
 - [x] **Increment 1** `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"` + id deterministik di `src/core/design-graph.js` + `deterministic/src/core/design-graph.js`, `selm.export.json` via `serializeDesign`, tes `tests/element-id.test.js` 5/5; root `selm.export.json` dua proses segar 72.750 B sha256 `ae8adafc…` identik; PR #164 merge `7dcf070`.

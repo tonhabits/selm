@@ -1,3 +1,10 @@
+## Unreleased — fix determinisme sisa jam dinding issue #165 (siklus 13 increment 2): snapshot diff, feedback, runtime, orchestrator — 2027-01-02
+
+- **Determinisme edisi deterministic:** `deterministic/src/core/diff.js` snapshot id dari hash design (+`seq` opsional), label default `Snapshot 1970-01-01 00:00:00`, `at` `DESIGN_STAMP`; `deterministic/src/core/feedback.js` `createdAt` default stamp (opsi `meta.now` eksplisit tetap), id feedback hash isi, `updatedAt` inbox/item/notes stamp; `deterministic/src/agent/runtime.js` `createdAt`/event `ts`/`savedAt` stamp; `deterministic/src/agent/orchestrator.js` `startedAt`/`endedAt` interval logis `[0, 1]` ms.
+- **Tes:** `tests/clock-determinism.test.js` **7/7** (snapshot/feedback/runtime/orchestrator identik dua direktori segar); root `npm test` **304/304**; deterministic `npm test` **62/62**.
+- **Docs:** `docs/element-id-deterministic.md` §12, `docs/QUALITY.md` #12 bukti, roadmap root+det siklus 13, `deterministic/docs/loop-notes.md`, CHANGELOG root+det.
+- **Jujur:** timestamp/`switchedAt` launcher (`deterministic/src/core/launcher.js`) adalah metadata instalasi lokal, tetap jam dinding; bump/rilis patch `v1.47.2-deterministic` menyusul.
+
 ## Unreleased — audit aset visual README (12/12 rujukan ada, GIF ≤5 MB, MP4/ikon valid) + probe dua proses berjeda 0,5 dtk PR #171 (hash identik; sheet-review.updatedAt beda) + komentar #165 + sync pasca-§199 run `53292337293` di `4758d9e` (60 aset, 52/52 digest == main, body==notes) — 2027-01-02 18:50 WIB / 11:50 UTC reviewer HOME-6
 
 - **Sync pasca-§199**: run `53292337293` completed success di `4758d9e`; `gh release view v1.47.1-deterministic` → **60 aset**, satu-satunya `release-notes-*` = `release-notes-v1.47.1.md`; **52/52 digest pendamping == sha256 main `4758d9e`** (0 mismatch); body == `docs/release-notes/v1.47.1.md` (4.056 char, True).

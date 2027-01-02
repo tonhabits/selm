@@ -1,6 +1,9 @@
 import { planFromText } from "./planner.js";
 import { verifyDesign } from "../core/verify.js";
-import { designSummary } from "../core/design-graph.js";
+import { designSummary, DESIGN_STAMP } from "../core/design-graph.js";
+
+const TASK_START = Date.parse(DESIGN_STAMP);
+const TASK_END = TASK_START + 1;
 
 function compactResult(res) {
   if (!res || typeof res !== "object") return res;
@@ -41,14 +44,14 @@ export async function executePlan(plan, runtime, { concurrency = 4, onEvent = nu
         if (!deps.every((d) => completed.has(d))) continue;
         if (active >= concurrency) break;
         t.status = "running";
-        t.startedAt = Date.now();
+        t.startedAt = TASK_START;
         active++;
         emit({ type: "task:start", task: { id: t.id, tool: t.tool, label: t.label, dependsOn: deps, startedAt: t.startedAt } });
         Promise.resolve()
           .then(() => runtime.runTool(t.tool, t.args || {}))
           .then((res) => {
             t.status = "done";
-            t.endedAt = Date.now();
+            t.endedAt = TASK_END;
             t.result = res;
             completed.add(t.id);
             active--;
@@ -57,7 +60,7 @@ export async function executePlan(plan, runtime, { concurrency = 4, onEvent = nu
           })
           .catch((err) => {
             t.status = "error";
-            t.endedAt = Date.now();
+            t.endedAt = TASK_END;
             t.error = String(err?.message || err);
             completed.add(t.id);
             active--;

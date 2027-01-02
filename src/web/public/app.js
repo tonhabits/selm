@@ -4155,7 +4155,7 @@ async function deleteShare(id) {
 function saveCopy() {
   const payload = {
     project: state.data?.project || "SELM Project",
-    savedAt: new Date().toISOString(),
+    savedAt: "1970-01-01T00:00:00.000Z",
     params: state.params,
     rates: state.rates,
     onCosts: state.onCosts,
@@ -4165,7 +4165,7 @@ function saveCopy() {
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `selm-5d-copy-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = "selm-5d-copy-1970-01-01.json";
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -4477,7 +4477,7 @@ async function refreshState() {
     state.baseline = data.baseline;
   } else if (!state.baseline && data.schedule?.elements?.length) {
     state.baseline = {
-      capturedAt: new Date().toISOString(),
+      capturedAt: "1970-01-01T00:00:00.000Z",
       startDate: data.schedule.startDate,
       durationDays: data.schedule.durationDays,
       totalCost: data.schedule.totalCost,

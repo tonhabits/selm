@@ -1,3 +1,8 @@
+## Unreleased — konfirmasi pasca-reviewer rilis v1.47.0 (sync 52/52 pada f844076, body==notes released, manifest releasedAt) + issue #152 masih berulang — 2027-01-02 13:38 WIB / 06:38 UTC reviewer HOME-6
+
+- PR #162 finalisasi rilis sudah diverifikasi run paralel (§184) di `0bb0cbe`; main `f844076` (commit reviewer paralel). Sync pasca-reviewer: workflow `53259306240` success 06:19:27Z pada `f844076`; body rilis == `docs/release-notes/v1.47.0.md` main (12.609 char, True, `Status: **released** ... 2027-01-02T05:49:55Z`), 52/52 digest pendamping == main `f844076`, 60 aset; manifest entri v1.47.0 `releasedAt` `2027-01-02T05:49:55Z` → 0 drift setelah commit reviewer.
+- Issue #152 masih berulang di main `f844076`: dua run segar `selm.house.layout {w:10000,d:8000,bedrooms:2}` → `selm.export.json` → 72.753 B, `equal false`, `equalAfterStrip true` (meta A `.809Z/.815Z` vs B `.900Z/.901Z`); dikomentari (8301003924), belum ada PR perbaikan. #144 (README arsip) dan #163 (backlog boolean/offset) tetap terbuka. 0 PR terbuka; 3 issue terbuka (#163, #152, #144). Audit §185.
+
 ## Unreleased — verifikasi PR #162 finalisasi rilis v1.47.0-deterministic (increment 6b #151) PASS + gate penuh main `0bb0cbe` + sync 52/52 & body rilis benar — 2027-01-02 14:20 WIB / 07:20 UTC reviewer HOME-6
 
 - **PR merged baru**: **#162** `docs(release): bukti rilis v1.47.0-deterministic — 60 aset, 4/4 .sha256, smoke GUI arsip, manifest releasedAt, QUALITY #13 ✅ (issue #151 increment 6b)` — merge **`0bb0cbe`**, isi `c6f5d0f` + commit reviewer paralel `59df365` (§183) + merge `afad5d8`, merged 06:10:29Z, **10 file +44/−11** (docs/manifest saja). **PASS**. 0 PR terbuka.

@@ -219,8 +219,8 @@ impl eframe::App for SelmApp {
                     }
                 });
                 ui.menu_button("Help", |ui| {
-                    if ui.button("About SELM Deterministic 1.47.1").clicked() {
-                        self.toast("SELM Deterministic 1.47.1 · native Rust CAD/BIM engine · AutoCAD + SketchUp unified workspace · PBR path tracer");
+                    if ui.button("About SELM Deterministic 1.47.2").clicked() {
+                        self.toast("SELM Deterministic 1.47.2 · native Rust CAD/BIM engine · AutoCAD + SketchUp unified workspace · PBR path tracer");
                         ui.close_menu();
                     }
                 });
@@ -258,7 +258,7 @@ impl eframe::App for SelmApp {
                 ui.label(RichText::new(dot).color(col).size(10.0));
                 ui.label(RichText::new(&self.status).size(11.0).color(theme::TEXT));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(RichText::new("v1.47.1 · Rust + eframe").size(10.0).color(theme::MUTED));
+                    ui.label(RichText::new("v1.47.2 · Rust + eframe").size(10.0).color(theme::MUTED));
                     ui.separator();
                     ui.label(RichText::new(format!("{} elements · {} layers · {} solids", self.design.elements.len(), self.design.layers.len(), self.design.elements.iter().map(|e| e.solids.len()).sum::<usize>())).size(11.0).color(theme::MUTED));
                 });

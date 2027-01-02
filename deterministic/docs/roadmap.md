@@ -1,5 +1,10 @@
 ## Sedang dikerjakan (siklus 13, target 1.47.2) — determinisme sisa jam dinding (issue #165)
 - [x] **Increment 1** `DESIGN_STAMP` untuk `generatedAt` (schedule root+det, takeoff det), `createdAt` share root, tanggal SVG render root+det; `tests/clock-determinism.test.js` 5/5; root 302/302, deterministic 62/62.
+- [x] **Increment 2** `sheet-review.updatedAt`, runtime root+det `createdAt`/event `ts`/`capturedAt`/`savedAt`, orchestrator `startedAt`/`endedAt` interval logis `[0,1]` ms, snapshot diff deterministik, feedback deterministic, client copy stamp; `tests/clock-determinism.test.js` 7/7; root 304/304, deterministic 62/62; launcher timestamp metadata instalasi (honesty note).
+- [x] **Increment 3** bump 1.47.2 seragam (package, Cargo.toml/Cargo.lock 6 crate `selm-*`, CLI/MCP/web/recovery/GUI, launcher manifest latest 1.47.2 + entry baru, launcher-docs, tests launcher/deterministic, export-all) + `docs/release-notes/v1.47.2.md` + README/docs sinkron + `rust-validation` ditandai historis (`historical: true`, issue #170) + `verify-evidence.py` WARN untuk data historis; verifikasi bump launcher 8/8 + deterministic 62/62 + `verify.sh` `VERIFY_OK` (`EVIDENCE_OK version=1.47.2`) + `RELEASE_ASSETS_OK count=52`; sisa rilis `v1.47.2-deterministic` + tutup #165.
+
+## Sedang dikerjakan (siklus 13, target 1.47.2) — determinisme sisa jam dinding (issue #165)
+- [x] **Increment 1** `DESIGN_STAMP` untuk `generatedAt` (schedule root+det, takeoff det), `createdAt` share root, tanggal SVG render root+det; `tests/clock-determinism.test.js` 5/5; root 302/302, deterministic 62/62.
 - [x] **Increment 2** `sheet-review.updatedAt`, runtime root+det `createdAt`/event `ts`/`capturedAt`/`savedAt`, orchestrator `startedAt`/`endedAt` interval logis `[0,1]` ms, snapshot diff deterministik (id hash + label/at stamp), feedback deterministic (createdAt/id/updatedAt), client copy stamp; `tests/clock-determinism.test.js` 7/7; root 304/304, deterministic 62/62; launcher timestamp metadata instalasi (honesty note); sisa bump/rilis 1.47.2.
 
 ## Sedang dikerjakan (siklus 12, target 1.47.1) — determinisme meta clock (issue #152)

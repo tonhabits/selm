@@ -300,3 +300,9 @@
 
 - `src/core/sheet-review.js` `updatedAt` = `DESIGN_STAMP`; runtime root+det `project.createdAt`/event `ts`/`capturedAt`/`savedAt` = stamp (`ts` = 0); orchestrator root+det `startedAt`/`endedAt` = interval logis `[0,1]` ms; `src/web/public/app.js` `savedAt`/`capturedAt`/nama file copy stamp; `deterministic/src/core/diff.js` snapshot id hash + label/at stamp; `deterministic/src/core/feedback.js` createdAt/id/updatedAt deterministik (opsi `meta.now` eksplisit tetap).
 - `tests/clock-determinism.test.js` **7/7**; root `npm test` **304/304**; deterministic `npm test` **62/62**; launcher timestamp/`switchedAt` metadata instalasi tetap jam dinding (honesty note); sisa bump/rilis patch `v1.47.2-deterministic`.
+
+## Siklus 13 increment 3 — bump 1.47.2 + release notes determinisme #165 (2027-01-02)
+
+- Bump seragam 1.47.2 (package, Cargo 6 crate, CLI/MCP/web/recovery/GUI, launcher manifest latest 1.47.2 + entry placeholder, launcher-docs, tests launcher/deterministic, export-all) + `docs/release-notes/v1.47.2.md` + README/portfolio/rust-app/replacement-matrix/roadmap/CHANGELOG sinkron.
+- `rust-validation.{json,md}` tidak dilabeli ulang saat bump: ditandai `historical: true` data run 2026-12-29 (v1.10.0), `gen-rust-validation.py` ambil versi dari package.json + regex judul, `verify-evidence.py` WARN untuk data historis (issue #170 tetap terbuka untuk regenerasi native).
+- Verifikasi bump: launcher 8/8, deterministic 62/62, `verify.sh` `VERIFY_OK` (`EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`), `RELEASE_ASSETS_OK count=52`; sisa rilis `v1.47.2-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip + sync + tutup #165.

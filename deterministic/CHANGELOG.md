@@ -1,3 +1,9 @@
+## Unreleased — bump 1.47.2 + release notes determinisme #165 (siklus 13 increment 3) — 2027-01-02
+
+- **Bump 1.47.2:** seragam di `package.json`, `Cargo.toml`/`Cargo.lock` 6 crate `selm-*`, CLI/MCP/web/recovery/GUI, `launcher/manifest.json` latest 1.47.2 + entry placeholder, `docs/launcher-docs.json`, `tests/launcher.test.js`, `tests/deterministic.test.js`, `scripts/export-all.mjs`; `docs/release-notes/v1.47.2.md` + README/portfolio/rust-app/replacement-matrix/roadmap sinkron.
+- **Evidence Rust jujur (issue #170 parsial):** `benchmarks/rust/rust-validation.{json,md}` ditandai `historical: true` data run 2026-12-29 (v1.10.0); `scripts/gen-rust-validation.py` ambil versi dari `package.json` + regex judul; `scripts/verify-evidence.py` `EVIDENCE_WARN` untuk data historis. Regenerasi native tetap issue #170.
+- **Verifikasi:** launcher 8/8, deterministic 62/62, `verify.sh` `VERIFY_OK` (`EVIDENCE_OK version=1.47.2`), `RELEASE_ASSETS_OK count=52`; rilis `v1.47.2-deterministic` menyusul increment 4.
+
 ## Unreleased — fix determinisme sisa jam dinding issue #165 (siklus 13 increment 2): snapshot diff, feedback, runtime, orchestrator — 2027-01-02
 
 - **Determinisme edisi deterministic:** `deterministic/src/core/diff.js` snapshot id dari hash design (+`seq` opsional), label default `Snapshot 1970-01-01 00:00:00`, `at` `DESIGN_STAMP`; `deterministic/src/core/feedback.js` `createdAt` default stamp (opsi `meta.now` eksplisit tetap), id feedback hash isi, `updatedAt` inbox/item/notes stamp; `deterministic/src/agent/runtime.js` `createdAt`/event `ts`/`savedAt` stamp; `deterministic/src/agent/orchestrator.js` `startedAt`/`endedAt` interval logis `[0, 1]` ms.

@@ -6,6 +6,7 @@ DWG coverage, GUI) and recomputes the render table, env-map/orbit evidence and a
 """
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -18,7 +19,7 @@ BENCH = DET / "benchmarks" / "rust"
 RENDERS = BENCH / "renders"
 JSON_PATH = BENCH / "rust-validation.json"
 MD_PATH = BENCH / "rust-validation.md"
-VERSION = "1.47.1"
+VERSION = json.loads((DET / "package.json").read_text())["version"]
 AUTOPILOT_STATUS = Path("/data/home/.capy/autoloop/selm/status.json")
 AUTOPILOT_FALLBACK = Path.home() / ".capy" / "work" / "selm-autopilot" / "status.json"
 
@@ -173,11 +174,7 @@ def main():
     JSON_PATH.write_text(json.dumps(data, indent=2) + "\n")
 
     md = MD_PATH.read_text()
-    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.3.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
-    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.4.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
-    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.5.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
-    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.6.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
-    md = md.replace("# SELM Deterministic — Rust Engine Validation (v1.7.0)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})")
+    md = re.sub(r"^# SELM Deterministic — Rust Engine Validation \(v[^)]+\)", f"# SELM Deterministic — Rust Engine Validation (v{VERSION})", md, count=1, flags=re.M)
     md = md.replace("solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render.", "solar position sanity, BVH nearest hit + occlusion, same-seed bit-identical non-blank render, interior render, post::stats black/white/mid luminance statistics.")
     header = "| Render | Resolution | SPP | Bounces | Triangles | Materials | Threads | Time | ms/spp | Mean lum | Std lum | Unique colors | Non-blank |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|\n"
     rows = []

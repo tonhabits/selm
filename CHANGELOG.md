@@ -1,3 +1,11 @@
+## Unreleased — probe `verify-evidence.py` untuk `nativeEvidence` (e251853, PR #177): `builtAt` sampah/1999 dan hash nol (`evidenceSha256`/`selmRsSha256` = 0*64) lolos `EVIDENCE_OK`; `nativeEvidence` hilang & `cargoTest.ok=false` gagal RC=1 → celah validasi semantik dikomentari di #170; rilis v1.47.2 60 aset 52/52 == main — 2027-01-03 01:10 WIB / 2027-01-02 18:10 UTC reviewer HOME-6
+
+- **Probe** (hasil generator `--native` dengan binary palsu di worktree terpisah, berkas repo dipulihkan): A bersih → RC=0 `EVIDENCE_OK version=1.47.2`; B `builtAt "not-a-date"` → RC=0; C `builtAt 1999-01-01` → RC=0; D `evidenceSha256 0*64` → RC=0; E `selmRsSha256 0*64` → RC=0; F `nativeEvidence` dihapus → RC=1 `EVIDENCE_FAIL`; G `cargoTest.ok=false` → RC=1 `EVIDENCE_FAIL`.
+- **Celah**: gate cek keberadaan + regex 64 hex + truthy saja — `builtAt` tak di-parse/dibandingkan HEAD, hash nol diterima dan tak dicocokkan ke digest aset rilis/binary, `nativeEvidence.cargoTest` tak dibandingkan top-level `cargoTest`.
+- **Tindakan**: komentar #170 (8313247776) dengan tabel + saran (parse ISO, tolak hash nol, builtAt >= HEAD, cocokkan cargoTest & digest aset rilis, tes negatif). Issue tetap terbuka.
+- **Rilis & sync**: di main `e251853` rilis `v1.47.2-deterministic` 60 aset, 52/52 digest pendamping == main `e251853` (0 mismatch), body==notes True.
+- **Jujur**: commit reviewer docs-only (audit §216, CHANGELOG root & deterministic). 0 PR terbuka; 4 issue terbuka (#175, #170, #163, #144).
+
 ## Unreleased — verifikasi PR #177 (guard `--native` wajib bukti build native + `verify-evidence` cek `nativeEvidence`, #170 increment 2) PASS: 3 probe negatif ditolak + 1 probe diterima (bukti self-attested), gate penuh main `fd92792` 304/304 + `VERIFY_OK` deterministic 65/65, rilis v1.47.2 60 aset 0/52 drift — 2027-01-03 00:55 WIB / 2027-01-02 17:55 UTC reviewer HOME-6
 
 - **PR #177 merge `fd92792`** (8 file +155/−6) diverifikasi PASS: `gen-rust-validation.py --native` menolak tanpa `--native-evidence`, menolak `builtAt` lebih lama dari HEAD commit, menolak sha256 binary tidak cocok, menyimpan `nativeEvidence`; `verify-evidence.py` gagal (`EVIDENCE_FAIL`) bila non-historis tanpa `nativeEvidence`; tes generator 3/3 → deterministic 65/65.

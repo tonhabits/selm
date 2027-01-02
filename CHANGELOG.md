@@ -1,3 +1,8 @@
+## Unreleased — audit aset visual README arsip rilis v1.45.0: embed media putus (../docs/assets tidak disertakan) → issue #144 — 2027-01-02 12:15 WIB / 05:15 UTC reviewer HOME-6
+
+- Audit arahan visual README tiap rilis: README.md main + README-RELEASE.md arsip OK (visual/audiovisual/animasi/ikon tampil di main). Temuan: README.md di arsip v1.45.0 (tar 14 file, zip 11 file) merujuk ../docs/assets/selm-ui.png, selm-design-to-sheets.gif, selm-turntable.mp4, selm-icon.png yang tidak disertakan → embed putus di arsip. Dibuka issue #144 (verification-finding) untuk builder.
+- Audit arsip rilis lama v1.26–v1.43 sudah ada di section sebelumnya (tidak diulang). 0 PR terbuka; 1 issue terbuka (#144). Audit §159.
+
 ## Unreleased — run reviewer HOME-6 ketigapuluh lima: tanpa PR merged baru (0 PR / 0 issue terbuka), gate penuh main `b9de5e7` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`), screenshot `#m5-planrecognize` tetap belum bisa diambil (chromium headless hang) — 2027-01-02 07:10 WIB / 00:10 UTC reviewer HOME-6
 
 - Tidak ada PR merged baru sejak PR #143 (`32941a3`, sudah PASS di §157); `gh pr list --state open` dan `gh issue list --state open` keduanya kosong. Rilis latest tetap `v1.45.0-deterministic` (published 2027-01-01T23:27:34Z).

@@ -40,6 +40,14 @@ if val_version != version:
     check(val.get("historical") is True, f"rust-validation.json version {val_version} != {version} tanpa historical=true")
     if val.get("historical") is True:
         print(f"EVIDENCE_WARN rust-validation.json version {val_version} != {version} (data run historis; regenerate dengan gen-rust-validation.py pada build native)")
+elif val.get("historical") is not True:
+    ne = val.get("nativeEvidence")
+    check(isinstance(ne, dict), "rust-validation.json non-historis harus punya nativeEvidence (cargoTest + sha256 binary + builtAt)")
+    if isinstance(ne, dict):
+        for key in ("selmRsSha256", "selmGuiSha256", "evidenceSha256"):
+            check(bool(re.fullmatch(r"[0-9a-f]{64}", str(ne.get(key) or ""))), f"nativeEvidence.{key} harus sha256 64 hex")
+        check(bool(ne.get("builtAt")), "nativeEvidence.builtAt wajib ada")
+        check(isinstance(ne.get("cargoTest"), dict) and ne["cargoTest"].get("ok") is True, "nativeEvidence.cargoTest.ok harus true")
 check(val.get("cargoTest", {}).get("ok") is True, "cargoTest not ok in rust-validation.json")
 renders = val.get("renders", {})
 check(len(renders) >= 6, f"expected >= 6 renders, got {len(renders)}")

@@ -316,3 +316,9 @@
 
 - `deterministic/scripts/gen-rust-validation.py`: mode default historis mempertahankan `version`/`generatedAt`/judul/autopilot; `--native` hanya untuk run native (update versi/generatedAt/judul + baris sumber, buang autopilot lama); file lokal `~/.capy/autoloop/selm/status.json` dan `~/.capy/work/selm-autopilot/status.json` tidak pernah dibaca — autopilot hanya lewat `--autopilot-json` eksplisit; opsi `--json-path`/`--md-path`.
 - Tes baru `tests/rust-validation-generator.test.js` 2/2 (historical preservasi metadata; native refresh metadata + autopilot eksplisit; tanpa path lokal); deterministic 64/64; sisa build native + regenerasi angka `rust-validation.{json,md}` + sync 60 aset.
+
+## Siklus 14 increment 2 — guard `--native` wajib bukti build native (issue #170, 2027-01-03)
+
+- `gen-rust-validation.py`: `--native` menolak tanpa `--native-evidence` (JSON `builtAt`, `selmRsSha256`, `selmGuiSha256`, `cargoTest.ok`), memeriksa binary `selm-rs`/`selm-gui` ada dan sha256 cocok, menolak `builtAt` lebih lama dari commit HEAD, mengganti `cargoTest` dari bukti dan menyimpan `nativeEvidence` (`evidenceSha256`, hashes, `builtAt`, `cargoTest`); opsi `--binary-dir` untuk tes.
+- `verify-evidence.py`: non-historis wajib `nativeEvidence` valid (sha256 64 hex `selmRsSha256`/`selmGuiSha256`/`evidenceSha256`, `builtAt`, `cargoTest.ok`).
+- Tes `rust-validation-generator.test.js` 3/3 (negatif tanpa bukti/sha mismatch tidak mengubah file; positif dengan fake binary + bukti); deterministic 65/65; sisa build native sungguhan + regenerasi angka + sync 60 aset.

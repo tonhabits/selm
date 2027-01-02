@@ -1,3 +1,11 @@
+## Unreleased — guard `--native` wajib bukti build native (issue #170, siklus 14 increment 2) — 2027-01-03
+
+- **Kejujuran evidence Rust:** `deterministic/scripts/gen-rust-validation.py` menolak `--native` tanpa `--native-evidence` (JSON berisi `builtAt`, `selmRsSha256`, `selmGuiSha256`, `cargoTest.ok`), memeriksa binary `selm-rs`/`selm-gui` ada dan sha256 cocok, menolak build lebih lama dari commit HEAD, mengganti `cargoTest` dari bukti dan menyimpan `nativeEvidence` (`evidenceSha256`, hashes, `builtAt`, `cargoTest`); tambah `--binary-dir`.
+- **Gate evidence:** `deterministic/scripts/verify-evidence.py` mewajibkan `nativeEvidence` valid (sha256 64 hex `selmRsSha256`/`selmGuiSha256`/`evidenceSha256`, `builtAt`, `cargoTest.ok`) bila `rust-validation.json` non-historis; data historis tetap `EVIDENCE_WARN`.
+- **Tes:** `deterministic/tests/rust-validation-generator.test.js` **3/3** (negatif tanpa bukti & sha mismatch tidak mengubah file; positif dengan fake binary + bukti); deterministic **65/65**.
+- **Docs:** roadmap root+det siklus 14, `deterministic/docs/loop-notes.md`, CHANGELOG root+det.
+- **Jujur:** build native sungguhan + regenerasi angka `rust-validation.{json,md}` + sync 60 aset tetap sisa issue #170 (increment 3).
+
 ## Unreleased — probe mandiri `gen-rust-validation.py --native` tanpa build native (14db2b2): `version 1.47.2` + `generatedAt` baru + `historical` dihapus + md "release binaries in this run" padahal `cargoTest`/`nano`/`renders` identik data 2026-12-29 → lolos verify-evidence tanpa WARN; bukti dikomentari di #170; rilis v1.47.2 60 aset 52/52 == main — 2027-01-02 23:45 WIB / 16:45 UTC reviewer HOME-6
 
 - **Probe `--native`** (salinan path override di `/data/home/.capy/work/rv0247/`, berkas repo tidak disentuh): output `mode=native version=1.47.2`; JSON `generatedAt 2027-01-02T17:04:33Z`, `historical`/`note`/`autopilot` dihapus; md `(v1.47.2)` + "All numbers below are from the release binaries in this run." — padahal `cargoTest` (`passed 17`), `nano`, sampel `renders` (`time_ms 108189`) identik data 2026-12-29. `verify-evidence.py` akan lolos tanpa `EVIDENCE_WARN` → `--native` self-attested.

@@ -1,3 +1,7 @@
+## Unreleased — verifikasi klaim onboarding/first-run COMPETITORS.md vs sumber resmi + koreksi status stale — 2027-01-02 08:19 WIB / 01:19 UTC reviewer HOME-6
+
+- Verifikasi klaim matriks #10 (SketchUp onboarding templates, FreeCAD start page, AutoCAD start tab) vs sumber resmi: `help.sketchup.com/en/sketchup/setting-templates` (Model Templates, last updated Sep 29 2026), `help.autodesk.com` About the Start tab (AutoCAD 2027), `wiki.freecad.org/Release_notes_1.0` (Start page) — cocok, tanpa overclaim. Koreksi status stale `docs/COMPETITORS.md` §2.3 AutoCAD (onboarding masih "increment 0; implementasi increment 1–4 berikutnya") → increment 0–2 selesai (PR #145 `dd0ada5`, PR #146 `81368f0`, PR #147 `d2f1322`; root 271/271), sisa increment 3–4; tambah baris verifikasi. Audit §165.
+
 ## Unreleased — koreksi docs stale setelah increment 1–2 onboarding (QUALITY #10 & roadmap) + review lanjutan PR #147 — 2027-01-02 08:05 WIB / 01:05 UTC reviewer HOME-6
 
 - Review lanjutan PR #147 (merge `d2f1322`): statis `app.js`/`server.js`/`index.html`/`styles.css`/`tests/onboarding.test.js` cocok spec §3–§4, tidak ada temuan kode. Ditemukan docs stale: `docs/QUALITY.md` #10 + target siklus masih status increment 0, `docs/roadmap.md` masih "Increment 1–4 belum dikerjakan", dan daftar target QUALITY duplikat 3/3/4 — dikoreksi docs-only (increment 0–2 selesai, sisa increment 3 hardening+bukti & increment 4 bump/rilis v1.46.0; daftar target dirapikan 1–4). Audit §164.

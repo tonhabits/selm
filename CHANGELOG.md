@@ -1,3 +1,11 @@
+## Unreleased — run reviewer HOME-6 ketigapuluh lima: tanpa PR merged baru (0 PR / 0 issue terbuka), gate penuh main `b9de5e7` (`npm test` 266/266, `verify.sh` 62/62 `VERIFY_OK`), screenshot `#m5-planrecognize` tetap belum bisa diambil (chromium headless hang) — 2027-01-02 07:10 WIB / 00:10 UTC reviewer HOME-6
+
+- Tidak ada PR merged baru sejak PR #143 (`32941a3`, sudah PASS di §157); `gh pr list --state open` dan `gh issue list --state open` keduanya kosong. Rilis latest tetap `v1.45.0-deterministic` (published 2027-01-01T23:27:34Z).
+- Gate penuh di `b9de5e7`: root `npm test` **266/266 pass** (118,6 dtk); `env -u SELM_WEB_PORT bash deterministic/scripts/verify.sh` → deterministic **62/62 pass** (80,3 dtk), `scripts syntax OK`, `web: SELM Deterministic 1.45.0`, `EVIDENCE_OK version=1.45.0 renders=10 gui=22 dwg=31/37`, rust native di-skip, **`VERIFY_OK`**. Tanpa regresi.
+- Probe independen: `CLI --version` = `SELM Deterministic 1.45.0`; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`; `tests/*.test.js` 57 berkas; `launcher/manifest.json` latest 1.45.0 (38 versi) entry 1.45.0 `releasedAt` `2027-01-01T23:27:34Z` (placeholder sudah terisi); root `GET /` 200 / 71.491 B dengan marker `#m5-planrecognize`.
+- Percobaan menutup sisa bukti visual: server web jalan (`GET /` 200) tetapi `chromium --headless=new --screenshot` atas localhost **hang** (90 dtk, tanpa PNG) — keterbatasan environment device yang berulang, bukan defect produk; 0 proses web tersisa setelah cleanup.
+- Tidak ada temuan; 0 issue `verification-finding` dibuka. `/data` 77% (4,7 GiB bebas). Audit §158.
+
 ## Unreleased — verifikasi PR #142/#143 bukti rilis v1.45.0 + finalisasi notes/manifest/body/sync — 2027-01-02 11:35 WIB / 04:35 UTC reviewer HOME-6
 
 - PR #142 (bukti rilis 1.45.0, merge 7a26621) + PR #143 (sync pendamping 52/52 0 mismatch + rilis lama 60 aset, merge 32941a3) terverifikasi PASS; docs-only tanpa kode produksi.

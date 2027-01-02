@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { SelmRuntime } from "../src/agent/runtime.js";
+import { startWebServer } from "../src/web/server.js";
 import {
   ONBOARDING_DEFAULTS,
   ONBOARDING_STEPS,
@@ -124,7 +129,7 @@ test("onboarding: current step, summary, and shouldShow cover all states", () =>
   assert.deepEqual(Object.keys(onboardingSummary(null)).sort(), ["currentId", "done", "shouldShow", "status", "step", "total", "version"]);
 });
 
-test("onboarding: cross-process determinism and state immutability edge cases", () => {
+test("onboarding: cross-process determinism, immutability, and UI/endpoint wiring", async () => {
   const script = `import { normalizeOnboardingState, onboardingStart, onboardingNext, onboardingPrev, onboardingDismiss, onboardingComplete, onboardingReset, onboardingCurrentStep, onboardingSummary, onboardingShouldShow } from "./src/core/onboarding.js"; const out = { norm: [null, {}, {version:2,status:"active",step:2}, {version:1,status:"active",step:99}].map(normalizeOnboardingState), start: onboardingStart(null), n1: onboardingNext(onboardingStart(null)), n3: onboardingNext(onboardingNext(onboardingNext(onboardingStart(null)))), done: onboardingNext(onboardingNext(onboardingNext(onboardingNext(onboardingStart(null))))), prev: onboardingPrev(onboardingComplete(onboardingStart(null))), dismiss: onboardingDismiss({version:1,status:"active",step:2}), reset: onboardingReset(), cur: onboardingCurrentStep({version:1,status:"active",step:3}), sum: onboardingSummary({version:1,status:"dismissed",step:2}), show: [onboardingShouldShow(null), onboardingShouldShow({version:1,status:"done",step:3})] }; console.log(JSON.stringify(out));`;
   const r = spawnSync(process.execPath, ["--input-type=module", "-e", script], { cwd: process.cwd(), encoding: "utf8", timeout: 20000 });
   assert.equal(r.status, 0, r.stderr);
@@ -148,4 +153,61 @@ test("onboarding: cross-process determinism and state immutability edge cases", 
   assert.throws(() => { first.step.title = "mutated"; });
   assert.notEqual(ONBOARDING_STEPS[0].title, "mutated");
   assert.throws(() => { ONBOARDING_STEPS.push({}); });
+
+  const rt = new SelmRuntime({ name: "Onboarding Wiring", dataDir: await mkdtemp(join(tmpdir(), "selm-onboarding-")), sketchupUrl: "http://127.0.0.1:1" });
+  try {
+    const { server, port } = await startWebServer(rt, { port: 0, host: "127.0.0.1" });
+    const base = `http://127.0.0.1:${port}`;
+    try {
+      const res = await fetch(`${base}/api/onboarding`);
+      assert.equal(res.status, 200);
+      const data = await res.json();
+      assert.equal(data.ok, true);
+      assert.deepEqual(data.defaults, JSON.parse(JSON.stringify(ONBOARDING_DEFAULTS)));
+      assert.deepEqual(data.steps, JSON.parse(JSON.stringify(ONBOARDING_STEPS)));
+      assert.deepEqual(data.honestyNotes, [...ONBOARDING_HONESTY_NOTES]);
+      assert.equal(data.steps.length, 4);
+      assert.equal(data.honestyNotes.length, 3);
+      assert.equal(rt.project.artifacts["onboarding"], undefined);
+      const post = await fetch(`${base}/api/onboarding`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      assert.equal(post.status, 404);
+      assert.equal(rt.project.artifacts["onboarding"], undefined);
+
+      const htmlRes = await fetch(`${base}/`);
+      assert.equal(htmlRes.status, 200);
+      const html = await htmlRes.text();
+      for (const id of ["btn-onboarding", "onboarding", "onboarding-title", "onboarding-progress", "onboarding-body", "onboarding-hint", "btn-onboarding-prev", "btn-onboarding-action", "btn-onboarding-next", "btn-onboarding-dismiss", "btn-onboarding-done", "onboarding-honesty", "onboarding-close", "onboarding-empty", "btn-onboarding-empty-start", "btn-onboarding-empty-demo"]) {
+        assert.ok(html.includes(`id="${id}"`), `HTML missing #${id}`);
+      }
+      assert.ok(html.includes('role="dialog"'));
+      assert.ok(html.includes('aria-labelledby="onboarding-title"'));
+      assert.ok(html.includes('aria-live="polite"'));
+
+      const appRes = await fetch(`${base}/app.js`);
+      assert.equal(appRes.status, 200);
+      const app = await appRes.text();
+      for (const fn of ["loadOnboardingData", "onboardingReadState", "onboardingWriteState", "renderOnboarding", "startOnboarding", "nextOnboarding", "prevOnboarding", "dismissOnboarding", "completeOnboarding", "runOnboardingAction", "resetOnboarding", "openOnboardingSheets"]) {
+        assert.ok(app.includes(`function ${fn}(`) || app.includes(`async function ${fn}(`), `app.js missing ${fn}`);
+      }
+      assert.ok(app.includes("localStorage"));
+      assert.ok(app.includes("selm.onboarding.v1"));
+      assert.ok(app.includes("prefers-reduced-motion"));
+
+      const cssRes = await fetch(`${base}/styles.css`);
+      assert.equal(cssRes.status, 200);
+      const css = await cssRes.text();
+      assert.ok(css.includes(".onboarding"));
+      assert.ok(css.includes(".onboarding-empty"));
+      assert.ok(css.includes("prefers-reduced-motion"));
+
+      const coreRes = await fetch(`${base}/core/onboarding.js`);
+      assert.equal(coreRes.status, 200);
+      assert.match(coreRes.headers.get("content-type") || "", /javascript/);
+      assert.ok((await coreRes.text()).includes("ONBOARDING_STEPS"));
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  } finally {
+    await rm(rt.dataDir, { recursive: true, force: true });
+  }
 });

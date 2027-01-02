@@ -27,6 +27,7 @@
       <div class="top-actions">
         <button class="btn ghost icon" id="btn-sidebar" title="Tampilkan / sembunyikan sidebar">◧</button>
         <button class="btn ghost" id="btn-palette" title="Command palette (Ctrl+K)">⌘K</button>
+        <button class="btn ghost" id="btn-onboarding" title="Tur 4 langkah: design → sheets → takeoff">Mulai</button>
         <button class="btn ghost" id="btn-deck" title="Tampilkan / sembunyikan Control Deck">Deck</button>
         <button class="btn ghost" id="btn-verify">Verify</button>
         <button class="btn ghost" id="btn-dxf">Export DXF</button>
@@ -80,7 +81,18 @@
             <span class="phase-chip" data-phase-chip>—</span>
           </div>
           <div class="canvas-wrap">
-            <div id="plan-view" class="svg-host"></div>
+            <div id="plan-view" class="svg-host">
+              <div id="onboarding-empty" class="onboarding-empty hidden" role="status">
+                <div class="oe-kicker">Mulai di sini</div>
+                <h3>Belum ada geometri</h3>
+                <p>Mulai dengan demo house 27 elemen atau ikuti tur 4 langkah: design → Plan/3D → sheets → takeoff.</p>
+                <div class="onboarding-empty-actions">
+                  <button class="btn primary" id="btn-onboarding-empty-start" type="button">Ikuti tur 4 langkah</button>
+                  <button class="btn" id="btn-onboarding-empty-demo" type="button">Muat demo house</button>
+                </div>
+                <p class="hint">Demo house deterministik: 27 elemen, 10 lembar A-001..A-402, takeoff &amp; 5D terisi.</p>
+              </div>
+            </div>
             <div id="concept-view" class="concept-grid hidden"></div>
           </div>
         </section>
@@ -1002,6 +1014,31 @@
       <span id="status-version">deterministic geometry kernel · mm · 4D/5D live</span>
     </footer>
   </div>
+  <section id="onboarding" class="onboarding hidden" role="dialog" aria-modal="false" aria-labelledby="onboarding-title">
+    <div class="onboarding-head">
+      <div>
+        <div class="onboarding-kicker">Tur first-run · web UI</div>
+        <div id="onboarding-progress" class="onboarding-progress" aria-live="polite">Langkah 1/4</div>
+      </div>
+      <button class="onboarding-close" id="onboarding-close" type="button" aria-label="Tutup tur" title="Tutup (Esc)">×</button>
+    </div>
+    <h2 id="onboarding-title">Mulai dari denah contoh</h2>
+    <p id="onboarding-body">Muat demo house 27 elemen sebagai titik awal — atau lewati bila proyek sudah berisi desain.</p>
+    <p id="onboarding-hint" class="onboarding-hint hint">Demo house: 27 elemen, 10 lembar A-001..A-402, takeoff &amp; 5D langsung terisi.</p>
+    <div id="onboarding-actions" class="onboarding-actions">
+      <button class="btn small" id="btn-onboarding-prev" type="button">Kembali</button>
+      <button class="btn primary" id="btn-onboarding-action" type="button">Muat demo house</button>
+      <button class="btn small" id="btn-onboarding-next" type="button">Lanjut</button>
+      <button class="btn primary" id="btn-onboarding-done" type="button">Selesai</button>
+      <button class="btn ghost small" id="btn-onboarding-dismiss" type="button">Lewati tur</button>
+      <button class="btn ghost small" id="btn-onboarding-restart" type="button">Mulai ulang</button>
+    </div>
+    <ul id="onboarding-honesty" class="onboarding-honesty">
+      <li>Tur first-run web UI 4 langkah — bukan tur Rust GUI, video, atau narasi bersuara.</li>
+      <li>Status onboarding tersimpan lokal di browser (localStorage, fallback memori) tanpa akun, cloud, atau clock.</li>
+      <li>Aksi langkah memakai tool/endpoint yang ada dan tidak mengubah design/takeoff tanpa aksi user.</li>
+    </ul>
+  </section>
   <div id="palette" class="palette hidden">
     <div class="palette-box">
       <div class="palette-input-wrap">

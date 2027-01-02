@@ -1,3 +1,9 @@
+## Unreleased — docs(release): catat sync final v1.46.0-deterministic (52/52 0 mismatch, 9 rilis lama 60 aset) — 2027-01-02
+
+- **Sync final pasca-merge PR #150 (`e588f6c`):** `sync-release-assets.yml` (`tag=v1.46.0-deterministic`, `ref=main`, `update_body=true`) run `53234619183` **success** (22s) → **52/52 aset pendamping 0 mismatch**, body exact **9.286 char / 9.368 B**, `CHANGELOG.md` **922.977 B** digest `fc51695bd01bb77aff2aebca8f0e568e02c602cf020fdd6d3f68f7ddf1fab933` == main; 60 aset di rilis v1.46.0.
+- **Rilis lama:** upload `CHANGELOG.md` manual (staging nama `CHANGELOG.md`, `--clobber`) ke 9 rilis v1.45.0–v1.37.0 → semua tetap **60 aset** digest `fc51695bd01b…`.
+- **Docs:** `docs/release-notes/v1.46.0.md` Bukti rilis (sync); `deterministic/README.md` + `deterministic/docs/{loop-notes,portfolio,replacement-matrix,roadmap,rust-app}.md`; `docs/QUALITY.md`; `docs/roadmap.md`; `docs/onboarding.md` §6; `docs/COMPETITORS.md`; CHANGELOG root + deterministic.
+
 ## Unreleased — arahan owner Grasshopper referensi utama: docs/INSIGHTS + QUALITY dilengkapi, audit kernel/loose geometry + determinisme meta jam → issue #151 & #152 — 2027-01-02 09:17 WIB / 02:17 UTC reviewer HOME-6
 
 - Arahan owner 2 Jan 2027 02:13 UTC: Grasshopper referensi konsistensi utama SELM + kernel loose geometry/definisi parametrik. `docs/INSIGHTS-cad.md` +S7 (Grasshopper data structures item/list/tree, GH2 solver/bake, Rhino objects NURBS terbuka/tertutup/trimmed/polysurface) + keputusan 7–8; `docs/QUALITY.md` item #3 🟡 (DSL ✅ vs parametrik Grasshopper belum), #12 🟡 (meta jam), item baru #13 ❌ (kernel loose geometry + definisi parametrik), target prioritas #1–#2, standar Grasshopper.

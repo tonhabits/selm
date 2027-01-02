@@ -311,3 +311,8 @@
 
 - Rilis `v1.47.2-deterministic` terbit **2027-01-02T14:18:44Z** (tag target `dabb443`, workflow `53309502157` success): **60 aset** (8 inti + 52 pendamping), **4/4 `.sha256` lolos** (tar 7.692.780 B `585a1192582b…`, zip 7.302.989 B `3681c45aa3d2…`, `selm-rs` 5.616.752 B `739f55d3dfd8…`, `selm-gui` 10.752.888 B `40b432e8a923…`), tar 23/zip 11, `selm-rs --version` 1.47.2, glibc 2.35, PE GUI=2/CUI=3, 0 VCRUNTIME140, `SMOKE_GUI_OK` (screenshot 347.440 B), manifest `releasedAt` `2027-01-02T14:18:44Z`, release notes released, sync final 52/52 body==notes; QUALITY #12 ✅.
 - Jujur: timestamp/`switchedAt` launcher metadata instalasi lokal tetap jam dinding; design lama tidak dimigrasi; `rust-validation` historis 2026-12-29 (#170); #165 ditutup reviewer; sisa #170/#163/#144.
+
+## Siklus 14 increment 1 — hardening generator evidence Rust (issue #170, 2027-01-02)
+
+- `deterministic/scripts/gen-rust-validation.py`: mode default historis mempertahankan `version`/`generatedAt`/judul/autopilot; `--native` hanya untuk run native (update versi/generatedAt/judul + baris sumber, buang autopilot lama); file lokal `~/.capy/autoloop/selm/status.json` dan `~/.capy/work/selm-autopilot/status.json` tidak pernah dibaca — autopilot hanya lewat `--autopilot-json` eksplisit; opsi `--json-path`/`--md-path`.
+- Tes baru `tests/rust-validation-generator.test.js` 2/2 (historical preservasi metadata; native refresh metadata + autopilot eksplisit; tanpa path lokal); deterministic 64/64; sisa build native + regenerasi angka `rust-validation.{json,md}` + sync 60 aset.

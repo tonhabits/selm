@@ -1,3 +1,6 @@
+## Sedang dikerjakan (siklus 14, target 1.47.3) — kejujuran evidence Rust + regenerasi native (issue #170)
+- [x] **Increment 1** hardening `scripts/gen-rust-validation.py`: mode historis default preservasi `version`/`generatedAt`/judul/autopilot; `--native` untuk run native sungguhan; tanpa pembacaan file lokal autopilot (hanya `--autopilot-json` eksplisit); `--json-path`/`--md-path`; `tests/rust-validation-generator.test.js` 2/2; deterministic 64/64; sisa build native + regenerasi angka + sync 60 aset.
+
 ## Sedang dikerjakan (siklus 13, target 1.47.2) — determinisme sisa jam dinding (issue #165)
 - [x] **Increment 1** `DESIGN_STAMP` untuk `generatedAt` (schedule root+det, takeoff det), `createdAt` share root, tanggal SVG render root+det; `tests/clock-determinism.test.js` 5/5; root 302/302, deterministic 62/62.
 - [x] **Increment 2** `sheet-review.updatedAt`, runtime root+det `createdAt`/event `ts`/`capturedAt`/`savedAt`, orchestrator `startedAt`/`endedAt` interval logis `[0,1]` ms, snapshot diff deterministik, feedback deterministic, client copy stamp; `tests/clock-determinism.test.js` 7/7; root 304/304, deterministic 62/62; launcher timestamp metadata instalasi (honesty note).

@@ -1,3 +1,10 @@
+## Unreleased — hardening generator evidence Rust (issue #170, siklus 14 increment 1) — 2027-01-02
+
+- **Kejujuran evidence Rust:** `deterministic/scripts/gen-rust-validation.py` kini mode default **historis** (mempertahankan `version`/`generatedAt`/judul/autopilot sehingga data 2026-12-29 tidak dilabeli ulang); `--native` hanya untuk run native sungguhan (update versi/generatedAt/judul + baris "release binaries in this run", buang autopilot lama); tidak lagi membaca file lokal `~/.capy/autoloop/selm/status.json`/`~/.capy/work/selm-autopilot/status.json` — autopilot hanya dari `--autopilot-json` eksplisit; tambah `--json-path`/`--md-path`.
+- **Tes:** `deterministic/tests/rust-validation-generator.test.js` **2/2** (historical preservasi metadata + tanpa path lokal; native refresh metadata + autopilot eksplisit); deterministic **64/64**.
+- **Docs:** roadmap root+det siklus 14, `deterministic/docs/loop-notes.md`, CHANGELOG root+det.
+- **Jujur:** regenerasi angka native `rust-validation.{json,md}` + sync 60 aset tetap sisa issue #170 (increment 2).
+
 ## Unreleased — audit klaim `docs/COMPETITORS.md`: harga Rhino 9 cocok dengan sumber resmi McNeel (baru US$995, upgrade US$595 promo US$395 s/d 1-Mar-2027, trial 90 hari); header "Terakhir diperbarui 2027-01-01" stale (file diubah 2027-01-02) → dikoreksi docs-only — 2027-01-02 22:45 WIB / 15:45 UTC reviewer HOME-6
 
 - **Verifikasi web resmi**: `rhino3d.com/en/sales/prices` ("Buy Rhino 9") → New license US$995; Upgrade US$595 promo US$395 ("Promotion ends 1-Mar-2027"); trial 90 hari; permanent license tanpa maintenance — cocok dengan `docs/COMPETITORS.md` §1 + §2.1.

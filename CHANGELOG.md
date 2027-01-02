@@ -1,3 +1,12 @@
+## Unreleased — run reviewer HOME-6 (run 59): verifikasi PR #178 (backfill checksum 13 rilis lama, #175) PASS — 26/26 sidecar `.sha256` cocok digest+nama, 42/42 versi manifest bersidecar, #175 tertutup; gate penuh main `7f16dd8` 304/304 + `VERIFY_OK` deterministic 65/65; rilis v1.47.2 60 aset 0/52 drift — 2027-01-03 02:20 WIB / 2027-01-02 19:20 UTC reviewer HOME-6
+
+- **PR #178 merge `7f16dd8`** (isi `2dfa357`, docs-only 4 file +22, merged 2027-01-02T18:29:03Z) diverifikasi PASS: `docs/launcher.md` §10 + CHANGELOG/loop-notes mencatat backfill 13 rilis v1.11.0–v1.23.0.
+- **Verifikasi mandiri klaim sidecar**: 26/26 `.sha256` diunduh (`gh release download`), format 64-hex + nama file valid, nama == arsip, hash == `digest` aset di GitHub → **0 bad**. Jumlah aset: v1.11.0 **53**, v1.12.0/v1.20.0/v1.23.0 **57**, v1.24.0/v1.47.2 tetap **60** (4 `.sha256`). 42/42 versi manifest kini punya sidecar untuk tiap arsip yang dideklarasikan; 42/42 versi juga punya tar+zip yang benar-benar ada.
+- **Gate penuh di `7f16dd8`**: root `npm test` **304/304**, deterministic **65/65**, `scripts syntax OK`, `web: SELM Deterministic 1.47.2`, `EVIDENCE_WARN rust-validation.json version 1.10.0 != 1.47.2 (data run historis)`, `EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**.
+- **Rilis & drift**: `v1.47.2-deterministic` 60 aset, **52/52 digest pendamping == main `7f16dd8`** (0 mismatch).
+- **Masih terbuka**: #170 (regenerasi native + celah validasi semantik `nativeEvidence` §216), #144 (0 `docs/assets` di 52 pendamping), #163 (backlog boolean/offset). #175 **tertutup**.
+- **Batas jujur**: hanya sidecar yang diunduh & dicocokkan ke digest aset; isi 26 arsip lama tidak diunduh/dihitung ulang. Commit reviewer docs-only (audit §217, CHANGELOG root & deterministic); tanpa `cargo build --release`, bukan browser e2e UI, bukan smoke GUI arsip.
+
 ## Unreleased — backfill checksum 13 rilis lama di manifest (issue #175, 2027-01-03)
 
 - **Rilis lama:** 13 rilis stable yang masih ditawarkan `launcher/manifest.json` (`v1.11.0-deterministic`–`v1.23.0-deterministic`) kini punya sidecar `.sha256` untuk arsip Linux `.tar.gz` dan Windows `.zip` — 26 arsip diunduh, dihitung `sha256sum`, diunggah via `gh release upload --clobber`; `sha256sum -c` lokal + digest aset remote cocok 26/26. Jumlah aset: v1.11.0 51 → **53**, v1.12.0–v1.23.0 55 → **57**; rilis 1.24.0+ tidak berubah.

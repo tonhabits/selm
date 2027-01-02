@@ -117,3 +117,10 @@ Aturan wajib:
 - **Preview + docs in-app**: `GET /api/launcher/docs` (index + isi markdown lokal README/CHANGELOG/docs, menolak path traversal), `GET /api/launcher/preview/<name>` (PNG allowlist lokal `deterministic/benchmarks/rust`), halaman `/launcher` tanpa tautan wajib GitHub; CLI `launcher docs [path]` dan `launcher preview [name]`.
 - **Test & regresi**: root `npm test` **85/85** (termasuk `tests/launcher.test.js` 8/8), deterministic `npm test` **56/56**, `cargo test --workspace` **17/17**, `scripts/verify.sh` VERIFY_OK (dicatat di `COORDINATION.md`).
 - **Catatan jujur**: "server official" SELM adalah server lokal/self-hosted (tidak ada cloud proprietary); launcher memakai manifest lokal `launcher/manifest.json` / `~/.selm/launcher/manifest.json` dan server lokal yang dikonfigurasi; arsip Windows `.zip` dibangun workflow matrix dan diverifikasi daftar isinya, belum dijalankan di Windows nyata.
+
+## 10. Checksum arsip rilis (backfill issue #175, 2027-01-03)
+
+- Semua versi yang masih ditawarkan `launcher/manifest.json` (1.11.0–1.47.2) kini punya sidecar `.sha256` untuk arsip Linux `.tar.gz` dan Windows `.zip`.
+- Backfill 13 rilis lama (`v1.11.0-deterministic`–`v1.23.0-deterministic`): 26 arsip diunduh, dihitung `sha256sum`, diunggah sebagai `<nama-arsip>.sha256` format `hash  nama-file` via `gh release upload --clobber`; verifikasi `sha256sum -c` lokal + digest aset remote cocok untuk 26/26 sidecar.
+- Jumlah aset: v1.11.0 51 → **53**, v1.12.0–v1.23.0 55 → **57**; rilis 1.24.0+ tidak berubah (sudah 4 `.sha256`).
+- Batas jujur: isi arsip lama tidak dibangun ulang/diaudit ulang di backfill ini — hanya checksum integritas unduhan yang ditambahkan.

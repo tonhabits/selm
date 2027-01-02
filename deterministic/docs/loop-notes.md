@@ -322,3 +322,7 @@
 - `gen-rust-validation.py`: `--native` menolak tanpa `--native-evidence` (JSON `builtAt`, `selmRsSha256`, `selmGuiSha256`, `cargoTest.ok`), memeriksa binary `selm-rs`/`selm-gui` ada dan sha256 cocok, menolak `builtAt` lebih lama dari commit HEAD, mengganti `cargoTest` dari bukti dan menyimpan `nativeEvidence` (`evidenceSha256`, hashes, `builtAt`, `cargoTest`); opsi `--binary-dir` untuk tes.
 - `verify-evidence.py`: non-historis wajib `nativeEvidence` valid (sha256 64 hex `selmRsSha256`/`selmGuiSha256`/`evidenceSha256`, `builtAt`, `cargoTest.ok`).
 - Tes `rust-validation-generator.test.js` 3/3 (negatif tanpa bukti/sha mismatch tidak mengubah file; positif dengan fake binary + bukti); deterministic 65/65; sisa build native sungguhan + regenerasi angka + sync 60 aset.
+
+## Backfill checksum rilis lama (issue #175, 2027-01-03)
+
+- 13 rilis stable di manifest (`v1.11.0-deterministic`–`v1.23.0-deterministic`) mendapat sidecar `.sha256` Linux + Windows (26 arsip diunduh, `sha256sum`, upload `--clobber`, verifikasi lokal + digest remote 26/26). Jumlah aset: v1.11.0 53, v1.12–v1.23 57, v1.24.0+ tetap. `docs/launcher.md` §10; batas jujur: hanya checksum, bukan audit ulang isi arsip.

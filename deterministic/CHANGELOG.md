@@ -1,3 +1,8 @@
+## Unreleased — rilis `v1.47.2-deterministic` + QUALITY #12 ✅ (siklus 13 increment 4) — 2027-01-02
+
+- **Rilis `v1.47.2-deterministic`:** tag target `dabb443`, published **2027-01-02T14:18:44Z**, workflow `53309502157` success → **60 aset**, **4/4 `.sha256` lolos**, tar 23/zip 11, `selm-rs --version` 1.47.2, `SMOKE_GUI_OK` (screenshot 347.440 B), manifest `releasedAt` `2027-01-02T14:18:44Z`, sync final 52/52 body==notes; `docs/QUALITY.md` #12 ✅ 2027-01-02; docs rilis sinkron.
+- **Jujur:** launcher timestamp metadata instalasi lokal tetap jam dinding; design lama tidak dimigrasi; `rust-validation` historis 2026-12-29 (#170); #165 ditutup reviewer; sisa #170/#163/#144.
+
 ## Unreleased — uji negatif guard historical `verify-evidence.py` (false/absen → EVIDENCE_FAIL RC=1) + probe `gen-rust-validation.py` (judul v1.47.2 + generatedAt baru + autopilot lokal 1.11.0 dari angka 2026-12-29) → komentar #170, issue tetap terbuka — 2027-01-02 21:10 WIB / 14:10 UTC reviewer HOME-6
 
 - **Uji negatif `verify-evidence.py` di main `5c944ae`**: baseline → `EVIDENCE_WARN` + `EVIDENCE_OK version=1.47.2` RC=0; `historical: false` → `EVIDENCE_FAIL - … tanpa historical=true` RC=1; `historical` dihapus → RC=1. Guard bekerja.

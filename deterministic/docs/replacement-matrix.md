@@ -234,7 +234,7 @@ cargo build --release -p selm-cli -p selm-gui
 
 - **Perubahan:** `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"` untuk `meta.createdAt/updatedAt` di `src/core/design-graph.js` + salinan `deterministic/src/core/design-graph.js`; `selm.export.json` memakai `serializeDesign`; edisi deterministic ikut id deterministik `dsg_0001`/`wall_0001`.
 - **Bukti:** `tests/element-id.test.js` 5/5 (tes baru bytes export JSON identik); root **297/297**; deterministic **62/62**; dua proses segar `selm.house.layout {w:10000,d:8000,bedrooms:2}` → `selm.export.json` **72.750 B** sha256 `ae8adafceabe…` bytes identik; meta stamp `1970-01-01T00:00:00.000Z`. PR #164 merge `7dcf070`.
-- **Jujur:** design lama tidak dimigrasi; permukaan jam dinding lain (tanggal render SVG, `share.createdAt`, `schedule.generatedAt`, `project.createdAt`) belum diaudit — QUALITY #12 tetap 🟡; bump 1.47.1 + release notes selesai (increment 2), rilis `v1.47.1-deterministic` menyusul (increment 3).
+- **Jujur:** design lama tidak dimigrasi; permukaan jam dinding lain (tanggal render SVG, `share.createdAt`, `schedule.generatedAt`, `project.createdAt`) belum diaudit — QUALITY #12 tetap 🟡; bump 1.47.1 + release notes selesai (increment 2); rilis `v1.47.1-deterministic` **terbit 2027-01-02T09:49:24Z** (60 aset + 4/4 `.sha256` + `SMOKE_GUI_OK` + 52/52 sync, increment 3 selesai).
 
 ## 1.47.0 — kernel loose geometry + definisi parametrik + boolean/offset lite (produk utama, issue #151)
 

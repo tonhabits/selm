@@ -6,7 +6,7 @@
       "version": "1.47.1",
       "tag": "v1.47.1-deterministic",
       "channel": "stable",
-      "releasedAt": "2027-01-02T00:00:00Z",
+      "releasedAt": "2027-01-02T09:49:24Z",
       "notes": "## SELM 1.47.1\n\n- **Determinisme meta clock (issue #152)**: `DESIGN_STAMP = \"1970-01-01T00:00:00.000Z\"` untuk `meta.createdAt/updatedAt` di `src/core/design-graph.js` + salinan `deterministic/src/core/design-graph.js`; `selm.export.json` memakai `serializeDesign`; edisi deterministic ikut id deterministik `dsg_0001`/`wall_0001`. Dua runtime segar `selm.house.layout {w:10000,d:8000,bedrooms:2}` → `selm.export.json` **72.750 B** sha256 `ae8adafceabe47939f6e8ee6a0b70073148c633a63a817ad8216e5c00ae3cc9a` bytes identik; `tests/element-id.test.js` 5/5; root **297/297**; deterministic **62/62**. Jujur: design lama tidak dimigrasi; permukaan jam dinding lain (tanggal render SVG, `share.createdAt`, `schedule.generatedAt`, `project.createdAt`) belum diaudit — QUALITY #12 tetap 🟡.",
       "assets": {
         "linux-x86_64": "selm-1.47.1-linux-x86_64.tar.gz",

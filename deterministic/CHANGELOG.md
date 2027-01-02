@@ -1,3 +1,9 @@
+## Unreleased — audit klaim release notes v1.47.0 (413 body besar, CSV header, /api/state padat, urutan kartu UI) + rilis v1.47.0 belum terbit (drift 11/52 wajar) — 2027-01-02 12:45 WIB / 05:45 UTC reviewer HOME-6
+
+- Audit klaim `docs/release-notes/v1.47.0.md` di main `072bdc6` (PR #161 sudah diverifikasi §181): `POST /api/kernel/validate` body > 4 MB → HTTP 413 `{"ok":false,"error":"Body too large (max 4 MB)"}` (http.request & fetch 4,01–4,5 MB); malformed JSON 400; `GET /api/export/loose.csv` 200 `content-disposition: attachment; filename="selm-loose.csv"`, `text/csv; charset=utf-8`, header 16 kolom; `/api/state` menghapus `artifacts["geometry-kernel"]` dan mengekspos `geometryKernel` kompak `{last:"validate", ok:true, hash:"10de0109c859", summary}`; urutan kartu UI `#m5-planrecognize` (565) < `#m5-kernel` (584) < `#m5-pdfjs` (620).
+- Minor non-blocking: fetch/undici body 5 MB tanpa `connection: close` bisa melihat `ECONNRESET` alih-alih 413 (server membalas lebih awal); http.request/curl & fetch ≤4,5 MB menerima 413 normal.
+- Status rilis v1.47.0 belum terbit (tag `v1.47*` kosong, latest `v1.46.0-deterministic`). Pendamping rilis v1.46.0 vs main `072bdc6`: body==notes True (9.556 char), 60 aset, 41/52 match, 11 mismatch (CHANGELOG, docs/scripts versi 1.47.0, `release-notes-v1.47.0.md` missing) — wajar karena bump 1.47.0; sync 52/52 saat rilis v1.47.0 (increment 6b). 0 PR terbuka; 3 issue terbuka (#144, #151, #152). Audit §182.
+
 ## Unreleased — verifikasi PR #161 bump 1.47.0 + release notes (increment 6a issue #151), gate penuh main `b4d0182` — 2027-01-02 13:05 WIB / 06:05 UTC reviewer HOME-6
 
 - **PR merged baru**: #161 `chore(release): bump 1.47.0 + release notes kernel loose geometry/parametrik/boolean (issue #151 increment 6a)` — merge `b4d0182`, isi `c3e9660`, 32 file +150/−44 (docs/versi saja). 0 PR terbuka; 3 issue terbuka (#144, #151, #152).

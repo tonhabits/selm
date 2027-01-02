@@ -1,3 +1,10 @@
+## Unreleased — fix determinisme sisa jam dinding issue #165 (siklus 13 increment 2): snapshot diff, feedback, runtime, orchestrator — 2027-01-02
+
+- **Determinisme edisi deterministic:** `deterministic/src/core/diff.js` snapshot id dari hash design (+`seq` opsional), label default `Snapshot 1970-01-01 00:00:00`, `at` `DESIGN_STAMP`; `deterministic/src/core/feedback.js` `createdAt` default stamp (opsi `meta.now` eksplisit tetap), id feedback hash isi, `updatedAt` inbox/item/notes stamp; `deterministic/src/agent/runtime.js` `createdAt`/event `ts`/`savedAt` stamp; `deterministic/src/agent/orchestrator.js` `startedAt`/`endedAt` interval logis `[0, 1]` ms.
+- **Tes:** `tests/clock-determinism.test.js` **7/7** (snapshot/feedback/runtime/orchestrator identik dua direktori segar); root `npm test` **304/304**; deterministic `npm test` **62/62**.
+- **Docs:** `docs/element-id-deterministic.md` §12, `docs/QUALITY.md` #12 bukti, roadmap root+det siklus 13, `deterministic/docs/loop-notes.md`, CHANGELOG root+det.
+- **Jujur:** timestamp/`switchedAt` launcher (`deterministic/src/core/launcher.js`) adalah metadata instalasi lokal, tetap jam dinding; bump/rilis patch `v1.47.2-deterministic` menyusul.
+
 ## Unreleased — audit klaim kernel loose geometry / parametrik / boolean-offset (QUALITY #13) dengan tes nyata: 5 berkas tes kernel 25/25 pass di `4b8d7ab`, probe independen reproduksi semua angka terkunci (10de0109c859, 98a6dd511e0c, ab867c257595, 5799a42121ab, c2788398aba7, 4e705220418f, 75b17b011f79/6568779fa701); referensi Grasshopper ada di INSIGHTS-cad/QUALITY/COMPETITORS; sync `53294856403` 60 aset 52/52 == main — 2027-01-02 19:10 WIB / 12:10 UTC reviewer HOME-6
 
 - **Tes nyata di `4b8d7ab`**: `node --test tests/geometry-kernel.test.js tests/loose-geometry.test.js tests/parametric-definition.test.js tests/geometry-boolean.test.js tests/geometry-plumbing.test.js` → **25/25 pass, 0 fail** (5,2 dtk).

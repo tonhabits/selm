@@ -1,3 +1,5 @@
+import { DESIGN_STAMP } from "./design-graph.js";
+
 export const SHEET_IDS = ["A-001", "A-101", "A-102", "A-103", "A-201", "A-202", "A-301", "A-302", "A-401", "A-402"];
 
 export const REVIEW_STATUSES = ["pending", "agreed", "cleared"];
@@ -29,7 +31,7 @@ export function setSheetReview(review, id, { status, note } = {}) {
     id,
     status,
     note: note !== undefined ? String(note) : prev.note,
-    updatedAt: new Date().toISOString(),
+    updatedAt: DESIGN_STAMP,
   };
   return next;
 }

@@ -295,3 +295,8 @@
 - Paket kerja: fitur community feedback (form web UI + CLI + API) yang mengirim laporan ke inbox owner.
 - Implementasi: `src/core/feedback.js` (validasi, store atomik `data/feedback/inbox.json`, stats, status+notes, Markdown), rute `POST /api/feedback`, `GET /api/feedback(?format=md)`, `POST /api/feedback/status`, tab **Feedback** di web UI, CLI `feedback add|list|inbox|status`, tes `tests/feedback.test.js` 4/4, dokumen `docs/feedback.md` + README/roadmap/replacement-matrix (cross-link ke `docs/replace-all-matrix.md` milik SELM-2), versi 1.10.0 di JS/MCP/GUI/IFC/Cargo.
 - Verifikasi: `npm test` 54/54 pass; `cargo test --workspace` 14/14 pass; `selm-rs --version` 1.10.0; smoke CLI add/list/inbox tercatat di `/data/tmp/fb-smoke`.
+
+## Siklus 13 increment 2 — determinisme sheet-review/runtime/orchestrator/diff/feedback (issue #165, 2027-01-02)
+
+- `src/core/sheet-review.js` `updatedAt` = `DESIGN_STAMP`; runtime root+det `project.createdAt`/event `ts`/`capturedAt`/`savedAt` = stamp (`ts` = 0); orchestrator root+det `startedAt`/`endedAt` = interval logis `[0,1]` ms; `src/web/public/app.js` `savedAt`/`capturedAt`/nama file copy stamp; `deterministic/src/core/diff.js` snapshot id hash + label/at stamp; `deterministic/src/core/feedback.js` createdAt/id/updatedAt deterministik (opsi `meta.now` eksplisit tetap).
+- `tests/clock-determinism.test.js` **7/7**; root `npm test` **304/304**; deterministic `npm test` **62/62**; launcher timestamp/`switchedAt` metadata instalasi tetap jam dinding (honesty note); sisa bump/rilis patch `v1.47.2-deterministic`.

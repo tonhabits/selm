@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { designSummary } from "./design-graph.js";
+import { designSummary, DESIGN_STAMP } from "./design-graph.js";
 
 function stable(v) {
   if (Array.isArray(v)) return v.map(stable);
@@ -19,12 +19,14 @@ export function designHash(design) {
   return createHash("sha256").update(payload).digest("hex");
 }
 
-export function snapshotDesign(design, label = "") {
+export function snapshotDesign(design, label = "", { seq = 0 } = {}) {
+  const hash = designHash(design);
+  const suffix = seq ? `_${seq}` : "";
   return {
-    id: `snap_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
-    label: label || `Snapshot ${new Date().toISOString().slice(0, 19).replace("T", " ")}`,
-    at: new Date().toISOString(),
-    hash: designHash(design),
+    id: `snap_${hash.slice(0, 12)}${suffix}`,
+    label: label || `Snapshot ${DESIGN_STAMP.slice(0, 19).replace("T", " ")}`,
+    at: DESIGN_STAMP,
+    hash,
     summary: designSummary(design),
     design: JSON.parse(JSON.stringify(design)),
   };

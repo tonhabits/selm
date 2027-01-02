@@ -2,6 +2,8 @@
 // entries land in one JSON inbox the owner can read, filter and export as Markdown.
 import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
+import { DESIGN_STAMP } from "./design-graph.js";
 
 export const FEEDBACK_VERSION = 1;
 export const FEEDBACK_KINDS = ["bug", "idea", "question", "praise"];
@@ -32,9 +34,9 @@ function oneOf(value, allowed, fallback) {
   return allowed.includes(v) ? v : fallback;
 }
 
-function nextId(now) {
-  const rand = Math.random().toString(36).slice(2, 8);
-  return `fb_${now.toString(36)}_${rand}`;
+function nextId(now, parts) {
+  const digest = createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 8);
+  return `fb_${now.toString(36)}_${digest}`;
 }
 
 export function feedbackFile(dataDir) {
@@ -59,9 +61,9 @@ export function createFeedbackEntry(input = {}, meta = {}) {
     }
   }
   if (errors.length) return { ok: false, errors };
-  const now = Number(meta.now) || Date.now();
+  const now = meta.now !== undefined && Number.isFinite(Number(meta.now)) ? Number(meta.now) : Date.parse(DESIGN_STAMP);
   const entry = {
-    id: nextId(now),
+    id: nextId(now, [kind, severity, message, input.contact || "", input.route || "", meta.project || input.project || ""]),
     createdAt: new Date(now).toISOString(),
     status: "new",
     kind,
@@ -91,11 +93,11 @@ async function readInbox(dataDir) {
   }
 }
 
-async function writeInbox(dataDir, doc) {
+async function writeInbox(dataDir, doc, stamp = DESIGN_STAMP) {
   const file = feedbackFile(dataDir);
   await mkdir(join(dataDir, "feedback"), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  await writeFile(tmp, JSON.stringify({ version: FEEDBACK_VERSION, updatedAt: new Date().toISOString(), items: doc.items }, null, 2));
+  await writeFile(tmp, JSON.stringify({ version: FEEDBACK_VERSION, updatedAt: stamp, items: doc.items }, null, 2));
   await rename(tmp, file);
 }
 
@@ -111,7 +113,7 @@ export async function addFeedback(dataDir, input, meta = {}) {
   return serialised(async () => {
     const doc = await readInbox(dataDir);
     doc.items.unshift(made.entry);
-    await writeInbox(dataDir, doc);
+    await writeInbox(dataDir, doc, made.entry.createdAt);
     return { ok: true, entry: made.entry };
   });
 }
@@ -133,7 +135,7 @@ export async function updateFeedbackStatus(dataDir, id, status, note = "") {
     const item = doc.items.find((it) => it.id === id);
     if (!item) return { ok: false, error: `feedback ${id} not found` };
     item.status = next;
-    item.updatedAt = new Date().toISOString();
+    item.updatedAt = DESIGN_STAMP;
     const text = clean(note, FEEDBACK_LIMITS.noteMax);
     if (text) (item.notes ||= []).push({ at: item.updatedAt, text });
     await writeInbox(dataDir, doc);

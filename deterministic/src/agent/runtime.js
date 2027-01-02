@@ -1,6 +1,6 @@
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createDesign, designSummary, serializeDesign, deserializeDesign } from "../core/design-graph.js";
+import { createDesign, designSummary, serializeDesign, deserializeDesign, DESIGN_STAMP } from "../core/design-graph.js";
 import { verifyDesign } from "../core/verify.js";
 import { buildSchedule, DEFAULT_RATES } from "../core/schedule.js";
 import { DEFAULT_PARAMS, buildParametricDesign } from "../core/parametric.js";
@@ -25,7 +25,7 @@ export class SelmRuntime {
       scheduleFingerprint: null,
       params: { ...DEFAULT_PARAMS },
       rates: { ...DEFAULT_RATES },
-      createdAt: new Date().toISOString(),
+      createdAt: DESIGN_STAMP,
     };
     this.listeners = new Set();
     this.tools = new Map();
@@ -50,7 +50,7 @@ export class SelmRuntime {
   }
 
   emit(ev) {
-    const e = { ts: Date.now(), ...ev };
+    const e = { ts: Date.parse(DESIGN_STAMP), ...ev };
     for (const fn of this.listeners) {
       try { fn(e); } catch { /* listener errors are isolated */ }
     }
@@ -156,7 +156,7 @@ export class SelmRuntime {
   }
 
   snapshot(label = "") {
-    const snap = snapshotDesign(this.project.design, label);
+    const snap = snapshotDesign(this.project.design, label, { seq: this.project.versions.length });
     this.project.versions.push(snap);
     if (this.project.versions.length > 30) this.project.versions = this.project.versions.slice(-30);
     this.emit({ type: "version:snapshot", id: snap.id, label: snap.label });
@@ -225,7 +225,7 @@ export class SelmRuntime {
     const payload = {
       name: this.project.name,
       createdAt: this.project.createdAt,
-      savedAt: new Date().toISOString(),
+      savedAt: DESIGN_STAMP,
       design: this.project.design,
       params: this.project.params,
       rates: this.project.rates,

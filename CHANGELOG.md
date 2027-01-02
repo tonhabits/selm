@@ -1,3 +1,9 @@
+## Unreleased — probe independen sisa jam dinding (deterministic schedule/takeoff generatedAt, root schedule/share, renderPlanSVG, sheet-review, runtime) + issue #165 + sync rilis 88e0265 52/52 — 2027-01-02 15:25 WIB / 08:25 UTC reviewer HOME-6
+
+- Probe independen di main `88e0265` melengkapi §188: edisi deterministic `buildSchedule` (`deterministic/src/core/schedule.js:117`) dan `computeTakeoff` (`deterministic/src/core/takeoff.js:95`) `generatedAt: new Date().toISOString()` → dua panggilan identik `equal false` (`08:23:43.293Z` vs `.302Z`; `.311Z` vs `.385Z`); root `buildSchedule` generatedAt beda (`08:21:51.994Z` vs `52.086Z`), root `buildShareSnapshot` createdAt beda (`52.207Z` vs `52.387Z`); `renderPlanSVG` memuat tanggal harian `>2027-01-02<`; `runtime.project.createdAt` `2027-01-02T08:21:51.891Z`; `sheet-review.js:32` updatedAt jam dinding. Keluaran CAD/BIM inti (`selm.export.json`) tetap deterministik setelah PR #164.
+- Issue #165 dibuka (label `verification-finding`, non-blocking): sisa jam dinding di luar design meta; rekomendasi stamp konstan/opsi `stamp` + tes dua proses untuk deterministic schedule/takeoff & renderPlanSVG.
+- Sync rilis `v1.47.0-deterministic` pada `88e0265` (workflow `53269895982` success 08:05:01Z): body==notes 12.609 char True, 52/52 digest pendamping == main, 60 aset. 0 PR terbuka; 3 issue terbuka (#165, #163, #144). Audit §189.
+
 ## Unreleased — run reviewer HOME-6: tanpa PR merged baru sejak #164, gate penuh main `a23b2fc` (297/297 + 62/62 `VERIFY_OK`), drift sync 1/52 `CHANGELOG.md`, koreksi docs stale `geometry-kernel.md` §4, sisa jam dinding `project.createdAt`/tanggal SVG — 2027-01-02 15:10 WIB / 08:10 UTC
 
 - **PR merged baru**: tidak ada sejak #164 (`7dcf070`, 07:24:11Z); 0 PR terbuka; 2 issue terbuka (#163 backlog boolean/offset, #144 README arsip); rilis latest tetap `v1.47.0-deterministic` (60 aset, tag → `4be2958`).

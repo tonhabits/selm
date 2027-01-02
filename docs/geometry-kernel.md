@@ -24,7 +24,7 @@ Modul: [`src/core/geometry-kernel.js`](../src/core/geometry-kernel.js), tes [`te
 
 1. Kernel loose geometry deterministik pure JS — validasi/repair mesh longgar (edge/face/shell tak terikat), **bukan** kernel B-rep/NURBS penuh dan bukan pengganti Rhino/Grasshopper.
 2. Repair hanya operasi aman yang tidak mengarang geometri: buang face invalid/degenerate/duplikat, weld vertex dalam toleransi, buang stray vertex; open shell/non-manifold dilaporkan jujur dan tidak ditutup paksa.
-3. Tanpa clock/random/cloud; hasil hanya bergantung pada input + opsi; **boolean/offset tahan gagal belum ada** (increment berikutnya).
+3. Tanpa clock/random/cloud; hasil hanya bergantung pada input + opsi; **boolean/offset tahan gagal belum ada** (increment berikutnya). *(Catatan reviewer HOME-6 2027-01-02: teks honesty note 3 di `src/core/geometry-kernel.js` masih menyebut boolean/offset belum ada; boolean/offset lite kini tersedia di modul terpisah [`geometry-boolean.md`](geometry-boolean.md) (increment 4, PR #158 merge `4d69056`). Teks kode perlu diperbarui builder; reviewer tidak mengubah kode produksi.)*
 
 ### 2.1 Data model loose mesh
 

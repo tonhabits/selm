@@ -1,6 +1,6 @@
 # Definisi Parametrik SELM — Data Tree, Solver, Bake & Node Curve/Surface/Loose (issue #151 increment 3)
 
-Status: **increment 3 selesai (core definisi parametrik umum)** — 2027-01-02. Item [`QUALITY.md`](QUALITY.md) #13 tetap 🟡 sampai plumbing tool/API/UI + boolean/offset tahan gagal selesai; issue #151 tetap terbuka.
+Status: **increment 3 selesai (core definisi parametrik umum)** — 2027-01-02. Item [`QUALITY.md`](QUALITY.md) #13 tetap 🟡 sampai plumbing tool/API/UI + rilis v1.47.0 selesai (boolean/offset lite increment 4 sudah tersedia di [`geometry-boolean.md`](geometry-boolean.md)); issue #151 tetap terbuka.
 
 Arahan owner 2 Jan 2027 02:13 UTC: Grasshopper adalah referensi konsistensi utama SELM. Setelah kernel loose geometry (increment 1) dan integrasi loose geometry ke design graph (increment 2, [`geometry-kernel.md`](geometry-kernel.md)), increment 3 membangun **definisi parametrik umum milik SELM sendiri**: data tree `item`/`list`/`tree`, solver berurutan deterministik + cache, bake idempoten ke design graph, dan node `curve`/`surface`/`loose`.
 
@@ -89,5 +89,5 @@ Graph demo 6 node / 6 edge: `origin` (vector 0,0,0) → `grid` (rows 2, cols 3, 
 
 - **Bukan runtime Grasshopper/GH2:** tidak membaca/menulis file `.gh`/GH2, tidak mengeksekusi komponen Grasshopper asli; hanya model data tree + solver + bake deterministik milik SELM.
 - **Surface** hanya mesh grid quad terbuka (belum NURBS/B-rep tertutup/trim); **curve** hanya polyline 2D (bukan NURBS curve); **loose** membungkus mesh/polyline/label.
-- Belum ada tool/API/CSV/UI kartu untuk definisi parametrik (plumbing menyusul); belum ada boolean/offset tahan gagal (increment 4 issue #151); meta clock `meta.createdAt/updatedAt` masih issue #152.
-- Rencana berikutnya: (a) plumbing tool/API/CSV/UI kartu definisi parametrik + bake ke design graph; (b) increment 4 boolean/offset tahan gagal; (c) issue #152 determinisme meta/export bytes.
+- Belum ada tool/API/CSV/UI kartu untuk definisi parametrik (plumbing menyusul); boolean/offset lite sudah ada di modul terpisah [`geometry-boolean.md`](geometry-boolean.md) (increment 4, PR #158 merge `4d69056`, temuan weld tolerance issue #159) tetapi belum terintegrasi ke solver/node definisi parametrik; meta clock `meta.createdAt/updatedAt` masih issue #152.
+- Rencana berikutnya: (a) plumbing tool/API/CSV/UI kartu definisi parametrik + bake ke design graph; (b) integrasi boolean/offset lite ke solver/plumbing + perbaikan issue #159 (weld tolerance); (c) issue #152 determinisme meta/export bytes; (d) rilis v1.47.0.

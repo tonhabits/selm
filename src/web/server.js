@@ -32,6 +32,7 @@ import { TRUSS_DEFAULTS, roofFramingSummary, roofFramingToCSV, makeRoofFraming, 
 import { CLIMATE_DEFAULTS, climateSampleOf, climateSummary, sunPath, climateToCSV } from "../core/climate.js";
 import { IDS_RULES, idsCheck, idsSummary, idsToCSV } from "../core/ids-lite.js";
 import { SCHEDULE_LINK_DEFAULTS, SCHEDULE_LINK_HONESTY_NOTES, scheduleLinkSummary, scheduleLinkToCSV, validateScheduleLinks } from "../core/schedule-link.js";
+import { ONBOARDING_DEFAULTS, ONBOARDING_STEPS, ONBOARDING_HONESTY_NOTES } from "../core/onboarding.js";
 import { runAgent } from "../agent/orchestrator.js";
 import { ensureNanoModel } from "../nano/store.js";
 import { generateDSL } from "../nano/generate.js";
@@ -190,6 +191,15 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
 
       if (req.method === "GET" && path === "/api/launcher/data") {
         return sendJson(res, 200, { ok: true, ...dataStatus() });
+      }
+
+      if (req.method === "GET" && path === "/api/onboarding") {
+        return sendJson(res, 200, {
+          ok: true,
+          defaults: ONBOARDING_DEFAULTS,
+          steps: ONBOARDING_STEPS,
+          honestyNotes: ONBOARDING_HONESTY_NOTES,
+        });
       }
 
       if (req.method === "POST" && path.startsWith("/api/launcher/")) {

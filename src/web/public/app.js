@@ -4,6 +4,20 @@ import { baselineCashFlow, baselineDiff } from "/core/baseline.js";
 import { elementRefs } from "/core/element-refs.js";
 import { normalizeReview, reviewSummary } from "/core/sheet-review.js";
 import { flattenFeatureTree, searchFeatureTree } from "/core/feature-tree.js";
+import {
+  ONBOARDING_DEFAULTS,
+  ONBOARDING_STEPS,
+  ONBOARDING_HONESTY_NOTES,
+  normalizeOnboardingState,
+  onboardingShouldShow,
+  onboardingStart,
+  onboardingNext,
+  onboardingPrev,
+  onboardingDismiss,
+  onboardingComplete,
+  onboardingReset,
+  onboardingCurrentStep,
+} from "/core/onboarding.js";
 
 const $ = (id) => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -77,6 +91,10 @@ const state = {
   deckAutoCollapsed: false,
   sidebarAutoHidden: false,
   showBaseline: true,
+  onboardingData: null,
+  onboardingState: null,
+  onboardingMemory: null,
+  onboardingOpen: false,
 };
 
 async function api(path, opts = {}) {
@@ -1339,6 +1357,209 @@ function runPaletteActive() {
   closePalette();
   try { c.run(); } catch (e) { toast(String(e.message || e), "err"); }
 }
+/* ---------- Onboarding / first-run (QUALITY #10) ---------- */
+function prefersReducedMotion() {
+  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
+}
+function onboardingDefaults() {
+  return state.onboardingData?.defaults || ONBOARDING_DEFAULTS;
+}
+function onboardingSteps() {
+  const steps = state.onboardingData?.steps;
+  return Array.isArray(steps) && steps.length ? steps : ONBOARDING_STEPS;
+}
+function onboardingHonestyNotes() {
+  const notes = state.onboardingData?.honestyNotes;
+  return Array.isArray(notes) && notes.length ? notes : ONBOARDING_HONESTY_NOTES;
+}
+function onboardingReadState() {
+  const key = onboardingDefaults().storageKey || "selm.onboarding.v1";
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw) return normalizeOnboardingState(JSON.parse(raw));
+  } catch { /* localStorage diblokir — pakai fallback memori */ }
+  return normalizeOnboardingState(state.onboardingMemory);
+}
+function onboardingWriteState(next) {
+  const s = normalizeOnboardingState(next);
+  state.onboardingMemory = s;
+  const key = onboardingDefaults().storageKey || "selm.onboarding.v1";
+  try { window.localStorage.setItem(key, JSON.stringify(s)); } catch { /* fallback memori */ }
+  return s;
+}
+async function loadOnboardingData() {
+  try {
+    const data = await api("/api/onboarding");
+    if (data?.ok && Array.isArray(data.steps) && data.steps.length && Array.isArray(data.honestyNotes)) {
+      state.onboardingData = {
+        defaults: data.defaults || ONBOARDING_DEFAULTS,
+        steps: data.steps,
+        honestyNotes: data.honestyNotes,
+      };
+      return state.onboardingData;
+    }
+  } catch { /* endpoint gagal — pakai data core */ }
+  state.onboardingData = {
+    defaults: ONBOARDING_DEFAULTS,
+    steps: ONBOARDING_STEPS,
+    honestyNotes: ONBOARDING_HONESTY_NOTES,
+  };
+  return state.onboardingData;
+}
+function onboardingCurrent() {
+  const raw = state.onboardingState || onboardingReadState();
+  const cur = onboardingCurrentStep(raw);
+  const steps = onboardingSteps();
+  const step = steps[cur.index] || ONBOARDING_STEPS[cur.index] || cur.step;
+  return { ...cur, step, steps };
+}
+function renderOnboardingEmpty() {
+  const host = $("plan-view");
+  const empty = $("onboarding-empty");
+  if (!host || !empty) return;
+  const show = !state.design || (state.design.elements?.length || 0) === 0;
+  empty.classList.toggle("hidden", !show);
+  host.classList.toggle("has-empty-state", show);
+  if (!host.contains(empty)) host.appendChild(empty);
+}
+function renderOnboarding() {
+  const root = $("onboarding");
+  if (!root) return;
+  state.onboardingState = normalizeOnboardingState(state.onboardingState || onboardingReadState());
+  if (!state.onboardingOpen) {
+    root.classList.add("hidden");
+    $("btn-onboarding")?.classList.remove("active");
+    renderOnboardingEmpty();
+    return;
+  }
+  const cur = onboardingCurrent();
+  const step = cur.step;
+  root.classList.remove("hidden");
+  $("btn-onboarding")?.classList.add("active");
+  $("onboarding-progress").textContent = `Langkah ${cur.index + 1}/${cur.total}`;
+  $("onboarding-title").textContent = step.title;
+  $("onboarding-body").textContent = step.body;
+  $("onboarding-hint").textContent = step.hint;
+  const hasDesign = (state.design?.elements?.length || 0) > 0;
+  const actionBtn = $("btn-onboarding-action");
+  actionBtn.textContent = step.id === "demo-house" && hasDesign ? "Lanjut — desain sudah ada" : step.actionLabel;
+  actionBtn.dataset.action = step.action;
+  $("btn-onboarding-prev").disabled = !cur.canPrev;
+  $("btn-onboarding-next").classList.toggle("hidden", cur.isLast);
+  $("btn-onboarding-done").classList.toggle("hidden", !cur.isLast);
+  const list = $("onboarding-honesty");
+  list.innerHTML = onboardingHonestyNotes().map((n) => `<li>${esc(n)}</li>`).join("");
+  renderOnboardingEmpty();
+}
+async function startOnboarding() {
+  if (!state.onboardingData) await loadOnboardingData();
+  const saved = state.onboardingState || onboardingReadState();
+  state.onboardingState = onboardingWriteState(onboardingStart(saved));
+  state.onboardingOpen = true;
+  renderOnboarding();
+  $("btn-onboarding-action")?.focus({ preventScroll: true });
+}
+function nextOnboarding() {
+  const cur = state.onboardingState || onboardingReadState();
+  const next = onboardingNext(cur);
+  state.onboardingState = onboardingWriteState(next);
+  if (next.status === "done") {
+    state.onboardingOpen = false;
+    renderOnboarding();
+    toast("Tur selesai ✓", "ok");
+    return;
+  }
+  renderOnboarding();
+}
+function prevOnboarding() {
+  const cur = state.onboardingState || onboardingReadState();
+  state.onboardingState = onboardingWriteState(onboardingPrev(cur));
+  renderOnboarding();
+}
+function dismissOnboarding() {
+  const cur = state.onboardingState || onboardingReadState();
+  state.onboardingState = onboardingWriteState(onboardingDismiss(cur));
+  state.onboardingOpen = false;
+  renderOnboarding();
+  toast("Tur dilewati — buka lagi lewat tombol Mulai", "");
+}
+function completeOnboarding() {
+  const cur = state.onboardingState || onboardingReadState();
+  state.onboardingState = onboardingWriteState(onboardingComplete(cur));
+  state.onboardingOpen = false;
+  renderOnboarding();
+  toast("Tur selesai ✓", "ok");
+}
+async function resetOnboarding() {
+  if (!state.onboardingData) await loadOnboardingData();
+  state.onboardingState = onboardingWriteState(onboardingReset());
+  state.onboardingOpen = true;
+  renderOnboarding();
+  $("btn-onboarding-action")?.focus({ preventScroll: true });
+}
+function openOnboardingSheets() {
+  const steps = onboardingSteps();
+  const sheetStep = steps.find((s) => s.action === "open-sheets") || ONBOARDING_STEPS[2];
+  const url = sheetStep?.target || "/api/export/sheets.html";
+  window.open(url, "_blank", "noopener");
+  return url;
+}
+function scrollOnboardingTarget(target) {
+  const el = target === "schedule" ? ($("sched-cards") || $("tab-schedule")) : (target === "canvas" ? ($("plan-view") || $("tab-canvas")) : $(target));
+  if (!el) return;
+  const behavior = prefersReducedMotion() ? "auto" : "smooth";
+  try { el.scrollIntoView({ behavior, block: "nearest" }); } catch { el.scrollIntoView(); }
+}
+async function runOnboardingAction() {
+  if (!state.onboardingData) await loadOnboardingData();
+  const step = onboardingCurrent().step;
+  const demo = onboardingDefaults().demo || ONBOARDING_DEFAULTS.demo;
+  if (step.action === "run-tool") {
+    if ((state.design?.elements?.length || 0) === 0) {
+      const res = await runTool(step.target || demo.tool, step.id === "demo-house" ? (demo.args || {}) : {});
+      if (res == null || res?.ok === false) return;
+    } else {
+      toast("Desain sudah ada — lanjut ke langkah berikutnya", "");
+    }
+    nextOnboarding();
+    return;
+  }
+  if (step.action === "tab") {
+    if (step.target && $(`tab-${step.target}`)) switchTab(step.target);
+    scrollOnboardingTarget(step.target);
+    nextOnboarding();
+    return;
+  }
+  if (step.action === "open-sheets") {
+    openOnboardingSheets();
+    nextOnboarding();
+    return;
+  }
+  nextOnboarding();
+}
+async function runEmptyOnboardingDemo() {
+  if (!state.onboardingData) await loadOnboardingData();
+  const demo = onboardingDefaults().demo || ONBOARDING_DEFAULTS.demo;
+  const res = await runTool(demo.tool, demo.args);
+  if (res == null || res?.ok === false) return;
+  if (state.onboardingOpen && onboardingCurrent().step.id === "demo-house") nextOnboarding();
+  else renderOnboarding();
+  toast("Demo house dimuat — 27 elemen siap", "ok");
+}
+function initOnboarding() {
+  $("btn-onboarding")?.addEventListener("click", startOnboarding);
+  $("onboarding-close")?.addEventListener("click", dismissOnboarding);
+  $("btn-onboarding-dismiss")?.addEventListener("click", dismissOnboarding);
+  $("btn-onboarding-prev")?.addEventListener("click", prevOnboarding);
+  $("btn-onboarding-next")?.addEventListener("click", nextOnboarding);
+  $("btn-onboarding-done")?.addEventListener("click", completeOnboarding);
+  $("btn-onboarding-restart")?.addEventListener("click", resetOnboarding);
+  $("btn-onboarding-action")?.addEventListener("click", runOnboardingAction);
+  $("btn-onboarding-empty-start")?.addEventListener("click", startOnboarding);
+  $("btn-onboarding-empty-demo")?.addEventListener("click", runEmptyOnboardingDemo);
+  renderOnboarding();
+}
+
 function initPalette() {
   const input = $("palette-input");
   input.addEventListener("input", () => renderPalette(input.value));
@@ -1362,6 +1583,7 @@ function initKeyboard() {
     }
     if (e.key === "Escape") {
       if (state.palette.open) closePalette();
+      else if (state.onboardingOpen) dismissOnboarding();
       else if (state.selectedId) selectElement(null);
       return;
     }
@@ -4065,13 +4287,19 @@ function initModel5D() {
 
 /* ---------- Data loading ---------- */
 async function loadSvg(view) {
+  const host = $("plan-view");
+  const empty = $("onboarding-empty");
   try {
     const res = await fetch(`/api/export/${view}.svg?t=${Date.now()}`);
     const svg = await res.text();
-    $("plan-view").innerHTML = svg;
+    host.innerHTML = svg;
+    if (empty) host.appendChild(empty);
     applyPlanProgress();
+    renderOnboardingEmpty();
   } catch (e) {
-    $("plan-view").innerHTML = `<div class="hint">Gagal memuat render: ${esc(e.message)}</div>`;
+    host.innerHTML = `<div class="hint">Gagal memuat render: ${esc(e.message)}</div>`;
+    if (empty) host.appendChild(empty);
+    renderOnboardingEmpty();
   }
 }
 
@@ -4131,6 +4359,7 @@ async function refreshState() {
   await loadSvg(state.view);
   if (seq !== state.refreshSeq) return;
   applyPlanProgress();
+  if (state.onboardingOpen) renderOnboarding();
   await loadScheduleData();
   if (state.activeTab === "model5d") renderModel5D();
 }
@@ -4338,6 +4567,7 @@ async function boot() {
   initScrubbers();
   initCamera();
   initPalette();
+  initOnboarding();
   initKeyboard();
   initParamControls();
   initRateControls();
@@ -4349,6 +4579,12 @@ async function boot() {
   initRangeFills();
   try {
     await refreshState();
+    await loadOnboardingData();
+    const saved = onboardingReadState();
+    const show = onboardingShouldShow(saved);
+    state.onboardingState = show ? onboardingWriteState(onboardingStart(saved)) : saved;
+    state.onboardingOpen = show;
+    renderOnboarding();
     setStatus("Ready");
   } catch (e) {
     toast(`Gagal memuat state: ${e.message}`, "err");

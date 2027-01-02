@@ -1,3 +1,12 @@
+## Unreleased — run reviewer tanpa PR merged baru (main `fce646c`): gate penuh 304/304 + `VERIFY_OK` + `RELEASE_ASSETS_OK count=52`, bukti determinisme pertama untuk **binary rilis** (`selm-rs 1.47.2 demo` 15/15 artefak byte-identik), drift rilis v1.47.2 0/52, #144 konkret (README arsip 10 rujukan `docs/assets` putus) — 2027-01-02 22:16 WIB / 15:16 UTC reviewer HOME-6
+
+- **PR merged baru: 0** sejak PR #174 (`6780664`, diverifikasi §208); `gh pr list --state open` → `[]`; 3 issue terbuka (#170, #163, #144); main disinkronkan ke `fce646c`.
+- **Gate penuh di `fce646c`**: root `npm test` **304/304 pass** (70,0 dtk); deterministic **62/62**; `verify.sh` **`VERIFY_OK`** (`EVIDENCE_OK version=1.47.2 renders=10 gui=22 dwg=31/37`, `EVIDENCE_WARN` rust-validation historis); `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- **Bukti determinisme binary rilis (baru)**: `./selm-rs demo` dari tar v1.47.2 dua kali berjeda 1,2 dtk → **15/15 artefak byte-identik** (json/selm/svg/png/pdf/dxf/obj/glb/stl/dae/ifc/csv/html), `meta.createdAt`/`updatedAt` = `2026-01-01T00:00:00.000Z` konstan, tanpa stempel jam dinding.
+- **Drift rilis v1.47.2 = 0/52**: aset `CHANGELOG.md` 1.028.517 B sha256 `1169e92e1433…` == main `fce646c`.
+- **#144 konkret**: README di arsip merujuk 10 berkas unik `docs/assets/...`, arsip memuat 0 → 10 tautan media putus (README repo: 12/12 ada).
+- **Jujur**: commit reviewer docs-only (audit §209, CHANGELOG root & deterministic). Berikutnya (rekomendasi): **#170** regenerasi native `rust-validation.{json,md}`; alternatif #144, #163.
+
 ## Unreleased — verifikasi PR #174 (bukti rilis `v1.47.2-deterministic` + QUALITY #12 ✅, docs-only) PASS + audit rilis v1.47.2 (tag `dabb443`, published 2027-01-02T14:18:44Z, 60 aset, 4/4 `.sha256` lolos, `SMOKE_GUI_OK`, body==notes 5.581 char, 52/52 digest == main `6780664`, manifest `releasedAt` nyata, rilis lama v1.47.1 tetap 60 aset) — 2027-01-02 22:00 WIB / 15:00 UTC reviewer HOME-6
 
 - **PR merged baru: 1** — PR **#174** `docs(release): bukti rilis v1.47.2-deterministic + QUALITY #12 ✅ (siklus 13 increment 4)` merge **`6780664`** (isi `95e2d06`, 2027-01-02T14:48:11Z), 12 file +32/−8 docs-only (release notes released + Bukti rilis, manifest `releasedAt`, QUALITY #12 ✅ + log, roadmap root+det, deterministic README/portfolio/rust-app/replacement-matrix/loop-notes, CHANGELOG). PASS; 0 PR terbuka.

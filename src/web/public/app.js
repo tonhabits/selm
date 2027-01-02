@@ -1429,6 +1429,7 @@ function renderOnboarding() {
   if (!state.onboardingOpen) {
     root.classList.add("hidden");
     $("btn-onboarding")?.classList.remove("active");
+    $("btn-onboarding")?.setAttribute("aria-expanded", "false");
     renderOnboardingEmpty();
     return;
   }
@@ -1436,6 +1437,7 @@ function renderOnboarding() {
   const step = cur.step;
   root.classList.remove("hidden");
   $("btn-onboarding")?.classList.add("active");
+  $("btn-onboarding")?.setAttribute("aria-expanded", "true");
   $("onboarding-progress").textContent = `Langkah ${cur.index + 1}/${cur.total}`;
   $("onboarding-title").textContent = step.title;
   $("onboarding-body").textContent = step.body;

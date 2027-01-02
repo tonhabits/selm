@@ -14,6 +14,14 @@
 
 *Alur **design → sheets**: 2D Plan → 3D Model → A3 sheet index → A3 axonometric → A3 floor plan (GIF 6 dtk, 720×450, ±4,2 MB).*
 
+![Tur first-run onboarding SELM 4 langkah (GIF)](../docs/assets/selm-onboarding-tour.gif)
+
+*Tur first-run web UI 4 langkah (GIF 12 dtk, 960×600, 396 KB, 8 frame): empty-state → demo house 27 elemen → 2D Plan → 3D → Construction Sheets A-101 → Takeoff/5D selesai. Tangkapan `index.html`/`styles.css`/`app.js` asli dengan payload server deterministik via harness `file://` + CDP (Chromium headless device tidak bisa akses localhost).*
+
+![Empty-state onboarding SELM](../docs/assets/selm-onboarding-empty.png)
+
+*Empty-state 0 elemen: tur 4 langkah atau muat demo house. Screenshot lain: [langkah 1](../docs/assets/selm-onboarding-step1.png), [3D](../docs/assets/selm-onboarding-3d.png), [A-101 sheets](../docs/assets/selm-onboarding-sheets.png), [takeoff selesai](../docs/assets/selm-onboarding-takeoff.png).*
+
 <video controls muted loop playsinline width="720" src="../docs/assets/selm-turntable.mp4"></video>
 
 *Turntable orbit PBR Rust (`selm-turntable.mp4`, 169 KB; fallback: [selm-turntable.mp4](../docs/assets/selm-turntable.mp4)).*

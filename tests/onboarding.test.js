@@ -181,7 +181,10 @@ test("onboarding: cross-process determinism, immutability, and UI/endpoint wirin
       }
       assert.ok(html.includes('role="dialog"'));
       assert.ok(html.includes('aria-labelledby="onboarding-title"'));
+      assert.ok(html.includes('aria-describedby="onboarding-body onboarding-hint"'));
       assert.ok(html.includes('aria-live="polite"'));
+      assert.ok(html.includes('aria-controls="onboarding"'));
+      assert.ok(html.includes('aria-expanded="false"'));
 
       const appRes = await fetch(`${base}/app.js`);
       assert.equal(appRes.status, 200);
@@ -192,6 +195,7 @@ test("onboarding: cross-process determinism, immutability, and UI/endpoint wirin
       assert.ok(app.includes("localStorage"));
       assert.ok(app.includes("selm.onboarding.v1"));
       assert.ok(app.includes("prefers-reduced-motion"));
+      assert.ok(app.includes('setAttribute("aria-expanded"'));
 
       const cssRes = await fetch(`${base}/styles.css`);
       assert.equal(cssRes.status, 200);
@@ -199,6 +203,7 @@ test("onboarding: cross-process determinism, immutability, and UI/endpoint wirin
       assert.ok(css.includes(".onboarding"));
       assert.ok(css.includes(".onboarding-empty"));
       assert.ok(css.includes("prefers-reduced-motion"));
+      assert.ok(css.includes(":focus-visible"));
 
       const coreRes = await fetch(`${base}/core/onboarding.js`);
       assert.equal(coreRes.status, 200);

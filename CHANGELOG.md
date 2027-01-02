@@ -1,3 +1,7 @@
+## Unreleased — verifikasi finalisasi rilis v1.46.0 (PR #150/#153): notes released + manifest OK, sync final drift setelah PR #153 → issue #154 — 2027-01-02 09:32 WIB / 02:32 UTC reviewer HOME-6
+
+- Verifikasi PR #150 (`e588f6c`, 14 file docs-only): notes `v1.46.0.md` status released + Bukti rilis, manifest entry 1.46.0 `releasedAt 2027-01-02T02:04:29Z`, sync workflow `53234619183` success pada `e588f6c`; PR #153 (`a754456`, 13 file +23/−11) catat sync final + upload CHANGELOG 9 rilis lama v1.37–v1.45 → terverifikasi 9×60 aset + CHANGELOG 922.977 B digest `fc51695b…`. Temuan: setelah PR #153 merged tanpa sync ulang, body rilis 9.286 char ≠ notes main 9.556 char/9.640 B dan 7/52 pendamping mismatch main (`CHANGELOG.md`, `release-notes-v1.46.0.md`, `loop-notes.md`, `portfolio.md`, `replacement-matrix.md`, `roadmap.md`, `rust-app.md`) → issue verification-finding **#154** (dispatch ulang sync + verifikasi body==notes/52/52). Audit §171.
+
 ## Unreleased — docs(release): catat sync final v1.46.0-deterministic (52/52 0 mismatch, 9 rilis lama 60 aset) — 2027-01-02
 
 - **Sync final pasca-merge PR #150 (`e588f6c`):** `sync-release-assets.yml` (`tag=v1.46.0-deterministic`, `ref=main`, `update_body=true`) run `53234619183` **success** (22s) → **52/52 aset pendamping 0 mismatch**, body exact **9.286 char / 9.368 B**, `CHANGELOG.md` **922.977 B** digest `fc51695bd01bb77aff2aebca8f0e568e02c602cf020fdd6d3f68f7ddf1fab933` == main; 60 aset di rilis v1.46.0.

@@ -1,6 +1,8 @@
-# SELM Deterministic 1.47.0
+# SELM Deterministic 1.47.1
 
 **Spatial Engineering & Layout Machine — Deterministic Edition.** Edisi terpisah di folder `deterministic/` yang berjalan **cross-platform (Linux + Windows)** tanpa perlu AutoCAD atau SketchUp terpasang. Seluruh geometri dihitung deterministik dalam milimeter; tidak ada generative geometry, tidak ada API key, tidak ada GPU.
+
+Rilis `1.47.1` (patch determinisme, issue #152) menetapkan `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"` untuk `meta.createdAt/updatedAt` di `src/core/design-graph.js` + salinan `deterministic/src/core/design-graph.js` (id deterministik `dsg_0001`/`wall_0001`), `selm.export.json` lewat `serializeDesign`; dua proses segar menghasilkan `selm.export.json` 72.750 B sha256 `ae8adafceabe…` identik; `tests/element-id.test.js` 5/5, root 297/297, deterministic 62/62. Jujur: design lama tidak dimigrasi; permukaan jam dinding lain (tanggal render SVG, `share.createdAt`, `schedule.generatedAt`, `project.createdAt`) belum diaudit — QUALITY #12 tetap 🟡.
 
 **Otomatisasi rilis (tanpa bump versi):** `.github/workflows/release-archives.yml` kini punya job `companion-assets` yang mengunggah **52 aset pendamping** dari allowlist eksplisit lewat `deterministic/scripts/release-assets.mjs` (`--list`/`--json`/`--check`, 52 nama flat, `--check` → `RELEASE_ASSETS_OK count=52`) sehingga total rilis tetap **60 aset** (8 inti + 52 pendamping); input `workflow_dispatch.ref` memungkinkan unggah ulang pendamping dari `main` final setelah PR bukti rilis, dan job gagal keras bila total aset < 60. `deterministic/tests/release-assets.test.js` 5/5 → deterministic **62/62** (root **226/226**). Jujur: ini perbaikan proses rilis, bukan fitur CAD; release body masih disinkronkan manual; workflow tetap butuh `GITHUB_TOKEN` dan menit Actions.
 

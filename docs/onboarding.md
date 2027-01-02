@@ -1,6 +1,6 @@
 # Onboarding / first-run (QUALITY #10) — tur terpandu web UI
 
-Status: **selesai + berbukti visual + bump 1.46.0 (increment 0–4a, 2027-01-02)** — item QUALITY #10 ✅; sisa increment 4b rilis **v1.46.0-deterministic**.
+Status: **selesai + berbukti visual + rilis v1.46.0-deterministic (increment 0–4b, 2027-01-02)** — item QUALITY #10 ✅.
 
 ## 1. Asal & kondisi saat ini
 
@@ -72,7 +72,7 @@ Status: **selesai + berbukti visual + bump 1.46.0 (increment 0–4a, 2027-01-02)
 - [x] State machine pure JS + 4 langkah + honesty notes 3 poin; angka/transisi terkunci di tes; input invalid tidak melempar.
 - [x] UI overlay/empty-state/tombol topbar + localStorage fallback memori + Esc + `role="dialog"`/`aria-labelledby`/`aria-live` + `prefers-reduced-motion` + target sentuh ≥44 px; `GET /api/onboarding` read-only tanpa artifact server.
 - [x] Bukti nyata: screenshot overlay langkah 1 + GIF/alur 4 langkah (design → plan/3D → sheets → takeoff) dan empty-state; QUALITY #10 ✅ dengan bukti; docs sinkron.
-- [x] Bump 1.46.0 + release notes (`docs/release-notes/v1.46.0.md`) + verify.sh `VERIFY_OK` (`EVIDENCE_OK version=1.46.0`), launcher 8/8, `RELEASE_ASSETS_OK count=52` (4a); `[ ]` rilis `v1.46.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip + sync body/pendamping + rilis lama tetap 60 aset (4b).
+- [x] Bump 1.46.0 + release notes (`docs/release-notes/v1.46.0.md`) + verify.sh `VERIFY_OK` (`EVIDENCE_OK version=1.46.0`), launcher 8/8, `RELEASE_ASSETS_OK count=52` (4a); `[x]` rilis `v1.46.0-deterministic` 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK` (4b); `[ ]` sync body/pendamping final + rilis lama tetap 60 aset dicatat pasca-merge PR bukti.
 - [x] Jujur di UI + docs: tur web UI 4 langkah (bukan tur Rust GUI/video/narasi), status lokal browser tanpa akun/cloud/clock, aksi memakai tool/endpoint yang ada, tidak mengubah design/takeoff tanpa aksi user.
 - **Verifikasi reviewer HOME-6 (2027-01-02, addendum §167):** gate ulang independen di `9e5ad71` — root **271/271 pass** (150,0 dtk), `tests/onboarding.test.js` 5/5 (ok 160–164), `verify.sh` deterministic **62/62** + **`VERIFY_OK`**; probe hidup `:48432`: `GET /api/onboarding` 200 (1700 B, 4 langkah, 3 honesty, defaults cocok), `POST` 404, `/core/onboarding.js` 200, `/` 74.381 B memuat `aria-controls="onboarding"`/`aria-expanded="false"`/`aria-describedby="onboarding-body onboarding-hint"`, `app.js` 231.254 B dengan `setAttribute("aria-expanded"` 2×, `styles.css` `:focus-visible` 1×. Bukti visual diukur numerik (PIL 13.0.0): GIF **960×600, 8 frame × 1500 ms = 12,0 dtk, 396.219 B**; 5 PNG **1440×900**; inspeksi visual `selm-onboarding-empty.png` + `selm-onboarding-step1.png` = UI asli (empty-state "Belum ada geometri", overlay "Langkah 1/4" + 3 honesty notes); embed README cocok file → tidak ada tautan putus. Angka root test stale di `docs/replace-all-matrix.md` (226/216/191) dikoreksi ke 271/271. Tidak ada temuan produk.
 

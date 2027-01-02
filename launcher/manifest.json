@@ -6,7 +6,7 @@
       "version": "1.46.0",
       "tag": "v1.46.0-deterministic",
       "channel": "stable",
-      "releasedAt": "2027-01-02T00:00:00Z",
+      "releasedAt": "2027-01-02T02:04:29Z",
       "notes": "## SELM 1.46.0\n\n- **Onboarding/first-run 4 langkah (QUALITY #10 ✅)**: tur web UI terpandu design → sheets → takeoff — core `src/core/onboarding.js` (`ONBOARDING_DEFAULTS`, `ONBOARDING_STEPS` 4 langkah, `ONBOARDING_HONESTY_NOTES` 3 poin, state machine pure JS) + 5 tes; endpoint read-only `GET /api/onboarding`; overlay `#onboarding` + tombol topbar `#btn-onboarding` + empty-state `#onboarding-empty` di `#plan-view`; `localStorage` key `selm.onboarding.v1` fallback memori; aksi memakai tool/endpoint yang ada (`selm.house.layout { w: 10000, d: 8000, bedrooms: 2 }`, tab Canvas/4D-5D, sheets `/api/export/sheets.html`, scroll `#sched-cards`); aksesibilitas `role=\"dialog\"`/`aria-labelledby`/`aria-describedby`/`aria-controls`/`aria-expanded`/`aria-live`/`focus-visible`/target 44 px/`prefers-reduced-motion`/Esc. Bukti visual: `docs/assets/selm-onboarding-tour.gif` (12 dtk, 960×600, 8 frame, 396 KB) + 5 screenshot PNG di README; root 271/271. Jujur: tur web UI saja (bukan Rust GUI/video/narasi), status lokal browser tanpa akun/cloud/clock, capture via harness `file://` + payload server (bukan e2e browser headless).",
       "assets": {
         "linux-x86_64": "selm-1.46.0-linux-x86_64.tar.gz",

@@ -1,3 +1,8 @@
+## Unreleased — backfill checksum 13 rilis lama di manifest (issue #175, 2027-01-03)
+
+- Sidecar `.sha256` ditambahkan untuk 26 arsip Linux/Windows pada `v1.11.0-deterministic`–`v1.23.0-deterministic` (semua versi di `launcher/manifest.json` kini punya checksum; v1.11.0 53 aset, v1.12–v1.23 57 aset, v1.24.0+ tetap); docs/launcher.md §10 + CHANGELOG root+det + loop-notes.
+- Jujur: hanya checksum integritas; isi arsip lama tidak diaudit ulang.
+
 ## Unreleased — probe `verify-evidence.py` untuk `nativeEvidence` (e251853, PR #177): `builtAt` sampah/1999 dan hash nol (`evidenceSha256`/`selmRsSha256` = 0*64) lolos `EVIDENCE_OK`; `nativeEvidence` hilang & `cargoTest.ok=false` gagal RC=1 → celah validasi semantik dikomentari di #170; rilis v1.47.2 60 aset 52/52 == main — 2027-01-03 01:10 WIB / 2027-01-02 18:10 UTC reviewer HOME-6
 
 - **Probe** (hasil generator `--native` dengan binary palsu di worktree terpisah, berkas repo dipulihkan): A bersih → RC=0 `EVIDENCE_OK version=1.47.2`; B `builtAt "not-a-date"` → RC=0; C `builtAt 1999-01-01` → RC=0; D `evidenceSha256 0*64` → RC=0; E `selmRsSha256 0*64` → RC=0; F `nativeEvidence` dihapus → RC=1 `EVIDENCE_FAIL`; G `cargoTest.ok=false` → RC=1 `EVIDENCE_FAIL`.

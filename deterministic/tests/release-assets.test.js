@@ -57,7 +57,10 @@ test("release-assets: sync workflow uploads 52 companions and verifies 60 total"
     'until gh release upload "$TAG" "${FILES[@]}" --clobber',
     'if [ "$attempt" -ge 3 ]',
     "sleep $((attempt * 5))",
-    '[ "$COUNT" -lt 60 ]',
+    '[ "$COUNT" -ne 60 ]',
+    "Guard release tag matches source version",
+    "refusing to sync: tag",
+    'test -f "docs/release-notes/v${VERSION}.md"',
     "update_body",
     'gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file "$NOTES"',
   ]) {

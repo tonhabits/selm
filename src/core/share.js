@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { designSummary } from "./design-graph.js";
+import { designSummary, DESIGN_STAMP } from "./design-graph.js";
 import { verifyDesign } from "./verify.js";
 import { buildTakeoff } from "./takeoff.js";
 import { buildCashFlow } from "./cashflow.js";
@@ -46,7 +46,7 @@ export function buildShareSnapshot(runtime, { title = "" } = {}) {
   return {
     title: String(title || project.name || "SELM Project"),
     projectName: project.name || "SELM Project",
-    createdAt: new Date().toISOString(),
+    createdAt: DESIGN_STAMP,
     designHash: designHashOf(design),
     design,
     schedule,

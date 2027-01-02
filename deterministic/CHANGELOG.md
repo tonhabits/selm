@@ -1,3 +1,10 @@
+## Unreleased — fix determinisme sisa jam dinding issue #165 (siklus 13 increment 1): stamp konstan schedule/takeoff/share/render — 2027-01-02
+
+- **PRODUK UTAMA — determinisme output turunan:** `src/core/schedule.js` + `deterministic/src/core/schedule.js` (`generatedAt`), `deterministic/src/core/takeoff.js` (`generatedAt`), `src/core/share.js` (`createdAt`), `src/core/render.js` + `deterministic/src/core/render.js` (tanggal SVG) kini memakai `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"` dari `design-graph.js` — tidak ada `new Date()` di jalur output tersebut.
+- **Tes:** `tests/clock-determinism.test.js` **5/5** — root `buildSchedule` JSON identik + stamp; root `buildShareSnapshot` dua runtime segar identik + `shareIdFor` sama + `createdAt` stamp; root `renderPlanSVG` bytes identik + `>1970-01-01<` tanpa tanggal 20xx; deterministic `buildSchedule`/`computeTakeoff`/`renderPlanSVG` identik + stamp; dua proses Node segar deterministic hash schedule/takeoff/svg identik. Root `npm test` **302/302 pass** (145,4 dtk); deterministic `npm test` **62/62 pass** (54,2 dtk).
+- **Docs:** `docs/element-id-deterministic.md` §12; `docs/QUALITY.md` #12 bukti #165 increment 1 (tetap 🟡 untuk sisa `sheet-review.updatedAt`/runtime/orchestrator); roadmap root+det siklus 13; `deterministic/docs/loop-notes.md`; CHANGELOG root+det.
+- **Jujur:** `sheet-review.updatedAt`, runtime `project.createdAt`/event `ts`/`capturedAt`/`savedAt`, orchestrator `startedAt/endedAt` belum diubah (increment 2); bump/rilis patch 1.47.2 menyusul; design lama tidak dimigrasi.
+
 ## Unreleased — tanpa PR merged baru sejak #169; gate penuh main `a7d5cdb` (`npm test` 297/297, `verify.sh` 62/62 `VERIFY_OK`), drift pendamping 1/52 (`CHANGELOG.md`) setelah commit §197 → di-sync, #170/#165/#144 masih berulang — 2027-01-02 17:55 WIB / 10:55 UTC reviewer HOME-6
 
 - **PR merged baru**: **tidak ada** sejak **#169** (`f9fd246`, 2027-01-02T10:10:27Z); `gh pr list --state open` → `[]`. Issue terbuka **4: #170, #165, #163, #144**. Rilis latest tetap `v1.47.1-deterministic` (60 aset, published 2027-01-02T09:49:24Z); tag `v1.47.2*` belum ada.

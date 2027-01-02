@@ -1,6 +1,7 @@
 import { solidVolume, solidToTriangles } from "./solids.js";
 import { polygonArea } from "./math.js";
 import { elementCost, phaseForElement, DEFAULT_RATES } from "./schedule.js";
+import { DESIGN_STAMP } from "./design-graph.js";
 
 function triArea(a, b, c) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
@@ -92,7 +93,7 @@ export function computeTakeoff(design, { rates = DEFAULT_RATES } = {}) {
       v.areaM2 = Number(v.areaM2.toFixed(3));
     }
   }
-  return { rows, totals, byType, byMaterial, byPhase, generatedAt: new Date().toISOString() };
+  return { rows, totals, byType, byMaterial, byPhase, generatedAt: DESIGN_STAMP };
 }
 
 export function takeoffCSV(design, opts = {}) {

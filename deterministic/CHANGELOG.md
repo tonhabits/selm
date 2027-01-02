@@ -1,3 +1,7 @@
+## Unreleased — verifikasi PR #146 increment 1 onboarding core + 5 tes (root 271/271) — 2027-01-02 07:47 WIB / 00:47 UTC reviewer HOME-6
+
+- Verifikasi PR #146 (`feat(onboarding): core state machine + 4 langkah + 5 tes (root 271/271)`, merge `81368f0`, isi `0b6ec00`/`8aa2e82`): 5 file +302 (`src/core/onboarding.js` 136, `tests/onboarding.test.js` 151, `docs/onboarding.md` +1, CHANGELOG root/det +7); tes fokus 5/5 (1,1 dtk), root **271/271** (163,1 dtk), verify.sh 62/62 `VERIFY_OK` (`EVIDENCE_OK version=1.45.0`); probe independen cocok spec (4 langkah, honesty 3, transisi start/next/prev/dismiss/complete/reset, clamp, summary, currentStep). Catatan minor non-blocking: `version:"1"` diterima via koersi `Number`, tes ke-5 = determinisme lintas-proses (wiring UI+endpoint menyusul increment 2); tidak ada temuan. Baris verifikasi di `docs/onboarding.md`; audit §161.
+
 ## Unreleased — feat(onboarding): core state machine + 4 langkah + 5 tes (root 266 → 271/271) — 2027-01-02
 
 - **Siklus 10 increment 1:** `src/core/onboarding.js` — `ONBOARDING_DEFAULTS` beku (`version 1`, `storageKey selm.onboarding.v1`, `totalSteps 4`, `maxStep 3`, demo `selm.house.layout { w: 10000, d: 8000, bedrooms: 2 }`, `stamp 1970-01-01T00:00:00`), `ONBOARDING_STEPS` beku 4 langkah (`demo-house`/`view-plan-3d`/`open-sheets`/`review-takeoff`), `ONBOARDING_HONESTY_NOTES` 3 poin, `normalizeOnboardingState`, `onboardingStart/Next/Prev/Dismiss/Complete/Reset`, `onboardingCurrentStep`, `onboardingSummary`, `onboardingShouldShow` — pure JS deterministik tanpa clock/random/cloud.

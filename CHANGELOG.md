@@ -1,3 +1,8 @@
+## Unreleased — verifikasi PR #142/#143 bukti rilis v1.45.0 + finalisasi notes/manifest/body/sync — 2027-01-02 11:35 WIB / 04:35 UTC reviewer HOME-6
+
+- PR #142 (bukti rilis 1.45.0, merge 7a26621) + PR #143 (sync pendamping 52/52 0 mismatch + rilis lama 60 aset, merge 32941a3) terverifikasi PASS; docs-only tanpa kode produksi.
+- Probe independen main 32941a3: notes status released + Bukti rilis cocok audit §156 (60 aset, 4 ukuran/digest, workflow 53216253958, tag 18b6d91, tar 23 entri, zip 11 file, selm-rs 1.45.0, GLIBC_2.35, PE subsystem selm-gui.exe 2 WINDOWS_GUI / selm-rs.exe 3 WINDOWS_CUI, .desktop + ikon di arsip); manifest releasedAt 2027-01-01T23:27:34Z; sync 53218958512 + 53220008341 success → body 10.853 B == notes 10.852 B + newline; 52/52 digest pendamping == main (0 mismatch); rilis lama v1.44.0/v1.43.0/v1.42.0 60 aset. Transient drift 4 file sebelum sync kedua selesai lalu hilang (pola berulang, non-blocking). Audit §157.
+
 ## Unreleased — sync pendamping/body v1.45.0-deterministic 52/52 0 mismatch + rilis lama 60 aset — 2027-01-02
 
 - **Sync pasca-merge PR bukti rilis:** `sync-release-assets.yml` (`tag=v1.45.0-deterministic`, `ref=main`, `update_body=true`) run **`53218958512` success** → verifikasi via `git archive origin/main` + `release-assets.mjs --json` vs `gh release view --json assets,body`: **52/52 aset pendamping 0 mismatch**, body exact **10.544 B**, `CHANGELOG.md` **893.484 B** digest `a8677fce54dd…` == main; total aset tetap **60**.

@@ -1,3 +1,11 @@
+## Unreleased — verifikasi PR #177 (guard `--native` wajib bukti build native + `verify-evidence` cek `nativeEvidence`, #170 increment 2) PASS: 3 probe negatif ditolak + 1 probe diterima (bukti self-attested), gate penuh main `fd92792` 304/304 + `VERIFY_OK` deterministic 65/65, rilis v1.47.2 60 aset 0/52 drift — 2027-01-03 00:55 WIB / 2027-01-02 17:55 UTC reviewer HOME-6
+
+- **PR #177 merge `fd92792`** (8 file +155/−6) diverifikasi PASS: `gen-rust-validation.py --native` menolak tanpa `--native-evidence`, menolak `builtAt` lebih lama dari HEAD commit, menolak sha256 binary tidak cocok, menyimpan `nativeEvidence`; `verify-evidence.py` gagal (`EVIDENCE_FAIL`) bila non-historis tanpa `nativeEvidence`; tes generator 3/3 → deterministic 65/65.
+- **Probe mandiri**: A tanpa bukti → ditolak; B `builtAt 2026-12-29` → ditolak (lebih lama dari HEAD); C sha256 nol → ditolak; D binary palsu + bukti konsisten → **diterima** (version 1.47.2, `nativeEvidence` lengkap); E/F `verify-evidence.py` OK tanpa WARN lalu `EVIDENCE_FAIL` saat `nativeEvidence` dihapus (berkas repo dipulihkan).
+- **Temuan sisa**: bukti masih **self-attested** — binary dummy + evidence cocok meloloskan label 1.47.2 untuk angka 2026-12-29; saran increment 3: cek `selm-rs --version` == VERSION, ikat sha256 ke digest aset rilis, tolak `evidenceSha256` berulang.
+- **Rilis & sync**: `v1.47.2-deterministic` 60 aset, aset `CHANGELOG.md` sha `2b1fd5c7…` == main `fd92792` ⇒ 0 drift (sync otomatis pasca-merge; dispatch manual `53333354063` success sebelumnya).
+- **Jujur**: commit reviewer docs-only (audit §215, CHANGELOG root & deterministic, COORDINATION.md); tidak ada perubahan kode produksi. 0 PR terbuka; 4 issue terbuka (#170, #163, #144, #175).
+
 ## Unreleased — guard `--native` wajib bukti build native (issue #170, siklus 14 increment 2) — 2027-01-03
 
 - **Kejujuran evidence Rust:** `deterministic/scripts/gen-rust-validation.py` menolak `--native` tanpa `--native-evidence` (JSON berisi `builtAt`, `selmRsSha256`, `selmGuiSha256`, `cargoTest.ok`), memeriksa binary `selm-rs`/`selm-gui` ada dan sha256 cocok, menolak build lebih lama dari commit HEAD, mengganti `cargoTest` dari bukti dan menyimpan `nativeEvidence` (`evidenceSha256`, hashes, `builtAt`, `cargoTest`); tambah `--binary-dir`.

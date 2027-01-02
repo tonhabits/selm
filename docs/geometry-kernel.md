@@ -1,6 +1,6 @@
-# Kernel Loose Geometry SELM — Spec & Increment 1–3 (issue #151)
+# Kernel Loose Geometry SELM — Spec & Increment 1–4 (issue #151)
 
-Status: **increment 1 selesai (core validasi/repair mesh longgar)**, **increment 2 selesai (integrasi loose geometry ke design graph: bounds/verify/cleanup/makeFaces/model-export)**, **increment 3 selesai (definisi parametrik umum: data tree item/list/tree + solver + bake + node curve/surface/loose — lihat [`parametric-definition.md`](parametric-definition.md))** — 2027-01-02. Item [`QUALITY.md`](QUALITY.md) #13 berstatus 🟡 sampai plumbing tool/API/UI + boolean/offset tahan gagal selesai.
+Status: **increment 1 selesai (core validasi/repair mesh longgar)**, **increment 2 selesai (integrasi loose geometry ke design graph: bounds/verify/cleanup/makeFaces/model-export)**, **increment 3 selesai (definisi parametrik umum: data tree item/list/tree + solver + bake + node curve/surface/loose — lihat [`parametric-definition.md`](parametric-definition.md))**, **increment 4 selesai (boolean/offset lite tahan gagal — lihat [`geometry-boolean.md`](geometry-boolean.md))** — 2027-01-02. Item [`QUALITY.md`](QUALITY.md) #13 berstatus 🟡 sampai plumbing tool/API/UI + rilis selesai.
 
 Arahan owner 2 Jan 2027 02:13 UTC: **Grasshopper adalah referensi konsistensi utama SELM**, bukan hanya Rhino. SELM wajib punya kernel geometri sendiri yang lebih kuat untuk **loose geometry** (edge/face/shell tak terikat, toleransi, healing) dan **definisi parametrik** (data tree item/list/tree, solver, bake), tanpa bergantung model data Rhino.
 
@@ -87,7 +87,7 @@ Aturan:
 - Edge dihitung dari face valid; `boundaryEdges` = count 1, `nonManifoldEdges` = count >2.
 - Shell = komponen terhubung face valid via vertex bersama; shell tertutup bila setiap edge-nya dipakai tepat 2 face.
 - `closed` = tanpa boundary/non-manifold edge, `shells > 0`, dan semua shell tertutup.
-- `manifold` = `nonManifoldEdges === 0` (mesh kosong = `false`).
+- `manifold` = `nonManifoldEdges === 0` (mesh kosong = `true` karena tidak ada non-manifold edge; `closed` tetap `false`).
 - `bounds` hanya dari vertex yang dirujuk face valid → **stray vertex tidak memperluas bounds**.
 - `volumeMm3`/`volumeM3` = volume bertanda (triangulasi fan) dibulatkan 6/9 desimal, hanya bila `closed`; selain itu `0`.
 - `hash` = `meshHash` dari input; mesh dengan struktur invalid (`invalid-mesh`/`invalid-vertex`/`invalid-face`/`face-index-out-of-range`) → `"000000000000"`.
@@ -128,7 +128,7 @@ Diukur nyata dengan `node --test tests/geometry-kernel.test.js` (5/5 pass) dan p
 
 - **Increment 2 — loose geometry masuk design graph (SELESAI 2027-01-02, §6):** elemen loose (polyline, label, face/shell lepas) ikut `designSummary.bounds`, `verifyDesign`, export JSON/GLB/OBJ/STL, `cleanupDesign` memakai repair kernel, dan `makeFacesFromDesign` melaporkan open/closed jujur. Tes angka terkunci untuk bounds/verify/export.
 - **Increment 3 — definisi parametrik umum (referensi Grasshopper) (SELESAI 2027-01-02, [`parametric-definition.md`](parametric-definition.md)):** data tree deterministik `item`/`list`/`tree` (path + branch), node graph dengan data tree (13 tipe), flatten/graft/simplify, solver berurutan deterministik + cache, bake ke design graph idempoten tanpa jam dinding, node curve/surface/loose geometry. Tes lintas proses + angka terkunci (`tests/parametric-definition.test.js` 5/5, root 286/286).
-- **Increment 4 — boolean/offset tahan gagal:** union/difference/intersection + offset/inset 2D/3D dengan pemeriksaan topologi, penolakan input invalid/open shell dengan error terstruktur (bukan crash/hasil salah), healing pasca-operasi; tes kasus gagal + angka terkunci.
+- **Increment 4 — boolean/offset tahan gagal (SELESAI 2027-01-02, [`geometry-boolean.md`](geometry-boolean.md)):** union/difference/intersection kotak sejajar sumbu via dekomposisi sel + offset/inset poligon cembung (miter) + offset/inset kotak, validasi topologi kernel, penolakan input invalid/open shell/non-manifold/shape lain dengan error terstruktur (bukan crash/hasil salah), healing pasca-operasi `repairLooseMesh`; tes `tests/geometry-boolean.test.js` 5/5, root 291/291.
 - Plumbing UI/API/tool/CSV, audit, CHANGELOG, dan bump rilis mengikuti setelah kernel + integrasi cukup material (target rilis berikutnya: v1.47.0).
 
 ## 5. Verifikasi increment 1

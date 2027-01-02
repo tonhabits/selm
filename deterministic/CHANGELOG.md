@@ -1,3 +1,9 @@
+## Unreleased — konfirmasi pemulihan rilis v1.47.0-deterministic (60 aset, notes 1.47.0 saja) + koreksi docs stale hitungan tes (297/297, 63 berkas) & guard sync (tepat 60) — 2027-01-02 16:36 WIB / 09:36 UTC reviewer HOME-6
+
+- Konfirmasi di main `f75bc5d` (PR #168 guard sync sudah diverifikasi §193 di `fd55a13`): `gh release view v1.47.0-deterministic` → **60 aset**, satu-satunya `release-notes-*` = `release-notes-v1.47.0.md`, body 12.609 char; guard produksi run `53278180574` gagal sesuai desain untuk `tag=v1.47.0-deterministic` + `ref=main` (1.47.1), run `53278029783` sukses untuk ref 1.47.0.
+- Koreksi docs stale (docs-only): `docs/replace-all-matrix.md` baris 12/20/171 271/271 (58 berkas) → 297/297 (63 berkas) di main `f75bc5d` (snapshot 1.46.0 `9e5ad71` dipertahankan); `docs/reference-parity.md` baris 26 226/226 → 297/297 (63 berkas); `docs/release-assets-automation.md` §3.2/§3.3/§4/§5 "gagal bila < 60"/"5 tes" → rujukan §16 (guard versi tag vs ref + total tepat 60 + 6 tes).
+- 0 PR terbuka; 3 issue terbuka (#165, #163, #144). Audit §194.
+
 ## Unreleased — verifikasi PR #168 (guard sync rilis issue #167) PASS: rilis `v1.47.0-deterministic` pulih 60 aset (52/52 digest == ref 88e0265), guard terbukti memblokir dispatch tag-v1.47.0+main, gate penuh main `fd55a13` 297/297 + `VERIFY_OK` — 2027-01-02 16:45 WIB / 09:45 UTC reviewer HOME-6
 
 - **PR merged baru: 1** — PR **#168** `fix(ci): guard versi tag vs ref + total tepat 60 aset pada sync-release-assets (issue #167)`, merge **`fd55a13`** (branch `fix/release-sync-guard-167`, isi `2f45b56`, merged 2027-01-02T09:23:10Z); 5 file +48/−4 (workflow +24/−3, tes +4/−1, docs release-assets-automation §16, CHANGELOG root+det) — CI/docs saja, tanpa kode produk. `gh pr list --state open` → 0.

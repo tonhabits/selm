@@ -101,9 +101,9 @@ membandingkan isi repo dengan daftar nama di §2 dan keluar non-zero bila berbed
   langkah yang sekarang dikerjakan manual.
 - Tidak mengubah 8 berkas inti, tidak menambah aset baru (jumlah tetap **60**).
 - Langkah verifikasi di job yang sama: hitung `gh release view "$TAG" --json assets` → cetak
-  jumlah total dan gagal bila **< 60**.
+  jumlah total dan gagal bila **< 60** (perilaku awal 2026-12-31; **diperbarui di §16**: guard versi tag vs ref + total **tepat 60**).
 
-### 3.3 Tes `deterministic/tests/release-assets.test.js` (5 tes)
+### 3.3 Tes `deterministic/tests/release-assets.test.js` (5 tes awal; kini 6 tes — lihat §16)
 
 1. `companionAssets()` mengembalikan **52** nama (angka §2) dan semuanya flat (tanpa `/`).
 2. Semua `path` ada di repo dan `bytes === fs.statSync(path).size`.
@@ -123,7 +123,7 @@ file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/1
 - [x] Job `companion-assets` ada di `release-archives.yml` dan mengunggah 52 berkas dengan `--clobber` dalam satu panggilan.
 - [x] `workflow_dispatch` menerima `tag` + `ref`; menjalankan ulang untuk tag yang sama tidak menambah/mengurangi aset (hasil akhir tetap 60).
 - [x] `deterministic/tests/release-assets.test.js` 5/5 → deterministic **61/61**, root tetap **216/216**, cargo 17/17.
-- [x] Job gagal keras bila aset total < 60 (deteksi unggahan manual yang terlewat).
+- [x] Job gagal keras bila aset total < 60 (deteksi unggahan manual yang terlewat) — diperbarui §16: gagal bila total **≠ 60** + guard versi tag vs ref.
 - [x] Docs sinkron: `deterministic/README.md` + `deterministic/CHANGELOG.md` (56 → 61 tes) dan
       catatan di `docs/replace-all-matrix.md` (baris "aset pendamping manual" → otomatis).
       Versi **tidak** di-bump; tidak ada rilis baru dari paket ini.
@@ -133,7 +133,7 @@ file `tests/*.test.js` root), deterministic **56 → 61/61**; cargo tetap **17/1
 - Ini perbaikan **proses rilis**, bukan fitur CAD; tidak menambah kemampuan produk.
 - Workflow tetap butuh `GITHUB_TOKEN` dan biaya menit Actions (job kecil, ±1 menit).
 - Bila PR bukti rilis membuat aset **baru** (mis. release notes baru), angka 60 bisa
-  berubah — job gagal (< 60) adalah alarm, bukan bug; sesuaikan dokumen saat itu.
+  berubah — job gagal (< 60; sejak §16 tepat 60) adalah alarm, bukan bug; sesuaikan dokumen saat itu.
 - Belum menyentuh release body otomatis (masih disinkronkan manual dari
   `docs/release-notes/v<v>.md`) — kandidat follow-up berikutnya.
 

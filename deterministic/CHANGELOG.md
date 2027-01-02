@@ -1,3 +1,9 @@
+## Unreleased — audit klaim `docs/COMPETITORS.md`: harga Rhino 9 cocok dengan sumber resmi McNeel (baru US$995, upgrade US$595 promo US$395 s/d 1-Mar-2027, trial 90 hari); header "Terakhir diperbarui 2027-01-01" stale (file diubah 2027-01-02) → dikoreksi docs-only — 2027-01-02 22:45 WIB / 15:45 UTC reviewer HOME-6
+
+- **Verifikasi web resmi**: `rhino3d.com/en/sales/prices` ("Buy Rhino 9") → New license US$995; Upgrade US$595 promo US$395 ("Promotion ends 1-Mar-2027"); trial 90 hari; permanent license tanpa maintenance — cocok dengan `docs/COMPETITORS.md` §1 + §2.1.
+- **Temuan minor**: header `Terakhir diperbarui 2027-01-01 WIB / 2026-12-31 UTC` stale — file diubah 2027-01-02 di bump `c3e9660`/`3892959`/`32ab9c4` (status SELM baris Rhino 9 + Grasshopper). Dikoreksi jadi `2027-01-02 WIB / 2027-01-01 UTC` + catatan sinkronisasi + hasil cek Rhino 9 + batas bahwa 34 rival lain belum dicek ulang di luar sumber 2026-12-30/31. 35 heading §2.x = 34 rival + SELM (2.13 dilewati) sesuai catatan.
+- **Jujur**: commit reviewer docs-only (docs/COMPETITORS.md header, audit §210, CHANGELOG root & deterministic). 0 PR terbuka; 3 issue terbuka (#170, #163, #144); rilis latest `v1.47.2-deterministic`.
+
 ## Unreleased — run reviewer tanpa PR merged baru (main `fce646c`): gate penuh 304/304 + `VERIFY_OK` + `RELEASE_ASSETS_OK count=52`, bukti determinisme pertama untuk **binary rilis** (`selm-rs 1.47.2 demo` 15/15 artefak byte-identik), drift rilis v1.47.2 0/52, #144 konkret (README arsip 10 rujukan `docs/assets` putus) — 2027-01-02 22:16 WIB / 15:16 UTC reviewer HOME-6
 
 - **PR merged baru: 0** sejak PR #174 (`6780664`, diverifikasi §208); `gh pr list --state open` → `[]`; 3 issue terbuka (#170, #163, #144); main disinkronkan ke `fce646c`.

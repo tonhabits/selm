@@ -251,6 +251,21 @@ export class SelmRuntime {
     return { cleared: prev ? 1 : 0, artifact: null };
   }
 
+  geometryKernel() {
+    const a = this.project.artifacts["geometry-kernel"];
+    return a && typeof a === "object" && !Array.isArray(a) ? a : null;
+  }
+
+  setGeometryKernel(artifact) {
+    return this.setArtifact("geometry-kernel", artifact && typeof artifact === "object" && !Array.isArray(artifact) ? artifact : null);
+  }
+
+  clearGeometryKernel() {
+    const prev = this.geometryKernel();
+    this.setArtifact("geometry-kernel", null);
+    return { cleared: prev ? 1 : 0, artifact: null };
+  }
+
   reviewAuditEvents() {
     const list = this.project.artifacts["review-audit"];
     return Array.isArray(list) ? list : [];

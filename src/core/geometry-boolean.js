@@ -118,12 +118,13 @@ function cellsToMesh(xs, ys, zs, occupied) {
 
 export function meshBoolean(meshA, meshB, op, opts = {}) {
   const o = normalizeOptions(opts);
+  const kernelOpts = { ...o, weldToleranceMm: o.toleranceMm };
   if (!BOOLEAN_OPERATIONS.includes(op)) {
     return fail("invalid-operation", `Unknown boolean operation: ${String(op)} (expected union, difference, intersection)`);
   }
-  const a = axisAlignedBox(meshA, opts);
+  const a = axisAlignedBox(meshA, kernelOpts);
   if (!a.ok) return { ...a.response, input: "a" };
-  const b = axisAlignedBox(meshB, opts);
+  const b = axisAlignedBox(meshB, kernelOpts);
   if (!b.ok) return { ...b.response, input: "b" };
   const xCoords = uniqueSorted([a.bounds.min[0], a.bounds.max[0], b.bounds.min[0], b.bounds.max[0]]);
   const yCoords = uniqueSorted([a.bounds.min[1], a.bounds.max[1], b.bounds.min[1], b.bounds.max[1]]);
@@ -145,7 +146,7 @@ export function meshBoolean(meshA, meshB, op, opts = {}) {
     }
   }
   const mesh = cellsToMesh(xCoords, yCoords, zCoords, occupied);
-  const validation = validateLooseMesh(mesh, opts);
+  const validation = validateLooseMesh(mesh, kernelOpts);
   if (occupied.size === 0) {
     const emptyHash = sha256Hex(stableStringify({ op, mesh })).slice(0, o.hashLen);
     return {
@@ -163,7 +164,7 @@ export function meshBoolean(meshA, meshB, op, opts = {}) {
       },
     };
   }
-  const repaired = repairLooseMesh(mesh, opts);
+  const repaired = repairLooseMesh(mesh, kernelOpts);
   const finalMesh = repaired.ok ? repaired.mesh : mesh;
   const finalValidation = repaired.ok ? repaired.summary : validation.summary;
   const finalIssues = repaired.ok ? repaired.issues : validation.issues;
@@ -242,6 +243,7 @@ function lineIntersection(p, d, q, e) {
 
 export function offsetPolygon(points, delta, opts = {}) {
   const o = normalizeOptions(opts);
+  if (delta === null || delta === undefined || delta === "") return fail("invalid-delta", "Offset delta must be finite");
   const d = Number(delta);
   if (!Number.isFinite(d)) return fail("invalid-delta", "Offset delta must be finite");
   const norm = normalizePolygon(points);
@@ -306,9 +308,11 @@ export function offsetPolygon(points, delta, opts = {}) {
 
 export function offsetMesh(mesh, delta, opts = {}) {
   const o = normalizeOptions(opts);
+  const kernelOpts = { ...o, weldToleranceMm: o.toleranceMm };
+  if (delta === null || delta === undefined || delta === "") return fail("invalid-delta", "Offset delta must be finite");
   const d = Number(delta);
   if (!Number.isFinite(d)) return fail("invalid-delta", "Offset delta must be finite");
-  const a = axisAlignedBox(mesh, opts);
+  const a = axisAlignedBox(mesh, kernelOpts);
   if (!a.ok) return a.response;
   const min = [a.bounds.min[0] - d, a.bounds.min[1] - d, a.bounds.min[2] - d];
   const max = [a.bounds.max[0] + d, a.bounds.max[1] + d, a.bounds.max[2] + d];
@@ -316,7 +320,7 @@ export function offsetMesh(mesh, delta, opts = {}) {
   if (size.some((s) => !(s > o.toleranceMm))) return fail("offset-collapsed", `Offset delta ${d} collapses box (size ${size.map(round6).join("x")})`);
   const raw = box({ x: min[0], y: min[1], z: min[2], w: size[0], d: size[1], h: size[2] });
   const meshOut = { vertices: raw.vertices.map((p) => p.map(round6)), faces: raw.faces.map((f) => f.slice()) };
-  const validation = validateLooseMesh(meshOut, opts);
+  const validation = validateLooseMesh(meshOut, kernelOpts);
   if (!validation.ok) return fail("healing-failed", `Offset box failed validation: ${validation.issues.join(", ")}`, { issues: validation.issues });
   const op = d >= 0 ? "offset" : "inset";
   const hash = sha256Hex(stableStringify({ op, delta: round6(d), mesh: meshOut })).slice(0, o.hashLen);

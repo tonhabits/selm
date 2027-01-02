@@ -49,6 +49,10 @@ import { stepFromDesign, tf3FromDesign, meshToSTEP, meshTo3MF, STEP_DEFAULTS, TF
 import { STEP_IMPORT_DEFAULTS, STEP_IMPORT_HONESTY_NOTES, importStep, stepImportSummary, stepImportToCSV, validateStepImport } from "../core/step-import.js";
 import { NURBS_DEFAULTS, NURBS_HONESTY_NOTES, evaluateNurbs, nurbsToCSV, validateNurbsArtifact, nurbsArtifactSummary } from "../core/nurbs-lite.js";
 import { PLAN_RECOGNITION_DEFAULTS, PLAN_RECOGNITION_HONESTY_NOTES, recognizePlan, recognitionSummary, recognitionToCSV, validateRecognitionArtifact } from "../core/plan-recognition.js";
+import { KERNEL_DEFAULTS, KERNEL_HONESTY_NOTES, validateLooseMesh, repairLooseMesh } from "../core/geometry-kernel.js";
+import { LOOSE_GEOMETRY_DEFAULTS, LOOSE_GEOMETRY_HONESTY_NOTES, designLooseGeometry, designBounds as looseDesignBounds, looseGeometryToCSV } from "../core/loose-geometry.js";
+import { PARAMETRIC_DEFAULTS, PARAMETRIC_HONESTY_NOTES, exampleDefinition, solveDefinition, bakeDefinition } from "../core/parametric-definition.js";
+import { GEOMETRY_BOOLEAN_DEFAULTS, GEOMETRY_BOOLEAN_HONESTY_NOTES, meshBoolean, offsetPolygon, offsetMesh } from "../core/geometry-boolean.js";
 import { designToPDF, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections, validateSteelConnections } from "../core/steel-connections.js";
@@ -66,6 +70,24 @@ import { generateDSL } from "../nano/generate.js";
 import { runAgent } from "./orchestrator.js";
 
 const num = (v, d) => (v === undefined || v === null || v === "" ? d : Number(v));
+
+function compactKernelArtifact(last, res, extra = {}) {
+  const out = { last, ok: Boolean(res.ok) };
+  const hash = res.hash || res.summary?.hash;
+  if (hash) out.hash = hash;
+  if (res.code) out.code = res.code;
+  if (res.error) out.error = String(res.error);
+  if (Array.isArray(res.issues) && res.issues.length) out.issues = res.issues.slice();
+  if (res.op) out.op = res.op;
+  if (res.delta !== undefined) out.delta = res.delta;
+  if (res.cells !== undefined) out.cells = res.cells;
+  if (res.empty !== undefined) out.empty = res.empty;
+  if (res.healed !== undefined) out.healed = res.healed;
+  if (res.report) out.report = res.report;
+  if (res.summary) out.summary = res.summary;
+  return { ...out, ...extra };
+}
+
 
 function steelOpts(args = {}) {
   const opts = {};
@@ -813,6 +835,158 @@ export function buildTools(runtime) {
       ok: true, cleared: res.cleared, artifact: null, summary, validation: { ok: true, issues: [] },
       defaults: { ...PLAN_RECOGNITION_DEFAULTS }, honestyNotes: PLAN_RECOGNITION_HONESTY_NOTES.slice(),
     };
+  });
+
+  add("selm.kernel.validate", "Validate a loose mesh with the deterministic geometry kernel (vertices/faces/topology/tolerance); stores compact result in project.artifacts[\"geometry-kernel\"].", {
+    type: "object",
+    properties: { mesh: { type: "object" }, opts: { type: "object" } },
+  }, async (args = {}) => {
+    if (!args.mesh || typeof args.mesh !== "object") {
+      return { ok: false, error: "mesh is required", issues: ["mesh is required"], defaults: { ...KERNEL_DEFAULTS }, honestyNotes: KERNEL_HONESTY_NOTES.slice() };
+    }
+    const res = validateLooseMesh(args.mesh, args.opts && typeof args.opts === "object" ? args.opts : {});
+    const artifact = compactKernelArtifact("validate", res);
+    runtime.setGeometryKernel(artifact);
+    return { ...res, artifact, defaults: { ...KERNEL_DEFAULTS }, honestyNotes: KERNEL_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.kernel.repair", "Repair a loose mesh with the deterministic geometry kernel (drop invalid/degenerate/duplicate, weld tolerance, compact strays); stores compact result in project.artifacts[\"geometry-kernel\"].", {
+    type: "object",
+    properties: { mesh: { type: "object" }, opts: { type: "object" } },
+  }, async (args = {}) => {
+    if (!args.mesh || typeof args.mesh !== "object") {
+      return { ok: false, error: "mesh is required", issues: ["mesh is required"], defaults: { ...KERNEL_DEFAULTS }, honestyNotes: KERNEL_HONESTY_NOTES.slice() };
+    }
+    const res = repairLooseMesh(args.mesh, args.opts && typeof args.opts === "object" ? args.opts : {});
+    const artifact = compactKernelArtifact("repair", res);
+    runtime.setGeometryKernel(artifact);
+    return { ...res, artifact, defaults: { ...KERNEL_DEFAULTS }, honestyNotes: KERNEL_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.kernel.status", "Read the geometry-kernel artifact summary plus live loose-geometry summary and bounds from the design graph.", {
+    type: "object", properties: {},
+  }, async () => {
+    const geo = designLooseGeometry(runtime.project.design);
+    return {
+      ok: true,
+      artifact: runtime.geometryKernel(),
+      loose: geo.summary,
+      bounds: looseDesignBounds(runtime.project.design),
+      defaults: { ...KERNEL_DEFAULTS, ...LOOSE_GEOMETRY_DEFAULTS },
+      honestyNotes: [...KERNEL_HONESTY_NOTES, ...LOOSE_GEOMETRY_HONESTY_NOTES],
+    };
+  });
+
+  add("selm.kernel.clear", "Clear the stored geometry-kernel artifact from project.artifacts[\"geometry-kernel\"].", {
+    type: "object", properties: {},
+  }, async () => {
+    const res = runtime.clearGeometryKernel();
+    return { ok: true, cleared: res.cleared, artifact: null, defaults: { ...KERNEL_DEFAULTS }, honestyNotes: KERNEL_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.loose.summary", "Read live loose geometry (label/polyline/mesh) summary/elements/bounds from the design graph as summary JSON or CSV (format=summary|csv).", {
+    type: "object",
+    properties: { format: { type: "string", enum: ["summary", "csv"] } },
+  }, async (args = {}) => {
+    const format = args.format ? String(args.format).toLowerCase() : "summary";
+    if (!["summary", "csv"].includes(format)) {
+      return { ok: false, error: `Unknown format: ${format}`, errors: [`Unknown format: ${format}`], formats: ["summary", "csv"] };
+    }
+    const geo = designLooseGeometry(runtime.project.design);
+    const base = {
+      ok: true, format, summary: geo.summary, bounds: looseDesignBounds(runtime.project.design),
+      defaults: { ...LOOSE_GEOMETRY_DEFAULTS }, honestyNotes: LOOSE_GEOMETRY_HONESTY_NOTES.slice(),
+    };
+    if (format === "csv") return { ...base, csv: looseGeometryToCSV(runtime.project.design) };
+    return {
+      ...base,
+      elements: geo.elements.map((e) => ({
+        id: e.id, type: e.type, kind: e.kind, valid: e.valid, issues: e.issues, closed: e.closed,
+        points: Array.isArray(e.points) ? e.points.length : 0,
+        vertices: e.mesh && Array.isArray(e.mesh.vertices) ? e.mesh.vertices.length : 0,
+        faces: e.mesh && Array.isArray(e.mesh.faces) ? e.mesh.faces.length : 0,
+        hash: e.hash, bounds: e.bounds,
+      })),
+    };
+  });
+
+  add("selm.parametric.solve", "Solve a deterministic parametric definition (data tree item/list/tree, nodes, topological solver) — default example if definition omitted; stores compact result in geometry-kernel artifact.", {
+    type: "object",
+    properties: { definition: { type: "object" } },
+  }, async (args = {}) => {
+    const definition = args.definition && typeof args.definition === "object" ? args.definition : exampleDefinition();
+    const res = solveDefinition(definition);
+    const artifact = compactKernelArtifact("parametric-solve", {
+      ...res,
+      summary: res.ok ? { hash: res.hash, counts: res.counts, bounds: res.bounds, loose: res.loose, nodes: res.nodes, edges: res.edges, order: res.order } : undefined,
+    });
+    runtime.setGeometryKernel(artifact);
+    return { ...res, artifact, defaults: { ...PARAMETRIC_DEFAULTS }, honestyNotes: PARAMETRIC_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.parametric.bake", "Solve and bake a parametric definition into the design graph (idempotent bakeKey; default example if omitted); stores compact result in geometry-kernel artifact.", {
+    type: "object",
+    properties: { definition: { type: "object" }, prefix: { type: "string" }, layer: { type: "string" }, material: { type: "string" } },
+  }, async (args = {}) => {
+    const definition = args.definition && typeof args.definition === "object" ? args.definition : exampleDefinition();
+    const res = solveDefinition(definition);
+    if (!res.ok) {
+      const artifact = compactKernelArtifact("parametric-bake", res);
+      runtime.setGeometryKernel(artifact);
+      return { ok: false, error: res.error, errors: res.errors || [res.error], artifact, defaults: { ...PARAMETRIC_DEFAULTS }, honestyNotes: PARAMETRIC_HONESTY_NOTES.slice() };
+    }
+    const bakeOpts = {};
+    if (args.prefix !== undefined && args.prefix !== null && args.prefix !== "") bakeOpts.prefix = String(args.prefix);
+    if (args.layer !== undefined && args.layer !== null && args.layer !== "") bakeOpts.layer = String(args.layer);
+    if (args.material !== undefined && args.material !== null) bakeOpts.material = String(args.material);
+    const bake = bakeDefinition(res, runtime.project.design, bakeOpts);
+    if (!bake.ok) {
+      const artifact = compactKernelArtifact("parametric-bake", bake);
+      runtime.setGeometryKernel(artifact);
+      return { ok: false, error: bake.error, errors: [bake.error], artifact, defaults: { ...PARAMETRIC_DEFAULTS }, honestyNotes: PARAMETRIC_HONESTY_NOTES.slice() };
+    }
+    const artifact = compactKernelArtifact("parametric-bake", {
+      ok: true,
+      hash: bake.hash,
+      summary: { baked: bake.baked, skipped: bake.skipped, ids: bake.ids, designHash: bake.designHash, solveHash: res.hash, loose: bake.loose },
+    });
+    runtime.setGeometryKernel(artifact);
+    return {
+      ok: true, baked: bake.baked, skipped: bake.skipped, ids: bake.ids, hash: bake.hash,
+      designHash: bake.designHash, loose: bake.loose, solveHash: res.hash,
+      summary: designSummary(runtime.project.design), artifact,
+      defaults: { ...PARAMETRIC_DEFAULTS }, honestyNotes: PARAMETRIC_HONESTY_NOTES.slice(),
+    };
+  });
+
+  add("selm.boolean.mesh", "Boolean union/difference/intersection for axis-aligned closed box meshes via cell decomposition + deterministic healing; structured fail-safe errors.", {
+    type: "object",
+    properties: { a: { type: "object" }, b: { type: "object" }, op: { type: "string", enum: ["union", "difference", "intersection"] }, opts: { type: "object" } },
+  }, async (args = {}) => {
+    if (!args.a || typeof args.a !== "object" || !args.b || typeof args.b !== "object") {
+      const res = { ok: false, code: "invalid-input", error: "mesh a and b are required", errors: ["mesh a and b are required"] };
+      const artifact = compactKernelArtifact("boolean", res, { op: args.op || null });
+      runtime.setGeometryKernel(artifact);
+      return { ...res, artifact, defaults: { ...GEOMETRY_BOOLEAN_DEFAULTS }, honestyNotes: GEOMETRY_BOOLEAN_HONESTY_NOTES.slice() };
+    }
+    const res = meshBoolean(args.a, args.b, args.op, args.opts && typeof args.opts === "object" ? args.opts : {});
+    const artifact = compactKernelArtifact("boolean", res);
+    runtime.setGeometryKernel(artifact);
+    return { ...res, artifact, defaults: { ...GEOMETRY_BOOLEAN_DEFAULTS }, honestyNotes: GEOMETRY_BOOLEAN_HONESTY_NOTES.slice() };
+  });
+
+  add("selm.boolean.offset", "Offset/inset a convex 2D polygon (points) or axis-aligned closed box mesh (mesh); structured fail-safe errors.", {
+    type: "object",
+    properties: { points: { type: "array" }, mesh: { type: "object" }, delta: { type: "number" }, opts: { type: "object" } },
+  }, async (args = {}) => {
+    const opts = args.opts && typeof args.opts === "object" ? args.opts : {};
+    let res;
+    if (Array.isArray(args.points)) res = offsetPolygon(args.points, args.delta, opts);
+    else if (args.mesh && typeof args.mesh === "object") res = offsetMesh(args.mesh, args.delta, opts);
+    else res = { ok: false, code: "invalid-input", error: "points or mesh is required", errors: ["points or mesh is required"] };
+    const artifact = compactKernelArtifact("offset", res);
+    runtime.setGeometryKernel(artifact);
+    return { ...res, artifact, defaults: { ...GEOMETRY_BOOLEAN_DEFAULTS }, honestyNotes: GEOMETRY_BOOLEAN_HONESTY_NOTES.slice() };
   });
 
   add("selm.pdf.export", "Export the design as a deterministic PDF 1.4 drawing set (wireframe schematic) in root JS, or return a summary; format=pdf returns base64 bytes.", {

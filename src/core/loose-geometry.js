@@ -230,6 +230,9 @@ export function repairLooseElement(el, opts = {}) {
     }
     const changed = rep.report.weldedVertices > 0 || rep.report.removedInvalidVertices > 0 || rep.report.removedInvalidFaces > 0
       || rep.report.removedDegenerateFaces > 0 || rep.report.removedDuplicateFaces > 0 || rep.report.removedStrayVertices > 0;
+    if (changed && rep.mesh.vertices.length === 0 && rep.mesh.faces.length === 0) {
+      return { removed: true, repaired: false, healed: 0, issues: rep.issues.length ? rep.issues : ["empty-mesh-after-repair"], el, report: rep.report };
+    }
     if (changed) {
       const p = el.params || {};
       if (p.mesh && typeof p.mesh === "object") el.params = { ...p, mesh: rep.mesh };
@@ -238,4 +241,34 @@ export function repairLooseElement(el, opts = {}) {
     return { removed: false, repaired: changed, healed: 0, issues: rep.issues, el, report: rep.report };
   }
   return { removed: false, repaired: false, healed: 0, issues: [], el };
+}
+
+function csvCell(value) {
+  const text = value === undefined || value === null ? "" : String(value);
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+export function looseGeometryToCSV(design, opts = {}) {
+  const header = ["id", "type", "kind", "valid", "issues", "closed", "points", "vertices", "faces", "hash", "min_x", "min_y", "min_z", "max_x", "max_y", "max_z"];
+  const rows = [header.join(",")];
+  const geo = designLooseGeometry(design, opts);
+  for (const info of geo.elements) {
+    const mesh = info.mesh || null;
+    const bounds = info.bounds;
+    const cols = [
+      info.id,
+      info.type,
+      info.kind,
+      info.valid ? "true" : "false",
+      (info.issues || []).join(";"),
+      info.closed ? "true" : "false",
+      Array.isArray(info.points) ? info.points.length : 0,
+      mesh && Array.isArray(mesh.vertices) ? mesh.vertices.length : 0,
+      mesh && Array.isArray(mesh.faces) ? mesh.faces.length : 0,
+      info.hash,
+      ...(bounds ? [...bounds.min, ...bounds.max] : ["", "", "", "", "", ""]),
+    ];
+    rows.push(cols.map(csvCell).join(","));
+  }
+  return rows.join("\n");
 }

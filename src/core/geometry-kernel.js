@@ -13,7 +13,7 @@ export const KERNEL_DEFAULTS = Object.freeze({
 export const KERNEL_HONESTY_NOTES = Object.freeze([
   "Kernel loose geometry deterministik pure JS — validasi/repair mesh longgar (edge/face/shell tak terikat), bukan kernel B-rep/NURBS penuh dan bukan pengganti Rhino/Grasshopper.",
   "Repair hanya melakukan operasi aman yang tidak mengarang geometri: buang face invalid/degenerate/duplikat, weld vertex dalam toleransi, buang stray vertex; open shell/non-manifold dilaporkan jujur dan tidak ditutup paksa.",
-  "Tanpa clock/random/cloud; hasil hanya bergantung pada input + opsi; boolean/offset tahan gagal belum ada (direncanakan increment berikutnya).",
+  "Tanpa clock/random/cloud; hasil hanya bergantung pada input + opsi; boolean/offset tahan gagal belum ada di modul kernel ini (tersedia terpisah di geometry-boolean.js lite: hanya kotak sejajar sumbu/poligon cembung, belum terintegrasi ke solver).",
 ]);
 
 const round6 = (v) => Math.round(v * 1e6) / 1e6;

@@ -18,6 +18,8 @@ import { stepFromDesign, tf3FromDesign, stepSummary, tf3Summary, meshToSTEP, mes
 import { stepImportSummary, stepImportToCSV, validateStepImport } from "../core/step-import.js";
 import { nurbsArtifactSummary, nurbsToCSV, validateNurbsArtifact } from "../core/nurbs-lite.js";
 import { recognitionSummary, recognitionToCSV, validateRecognitionArtifact } from "../core/plan-recognition.js";
+import { looseGeometryToCSV } from "../core/loose-geometry.js";
+import { PARAMETRIC_DEFAULTS, PARAMETRIC_HONESTY_NOTES, exampleDefinition } from "../core/parametric-definition.js";
 import { designToPDF, pdfSummary, PDF_DEFAULTS } from "../core/pdf-js.js";
 import { buildFeatureTree, flattenFeatureTree, featureTreeSummary, featureTreeToCSV, toggleFeatureGroup } from "../core/feature-tree.js";
 import { STEEL_CONN_DEFAULTS, steelConnections, steelConnSummary, steelConnToCSV, makeSteelConnections } from "../core/steel-connections.js";
@@ -93,6 +95,21 @@ async function readBodyLimited(req, limit = 2 * 1024 * 1024) {
     chunks.push(chunk);
   }
   return Buffer.concat(chunks).toString("utf8");
+}
+
+async function readJsonLimited(req, limit = 2 * 1024 * 1024) {
+  let raw;
+  try {
+    raw = await readBodyLimited(req, limit);
+  } catch (e) {
+    if (e.code === "TOO_LARGE") return { error: { status: 413, body: { ok: false, error: `Body too large (max ${Math.round(limit / (1024 * 1024))} MB)` } } };
+    throw e;
+  }
+  try {
+    return { body: JSON.parse(raw || "{}") };
+  } catch {
+    return { error: { status: 400, body: { ok: false, error: "Invalid JSON body" } } };
+  }
 }
 
 function scheduleToCSV(s) {
@@ -232,6 +249,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         delete stateArtifacts["step-import"];
         delete stateArtifacts["nurbs-lite"];
         delete stateArtifacts["plan-recognition"];
+        delete stateArtifacts["geometry-kernel"];
         const planRecSummary = recognitionSummary(runtime.planRecognition());
         return sendJson(res, 200, {
           project: runtime.project.name,
@@ -245,6 +263,7 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
           stepImports: stepImportSummary(runtime.stepImports()),
           nurbsLite: nurbsArtifactSummary(runtime.nurbsLite()),
           planRecognition: { walls: planRecSummary.walls, rooms: planRecSummary.rooms, areaM2: planRecSummary.areaM2, hash: planRecSummary.hash },
+          geometryKernel: runtime.geometryKernel(),
           baseline: runtime.project.baseline || null,
           sheetReview: normalizeReview(runtime.project.sheetReview),
           sheetReviewSummary: reviewSummary(runtime.project.sheetReview),
@@ -421,6 +440,76 @@ export function startWebServer(runtime, { port = 4580, host = "127.0.0.1" } = {}
         const csv = recognitionToCSV(runtime.planRecognition());
         res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-plan-recognition.csv"', "cache-control": "no-store" });
         return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/kernel/status") {
+        const result = await runtime.runTool("selm.kernel.status");
+        return sendJson(res, 200, result);
+      }
+
+      if (req.method === "POST" && (path === "/api/kernel/validate" || path === "/api/kernel/repair")) {
+        const parsed = await readJsonLimited(req, 4 * 1024 * 1024);
+        if (parsed.error) return sendJson(res, parsed.error.status, parsed.error.body);
+        const tool = path === "/api/kernel/validate" ? "selm.kernel.validate" : "selm.kernel.repair";
+        let result;
+        try {
+          result = await runtime.runTool(tool, parsed.body || {});
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+
+      if (req.method === "DELETE" && path === "/api/kernel") {
+        const result = await runtime.runTool("selm.kernel.clear");
+        return sendJson(res, 200, result);
+      }
+
+      if (req.method === "GET" && path === "/api/export/loose.csv") {
+        const csv = looseGeometryToCSV(runtime.project.design);
+        res.writeHead(200, { "content-type": "text/csv; charset=utf-8", "content-disposition": 'attachment; filename="selm-loose.csv"', "cache-control": "no-store" });
+        return res.end(csv);
+      }
+
+      if (req.method === "GET" && path === "/api/parametric-definition/example") {
+        return sendJson(res, 200, { ok: true, definition: exampleDefinition(), defaults: { ...PARAMETRIC_DEFAULTS }, honestyNotes: PARAMETRIC_HONESTY_NOTES.slice() });
+      }
+
+      if (req.method === "POST" && (path === "/api/parametric-definition/solve" || path === "/api/parametric-definition/bake")) {
+        const parsed = await readJsonLimited(req, 2 * 1024 * 1024);
+        if (parsed.error) return sendJson(res, parsed.error.status, parsed.error.body);
+        const tool = path.endsWith("/bake") ? "selm.parametric.bake" : "selm.parametric.solve";
+        let result;
+        try {
+          result = await runtime.runTool(tool, parsed.body || {});
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+
+      if (req.method === "POST" && path === "/api/geometry/boolean") {
+        const parsed = await readJsonLimited(req, 4 * 1024 * 1024);
+        if (parsed.error) return sendJson(res, parsed.error.status, parsed.error.body);
+        let result;
+        try {
+          result = await runtime.runTool("selm.boolean.mesh", parsed.body || {});
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+        return sendJson(res, result.ok ? 200 : 400, result);
+      }
+
+      if (req.method === "POST" && path === "/api/geometry/offset") {
+        const parsed = await readJsonLimited(req, 4 * 1024 * 1024);
+        if (parsed.error) return sendJson(res, parsed.error.status, parsed.error.body);
+        let result;
+        try {
+          result = await runtime.runTool("selm.boolean.offset", parsed.body || {});
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: String(e.message || e) });
+        }
+        return sendJson(res, result.ok ? 200 : 400, result);
       }
 
       if (req.method === "GET" && path === "/api/pdf-js/summary") {

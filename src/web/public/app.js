@@ -1776,6 +1776,14 @@ function initInspector() {
     if (e.target.closest?.("#btn-nurbs-clear")) { clearNurbs(); return; }
     if (e.target.closest?.("#btn-planrec-run")) { runPlanRecognition(); return; }
     if (e.target.closest?.("#btn-planrec-clear")) { clearPlanRecognition(); return; }
+    if (e.target.closest?.("#btn-kernel-validate")) { kernelValidate(); return; }
+    if (e.target.closest?.("#btn-kernel-repair")) { kernelRepair(); return; }
+    if (e.target.closest?.("#btn-kernel-boolean")) { kernelBoolean(); return; }
+    if (e.target.closest?.("#btn-kernel-offset")) { kernelOffset(); return; }
+    if (e.target.closest?.("#btn-kernel-param-example")) { kernelParamExample(); return; }
+    if (e.target.closest?.("#btn-kernel-param-solve")) { kernelParamSolve(); return; }
+    if (e.target.closest?.("#btn-kernel-param-bake")) { kernelParamBake(); return; }
+    if (e.target.closest?.("#btn-kernel-clear")) { kernelClear(); return; }
     if (e.target.closest?.("#btn-pdf-build")) { loadPdfJsCard(true); return; }
     if (e.target.closest?.("[data-steelconn-add]")) { addSteelConnections(); return; }
     if (e.target.closest?.("#btn-clash-run")) { loadClashCard(true); return; }
@@ -2682,6 +2690,7 @@ function renderBasis() {
   loadStepImportCard(false);
   loadNurbsCard(false);
   loadPlanRecognitionCard(false);
+  loadKernelCard(false);
   loadPdfJsCard(false);
   loadSteelConnCard(false);
   loadClashCard(false);
@@ -3127,6 +3136,153 @@ async function clearPlanRecognition() {
     toast(`Plan recognition dibersihkan (${data.cleared ?? 0} artifact)`, "ok");
   } catch (err) {
     toast(`Plan recognition: ${err.message}`, "err");
+  }
+}
+
+function kernelParseJson(id, label) {
+  const raw = ($(id)?.value || "").trim();
+  if (!raw) throw new Error(`${label} kosong`);
+  try { return JSON.parse(raw); } catch (err) { throw new Error(`JSON ${label} tidak valid: ${err.message}`); }
+}
+
+function kernelBoundsText(b) {
+  if (!b || !Array.isArray(b.min) || !Array.isArray(b.max)) return "—";
+  return `[${b.min.join(",")}]–[${b.max.join(",")}] · ${b.w ?? b.size?.[0] ?? 0}×${b.d ?? b.size?.[1] ?? 0}×${b.h ?? b.size?.[2] ?? 0}`;
+}
+
+async function loadKernelCard(report) {
+  const host = $("kernel-summary");
+  if (!host) return;
+  try {
+    const data = await api("/api/kernel/status");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Kernel status gagal");
+    state.kernelData = data;
+    const s = data.loose || {};
+    const art = data.artifact || null;
+    host.innerHTML = `<div class="m5-basis-list">
+      <div class="b-item"><b>${esc(s.elements ?? 0)}</b> loose · ${esc(s.polylines ?? 0)} polyline (${esc(s.closedPolylines ?? 0)} tertutup) · ${esc(s.meshes ?? 0)} mesh (${esc(s.closedMeshes ?? 0)} closed) · ${esc(s.invalid ?? 0)} invalid · hash ${esc(s.hash || "—")}</div>
+      <div class="b-item">Bounds ${esc(kernelBoundsText(s.bounds))}</div>
+      <div class="b-item">Artifact terakhir: ${art ? `${esc(art.last)} · ${art.ok ? "OK" : "GAGAL"} · hash ${esc(art.hash || "—")}` : "belum ada"}</div>
+    </div>`;
+    const list = $("kernel-list");
+    if (list) {
+      const rows = [];
+      if (art?.summary) {
+        const text = JSON.stringify(art.summary);
+        rows.push(`<div class="b-item"><b>${esc(art.last)}</b> ${esc(text.length > 320 ? text.slice(0, 317) + "..." : text)}</div>`);
+      }
+      if (Array.isArray(art?.issues) && art.issues.length) rows.push(`<div class="b-item">Issues: ${esc(art.issues.join("; "))}</div>`);
+      if (art?.error) rows.push(`<div class="b-item">Error: ${esc(art.error)}</div>`);
+      list.innerHTML = rows.length ? rows.join("") : '<div class="hint">Belum ada operasi kernel/parametrik/boolean.</div>';
+    }
+    const meta = $("kernel-meta");
+    if (meta) meta.textContent = `${s.elements ?? 0} loose · ${art ? art.last : "idle"}`;
+    if (report) toast(`Kernel: ${s.elements ?? 0} loose · ${art ? art.last : "idle"}`, "ok");
+  } catch (err) {
+    host.innerHTML = `<div class="hint stress-fail">Kernel: ${esc(err.message)}</div>`;
+  }
+}
+
+async function kernelValidate() {
+  try {
+    const mesh = kernelParseJson("kernel-mesh", "mesh");
+    const data = await api("/api/kernel/validate", { method: "POST", body: JSON.stringify({ mesh }) });
+    await loadKernelCard(false);
+    toast(`Kernel validate: ${data.ok ? "OK" : "GAGAL"} · hash ${data.summary?.hash || "—"}`, data.ok ? "ok" : "err");
+  } catch (err) {
+    toast(`Kernel validate: ${err.message}`, "err");
+  }
+}
+
+async function kernelRepair() {
+  try {
+    const mesh = kernelParseJson("kernel-mesh", "mesh");
+    const data = await api("/api/kernel/repair", { method: "POST", body: JSON.stringify({ mesh }) });
+    await loadKernelCard(false);
+    toast(`Kernel repair: hash ${data.summary?.hash || "—"} · sisa ${(data.issues || []).length} issue`, "ok");
+  } catch (err) {
+    toast(`Kernel repair: ${err.message}`, "err");
+  }
+}
+
+async function kernelBoolean() {
+  try {
+    const a = kernelParseJson("kernel-mesh", "mesh A");
+    const b = kernelParseJson("kernel-mesh-b", "mesh B");
+    const op = $("kernel-bool-op")?.value || "union";
+    const data = await api("/api/geometry/boolean", { method: "POST", body: JSON.stringify({ a, b, op }) });
+    await loadKernelCard(false);
+    toast(`Boolean ${op}: hash ${data.hash || "—"} · volume ${data.summary?.volumeMm3 ?? 0} mm³`, "ok");
+  } catch (err) {
+    toast(`Boolean: ${err.message}`, "err");
+  }
+}
+
+async function kernelOffset() {
+  try {
+    const input = kernelParseJson("kernel-mesh", "mesh/polygon");
+    const delta = Number($("kernel-offset-delta")?.value);
+    if (!Number.isFinite(delta)) throw new Error("delta tidak valid");
+    const payload = Array.isArray(input) ? { points: input, delta } : { mesh: input, delta };
+    const data = await api("/api/geometry/offset", { method: "POST", body: JSON.stringify(payload) });
+    await loadKernelCard(false);
+    toast(`Offset ${data.op || ""}: hash ${data.hash || "—"} · delta ${data.delta ?? delta}`, "ok");
+  } catch (err) {
+    toast(`Offset: ${err.message}`, "err");
+  }
+}
+
+async function kernelParamExample() {
+  try {
+    const data = await api("/api/parametric-definition/example");
+    if (!data || !data.ok) throw new Error((data && data.error) || "Contoh definisi gagal");
+    const ta = $("kernel-param-def");
+    if (ta) ta.value = JSON.stringify(data.definition, null, 2);
+    toast("Contoh definisi parametrik dimuat", "ok");
+  } catch (err) {
+    toast(`Definisi parametrik: ${err.message}`, "err");
+  }
+}
+
+function kernelParamPayload() {
+  const raw = ($("kernel-param-def")?.value || "").trim();
+  if (!raw) return {};
+  try { return { definition: JSON.parse(raw) }; } catch (err) { throw new Error(`JSON definisi tidak valid: ${err.message}`); }
+}
+
+async function kernelParamSolve() {
+  try {
+    const data = await api("/api/parametric-definition/solve", { method: "POST", body: JSON.stringify(kernelParamPayload()) });
+    const res = $("kernel-param-result");
+    if (res) res.innerHTML = `<div class="b-item"><b>Solve</b> hash ${esc(data.hash || "—")} · ${esc(data.counts?.elements ?? 0)} elemen · ${esc(data.counts?.nodes ?? 0)} node · bounds ${esc(kernelBoundsText(data.bounds))}</div>`;
+    await loadKernelCard(false);
+    toast(`Parametrik solve: hash ${data.hash || "—"} · ${data.counts?.elements ?? 0} elemen`, "ok");
+  } catch (err) {
+    toast(`Parametrik solve: ${err.message}`, "err");
+  }
+}
+
+async function kernelParamBake() {
+  try {
+    const data = await api("/api/parametric-definition/bake", { method: "POST", body: JSON.stringify(kernelParamPayload()) });
+    const res = $("kernel-param-result");
+    if (res) res.innerHTML = `<div class="b-item"><b>Bake</b> ${esc(data.baked ?? 0)} baru · ${esc(data.skipped ?? 0)} skip · ids ${esc((data.ids || []).join(", ") || "—")} · hash ${esc(data.hash || "—")}</div>`;
+    await refreshState();
+    await loadKernelCard(false);
+    toast(`Parametrik bake: ${data.baked ?? 0} baru · ${data.skipped ?? 0} skip · hash ${data.hash || "—"}`, "ok");
+  } catch (err) {
+    toast(`Parametrik bake: ${err.message}`, "err");
+  }
+}
+
+async function kernelClear() {
+  try {
+    const data = await api("/api/kernel", { method: "DELETE" });
+    if (!data || !data.ok) throw new Error((data && data.error) || "Clear kernel gagal");
+    await loadKernelCard(false);
+    toast(`Artifact kernel dibersihkan (${data.cleared ?? 0})`, "ok");
+  } catch (err) {
+    toast(`Kernel: ${err.message}`, "err");
   }
 }
 

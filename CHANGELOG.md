@@ -1,3 +1,13 @@
+## Unreleased — verifikasi PR #171 (determinisme #165 increment 1) PASS, gate penuh `5e962f2` 302/302 + `VERIFY_OK`, sisa jam dinding (`sheet-review`/runtime + `diff.js`/`feedback.js`/`launcher.js` baru terdaftar) & #170 masih berulang — 2027-01-02 18:20 WIB / 11:20 UTC reviewer HOME-6
+
+- **PR merged baru: 1** — PR **#171** `fix(core): determinisme sisa jam dinding issue #165 — stamp konstan schedule/takeoff/share/render (siklus 13 increment 1)`, merge **`5e962f2`** (isi `247ef73`, merged 2027-01-02T11:08:59Z), 14 file +161/−8 (6 file kode 1–3 baris, tes `tests/clock-determinism.test.js` +115, docs/CHANGELOG). PASS. `gh pr list --state open` → `[]`.
+- **Gate penuh di `5e962f2`**: root `npm test` **302/302 pass, 0 fail, 0 skipped** (107,3 dtk); `env -u SELM_WEB_PORT bash deterministic/scripts/verify.sh` → deterministic **62/62**, `web: SELM Deterministic 1.47.1`, `EVIDENCE_OK version=1.47.1 renders=10 gui=22 dwg=31/37`, **`VERIFY_OK`**; `release-assets.mjs --check` → `RELEASE_ASSETS_OK count=52`.
+- **Perbaikan dibuktikan sendiri (probe berjeda 200 ms)**: deterministic `buildSchedule` + `computeTakeoff` + `renderPlanSVG` `equal true`, `generatedAt 1970-01-01T00:00:00.000Z`, tanggal SVG hanya `>1970-01-01<`.
+- **Sisa permukaan jam dinding (tercatat untuk #165 increment 2)**: `src/core/sheet-review.js:32`, `src/agent/runtime.js:33/316/361`, `src/web/public/app.js:4158/4168/4480`, **baru**: `deterministic/src/core/diff.js:25-26`, `deterministic/src/core/feedback.js:98/136`, `deterministic/src/core/launcher.js:185/217/246`.
+- **Masih berulang**: **#170** — `rust-validation.json` tetap `version 1.47.1` / `generatedAt 2026-12-29T14:48:17Z` / sha256 `bfc45e8ba0ab594a…` (belum diregenerasi); **#144/#163** tak berubah.
+- **Aset rilis**: sync `53289317629` success pada `5e962f2` → 60 aset, `CHANGELOG.md` aset == main (1.005.095 B sha `c4303f57aebd…`) ⇒ 0 drift sebelum commit ini.
+- **Commit reviewer**: docs-only (audit §199, CHANGELOG root & deterministic). Berikutnya (rekomendasi): builder HOME-5 **#165 increment 2** + rilis patch `v1.47.2-deterministic`; alternatif #170, #144, atau #163.
+
 ## Unreleased — fix determinisme sisa jam dinding issue #165 (siklus 13 increment 1): stamp konstan schedule/takeoff/share/render — 2027-01-02
 
 - **PRODUK UTAMA — determinisme output turunan:** `src/core/schedule.js` + `deterministic/src/core/schedule.js` (`generatedAt`), `deterministic/src/core/takeoff.js` (`generatedAt`), `src/core/share.js` (`createdAt`), `src/core/render.js` + `deterministic/src/core/render.js` (tanggal SVG) kini memakai `DESIGN_STAMP = "1970-01-01T00:00:00.000Z"` dari `design-graph.js` — tidak ada `new Date()` di jalur output tersebut.

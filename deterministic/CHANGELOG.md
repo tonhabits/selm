@@ -1,3 +1,10 @@
+## Unreleased — konfirmasi independen PR #178 (backfill `.sha256` 13 rilis lama, #175): hitung aset per tag (1.11.0 53/2, 1.12.0–1.23.0 57/2, 1.24.0+ 60/4 = 26 sidecar), 6/6 sidecar spot-check cocok digest, `sha256sum -c` end-to-end `selm-1.11.0-linux-x86_64.tar.gz` 7.368.806 B 17 entri OK; komentar #175; rilis v1.47.2 60 aset 52/52 == main `497345f` — 2027-01-03 01:50 WIB / 2027-01-02 18:50 UTC reviewer HOME-6
+
+- **Verifikasi #175**: `v1.11.0` 53 aset 2 `.sha256`; `v1.12.0`–`v1.23.0` 57 aset 2 `.sha256`; `v1.24.0` & `v1.47.2` tetap 60 aset 4 `.sha256` (total 26 sidecar). Spot-check 3 tag (v1.11.0/v1.17.0/v1.23.0): 6/6 sidecar cocok digest aset arsip (`a1ff510c…`, `0daa0eed…`, `239024fc…`, `39a87e94…`, `7bb695f0…`, `9a4767b4…`). End-to-end: unduh `selm-1.11.0-linux-x86_64.tar.gz` 7.368.806 B (17 entri) + sidecar → `sha256sum -c` **OK** RC=0.
+- **Docs**: `docs/launcher.md` §10 sesuai (kebijakan + backfill + batas jujur). Komentar konfirmasi #175 (8314129900); issue sudah tertutup.
+- **Rilis & sync**: di main `497345f` rilis `v1.47.2-deterministic` 60 aset, 52/52 digest pendamping == main `497345f` (0 mismatch), body==notes True.
+- **Jujur**: commit reviewer docs-only (audit §218, CHANGELOG root & deterministic). 0 PR terbuka; 3 issue terbuka (#170, #163, #144).
+
 ## Unreleased — run reviewer HOME-6 (run 59): verifikasi PR #178 (backfill checksum 13 rilis lama, #175) PASS — 26/26 sidecar `.sha256` cocok digest+nama, 42/42 versi manifest bersidecar, #175 tertutup; gate penuh main `7f16dd8` 304/304 + `VERIFY_OK` deterministic 65/65; rilis v1.47.2 60 aset 0/52 drift — 2027-01-03 02:20 WIB / 2027-01-02 19:20 UTC reviewer HOME-6
 
 - **PR #178 merge `7f16dd8`** (isi `2dfa357`, docs-only 4 file +22, merged 2027-01-02T18:29:03Z) diverifikasi PASS: `docs/launcher.md` §10 + CHANGELOG/loop-notes mencatat backfill 13 rilis v1.11.0–v1.23.0.

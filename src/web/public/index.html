@@ -27,7 +27,7 @@
       <div class="top-actions">
         <button class="btn ghost icon" id="btn-sidebar" title="Tampilkan / sembunyikan sidebar">◧</button>
         <button class="btn ghost" id="btn-palette" title="Command palette (Ctrl+K)">⌘K</button>
-        <button class="btn ghost" id="btn-onboarding" title="Tur 4 langkah: design → sheets → takeoff">Mulai</button>
+        <button class="btn ghost" id="btn-onboarding" type="button" aria-controls="onboarding" aria-expanded="false" title="Tur 4 langkah: design → sheets → takeoff">Mulai</button>
         <button class="btn ghost" id="btn-deck" title="Tampilkan / sembunyikan Control Deck">Deck</button>
         <button class="btn ghost" id="btn-verify">Verify</button>
         <button class="btn ghost" id="btn-dxf">Export DXF</button>
@@ -1014,7 +1014,7 @@
       <span id="status-version">deterministic geometry kernel · mm · 4D/5D live</span>
     </footer>
   </div>
-  <section id="onboarding" class="onboarding hidden" role="dialog" aria-modal="false" aria-labelledby="onboarding-title">
+  <section id="onboarding" class="onboarding hidden" role="dialog" aria-modal="false" aria-labelledby="onboarding-title" aria-describedby="onboarding-body onboarding-hint">
     <div class="onboarding-head">
       <div>
         <div class="onboarding-kicker">Tur first-run · web UI</div>

@@ -573,6 +573,7 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 
 .onboarding .onboarding-hint { color: var(--muted); font-size: 11px; }
 .onboarding-close { min-width: 44px; min-height: 44px; border: 1px solid var(--border2); background: transparent; color: var(--muted); border-radius: 9px; cursor: pointer; font-size: 18px; line-height: 1; }
 .onboarding-close:hover { color: var(--text); border-color: var(--accent); }
+.onboarding button:focus-visible, .onboarding-empty button:focus-visible, #btn-onboarding:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .onboarding-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .onboarding-actions button { min-height: 44px; }
 .onboarding-honesty { margin: 8px 0 0; padding: 10px 0 0 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 10.5px; line-height: 1.45; }

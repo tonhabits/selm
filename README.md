@@ -18,6 +18,14 @@
 
 *Animasi alur **design → sheets** (GIF 6 dtk, 720×450, ±4,2 MB): 2D Plan → 3D Model → A3 sheet index → A3 axonometric → A3 floor plan — semuanya dari design graph deterministik yang sama (tangkapan `selm-gui` + plot PDF A3 Rust; tanpa GPU/cloud).*
 
+![Tur first-run onboarding SELM 4 langkah (GIF)](docs/assets/selm-onboarding-tour.gif)
+
+*Animasi **tur first-run web UI 4 langkah** (GIF 12 dtk, 960×600, 396 KB, 8 frame): empty-state → langkah 1 muat demo house 27 elemen → 2D Plan → 3D model → langkah 3 Construction Sheets → A-101 Floor Plan → langkah 4 Takeoff/5D → selesai (overlay tertutup). Tangkapan `index.html`/`styles.css`/`app.js` asli dengan payload server deterministik lewat harness `file://` + CDP (Chromium headless device ini tidak dapat mengakses localhost); tombol dan state machine dijalankan oleh `app.js` asli.*
+
+![Empty-state onboarding SELM](docs/assets/selm-onboarding-empty.png)
+
+*Empty-state saat desain kosong (0 elemen): kartu "Belum ada geometri" dengan tombol "Ikuti tur 4 langkah" dan "Muat demo house". Screenshot lain: [langkah 1](docs/assets/selm-onboarding-step1.png), [3D](docs/assets/selm-onboarding-3d.png), [A-101 sheets](docs/assets/selm-onboarding-sheets.png), [takeoff selesai](docs/assets/selm-onboarding-takeoff.png).*
+
 <video controls muted loop playsinline width="720" src="docs/assets/selm-turntable.mp4"></video>
 
 *Klip pendek **turntable orbit** (`docs/assets/selm-turntable.mp4`, 169 KB, MP4 — render PBR Rust deterministik dari demo house; fallback tautan: [selm-turntable.mp4](docs/assets/selm-turntable.mp4)).*

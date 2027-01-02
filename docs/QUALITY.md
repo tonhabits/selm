@@ -44,7 +44,7 @@ Legenda: ✅ selesai & berbukti · 🟡 sebagian/ada tetapi belum memenuhi stand
 4. **Aksesibilitas** (item #8) — audit kontras/colorblind penuh, reduced motion, keyboard penuh, target sentuh; bukti screenshot/tes (onboarding sudah menyumbang `:focus-visible`/aria/44 px/reduced motion).
 5. **Launcher UX desktop** (item #9 polish) — packaging launcher + screenshot/bukti.
 6. **Sisa bukti visual kartu `#m5-planrecognize`** (item #5) — screenshot kartu web belum diambil (Chromium headless device tidak bisa localhost; harness `file://` bisa dipakai).
-- Selesai 2027-01-02: rilis `v1.46.0-deterministic` (4a bump PR #149 merge `5a393a3`; 4b bukti PR #150 merge `e588f6c`: tag/commit `143c3c1`, published 2027-01-02T02:04:29Z, workflow `53233368388` success, 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`; audit §169; issue #144 masih terbuka).
+- Selesai 2027-01-02: rilis `v1.46.0-deterministic` (4a bump PR #149 merge `5a393a3`; 4b bukti PR #150 merge `e588f6c`: tag/commit `143c3c1`, published 2027-01-02T02:04:29Z, workflow `53233368388` success, 60 aset + 4/4 `.sha256` + smoke GUI arsip `SMOKE_GUI_OK`; audit §169; issue #144 masih terbuka; sync final `sync-release-assets.yml` run `53234619183` success (52/52 aset pendamping 0 mismatch, body exact 9.286 char / 9.368 B, `CHANGELOG.md` 922.977 B digest `fc51695bd01b…` == main) + upload `CHANGELOG.md` manual ke 9 rilis lama v1.45.0–v1.37.0, semua tetap 60 aset digest `fc51695bd01b…`).
 
 ## 4. Standar pembanding (ringkas, sumber di [`INSIGHTS-cad.md`](INSIGHTS-cad.md))
 

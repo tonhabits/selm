@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { designToSolids } from "./design-graph.js";
 import { resolveMaterial } from "./materials.js";
-import { solidsBounds } from "./solids.js";
+import { designBounds, designLooseGeometry, looseMeshOf } from "./loose-geometry.js";
+import { validateLooseMesh } from "./geometry-kernel.js";
 
 export const MODEL_FORMATS = ["glb", "obj", "stl", "ifc", "step", "3mf", "pdf"];
 export const MODEL_CONTENT_TYPES = {
@@ -65,6 +66,19 @@ export function modelMeshes(design) {
       vertices: solid.vertices.map((v) => [Number(v[0]) || 0, Number(v[1]) || 0, Number(v[2]) || 0]),
       faces: solid.faces.map((f) => f.slice()),
     }));
+    if (el.type === "mesh") {
+      const mesh = looseMeshOf(el);
+      if (mesh) {
+        const v = validateLooseMesh(mesh);
+        const structural = v.issues.some((i) => ["invalid-mesh", "invalid-vertex", "invalid-face", "face-index-out-of-range"].includes(i));
+        if (!structural && mesh.vertices.length && mesh.faces.length) {
+          solids.push({
+            vertices: mesh.vertices.map((p) => [Number(p[0]) || 0, Number(p[1]) || 0, Number(p[2]) || 0]),
+            faces: mesh.faces.map((f) => f.slice()),
+          });
+        }
+      }
+    }
     const vertices = [];
     const faces = [];
     for (const solid of solids) {
@@ -101,6 +115,7 @@ function summaryHash(summary) {
     faces: summary.faces,
     triangles: summary.triangles,
     bounds: summary.bounds,
+    loose: summary.loose,
     layers: summary.layers,
     materials: summary.materials,
     trisByMaterial: summary.trisByMaterial,
@@ -130,8 +145,7 @@ export function exportSummary(design) {
       materials.add(m.material);
     }
   }
-  const allSolids = meshes.flatMap((m) => (m.solids || []).map((so) => ({ vertices: so.vertices, faces: so.faces })));
-  const b = allSolids.length ? solidsBounds(allSolids) : { min: [0, 0, 0], max: [0, 0, 0], w: 0, d: 0, h: 0 };
+  const b = designBounds(design);
   const bounds = {
     min: b.min.map((v) => Math.round(v)),
     max: b.max.map((v) => Math.round(v)),
@@ -139,6 +153,7 @@ export function exportSummary(design) {
     d: Math.round(b.d),
     h: Math.round(b.h),
   };
+  const loose = designLooseGeometry(design).summary;
   const summary = {
     elements: elements.length,
     meshes: solidCount,
@@ -146,6 +161,19 @@ export function exportSummary(design) {
     faces: meshes.reduce((s, m) => s + m.faces.length, 0),
     triangles: meshes.reduce((s, m) => s + meshTriangles(m), 0),
     bounds,
+    loose: {
+      elements: loose.elements,
+      points: loose.points,
+      polylines: loose.polylines,
+      openPolylines: loose.openPolylines,
+      closedPolylines: loose.closedPolylines,
+      meshes: loose.meshes,
+      closedMeshes: loose.closedMeshes,
+      openShells: loose.openShells,
+      nonManifoldEdges: loose.nonManifoldEdges,
+      invalid: loose.invalid,
+      hash: loose.hash,
+    },
     layers: [...layers],
     materials: [...materials],
     trisByMaterial,

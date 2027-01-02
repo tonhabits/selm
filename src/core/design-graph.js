@@ -1,4 +1,4 @@
-import { solidsBounds } from "./solids.js";
+import { designBounds, designLooseGeometry } from "./loose-geometry.js";
 import { DEFAULT_MATERIALS } from "./materials.js";
 
 // Deterministic element ids: no clock, no randomness. Ids depend only on the
@@ -72,7 +72,8 @@ export function designSummary(design) {
   const counts = {};
   for (const el of design.elements) counts[el.type] = (counts[el.type] || 0) + 1;
   const solids = design.elements.flatMap((e) => e.solids || []);
-  const bounds = solidsBounds(solids);
+  const bounds = designBounds(design);
+  const loose = designLooseGeometry(design).summary;
   const floors = design.elements.filter((e) => e.type === "floor");
   let floorArea = 0;
   for (const f of floors) {
@@ -106,6 +107,19 @@ export function designSummary(design) {
       w: Math.round(bounds.w),
       d: Math.round(bounds.d),
       h: Math.round(bounds.h),
+    },
+    loose: {
+      elements: loose.elements,
+      points: loose.points,
+      polylines: loose.polylines,
+      openPolylines: loose.openPolylines,
+      closedPolylines: loose.closedPolylines,
+      meshes: loose.meshes,
+      closedMeshes: loose.closedMeshes,
+      openShells: loose.openShells,
+      nonManifoldEdges: loose.nonManifoldEdges,
+      invalid: loose.invalid,
+      hash: loose.hash,
     },
     layers: Object.keys(design.layers || {}),
     materials: Object.keys(design.materials || {}),

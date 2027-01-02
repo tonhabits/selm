@@ -15,6 +15,12 @@ function planBounds(design) {
   };
   for (const el of design.elements) {
     if (el.type === "label") { add(el.params.x, el.params.y); continue; }
+    if (el.type === "polyline") { for (const p of el.params?.points || []) add(p[0], p[1]); continue; }
+    if (el.type === "mesh") {
+      const mesh = el.params?.mesh ?? el.params;
+      for (const p of mesh?.vertices || []) add(p[0], p[1]);
+      continue;
+    }
     if (el.type === "road") { for (const p of el.params.centerline) { add(p.x - el.params.width / 2, p.y - el.params.width / 2); add(p.x + el.params.width / 2, p.y + el.params.width / 2); } }
     if (el.type === "roof") { const p = el.params; add(p.x - p.overhang, p.y - p.overhang); add(p.x + p.w + p.overhang, p.y + p.d + p.overhang); }
     for (const s of el.solids || []) {

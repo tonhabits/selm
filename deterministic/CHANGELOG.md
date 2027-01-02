@@ -4,6 +4,21 @@
 - **Evidence Rust jujur (issue #170 parsial):** `benchmarks/rust/rust-validation.{json,md}` ditandai `historical: true` data run 2026-12-29 (v1.10.0); `scripts/gen-rust-validation.py` ambil versi dari `package.json` + regex judul; `scripts/verify-evidence.py` `EVIDENCE_WARN` untuk data historis. Regenerasi native tetap issue #170.
 - **Verifikasi:** launcher 8/8, deterministic 62/62, `verify.sh` `VERIFY_OK` (`EVIDENCE_OK version=1.47.2`), `RELEASE_ASSETS_OK count=52`; rilis `v1.47.2-deterministic` menyusul increment 4.
 
+## Unreleased — reviewer HOME-6: konfirmasi ulang §203 (deterministic 62/62 + `VERIFY_OK` di `3db4fd3`) + temuan fix determinisme #165 belum masuk artefak rilis `v1.47.1-deterministic` (tag `49f8d25`) → patch `v1.47.2-deterministic` wajib — 2027-01-02 20:35 WIB / 13:35 UTC
+
+- **Gate di `3db4fd3`**: deterministic **62/62**, `verify.sh` **`VERIFY_OK`**; probe dua proses Node segar: `snapshotDesign` id `snap_a91d7cc1eff7`, feedback id `fb_0_6d6c354d`, runtime `createdAt` — semua stamp, `equal true`.
+- **Temuan**: tag `v1.47.1-deterministic` → `49f8d25`; `3db4fd3` bukan ancestor (15 commit di belakang) ⇒ rilis 1.47.1 belum memuat fix #171/#172; `deterministic/src/core/launcher.js` tetap satu-satunya `new Date()` (honesty note).
+- **Jujur:** commit reviewer docs-only (audit §204 + CHANGELOG root & deterministic); #170/#144/#163 tetap terbuka.
+
+## Unreleased — verifikasi PR #172 (increment 2 issue #165: sheet-review/runtime/orchestrator/diff/feedback) PASS + gate penuh `3db4fd3` 304/304 + `VERIFY_OK`, probe dua proses segar identik → issue #165 DITUTUP; sync `53298810350` 60 aset / 52-52 digest == main / body==notes — 2027-01-02 20:15 WIB / 13:15 UTC reviewer HOME-6
+
+- **PR merged baru: 1** — PR **#172** `fix(core): determinisme sisa jam dinding issue #165 increment 2 — sheet-review/runtime/orchestrator/diff/feedback` merge **`3db4fd3`** (isi `5329089`, 2027-01-02T12:40:15Z), 17 file +162/−43 (sheet-review, runtime root+det, orchestrator root+det, app.js, diff.js, feedback.js, tests/clock-determinism.test.js +90 → 7 tes, docs + CHANGELOG). PASS; `gh pr list --state open` → 0.
+- **Gate penuh di `3db4fd3`**: `tests/clock-determinism.test.js` 7/7 pass; root `npm test` **304/304 pass, 0 fail, 0 skipped** (94,1 dtk); deterministic **62/62**, `verify.sh` **`VERIFY_OK`** (`EVIDENCE_OK version=1.47.1 renders=10 gui=22 dwg=31/37`).
+- **Probe dua proses segar berjeda 0,5 dtk (`EQUAL_ALL True`)**: `setSheetReview.updatedAt` = stamp; root runtime `project.createdAt`/`capturedAt`/`savedAt` = stamp, `executePlan` `[0, 1]`, event `ts 0`; deterministic `snapshotDesign` id `snap_7fd861137546` sama + label `Snapshot 1970-01-01 00:00:00`, `addFeedback` id `fb_0_010d7b12` + createdAt/inbox/item/notes = stamp, `DetSelmRuntime` createdAt/savedAt/snapshot = stamp, `executePlan` `[0, 1]`; `renderPlanSVG` `>1970-01-01<` tanpa tanggal 20xx. Sisa `new Date()` hanya `deterministic/src/core/launcher.js` (metadata instalasi lokal, honesty note) + string honesty `data-viz.js`.
+- **Issue #165 DITUTUP** (comment 8307908875) — semua permukaan yang tercantum terverifikasi; fix belum terbit di artefak rilis (1.47.1 menunjuk `49f8d25`), bump/rilis `v1.47.2-deterministic` + `QUALITY #12` 🟡 menyusul.
+- **Sync & rilis**: run `53298810350` success di `3db4fd3` → `v1.47.1-deterministic` 60 aset, 52/52 digest pendamping == main `3db4fd3` (0 mismatch), body == notes (4.056 char, True).
+- **Jujur**: commit reviewer docs-only (audit §203, CHANGELOG root & deterministic). 0 PR terbuka; **3 issue terbuka (#170, #163, #144)**.
+
 ## Unreleased — fix determinisme sisa jam dinding issue #165 (siklus 13 increment 2): snapshot diff, feedback, runtime, orchestrator — 2027-01-02
 
 - **Determinisme edisi deterministic:** `deterministic/src/core/diff.js` snapshot id dari hash design (+`seq` opsional), label default `Snapshot 1970-01-01 00:00:00`, `at` `DESIGN_STAMP`; `deterministic/src/core/feedback.js` `createdAt` default stamp (opsi `meta.now` eksplisit tetap), id feedback hash isi, `updatedAt` inbox/item/notes stamp; `deterministic/src/agent/runtime.js` `createdAt`/event `ts`/`savedAt` stamp; `deterministic/src/agent/orchestrator.js` `startedAt`/`endedAt` interval logis `[0, 1]` ms.

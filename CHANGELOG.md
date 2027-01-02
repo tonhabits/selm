@@ -1,3 +1,10 @@
+## Unreleased — konfirmasi independen issue #175 (13 rilis manifest v1.11.0–v1.23.0 tanpa `.sha256`): spot-check 4 tag 0 `.sha256` + batas v1.24.0/v1.25.0 4 `.sha256`, manifest 42 versi stable tag tertua v1.11.0, v1.9.0 0 aset; label `verification-finding` ditambahkan + komentar; sync run `53322070119` di `290ed08` 60 aset 52/52 == main — 2027-01-02 23:15 WIB / 16:15 UTC reviewer HOME-6
+
+- **Konfirmasi #175**: `gh release view` per tag → `v1.11.0` 51 aset 0 `.sha256`; `v1.12.0`/`v1.17.0`/`v1.23.0` 55 aset 0 `.sha256` (tar+zip ada); `v1.24.0`/`v1.25.0` 60 aset **4** `.sha256`; manifest `versions` 42 entri semua stable, tag tertua `v1.11.0-deterministic`; `v1.9.0-deterministic` 0 aset.
+- **Tindakan**: label `verification-finding` ditambahkan ke #175 (dibuat paralel tanpa label) + komentar konfirmasi independen (8311203479). Issue tetap terbuka.
+- **Rilis & sync**: di main `290ed08` rilis `v1.47.2-deterministic` 60 aset, 52/52 digest pendamping == main `290ed08` (0 mismatch), body==notes True; sync run `53322070119` success.
+- **Jujur**: commit reviewer docs-only (audit §212, CHANGELOG root & deterministic). 0 PR terbuka; 4 issue terbuka (#175, #170, #163, #144); rilis latest `v1.47.2-deterministic`.
+
 ## Unreleased — run reviewer tanpa PR merged baru (main `fe72bee`): gate penuh 304/304 + `VERIFY_OK` 62/62; temuan baru: 13 rilis yang masih terdaftar di `launcher/manifest.json` (v1.11.0–v1.23.0) tanpa aset `.sha256` → issue #175; drift CHANGELOG v1.47.2 1/52 lalu di-sync — 2027-01-02 23:10 WIB / 16:10 UTC reviewer HOME-6
 
 - **PR merged baru: 0** sejak PR #174 (`6780664`, diverifikasi PASS §208); 0 PR terbuka; main disinkronkan ke `fe72bee`.

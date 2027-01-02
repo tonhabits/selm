@@ -40,6 +40,24 @@ jobs:
           rm -f src.tar.gz
           ls deterministic/package.json
 
+      - name: Guard release tag matches source version
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          VERSION="${VERSION%-deterministic}"
+          SOURCE_VERSION="$(node -p "require('./deterministic/package.json').version")"
+          echo "release tag version: ${VERSION}; source (${REF}) version: ${SOURCE_VERSION}"
+          if [ "${VERSION}" != "${SOURCE_VERSION}" ]; then
+            echo "refusing to sync: tag ${TAG} expects version ${VERSION}, but ref ${REF} has ${SOURCE_VERSION}; use a ref at the matching version (never main after a version bump)" >&2
+            exit 1
+          fi
+          test -f "docs/release-notes/v${VERSION}.md"
+          echo "release notes file: docs/release-notes/v${VERSION}.md"
+
       - name: Verify companion allowlist (52 files)
         shell: bash
         run: |
@@ -72,7 +90,7 @@ jobs:
             attempt=$((attempt + 1))
           done
 
-      - name: Verify release asset total (>= 60)
+      - name: Verify release asset total (exactly 60)
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -81,8 +99,8 @@ jobs:
           set -euo pipefail
           COUNT=$(gh release view "$TAG" --repo "${{ github.repository }}" --json assets --jq '.assets | length')
           echo "release assets total: $COUNT"
-          if [ "$COUNT" -lt 60 ]; then
-            echo "expected at least 60 release assets, got $COUNT" >&2
+          if [ "$COUNT" -ne 60 ]; then
+            echo "expected exactly 60 release assets (8 core + 52 companions), got $COUNT" >&2
             exit 1
           fi
 

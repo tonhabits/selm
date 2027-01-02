@@ -1,3 +1,11 @@
+## Unreleased — fix guard sync rilis issue #167: guard versi tag vs ref + total tepat 60 aset + perbaikan rilis v1.47.0 — 2027-01-02
+
+- **PRODUK UTAMA — integritas rilis:** `.github/workflows/sync-release-assets.yml` menambah langkah **Guard release tag matches source version** (tag `v1.47.0-deterministic` → versi `1.47.0` harus sama dengan `deterministic/package.json` pada ref; gagal keras bila beda, mis. ref main pasca-bump 1.47.1) + memastikan `docs/release-notes/v<versi>.md` ada; verifikasi total aset diubah dari `>= 60` menjadi **tepat 60** (8 inti + 52 pendamping).
+- **Tes:** `deterministic/tests/release-assets.test.js` **6/6** (fragmen guard + `[ "$COUNT" -ne 60 ]`); YAML valid (job `sync-assets`, 6 langkah); simulasi guard: v1.47.0+main(1.47.1) BLOCK, v1.47.1+main(1.47.1) ALLOW, v1.47.0+ref 88e0265(1.47.0) ALLOW.
+- **Perbaikan rilis `v1.47.0-deterministic` (issue #167):** aset sisa `release-notes-v1.47.1.md` dihapus; sync ulang dengan `ref=<full SHA 88e0265>` (versi 1.47.0 pra-bump) + `update_body=true` → target 60 aset, 52/52 pendamping == ref 1.47.0, body == release notes v1.47.0 released, tanpa aset 1.47.1.
+- **Docs:** `docs/release-assets-automation.md` §16; CHANGELOG root+det.
+- **Jujur:** rilis `v1.47.1-deterministic` (increment berikutnya) belum dibuat; guard baru berlaku untuk workflow di main setelah PR ini merge; rilis lama selain v1.47.0 tidak disentuh (pembaruan docs rilis lama hanya `CHANGELOG.md` manual).
+
 ## Unreleased — verifikasi mutasi rilis v1.47.0-deterministic (61 aset, release-notes-v1.47.1.md RC, 52 pendamping docs 1.47.1) + issue #167 + sync main 2ca93ce 52/52 — 2027-01-02 16:15 WIB / 09:15 UTC reviewer HOME-6
 
 - Verifikasi rilis `v1.47.0-deterministic` di main `2ca93ce`: **61 aset** (bukan 60) — `release-notes-v1.47.0.md` 12.692 B + **`release-notes-v1.47.1.md` 3.943 B (release candidate)**; allowlist `release-assets.mjs --json` main 52 file memuat `release-notes-v1.47.1.md` tanpa `release-notes-v1.47.0.md`; 52/52 aset allowlist cocok digest dengan main `2ca93ce` (docs 1.47.1: CHANGELOG 985.076 B, roadmap, portfolio, loop-notes, RC notes) + sisa notes 1.47.0 = 61; body rilis == `docs/release-notes/v1.47.0.md` (12.609 char, True); workflow sync `53276078947` success 09:05:39Z pada `2ca93ce`.

@@ -1,7 +1,23 @@
 {
   "schema": 1,
-  "latest": "1.46.0",
+  "latest": "1.47.0",
   "versions": [
+    {
+      "version": "1.47.0",
+      "tag": "v1.47.0-deterministic",
+      "channel": "stable",
+      "releasedAt": "2027-01-02T00:00:00Z",
+      "notes": "## SELM 1.47.0\\n\\n- **Kernel loose geometry + definisi parametrik + boolean/offset lite (arahan Grasshopper, issue #151)**: `src/core/geometry-kernel.js` (validasi/repair mesh longgar deterministik, 12 issue code, shell closed/open/manifold, bounds hanya vertex dirujuk, weld toleransi), `src/core/loose-geometry.js` (label/polyline/mesh di design graph: bounds/verify/cleanup/makeFaces/model-export/render), `src/core/parametric-definition.js` (data tree item/list/tree, 13 node termasuk curve/surface/loose, solver topologis deterministik + cache, bake idempoten `bakeKey`), `src/core/geometry-boolean.js` (union/difference/intersection kotak sejajar sumbu via dekomposisi sel + healing, offset/inset poligon cembung miter + kotak, error terstruktur), plumbing user-facing (runtime artifact `geometry-kernel` kompak, 9 tool, API HTTP + `selm-loose.csv`, kartu UI `#m5-kernel` + 4 honesty notes). Tes 5/5 per modul (25/25 fokus), root **296/296**; fix #159 weld tolerance boolean + §175 cleanup mesh invalid kosong. Jujur: bukan B-rep/NURBS penuh, bukan runtime Grasshopper/GH2, boolean hanya kotak sejajar sumbu, offset 2D hanya poligon cembung, offset 3D hanya kotak; QUALITY #13 🟡 sampai rilis v1.47.0 terverifikasi.",
+      "assets": {
+        "linux-x86_64": "selm-1.47.0-linux-x86_64.tar.gz",
+        "windows-x86_64": "selm-1.47.0-windows-x86_64.zip"
+      },
+      "minDataSchema": 1,
+      "dataSchema": 2,
+      "serverApi": "v1",
+      "minServerVersion": "1.11.0",
+      "docs": "docs/launcher-docs.json"
+    },
     {
       "version": "1.46.0",
       "tag": "v1.46.0-deterministic",

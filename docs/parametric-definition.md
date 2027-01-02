@@ -1,6 +1,6 @@
 # Definisi Parametrik SELM — Data Tree, Solver, Bake & Node Curve/Surface/Loose (issue #151 increment 3)
 
-Status: **increment 3 selesai (core definisi parametrik umum)** — 2027-01-02; **plumbing tool/API/UI kartu `#m5-kernel` (solve/bake) selesai di increment 5** — 2027-01-02. Item [`QUALITY.md`](QUALITY.md) #13 tetap 🟡 sampai rilis v1.47.0 selesai (boolean/offset lite increment 4 sudah tersedia di [`geometry-boolean.md`](geometry-boolean.md)); issue #151 tetap terbuka.
+Status: **increment 3 selesai (core definisi parametrik umum)** — 2027-01-02; **plumbing tool/API/UI kartu `#m5-kernel` (solve/bake) selesai di increment 5** — 2027-01-02. Bump **1.47.0** + release notes selesai (increment 6a); item [`QUALITY.md`](QUALITY.md) #13 tetap 🟡 sampai rilis v1.47.0 terverifikasi (increment 6b; boolean/offset lite increment 4 sudah tersedia di [`geometry-boolean.md`](geometry-boolean.md)); issue #151 tetap terbuka.
 
 Arahan owner 2 Jan 2027 02:13 UTC: Grasshopper adalah referensi konsistensi utama SELM. Setelah kernel loose geometry (increment 1) dan integrasi loose geometry ke design graph (increment 2, [`geometry-kernel.md`](geometry-kernel.md)), increment 3 membangun **definisi parametrik umum milik SELM sendiri**: data tree `item`/`list`/`tree`, solver berurutan deterministik + cache, bake idempoten ke design graph, dan node `curve`/`surface`/`loose`.
 

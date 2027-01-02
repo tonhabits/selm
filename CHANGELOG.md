@@ -1,3 +1,10 @@
+## Unreleased — sync pendamping/body v1.45.0-deterministic 52/52 0 mismatch + rilis lama 60 aset — 2027-01-02
+
+- **Sync pasca-merge PR bukti rilis:** `sync-release-assets.yml` (`tag=v1.45.0-deterministic`, `ref=main`, `update_body=true`) run **`53218958512` success** → verifikasi via `git archive origin/main` + `release-assets.mjs --json` vs `gh release view --json assets,body`: **52/52 aset pendamping 0 mismatch**, body exact **10.544 B**, `CHANGELOG.md` **893.484 B** digest `a8677fce54dd…` == main; total aset tetap **60**.
+- **Rilis lama:** upload manual `CHANGELOG.md` (staging nama `CHANGELOG.md`) ke 8 rilis lama `v1.44.0-deterministic`–`v1.37.0-deterministic`, semua tetap **60 aset** dengan digest `a8677fce54dd…` == main.
+- **Docs sinkron:** `docs/release-notes/v1.45.0.md` (Bukti rilis final + sync), `docs/plan-recognition.md` §7, `deterministic/docs/{loop-notes,roadmap}.md`, `docs/roadmap.md`, `docs/reference-parity.md` (baris wall/room recognition lite ✅ 1.45.0), `docs/replace-all-matrix.md` (bullet wall/room recognition lite 1.45.0), CHANGELOG root + deterministic.
+- **Jujur:** `CHANGELOG.md` di main berubah lagi karena entri sync ini → dispatch sync final pasca-merge PR ini + upload ulang `CHANGELOG.md` ke 8 rilis lama (bukti final dicatat di laporan/Drive); screenshot kartu web `#m5-planrecognize` belum diambil; batas DXF ASCII lite tidak berubah.
+
 ## 1.45.0 — bukti rilis v1.45.0-deterministic 60 aset + 4/4 .sha256 + smoke GUI SMOKE_GUI_OK + app desktop sejati — 2027-01-02
 
 - **Rilis `v1.45.0-deterministic` terbit** (tag/commit `18b6d91`, published **2027-01-01T23:27:34Z**, workflow `release-archives.yml` `53216253958` success: ubuntu 3m27s, windows 4m14s, companion 15s): **60 aset** (8 inti + 52 pendamping via `companion-assets`), **4/4 `.sha256` lolos** setelah unduh nyata — `selm-1.45.0-linux-x86_64.tar.gz` **7.651.135 B** `c40aca3a7d0a…`, `selm-1.45.0-windows-x86_64.zip` **7.261.970 B** `51e95eff9ade…`, `selm-rs` **5.616.752 B** `bd7acb1f4af4…`, `selm-gui` **10.752.888 B** `91e97951e204…`.

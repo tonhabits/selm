@@ -581,6 +581,42 @@
                       </div>
                     </div>
                   </div>
+                  <div class="m5-basis-card" id="m5-kernel">
+                    <div class="panel-title">Kernel geometri &amp; definisi parametrik lite <span id="kernel-meta"></span></div>
+                    <div class="m5-basis-list">
+                      <div id="kernel-summary" class="hint">—</div>
+                      <div id="kernel-list"></div>
+                      <div class="insp-actions">
+                        <textarea id="kernel-mesh" class="input small" rows="2" placeholder='Mesh A JSON: {"vertices":[[0,0,0],[1000,0,0],[1000,1000,0],[0,1000,0],[0,0,1000],[1000,0,1000],[1000,1000,1000],[0,1000,1000]],"faces":[[3,2,1,0],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,2,1]...]}'></textarea>
+                        <button class="btn primary small" id="btn-kernel-validate">Validasi mesh</button>
+                        <button class="btn ghost small" id="btn-kernel-repair">Repair mesh</button>
+                      </div>
+                      <div class="insp-actions">
+                        <textarea id="kernel-mesh-b" class="input small" rows="2" placeholder="Mesh B JSON untuk boolean union/difference/intersection (kotak sejajar sumbu)"></textarea>
+                        <select id="kernel-bool-op" class="input small"><option value="union">union</option><option value="difference">difference</option><option value="intersection">intersection</option></select>
+                        <button class="btn primary small" id="btn-kernel-boolean">Boolean mesh</button>
+                        <input id="kernel-offset-delta" class="input small" type="number" value="100" step="1" style="width:90px">
+                        <button class="btn ghost small" id="btn-kernel-offset">Offset</button>
+                      </div>
+                      <div class="insp-actions">
+                        <textarea id="kernel-param-def" class="input small" rows="3" placeholder="Definisi parametrik JSON (kosong = contoh bawaan)"></textarea>
+                        <button class="btn ghost small" id="btn-kernel-param-example">Muat contoh</button>
+                        <button class="btn primary small" id="btn-kernel-param-solve">Solve</button>
+                        <button class="btn primary small" id="btn-kernel-param-bake">Bake ke design</button>
+                      </div>
+                      <div id="kernel-param-result" class="hint"></div>
+                      <div class="insp-actions">
+                        <button class="btn ghost small" id="btn-kernel-clear">Clear artifact</button>
+                        <a class="btn ghost small" id="link-loose-csv" href="/api/export/loose.csv" download>selm-loose.csv</a>
+                      </div>
+                      <div id="kernel-honesty" class="hint">
+                        <div>1. Kernel hanya validasi/repair mesh loose (vertex/face/shell, weld tolerance, healing) — belum B-rep/NURBS penuh dan belum boolean umum; mesh kosong valid tetap dipertahankan, mesh rusak yang habis setelah repair dihapus saat cleanup.</div>
+                        <div>2. Definisi parametrik lite: node number/slider/vector/math/grid/curve/surface/loose/flatten/graft/simplify/merge/output, data tree item/list/tree, solver deterministik, bake idempoten via bakeKey — bukan runtime Grasshopper/GH2.</div>
+                        <div>3. Boolean hanya kotak sejajar sumbu; offset 2D hanya poligon cembung (miter), 3D hanya kotak sejajar sumbu; input tidak didukung ditolak dengan error terstruktur.</div>
+                        <div>4. Artifact lokal (geometry-kernel) hanya ringkasan operasi terakhir; bake menambah loose element ke design graph (takeoff/render solid tidak berubah); CSV loose dihitung live dari design graph.</div>
+                      </div>
+                    </div>
+                  </div>
                   <div class="m5-basis-card" id="m5-pdfjs">
                     <div class="panel-title">PDF JS <span id="pdf-meta"></span></div>
                     <div class="m5-basis-list">
